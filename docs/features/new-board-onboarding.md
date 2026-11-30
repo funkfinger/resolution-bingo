@@ -1,7 +1,8 @@
 # New-board onboarding
 
-**Status:** building. The ideas button and free squares are built; the list
-view and the introduction are not started.
+**Status:** building. The ideas button, free squares and the list view are
+built (the list view has not been looked at on a device yet); the introduction
+is not started.
 
 ## Who and why
 
@@ -67,5 +68,14 @@ Each is useful alone and can ship separately, in roughly this order:
    friends must see a free square as free. **Built:** any square can be made
    free from the editor, and back again. The migration
    `20261130000100_free_squares.sql` is applied to the Supabase project.
-3. **List view** of the board, switchable with the grid.
+3. **List view** of the board, switchable with the grid. **Built:** a
+   Board / List switch in the board screen's header swaps the grid for
+   `src/components/board-list.tsx`, a scrolling list of the same 25 squares in
+   board order. Rows act like squares (tap an empty or free one to open the
+   editor, tap a goal to mark it done, hold to edit) and use the same labels
+   and colours. No checkboxes or strike-through: a row is a wide square with a
+   number tile, and a done goal says "Done!". The chosen view is remembered on
+   the device (`src/board/board-view.ts`); it starts as the grid. The list is
+   always available, not only during setup; whether it should be is the
+   owner's call and still open.
 4. **Introduction** shown on first open, once the pieces it describes exist.
