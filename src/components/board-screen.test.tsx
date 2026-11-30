@@ -16,7 +16,7 @@ import { BoardScreen, bingoMessage } from './board-screen';
 async function renderWith(board?: Board) {
   if (board) await saveBoard(board);
   await render(<BoardScreen />);
-  await screen.findByText('My Bingo Board');
+  await screen.findByLabelText('My bingo board');
   return userEvent.setup();
 }
 
@@ -35,13 +35,13 @@ describe('bingoMessage', () => {
     expect(bingoMessage(0, false)).toBeNull();
   });
   it('celebrates one line', () => {
-    expect(bingoMessage(1, false)).toBe('Bingo!');
+    expect(bingoMessage(1, false)).toBe("That's a bingo!");
   });
   it('counts several lines', () => {
-    expect(bingoMessage(3, false)).toBe('Bingo! 3 lines');
+    expect(bingoMessage(3, false)).toBe('3 bingos!');
   });
   it('celebrates a blackout over a line count', () => {
-    expect(bingoMessage(12, true)).toBe('Blackout! You did everything!');
+    expect(bingoMessage(12, true)).toBe('Blackout!');
   });
 });
 
@@ -49,7 +49,7 @@ describe('BoardScreen', () => {
   it('shows 25 empty squares on first launch', async () => {
     await renderWith();
     expect(screen.getAllByRole('button')).toHaveLength(25);
-    expect(screen.getByText('0 of 25 done')).toBeOnTheScreen();
+    expect(screen.getByText(/0 of 25 done/)).toBeOnTheScreen();
     expect(screen.getByLabelText('Square 1, empty')).toBeOnTheScreen();
   });
 
@@ -78,12 +78,12 @@ describe('BoardScreen', () => {
     const user = await renderWith(titled(1));
     await user.press(screen.getByLabelText('Square 1, Goal 1, to do'));
     expect(screen.getByLabelText('Square 1, Goal 1, done')).toBeOnTheScreen();
-    expect(screen.getByText('1 of 25 done')).toBeOnTheScreen();
+    expect(screen.getByText(/1 of 25 done/)).toBeOnTheScreen();
     expect((await loadBoard()).squares[0].completedAt).not.toBeNull();
 
     await user.press(screen.getByLabelText('Square 1, Goal 1, done'));
     expect(screen.getByLabelText('Square 1, Goal 1, to do')).toBeOnTheScreen();
-    expect(screen.getByText('0 of 25 done')).toBeOnTheScreen();
+    expect(screen.getByText(/0 of 25 done/)).toBeOnTheScreen();
   });
 
   it('edits an existing goal on long press', async () => {
@@ -102,31 +102,31 @@ describe('BoardScreen', () => {
     let board = titled(5);
     for (let i = 0; i < 4; i++) board = toggleSquare(board, i);
     const user = await renderWith(board);
-    expect(screen.queryByText('Bingo!')).not.toBeOnTheScreen();
+    expect(screen.queryByText("That's a bingo!")).not.toBeOnTheScreen();
 
     await user.press(screen.getByLabelText('Square 5, Goal 5, to do'));
-    expect(screen.getByText('Bingo!')).toBeOnTheScreen();
+    expect(screen.getByText("That's a bingo!")).toBeOnTheScreen();
   });
 
   it('restores a saved board on launch', async () => {
     await renderWith(toggleSquare(titled(3), 2));
     expect(screen.getByLabelText('Square 3, Goal 3, done')).toBeOnTheScreen();
-    expect(screen.getByText('1 of 25 done')).toBeOnTheScreen();
+    expect(screen.getByText(/1 of 25 done/)).toBeOnTheScreen();
   });
 
   it('makes a square free, which counts for a bingo but not as a goal', async () => {
     let board = createBoard();
     for (const i of [0, 1, 2, 3]) board = toggleSquare(setSquareTitle(board, i, `Goal ${i}`), i);
     const user = await renderWith(board);
-    expect(screen.getByText('4 of 25 done')).toBeOnTheScreen();
+    expect(screen.getByText(/4 of 25 done/)).toBeOnTheScreen();
 
     await user.press(screen.getByLabelText('Square 5, empty'));
     await user.press(screen.getByText('Or make this a free square'));
 
     expect(screen.getByLabelText('Square 5, free')).toBeOnTheScreen();
     expect(screen.queryByLabelText('Goal')).not.toBeOnTheScreen();
-    expect(screen.getByText('4 of 24 done')).toBeOnTheScreen();
-    expect(screen.getByText('Bingo!')).toBeOnTheScreen();
+    expect(screen.getByText(/4 of 24 done/)).toBeOnTheScreen();
+    expect(screen.getByText("That's a bingo!")).toBeOnTheScreen();
     expect((await loadBoard()).squares[4].free).toBe(true);
   });
 
@@ -211,7 +211,7 @@ describe('BoardScreen', () => {
       const user = await renderWith(titled(1));
       await user.press(screen.getByTestId('row-0'));
       expect(screen.getByLabelText('Square 1, Goal 1, done')).toBeOnTheScreen();
-      expect(screen.getByText('1 of 25 done')).toBeOnTheScreen();
+      expect(screen.getByText(/1 of 25 done/)).toBeOnTheScreen();
       expect(screen.queryByLabelText('Goal')).not.toBeOnTheScreen();
 
       await user.press(screen.getByTestId('row-0'));
@@ -244,7 +244,7 @@ describe('BoardScreen', () => {
       for (let i = 0; i < 4; i++) board = toggleSquare(board, i);
       const user = await renderWith(board);
       await user.press(screen.getByTestId('row-4'));
-      expect(screen.getByText('Bingo!')).toBeOnTheScreen();
+      expect(screen.getByText("That's a bingo!")).toBeOnTheScreen();
     });
   });
 });

@@ -1,33 +1,47 @@
 import { useColorScheme } from 'react-native';
 
+// The "Vintage card" style: see docs/design/design-spec.md.
 const palettes = {
   light: {
-    background: '#FFF9F0',
-    text: '#2B2118',
-    textMuted: '#7A6A5C',
-    square: '#FFFFFF',
-    squareBorder: '#E8DCCB',
-    squareEmptyText: '#B8A998',
-    done: '#FFD166',
-    doneText: '#2B2118',
-    bingo: '#EF476F',
-    bingoText: '#FFFFFF',
-    accent: '#EF476F',
-    overlay: 'rgba(0,0,0,0.4)',
+    background: '#F3E9D2',
+    text: '#2A1A14',
+    textMuted: '#6B4A3F',
+    square: '#F3E9D2',
+    /** The card's rules: the grid is drawn as squares on a backing of this colour. */
+    squareBorder: '#B3261E',
+    squareText: '#B3261E',
+    squareEmptyText: '#A14A40',
+    squarePressed: '#E6D9BC',
+    /** The dauber blot on a done goal, not a square fill. */
+    done: '#B3261E',
+    doneText: '#F3E9D2',
+    /** The square background behind the blot on a completed line. */
+    bingo: '#E9B44C',
+    bingoText: '#2A1A14',
+    accent: '#B3261E',
+    accentText: '#F3E9D2',
+    friendInk: '#1F4E79',
+    friendDone: '#1F4E79',
+    overlay: 'rgba(42, 26, 20, 0.5)',
   },
   dark: {
-    background: '#1B1612',
-    text: '#FFF4E6',
-    textMuted: '#B3A392',
-    square: '#2A221C',
-    squareBorder: '#3D3229',
-    squareEmptyText: '#6E5F52',
-    done: '#C9962B',
-    doneText: '#1B1612',
-    bingo: '#EF476F',
-    bingoText: '#FFFFFF',
-    accent: '#FF6B8B',
-    overlay: 'rgba(0,0,0,0.6)',
+    background: '#12332B',
+    text: '#F0E2C4',
+    textMuted: '#C4CDB4',
+    square: '#12332B',
+    squareBorder: '#F0E2C4',
+    squareText: '#F0E2C4',
+    squareEmptyText: '#C4CDB4',
+    squarePressed: '#1B4439',
+    done: '#FF6A4D',
+    doneText: '#0B241E',
+    bingo: '#E9B44C',
+    bingoText: '#2A1A14',
+    accent: '#FF6A4D',
+    accentText: '#0B241E',
+    friendInk: '#6FA8DC',
+    friendDone: '#6FA8DC',
+    overlay: 'rgba(0, 0, 0, 0.6)',
   },
 } as const;
 
@@ -36,3 +50,16 @@ export type Palette = { [K in keyof typeof palettes.light]: string };
 export function usePalette(): Palette {
   return useColorScheme() === 'dark' ? palettes.dark : palettes.light;
 }
+
+/**
+ * Font family names, as loaded in `src/app/_layout.tsx`. Each weight is its
+ * own family, so pick one of these and never set `fontWeight` beside it.
+ */
+export const fonts = {
+  /** Alfa Slab One: the banner letters and the bingo message. */
+  display: 'AlfaSlabOne_400Regular',
+  body: 'BarlowCondensed_500Medium',
+  semiBold: 'BarlowCondensed_600SemiBold',
+  bold: 'BarlowCondensed_700Bold',
+  boldItalic: 'BarlowCondensed_700Bold_Italic',
+} as const;

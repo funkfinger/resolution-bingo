@@ -194,7 +194,7 @@ export function FriendsScreen({ client = supabase }: Props) {
           }}
           style={[styles.button, { backgroundColor: palette.accent }]}
         >
-          <Text style={[styles.buttonText, { color: palette.bingoText }]}>Share my code</Text>
+          <Text style={[styles.buttonText, { color: palette.accentText }]}>Share my code</Text>
         </Pressable>
       </View>
 
@@ -232,7 +232,7 @@ export function FriendsScreen({ client = supabase }: Props) {
           onPress={() => void send()}
           style={[styles.button, { backgroundColor: palette.accent, opacity: canSend ? 1 : 0.5 }]}
         >
-          <Text style={[styles.buttonText, { color: palette.bingoText }]}>
+          <Text style={[styles.buttonText, { color: palette.accentText }]}>
             {sending ? 'Adding…' : 'Add friend'}
           </Text>
         </Pressable>

@@ -16,6 +16,7 @@ This file is the entry point for AI context. Keep it short; put detail in `docs/
 | `docs/open-questions.md` | Undecided things blocking or shaping work | A question appears or gets answered |
 | `docs/release.md` | How changes reach testers; one-time EAS/Apple setup; applying database migrations | The pipeline or release steps change |
 | `docs/design/design-brief.md` | Handoff brief for the visual style | Design constraints change |
+| `docs/design/design-spec.md` | The visual style ("Vintage card"): colours, type, the card, square states, motion | Design decides or changes something |
 
 Read `docs/product.md` and `docs/decisions.md` before proposing features or
 architecture. Before building a feature, read its file in `docs/features/`;
@@ -45,6 +46,8 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
   The device copy is the working copy; the server follows it.
 - `src/account/` — Supabase client, session (`useUserId`, `useAccount`), Sign in with Apple.
 - `src/friends/` — server access for friends and invite codes.
+- `src/theme.ts` — colours (light and dark) and font family names. Fonts load
+  in `src/app/_layout.tsx`; pick a family from `fonts`, never set `fontWeight`.
 - `src/components/` — UI. `src/app/` — routes only; keep logic out of it.
 - Tests sit next to the code as `*.test.ts(x)`.
 - `supabase/migrations/` — database schema and row-level security. Rule: you see
@@ -112,5 +115,6 @@ new migrations go through the Supabase CLI (`docs/release.md`) (URL and publisha
 never a secret key). Board sync and the access rules were checked once by
 hand against it with throwaway users; Sign in with Apple itself has never run:
 that needs a device build.
-Not started: a friend's board and cheers, the onboarding introduction, the
-visual style (brief is out with design). See `docs/open-questions.md`.
+The visual style is built for the board screen's banner and card only; the
+list view, editor, Friends screen and celebrations still have the old type.
+Not started: a friend's board and cheers, the onboarding introduction. See `docs/open-questions.md`.

@@ -230,3 +230,46 @@ screen with its own "‹ My board" link, reached from a "Friends" link in
 advice is the same. `AccountBar` already knows whether there is a backend and
 a signed-in user, so the link only shows when the screen can work. The stack
 header is hidden app-wide, so the screen needs its own way back.
+
+## 2026-11-30 — The visual style is the "Vintage card"
+**Decision:** The app looks like a vintage printed bingo card: one ink colour
+on aged paper (bottle green in dark mode), a striped "BINGO" banner, a tight
+ruled grid, a dauber blot on a done goal, mustard behind a completed line.
+The spec is `docs/design/design-spec.md`; colours and font names are in
+`src/theme.ts`. Built so far: the board screen's banner, card and square
+states. Not yet: the list view, the editor, the Friends screen, celebrations.
+**Why:** It is the direction chosen from the design round. It marks state by
+shape and weight as well as colour, and looks nothing like a to-do list.
+
+## 2026-11-30 — Fonts come from npm packages and load when the app starts
+**Decision:** Alfa Slab One and Barlow Condensed come from the
+`@expo-google-fonts` packages and are loaded with `useFonts` in
+`src/app/_layout.tsx`; the splash screen stays up until they are in. Each
+weight is its own font family (`fonts` in `src/theme.ts`), so code picks a
+family and never sets `fontWeight` beside it.
+**Why:** Loading at start needs no native configuration, so a font change can
+go out over the air. If loading fails the app carries on in the system font.
+
+## 2026-11-30 — `react-native-svg` for the free square's star
+**Decision:** The nautical star is drawn with `react-native-svg`. Everything
+else on the card (blot, plus, stripes, banner letters) is plain views and text.
+**Why:** The star's half-filled points can't be drawn any other way. It is a
+native package, so it changes the runtime fingerprint; no TestFlight build
+existed yet, so nobody had to reinstall.
+
+## 2026-11-30 — Where the built card differs from the spec
+**Decision:** Four things, each seen on a simulator first:
+- A done goal is printed twice: in ink on the square, and in the blot's text
+  colour clipped to the blot. The blot is rounder than a three- or four-line
+  goal, and text past its edge was invisible (paper on paper).
+- A goal of 29 to 44 characters gets four lines, not three, and the square's
+  padding is 4pt, not 5pt. "Make a loaf of sourdough bread" was cut to
+  "sourdoug…" on three lines.
+- A goal drops a size when its longest word would not fit across the square,
+  so words are never broken mid-word.
+- The line under the banner says "5 of 24 done", not "5 done", keeping the
+  earlier decision that the total is shown and shrinks with free squares.
+The banner letters' outline is the letter repeated around itself, because
+React Native text has no stroke.
+**Why:** Each keeps a goal readable, which the spec asks for; none changes
+the look. Design should say if any of them is wrong.
