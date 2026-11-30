@@ -54,3 +54,14 @@ to edit; completed lines are highlighted.
 **Decision:** GitHub Actions runs `npm run check` steps on every PR and push to
 main. Jest fails below 90% statements/lines/functions or 80% branches.
 **Why:** "Heavy test coverage" needs a number the pipeline enforces.
+
+## 2026-11-30 — Release pipeline: OTA on every main push, TestFlight on demand
+**Decision:** After checks pass on `main`, CI publishes an EAS Update to the
+`production` channel. New binaries are built on EAS and auto-submitted to
+TestFlight by a manually triggered GitHub workflow. Runtime version uses the
+`fingerprint` policy; build numbers are managed remotely by EAS.
+**Why:** Most changes are JS-only and should reach testers in minutes without
+anyone doing anything. Fingerprinting means an update can never land on a
+build whose native code doesn't match. Builds stay manual because they cost
+build minutes and go through Apple processing; automating "build when the
+fingerprint changes" is a possible later step. See `docs/release.md`.

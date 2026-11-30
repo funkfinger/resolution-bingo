@@ -1,0 +1,41 @@
+name: Release to TestFlight
+
+# Builds a new iOS binary on EAS and submits it to TestFlight.
+# Needed when native code changes (new native package, app.json change, SDK
+# upgrade) or when the app version changes. JS-only changes ship by
+# over-the-air update from CI instead. One-time setup: docs/release.md.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - name: Check that EAS is set up
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          fail() { echo "::error::$1 See docs/release.md."; exit 1; }
+          [ -n "$EXPO_TOKEN" ] || fail "The EXPO_TOKEN secret is not set."
+          node -e "process.exit(require('./app.json').expo.extra?.eas?.projectId ? 0 : 1)" \
+            || fail "app.json has no EAS projectId."
+          node -e "process.exit(require('./eas.json').submit.production.ios.ascAppId ? 0 : 1)" \
+            || fail "eas.json has no submit.production.ios.ascAppId."
+      - run: npm ci
+      - run: npm run check
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Build and submit
+        run: eas build --platform ios --profile production --auto-submit --non-interactive --no-wait

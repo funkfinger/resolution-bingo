@@ -13,7 +13,7 @@ Move each to `decisions.md` when answered.
 
 ## Technology
 - Auth: Sign in with Apple only, or also email magic link / Google?
-- Bundle identifier and Expo account for EAS builds and TestFlight.
+- Confirm the bundle identifier (`com.funkfinger.resolutionbingo` is a placeholder) before the first EAS build.
 - E2E tests on a simulator: Maestro (assumed) — add once there is a second screen.
 - Analytics and crash reporting for the feedback loop (Sentry? PostHog?).
 - How does a local-only board move to an account when sign-in arrives?

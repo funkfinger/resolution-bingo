@@ -7,15 +7,15 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -23,3 +23,47 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test:ci
+
+  # Sends the JavaScript on main to installed TestFlight builds, once checks pass.
+  # Builds only pick it up if their native code matches (fingerprint runtime version).
+  ota-update:
+    name: Publish over-the-air update
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check that EAS is set up
+        id: eas
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::notice::Skipped: the EXPO_TOKEN secret is not set. See docs/release.md."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          elif ! node -e "process.exit(require('./app.json').expo.extra?.eas?.projectId ? 0 : 1)"; then
+            echo "::notice::Skipped: app.json has no EAS projectId yet. See docs/release.md."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v6
+        if: steps.eas.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - uses: expo/expo-github-action@v8
+        if: steps.eas.outputs.ready == 'true'
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
+        if: steps.eas.outputs.ready == 'true'
+      - name: Publish update
+        if: steps.eas.outputs.ready == 'true'
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          eas update --channel production --environment production --platform ios \
+            --message "$(printf '%s' "$MESSAGE" | head -n 1)" --non-interactive

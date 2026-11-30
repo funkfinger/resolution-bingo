@@ -13,6 +13,8 @@ This file is the entry point for AI context. Keep it short; put detail in `docs/
 | `docs/product.md` | What we are building and for whom; MVP scope | Scope or product intent changes |
 | `docs/decisions.md` | Decisions made, with the reason (append-only) | Any tech or product decision is settled |
 | `docs/open-questions.md` | Undecided things blocking or shaping work | A question appears or gets answered |
+| `docs/release.md` | How changes reach testers; one-time EAS/Apple setup | The pipeline or release steps change |
+| `docs/design/design-brief.md` | Handoff brief for the visual style | Design constraints change |
 
 Read `docs/product.md` and `docs/decisions.md` before proposing features or
 architecture. When a question in `open-questions.md` is answered, move it to
@@ -58,10 +60,17 @@ npm run ios        # needs macOS + Xcode
   can't reach Expo's servers (it can't from Claude cloud sessions), take the
   version from `node_modules/expo/bundledNativeModules.json` and `npm install` it.
 - Never create `ios/` or `android/` by hand; configure native behavior in `app.json`.
+- Adding a native package or editing `app.json` changes the runtime fingerprint:
+  testers need a new TestFlight build before they see anything after it. Say so
+  when a change does this.
+- docs.expo.dev is blocked in Claude cloud sessions; the same pages are at
+  `https://raw.githubusercontent.com/expo/expo/main/docs/pages/<path>.mdx`.
 - Testing Library v14 is async: `await render(...)`, `await user.press(...)`.
 
 ## Status
 
 First slice done: a local single-user 5x5 board with bingo detection, saved on
-the device. CI runs on every PR. Not done yet: EAS/TestFlight pipeline,
-accounts, anything social. See `docs/open-questions.md`.
+the device. CI runs on every PR. The EAS update and TestFlight workflows are
+written but have never run against a real account — the one-time setup in
+`docs/release.md` is still to do. Not started: accounts, anything social, the
+visual style (brief is out with design). See `docs/open-questions.md`.
