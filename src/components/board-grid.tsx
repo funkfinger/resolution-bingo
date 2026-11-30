@@ -18,6 +18,12 @@ export function squareLabel(index: number, square: Square): string {
   return `${position}, ${square.title}, ${isCompleted(square) ? 'done' : 'to do'}`;
 }
 
+export function squareHint(square: Square): string {
+  if (isFree(square)) return 'Tap to change';
+  if (square.title === '') return 'Tap to add a goal';
+  return 'Tap to mark done, hold to edit';
+}
+
 export function BoardGrid({ board, bingoSquares, onPressSquare, onLongPressSquare }: Props) {
   const palette = usePalette();
   const rows = Array.from({ length: BOARD_SIZE }, (_, r) => r);
@@ -49,13 +55,7 @@ export function BoardGrid({ board, bingoSquares, onPressSquare, onLongPressSquar
                 testID={`square-${index}`}
                 accessibilityRole="button"
                 accessibilityLabel={squareLabel(index, square)}
-                accessibilityHint={
-                  empty
-                    ? 'Tap to add a goal'
-                    : free
-                      ? 'Tap to change'
-                      : 'Tap to mark done, hold to edit'
-                }
+                accessibilityHint={squareHint(square)}
                 onPress={() => onPressSquare(index)}
                 onLongPress={() => onLongPressSquare(index)}
                 style={({ pressed }) => [

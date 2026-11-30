@@ -6,9 +6,12 @@ import { supabase } from '@/account/supabase';
 import { useUserId } from '@/account/use-user-id';
 import { completedCount, findBingos, goalCount, isBlackout, isFree } from '@/board/board';
 import { useBoard } from '@/board/use-board';
+import { useBoardView } from '@/board/use-board-view';
 import { AccountBar } from '@/components/account-bar';
 import { BoardGrid } from '@/components/board-grid';
+import { BoardList } from '@/components/board-list';
 import { SquareEditor } from '@/components/square-editor';
+import { ViewSwitch } from '@/components/view-switch';
 import { usePalette } from '@/theme';
 
 export function bingoMessage(bingoCount: number, blackout: boolean): string | null {
@@ -21,9 +24,10 @@ export function BoardScreen() {
   const palette = usePalette();
   const userId = useUserId(supabase);
   const { board, setTitle, toggle, setFree } = useBoard(userId);
+  const { view, setView } = useBoardView();
   const [editing, setEditing] = useState<number | null>(null);
 
-  if (board === null) {
+  if (board === null || view === null) {
     return (
       <View style={[styles.loading, { backgroundColor: palette.background }]}>
         <ActivityIndicator accessibilityLabel="Loading your board" />
@@ -33,26 +37,31 @@ export function BoardScreen() {
 
   const bingos = findBingos(board);
   const message = bingoMessage(bingos.length, isBlackout(board));
+  // The grid and the list are two views of one board, so they share these.
+  const squares = {
+    board,
+    bingoSquares: new Set(bingos.flat()),
+    // Only a goal can be marked done; an empty or free square opens the editor.
+    onPressSquare: (index: number) =>
+      board.squares[index].title === '' ? setEditing(index) : toggle(index),
+    onLongPressSquare: setEditing,
+  };
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: palette.background }]}>
       <View style={styles.header}>
-        <Text accessibilityRole="header" style={[styles.heading, { color: palette.text }]}>
-          My Bingo Board
-        </Text>
-        <Text style={[styles.progress, { color: palette.textMuted }]}>
-          {completedCount(board)} of {goalCount(board)} done
-        </Text>
+        <View style={styles.headerText}>
+          <Text accessibilityRole="header" style={[styles.heading, { color: palette.text }]}>
+            My Bingo Board
+          </Text>
+          <Text style={[styles.progress, { color: palette.textMuted }]}>
+            {completedCount(board)} of {goalCount(board)} done
+          </Text>
+        </View>
+        <ViewSwitch view={view} onChange={setView} />
       </View>
 
-      <BoardGrid
-        board={board}
-        bingoSquares={new Set(bingos.flat())}
-        onPressSquare={(index) =>
-          board.squares[index].title === '' ? setEditing(index) : toggle(index)
-        }
-        onLongPressSquare={setEditing}
-      />
+      {view === 'list' ? <BoardList {...squares} /> : <BoardGrid {...squares} />}
 
       <View style={styles.footer}>
         {message !== null && (
@@ -89,7 +98,8 @@ export function BoardScreen() {
 const styles = StyleSheet.create({
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   screen: { flex: 1, padding: 16, gap: 16, alignItems: 'center' },
-  header: { alignSelf: 'stretch', gap: 4 },
+  header: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 12 },
+  headerText: { flex: 1, gap: 4 },
   heading: { fontSize: 28, fontWeight: '800' },
   progress: { fontSize: 15 },
   footer: { alignSelf: 'stretch', gap: 8, alignItems: 'center' },

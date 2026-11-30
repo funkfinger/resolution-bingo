@@ -9,6 +9,7 @@ import {
   type Board,
 } from '@/board/board';
 import { BOARD_STORAGE_KEY, loadBoard, saveBoard } from '@/board/board-storage';
+import { loadBoardView, saveBoardView } from '@/board/board-view';
 
 import { BoardScreen, bingoMessage } from './board-screen';
 
@@ -142,5 +143,108 @@ describe('BoardScreen', () => {
     await user.type(screen.getByLabelText('Goal'), 'Fly a kite');
     await user.press(screen.getByText('Save'));
     expect(screen.getByLabelText('Square 7, Fly a kite, to do')).toBeOnTheScreen();
+  });
+
+  describe('as a list', () => {
+    it('starts as the grid and switches to the list and back', async () => {
+      const user = await renderWith(titled(1));
+      expect(screen.getByTestId('square-0')).toBeOnTheScreen();
+      expect(screen.queryByTestId('board-list')).not.toBeOnTheScreen();
+
+      await user.press(screen.getByLabelText('Show as a list'));
+      expect(screen.getByTestId('board-list')).toBeOnTheScreen();
+      expect(screen.queryByTestId('square-0')).not.toBeOnTheScreen();
+      expect(screen.getAllByRole('button')).toHaveLength(25);
+      expect(screen.getByRole('tab', { name: 'Show as a list' })).toBeSelected();
+
+      await user.press(screen.getByLabelText('Show as a board'));
+      expect(screen.getByTestId('square-0')).toBeOnTheScreen();
+      expect(screen.queryByTestId('board-list')).not.toBeOnTheScreen();
+    });
+
+    it('remembers the list between launches', async () => {
+      const user = await renderWith();
+      await user.press(screen.getByLabelText('Show as a list'));
+      expect(await loadBoardView()).toBe('list');
+
+      await screen.unmount();
+      await renderWith();
+      expect(screen.getByTestId('board-list')).toBeOnTheScreen();
+    });
+
+    it('adds a goal from the list, and the grid has it too', async () => {
+      await saveBoardView('list');
+      const user = await renderWith();
+      await user.press(screen.getByTestId('row-0'));
+      await user.type(screen.getByLabelText('Goal'), 'Try pottery');
+      await user.press(screen.getByText('Save'));
+
+      expect(screen.getByTestId('row-0')).toHaveProp(
+        'accessibilityLabel',
+        'Square 1, Try pottery, to do',
+      );
+      expect((await loadBoard()).squares[0].title).toBe('Try pottery');
+
+      await user.press(screen.getByLabelText('Show as a board'));
+      expect(screen.getByTestId('square-0')).toHaveProp(
+        'accessibilityLabel',
+        'Square 1, Try pottery, to do',
+      );
+    });
+
+    it('shows in the list what was done on the grid', async () => {
+      const user = await renderWith(titled(2));
+      await user.press(screen.getByTestId('square-1'));
+      await user.press(screen.getByLabelText('Show as a list'));
+      expect(screen.getByTestId('row-1')).toHaveProp(
+        'accessibilityLabel',
+        'Square 2, Goal 2, done',
+      );
+      expect(screen.getByTestId('row-0')).toHaveProp(
+        'accessibilityLabel',
+        'Square 1, Goal 1, to do',
+      );
+    });
+
+    it('marks a goal done and back from the list', async () => {
+      await saveBoardView('list');
+      const user = await renderWith(titled(1));
+      await user.press(screen.getByTestId('row-0'));
+      expect(screen.getByLabelText('Square 1, Goal 1, done')).toBeOnTheScreen();
+      expect(screen.getByText('1 of 25 done')).toBeOnTheScreen();
+      expect(screen.queryByLabelText('Goal')).not.toBeOnTheScreen();
+
+      await user.press(screen.getByTestId('row-0'));
+      expect(screen.getByLabelText('Square 1, Goal 1, to do')).toBeOnTheScreen();
+    });
+
+    it('edits a goal on long press in the list', async () => {
+      await saveBoardView('list');
+      const user = await renderWith(titled(1));
+      await user.longPress(screen.getByTestId('row-0'));
+      const input = screen.getByLabelText('Goal');
+      expect(input.props.value).toBe('Goal 1');
+      await user.clear(input);
+      await user.type(input, 'See a comet');
+      await user.press(screen.getByText('Save'));
+      expect(screen.getByLabelText('Square 1, See a comet, to do')).toBeOnTheScreen();
+    });
+
+    it('opens a free square from the list to change it', async () => {
+      await saveBoardView('list');
+      const user = await renderWith(setSquareFree(createBoard(), 6, true));
+      await user.press(screen.getByTestId('row-6'));
+      await user.press(screen.getByText('Make it an empty square again'));
+      expect(screen.getByLabelText('Square 7, empty')).toBeOnTheScreen();
+    });
+
+    it('celebrates a bingo finished from the list', async () => {
+      await saveBoardView('list');
+      let board = titled(5);
+      for (let i = 0; i < 4; i++) board = toggleSquare(board, i);
+      const user = await renderWith(board);
+      await user.press(screen.getByTestId('row-4'));
+      expect(screen.getByText('Bingo!')).toBeOnTheScreen();
+    });
   });
 });
