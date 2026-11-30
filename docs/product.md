@@ -1,0 +1,36 @@
+# Product brief
+
+## Idea
+
+A bingo board of things you'd like to do this year. Each square is one goal.
+Mark squares off as you do them; complete a line to get a bingo. Friends see
+your progress and cheer you on.
+
+## Principles
+
+- Items are **fun and enjoyable** — "try a pottery class", not "lose 10 lbs".
+- Progress is visual and satisfying: the board is the home screen.
+- Social is **encouragement and celebration**, not competition or shaming.
+- Usually created at the start of the year, but nothing should prevent
+  starting any time.
+
+## Core concepts
+
+- **Board** — a grid of squares owned by one user, for a period (default: a year).
+- **Square** — one goal; has a title and a completed state.
+- **Bingo** — a completed row, column or diagonal. Full board = blackout.
+- **Friend / follower** — someone who can see a board and react to it.
+- **Cheer** — a reaction or comment on a completed square or a bingo.
+
+## MVP (proposed, not yet agreed)
+
+1. Sign in.
+2. Create a board and fill in squares.
+3. Mark a square complete; detect and celebrate bingos.
+4. Share a board with friends via invite link.
+5. Friends see completions and can react.
+
+## Explicitly later
+
+Photos/proof on squares, comments, push notifications, item suggestions,
+shared/group boards, yearly recap.
