@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { supabase } from '@/account/supabase';
 
-import { boardYear, type Square } from './board';
+import { boardYear, isFree, type Square } from './board';
 import type { RemoteSquares } from './board-sync';
 
 /** One person's board on the server, as loaded when it was opened. */
@@ -15,6 +15,7 @@ type SquareRow = {
   position: number;
   title: string;
   completed_at: string | null;
+  is_free: boolean;
 };
 
 /** Finds the user's board for the year, creating it on first use, and loads its squares. */
@@ -43,16 +44,22 @@ export async function openRemoteBoard(
 
   const rows = await client
     .from('squares')
-    .select('position, title, completed_at')
+    .select('position, title, completed_at, is_free')
     .eq('board_id', boardId);
   if (rows.error) throw rows.error;
 
   const squares = new Map<number, Square>();
   for (const row of rows.data as SquareRow[]) {
-    squares.set(row.position, {
-      title: row.title,
-      completedAt: row.completed_at === null ? null : new Date(row.completed_at).toISOString(),
-    });
+    squares.set(
+      row.position,
+      row.is_free
+        ? { title: '', completedAt: null, free: true }
+        : {
+            title: row.title,
+            completedAt:
+              row.completed_at === null ? null : new Date(row.completed_at).toISOString(),
+          },
+    );
   }
 
   return {
@@ -60,7 +67,11 @@ export async function openRemoteBoard(
     // Update first, insert if there was nothing to update. An upsert would also
     // try to write board_id and position, which the database does not allow.
     async saveSquare(position, square) {
-      const values = { title: square.title, completed_at: square.completedAt };
+      const values = {
+        title: square.title,
+        completed_at: square.completedAt,
+        is_free: isFree(square),
+      };
       const updated = await client
         .from('squares')
         .update(values)

@@ -12,10 +12,9 @@ Move each to `decisions.md` when answered.
 
 ## New-board onboarding
 Stories are in `features/new-board-onboarding.md`.
-- Free squares: how many may a board have (any number, or a cap so a board isn't mostly free)? Can any square be free, or only the centre?
-- Is a square left empty the same as a free square, or does it simply not count until it has a goal? (The stories assume free is a deliberate choice.)
-- Do free squares count in "N of 25 done", or does the total shrink to the number of goals?
-- What do friends see on a free square, and can they cheer it?
+- Free squares were built with first answers to these (see decisions); say if any should change: any square, no limit on how many, the total shrinks ("4 of 24 done").
+- Can friends cheer a free square? Nothing stops it in the database today, and there is no friends screen yet.
+- A free square looks like a done square with a star. Design should give it its own look.
 - List view: for setup only, or a permanent second way to see the board all year? The design brief says to avoid checklist and to-do conventions, so a year-round list needs a look that isn't one.
 - Is the introduction a few screens before the board, or hints on the board itself?
 - Sample goals: the first list (about 135) was drafted by Claude and needs a read by a person for tone and for anything that doesn't travel (seasons, places, drinking). Add, cut, group by theme?

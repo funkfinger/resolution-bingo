@@ -12,7 +12,8 @@ function isSquare(value: unknown): value is Square {
   const square = value as Record<string, unknown>;
   return (
     typeof square.title === 'string' &&
-    (square.completedAt === null || typeof square.completedAt === 'string')
+    (square.completedAt === null || typeof square.completedAt === 'string') &&
+    (square.free === undefined || square.free === true)
   );
 }
 

@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { createBoard, setSquareTitle, toggleSquare } from './board';
+import { createBoard, setSquareFree, setSquareTitle, toggleSquare } from './board';
 import {
   BOARD_STORAGE_KEY,
   SYNC_STORAGE_KEY,
@@ -64,5 +64,28 @@ describe('sync state storage', () => {
   ])('falls back to never synced for %s', async (_name, raw) => {
     await AsyncStorage.setItem(SYNC_STORAGE_KEY, raw);
     expect(await loadSyncState()).toEqual({ userId: null, pending: [] });
+  });
+});
+
+describe('free squares in storage', () => {
+  it('round-trip', async () => {
+    const board = setSquareFree(createBoard(), 12, true);
+    await saveBoard(board);
+    expect(await loadBoard()).toEqual(board);
+  });
+
+  it('load a board saved before free squares existed', async () => {
+    const old = {
+      squares: createBoard().squares.map(({ title, completedAt }) => ({ title, completedAt })),
+    };
+    await AsyncStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(old));
+    expect(await loadBoard()).toEqual(createBoard());
+  });
+
+  it('reject a board whose free flag is not understood', async () => {
+    const board = createBoard();
+    const broken = { squares: board.squares.map((s, i) => (i === 0 ? { ...s, free: 'yes' } : s)) };
+    await AsyncStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(broken));
+    expect(await loadBoard()).toEqual(createBoard());
   });
 });

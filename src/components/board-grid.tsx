@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { BOARD_SIZE, isCompleted, type Board } from '@/board/board';
+import { BOARD_SIZE, isCompleted, isFree, type Board, type Square } from '@/board/board';
 import { usePalette } from '@/theme';
 
 type Props = {
@@ -11,10 +11,11 @@ type Props = {
   onLongPressSquare: (index: number) => void;
 };
 
-export function squareLabel(index: number, title: string, done: boolean): string {
+export function squareLabel(index: number, square: Square): string {
   const position = `Square ${index + 1}`;
-  if (title === '') return `${position}, empty`;
-  return `${position}, ${title}, ${done ? 'done' : 'to do'}`;
+  if (isFree(square)) return `${position}, free`;
+  if (square.title === '') return `${position}, empty`;
+  return `${position}, ${square.title}, ${isCompleted(square) ? 'done' : 'to do'}`;
 }
 
 export function BoardGrid({ board, bingoSquares, onPressSquare, onLongPressSquare }: Props) {
@@ -29,9 +30,11 @@ export function BoardGrid({ board, bingoSquares, onPressSquare, onLongPressSquar
           {columns.map((c) => {
             const index = r * BOARD_SIZE + c;
             const square = board.squares[index];
-            const done = isCompleted(square);
+            const free = isFree(square);
+            // A free square already counts, so it looks done.
+            const done = isCompleted(square) || free;
             const inBingo = bingoSquares.has(index);
-            const empty = square.title === '';
+            const empty = square.title === '' && !free;
             const background = inBingo ? palette.bingo : done ? palette.done : palette.square;
             const color = inBingo
               ? palette.bingoText
@@ -45,9 +48,13 @@ export function BoardGrid({ board, bingoSquares, onPressSquare, onLongPressSquar
                 key={index}
                 testID={`square-${index}`}
                 accessibilityRole="button"
-                accessibilityLabel={squareLabel(index, square.title, done)}
+                accessibilityLabel={squareLabel(index, square)}
                 accessibilityHint={
-                  empty ? 'Tap to add a goal' : 'Tap to mark done, hold to edit'
+                  empty
+                    ? 'Tap to add a goal'
+                    : free
+                      ? 'Tap to change'
+                      : 'Tap to mark done, hold to edit'
                 }
                 onPress={() => onPressSquare(index)}
                 onLongPress={() => onLongPressSquare(index)}
@@ -61,7 +68,7 @@ export function BoardGrid({ board, bingoSquares, onPressSquare, onLongPressSquar
                   numberOfLines={4}
                   adjustsFontSizeToFit
                   minimumFontScale={0.7}>
-                  {empty ? '+' : square.title}
+                  {empty ? '+' : free ? '★\nFree' : square.title}
                 </Text>
               </Pressable>
             );

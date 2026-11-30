@@ -144,6 +144,42 @@ describe('boards and squares', () => {
     await assert.rejects(insert(1, '', new Date()), { code: '23514' });
   });
 
+  it('can be made free by the owner, and only without a goal', async () => {
+    const insert = (position, title, completed, free) =>
+      db.as(alice, (q) =>
+        q(
+          'insert into public.squares (board_id, position, title, completed_at, is_free) values ($1, $2, $3, $4, $5)',
+          [aliceBoard, position, title, completed, free],
+        ),
+      );
+    await insert(12, '', null, true);
+    await assert.rejects(insert(13, 'Try pottery', null, true), { code: '23514' });
+
+    // Friends see which squares are free.
+    const seen = await db.as(bob, (q) =>
+      q('select is_free from public.squares where board_id = $1 and position = 12', [aliceBoard]),
+    );
+    assert.equal(seen.rows[0].is_free, true);
+
+    // A free square can't be given a goal or marked done while it stays free...
+    const update = (sql) => db.as(alice, (q) => q(`${sql} where board_id = $1 and position = 12`, [aliceBoard]));
+    await assert.rejects(update(`update public.squares set title = 'Try pottery'`), { code: '23514' });
+    // ...but the owner can turn it back into a goal.
+    assert.equal(
+      (await update(`update public.squares set is_free = false, title = 'Try pottery'`)).rowCount,
+      1,
+    );
+  });
+
+  it('cannot be made free by a friend or a stranger', async () => {
+    for (const user of [bob, carol]) {
+      assert.equal(
+        await count(user, 'update public.squares set is_free = true where board_id = $1', [aliceBoard]),
+        0,
+      );
+    }
+  });
+
   it('record when a square last changed', async () => {
     const read = async () =>
       (await db.as(alice, (q) => q('select updated_at from public.squares where board_id = $1', [aliceBoard])))

@@ -1,7 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { render, screen, userEvent } from '@testing-library/react-native';
 
-import { createBoard, setSquareTitle, toggleSquare, type Board } from '@/board/board';
+import {
+  createBoard,
+  setSquareFree,
+  setSquareTitle,
+  toggleSquare,
+  type Board,
+} from '@/board/board';
 import { BOARD_STORAGE_KEY, loadBoard, saveBoard } from '@/board/board-storage';
 
 import { BoardScreen, bingoMessage } from './board-screen';
@@ -105,5 +111,36 @@ describe('BoardScreen', () => {
     await renderWith(toggleSquare(titled(3), 2));
     expect(screen.getByLabelText('Square 3, Goal 3, done')).toBeOnTheScreen();
     expect(screen.getByText('1 of 25 done')).toBeOnTheScreen();
+  });
+
+  it('makes a square free, which counts for a bingo but not as a goal', async () => {
+    let board = createBoard();
+    for (const i of [0, 1, 2, 3]) board = toggleSquare(setSquareTitle(board, i, `Goal ${i}`), i);
+    const user = await renderWith(board);
+    expect(screen.getByText('4 of 25 done')).toBeOnTheScreen();
+
+    await user.press(screen.getByLabelText('Square 5, empty'));
+    await user.press(screen.getByText('Or make this a free square'));
+
+    expect(screen.getByLabelText('Square 5, free')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Goal')).not.toBeOnTheScreen();
+    expect(screen.getByText('4 of 24 done')).toBeOnTheScreen();
+    expect(screen.getByText('Bingo!')).toBeOnTheScreen();
+    expect((await loadBoard()).squares[4].free).toBe(true);
+  });
+
+  it('opens a free square to change it, without marking it done', async () => {
+    const user = await renderWith(setSquareFree(createBoard(), 6, true));
+    await user.press(screen.getByLabelText('Square 7, free'));
+    await user.press(screen.getByText('Make it an empty square again'));
+    expect(screen.getByLabelText('Square 7, empty')).toBeOnTheScreen();
+  });
+
+  it('turns a free square into a goal', async () => {
+    const user = await renderWith(setSquareFree(createBoard(), 6, true));
+    await user.press(screen.getByLabelText('Square 7, free'));
+    await user.type(screen.getByLabelText('Goal'), 'Fly a kite');
+    await user.press(screen.getByText('Save'));
+    expect(screen.getByLabelText('Square 7, Fly a kite, to do')).toBeOnTheScreen();
   });
 });

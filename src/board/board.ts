@@ -8,6 +8,12 @@ export type Square = {
   title: string;
   /** ISO timestamp of completion, or null while still to do. */
   completedAt: string | null;
+  /**
+   * A free square has no goal and counts toward bingos as it is. Left out
+   * (not false) on ordinary squares, so boards saved before free squares
+   * existed still load.
+   */
+  free?: true;
 };
 
 /** Squares are stored row by row: index = row * BOARD_SIZE + column. */
@@ -44,18 +50,36 @@ function replaceSquare(board: Board, index: number, square: Square): Board {
   return { ...board, squares };
 }
 
-/** Sets a square's goal. Clearing the title also clears its completion. */
+/**
+ * Sets a square's goal. Clearing the title also clears its completion. Giving
+ * a free square a goal makes it an ordinary square; clearing one leaves it free.
+ */
 export function setSquareTitle(board: Board, index: number, title: string): Board {
   assertIndex(index);
   const trimmed = title.trim();
   const current = board.squares[index];
+  if (trimmed === '' && isFree(current)) return board;
   return replaceSquare(board, index, {
     title: trimmed,
     completedAt: trimmed === '' ? null : current.completedAt,
   });
 }
 
-/** Marks a square done, or not done if it already was. Empty squares can't be completed. */
+/**
+ * Makes a square free, dropping any goal it had, or turns a free square back
+ * into an empty one.
+ */
+export function setSquareFree(board: Board, index: number, free: boolean): Board {
+  assertIndex(index);
+  if (isFree(board.squares[index]) === free) return board;
+  return replaceSquare(
+    board,
+    index,
+    free ? { title: '', completedAt: null, free: true } : { title: '', completedAt: null },
+  );
+}
+
+/** Marks a square done, or not done if it already was. Empty and free squares can't be completed. */
 export function toggleSquare(board: Board, index: number, now: Date = new Date()): Board {
   assertIndex(index);
   const current = board.squares[index];
@@ -84,17 +108,36 @@ export function isCompleted(square: Square): boolean {
   return square.completedAt !== null;
 }
 
-/** The fully completed lines, each as its square indexes. */
+export function isFree(square: Square): boolean {
+  return square.free === true;
+}
+
+/** A line or board is finished when every square is a done goal or free, with at least one done goal. */
+function isFinished(squares: readonly Square[]): boolean {
+  return squares.every((s) => isCompleted(s) || isFree(s)) && squares.some(isCompleted);
+}
+
+/**
+ * The finished lines, each as its square indexes. Free squares fill their
+ * place, but a line of nothing but free squares is not a bingo: there has to
+ * be something to celebrate.
+ */
 export function findBingos(board: Board): number[][] {
-  return LINES.filter((line) => line.every((i) => isCompleted(board.squares[i]))).map((line) => [
+  return LINES.filter((line) => isFinished(line.map((i) => board.squares[i]))).map((line) => [
     ...line,
   ]);
 }
 
+/** Goals done. Free squares are not goals, so they are not counted. */
 export function completedCount(board: Board): number {
   return board.squares.filter(isCompleted).length;
 }
 
+/** How many squares are for goals: all of them except the free ones. */
+export function goalCount(board: Board): number {
+  return board.squares.filter((square) => !isFree(square)).length;
+}
+
 export function isBlackout(board: Board): boolean {
-  return completedCount(board) === SQUARE_COUNT;
+  return isFinished(board.squares);
 }

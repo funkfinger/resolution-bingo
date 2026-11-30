@@ -19,12 +19,23 @@ type Props = {
   initialTitle: string;
   /** Goals already on the board, so ideas don't repeat them. */
   taken?: readonly string[];
+  /** Whether the square is a free square right now. */
+  free?: boolean;
+  /** Makes the square free, or an ordinary empty square again. Omit to hide the option. */
+  onSetFree?: (free: boolean) => void;
   onSave: (title: string) => void;
   onCancel: () => void;
 };
 
 /** Modal for typing a square's goal. Mount it only while editing. */
-export function SquareEditor({ initialTitle, taken = [], onSave, onCancel }: Props) {
+export function SquareEditor({
+  initialTitle,
+  taken = [],
+  free = false,
+  onSetFree,
+  onSave,
+  onCancel,
+}: Props) {
   const palette = usePalette();
   const [title, setTitle] = useState(initialTitle);
   const [ideas, setIdeas] = useState<string[]>([]);
@@ -42,7 +53,7 @@ export function SquareEditor({ initialTitle, taken = [], onSave, onCancel }: Pro
         style={[styles.backdrop, { backgroundColor: palette.overlay }]}>
         <View style={[styles.card, { backgroundColor: palette.background }]}>
           <Text style={[styles.heading, { color: palette.text }]}>
-            {initialTitle === '' ? 'What sounds fun?' : 'Edit goal'}
+            {free ? 'Free square' : initialTitle === '' ? 'What sounds fun?' : 'Edit goal'}
           </Text>
           <TextInput
             accessibilityLabel="Goal"
@@ -50,7 +61,7 @@ export function SquareEditor({ initialTitle, taken = [], onSave, onCancel }: Pro
             value={title}
             onChangeText={setTitle}
             onSubmitEditing={() => onSave(title)}
-            placeholder="Try a pottery class"
+            placeholder={free ? 'Add a goal here instead' : 'Try a pottery class'}
             placeholderTextColor={palette.squareEmptyText}
             maxLength={MAX_TITLE_LENGTH}
             returnKeyType="done"
@@ -83,6 +94,21 @@ export function SquareEditor({ initialTitle, taken = [], onSave, onCancel }: Pro
               <Text style={[styles.buttonText, { color: palette.bingoText }]}>Save</Text>
             </Pressable>
           </View>
+          {onSetFree !== undefined && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityHint={
+                free
+                  ? 'Turns this back into an empty square'
+                  : 'A free square needs no goal and counts toward bingos'
+              }
+              onPress={() => onSetFree(!free)}
+              style={styles.free}>
+              <Text style={[styles.freeText, { color: palette.textMuted }]}>
+                {free ? 'Make it an empty square again' : 'Or make this a free square'}
+              </Text>
+            </Pressable>
+          )}
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -96,6 +122,8 @@ const styles = StyleSheet.create({
   input: { borderWidth: 1, borderRadius: 10, padding: 12, fontSize: 16 },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8 },
   idea: { paddingVertical: 10, marginRight: 'auto' },
+  free: { alignSelf: 'center', paddingVertical: 6 },
+  freeText: { fontSize: 14, fontWeight: '500', textDecorationLine: 'underline' },
   button: { paddingVertical: 10, paddingHorizontal: 18, borderRadius: 10 },
   buttonText: { fontSize: 16, fontWeight: '600' },
 });

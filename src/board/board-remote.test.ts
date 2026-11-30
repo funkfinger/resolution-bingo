@@ -83,6 +83,21 @@ describe('openRemoteBoard', () => {
     ]);
   });
 
+  it('loads and saves free squares', async () => {
+    const tables: Tables = {
+      boards: [{ id: 'mine', owner_id: 'me', year: 2027 }],
+      squares: [{ board_id: 'mine', position: 12, title: '', completed_at: null, is_free: true }],
+    };
+    const board = await openRemoteBoard(fakeClient(tables).client, 'me', 2027);
+    expect([...board.squares]).toEqual([[12, { title: '', completedAt: null, free: true }]]);
+
+    await board.saveSquare(0, { title: '', completedAt: null, free: true });
+    expect(tables.squares[1]).toMatchObject({ position: 0, title: '', is_free: true });
+
+    await board.saveSquare(12, { title: 'Fly a kite', completedAt: null });
+    expect(tables.squares[0]).toMatchObject({ position: 12, title: 'Fly a kite', is_free: false });
+  });
+
   it('inserts a square the first time it is saved, then updates it', async () => {
     const tables: Tables = {
       boards: [{ id: 'mine', owner_id: 'me', year: 2027 }],
@@ -99,6 +114,7 @@ describe('openRemoteBoard', () => {
         position: 7,
         title: 'Karaoke',
         completed_at: null,
+        is_free: false,
       },
     ]);
 

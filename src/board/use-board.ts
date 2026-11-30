@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { setSquareTitle, toggleSquare, type Board } from './board';
+import { setSquareFree, setSquareTitle, toggleSquare, type Board } from './board';
 import { openMyBoard, type RemoteBoard } from './board-remote';
 import { loadBoard, loadSyncState, saveBoard, saveSyncState } from './board-storage';
 import { INITIAL_SYNC_STATE, planSync, type SyncState } from './board-sync';
@@ -10,6 +10,7 @@ export type UseBoard = {
   board: Board | null;
   setTitle: (index: number, title: string) => void;
   toggle: (index: number) => void;
+  setFree: (index: number, free: boolean) => void;
 };
 
 /**
@@ -121,5 +122,10 @@ export function useBoard(
     [update],
   );
 
-  return { board, setTitle, toggle };
+  const setFree = useCallback(
+    (index: number, free: boolean) => update(index, (b) => setSquareFree(b, index, free)),
+    [update],
+  );
+
+  return { board, setTitle, toggle, setFree };
 }

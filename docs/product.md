@@ -18,8 +18,9 @@ your progress and cheer you on.
 
 - **Board** — a grid of squares owned by one user, for a period (default: a year).
 - **Square** — one goal; has a title and a completed state. A square can be
-  a **free square** instead, which counts as done (planned, not built).
-- **Bingo** — a completed row, column or diagonal. Full board = blackout.
+  a **free square** instead, which needs no goal and fills its place in a bingo.
+- **Bingo** — a row, column or diagonal where every square is done or free,
+  with at least one done. Full board = blackout.
 - **Friend / follower** — someone who can see a board and react to it.
 - **Cheer** — a reaction or comment on a completed square or a bingo.
 
@@ -42,4 +43,4 @@ Stories for each feature are in `features/`.
 
 - [New-board onboarding](features/new-board-onboarding.md): an introduction,
   grid and list views, free squares, and sample goals for ideas. Status:
-  building (ideas button done).
+  building (ideas button and free squares done).

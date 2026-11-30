@@ -1,4 +1,4 @@
-import { createBoard, type Board, type Square } from './board';
+import { createBoard, isFree, type Board, type Square } from './board';
 
 /** What this device knows about the server copy of the board. */
 export type SyncState = {
@@ -15,13 +15,18 @@ export type RemoteSquares = ReadonlyMap<number, Square>;
 
 const EMPTY_SQUARE: Square = { title: '', completedAt: null };
 
+/** Whether anyone has put anything in the square: a goal, or a free space. */
+const isFilled = (square: Square | undefined) =>
+  square !== undefined && (square.title !== '' || isFree(square));
+
 /**
  * Decides what the board looks like after meeting the server, and which
  * squares still have to be sent up.
  *
  * - Same account as last time: the server wins, except for unsent changes.
- * - First sign-in on this device: goals written before signing in are kept
- *   wherever the account has no goal yet, so nobody's board is lost.
+ * - First sign-in on this device: goals and free squares set before signing
+ *   in are kept wherever the account's square is still empty, so nobody's
+ *   board is lost.
  * - A different account: the board on the device belongs to someone else, so
  *   it is replaced by this account's board.
  */
@@ -37,7 +42,7 @@ export function planSync(
     pending = state.pending;
   } else if (state.userId === null) {
     pending = local.squares.flatMap((square, position) =>
-      square.title !== '' && (remote.get(position)?.title ?? '') === '' ? [position] : [],
+      isFilled(square) && !isFilled(remote.get(position)) ? [position] : [],
     );
   } else {
     base = createBoard();

@@ -73,4 +73,32 @@ describe('SquareEditor', () => {
     await user.press(screen.getByText('Give me an idea'));
     expect(SAMPLE_GOALS).toContain(goal());
   });
+
+  it('offers no free-square option unless the board allows it', async () => {
+    await renderEditor();
+    expect(screen.queryByText('Or make this a free square')).not.toBeOnTheScreen();
+  });
+
+  it('makes the square free', async () => {
+    const onSetFree = jest.fn();
+    const { user, onSave } = await renderEditor({ onSetFree });
+    await user.press(screen.getByText('Or make this a free square'));
+    expect(onSetFree).toHaveBeenCalledWith(true);
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('turns a free square back into an empty one', async () => {
+    const onSetFree = jest.fn();
+    const { user } = await renderEditor({ free: true, onSetFree });
+    expect(screen.getByText('Free square')).toBeOnTheScreen();
+    await user.press(screen.getByText('Make it an empty square again'));
+    expect(onSetFree).toHaveBeenCalledWith(false);
+  });
+
+  it('lets a free square take a goal instead', async () => {
+    const { user, onSave } = await renderEditor({ free: true, onSetFree: jest.fn() });
+    await user.type(screen.getByLabelText('Goal'), 'Fly a kite');
+    await user.press(screen.getByText('Save'));
+    expect(onSave).toHaveBeenCalledWith('Fly a kite');
+  });
 });

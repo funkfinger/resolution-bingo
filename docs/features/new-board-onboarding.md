@@ -1,7 +1,7 @@
 # New-board onboarding
 
-**Status:** building. The ideas button is built; free squares, the list view
-and the introduction are not started.
+**Status:** building. The ideas button and free squares are built; the list
+view and the introduction are not started.
 
 ## Who and why
 
@@ -64,6 +64,8 @@ Each is useful alone and can ship separately, in roughly this order:
    `src/board/sample-goals.ts`. Ideas skip goals already on the board and
    don't repeat until the list runs out.
 2. **Free squares.** Needs a board-rules change and a database change, since
-   friends must see a free square as free.
+   friends must see a free square as free. **Built:** any square can be made
+   free from the editor, and back again. The migration
+   `20261130000100_free_squares.sql` is applied to the Supabase project.
 3. **List view** of the board, switchable with the grid.
 4. **Introduction** shown on first open, once the pieces it describes exist.
