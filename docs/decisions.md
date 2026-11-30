@@ -161,3 +161,11 @@ looks like and what is out, with a status line (idea, ready, building, shipped).
 `product.md` stays the overview.
 **Why:** Stories in the repo are read at the start of every working session
 and travel with the branch that builds them; an issue tracker is neither.
+
+## 2026-11-30 — Sample goals ship inside the app
+**Decision:** The list of sample goals is a file in the app
+(`src/board/sample-goals.ts`), not fetched from the server.
+**Why:** It works offline and with no account, needs no schema or API, and
+was the smallest way to get ideas in front of people. An over-the-air update
+can change the list without a new build. Revisit if the list should grow or
+change faster than releases do.

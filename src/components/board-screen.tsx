@@ -69,6 +69,7 @@ export function BoardScreen() {
       {editing !== null && (
         <SquareEditor
           initialTitle={board.squares[editing].title}
+          taken={board.squares.map((square) => square.title)}
           onCancel={() => setEditing(null)}
           onSave={(title) => {
             setTitle(editing, title);
