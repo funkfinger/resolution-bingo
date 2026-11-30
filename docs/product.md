@@ -43,4 +43,7 @@ Stories for each feature are in `features/`.
 
 - [New-board onboarding](features/new-board-onboarding.md): an introduction,
   grid and list views, free squares, and sample goals for ideas. Status:
-  building (ideas button and free squares done).
+  building (ideas button, free squares and list view done).
+- [Friends](features/friends.md): become friends by invite code, see a
+  friend's board, cheer their squares. Status: building (invite-code screen
+  done).
