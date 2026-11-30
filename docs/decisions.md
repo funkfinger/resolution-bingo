@@ -190,3 +190,43 @@ square has no title and no completion. On the device a square carries
 **Why:** Friends need to see which squares are free, so it has to be on the
 server. Leaving the field out on ordinary squares means boards saved before
 this still load unchanged.
+
+## 2026-11-30 — The list view is a column of wide squares, not a checklist
+**Decision:** The board can be shown as a grid or a list, switched with a
+"Board / List" control in the header. A list row is a small number tile
+(1 to 25) and the goal, in the grid's colours, with a small gap after every
+fifth row. Done is shown by colour plus the word "Done!", never a checkbox or
+strike-through. Rows behave exactly like grid squares.
+**Why:** The design brief rules out to-do-app conventions, and state must not
+rely on colour alone. The gaps keep the list reading as five board rows.
+
+## 2026-11-30 — The chosen board view is remembered on the device
+**Decision:** Grid or list is saved in device storage (`board.view.v1`), not
+on the account. The screen waits for it before first render.
+**Why:** It is a display preference, and waiting avoids a flash of the grid
+for someone who uses the list.
+
+## 2026-11-30 — The friends list is read from `profiles`
+**Decision:** The app lists friends as "every profile I can see that isn't
+mine", not by reading `friendships`.
+**Why:** Row-level security shows a person only their own profile and their
+friends', so this is one table and no join. If profile visibility ever
+widens, this must change to read `friendships`.
+
+## 2026-11-30 — Invite codes are shown in two groups of five and tidied before sending
+**Decision:** A code is displayed as `AB12C D34EF`. Before calling
+`accept_invite` the app strips everything but letters and digits and
+upper-cases.
+**Why:** Groups are easier to read aloud and type. The database only trims
+the ends, so a code typed with a space or dash would otherwise be rejected.
+
+## 2026-11-30 — Friends screen: one failure message, unnamed friends, where it lives
+**Decision:** Offline and every other unexpected failure show the same "try
+again in a moment" message. A friend with no display name is listed as "A
+friend (no name yet)", after the named ones. The screen is a pushed stack
+screen with its own "‹ My board" link, reached from a "Friends" link in
+`AccountBar`.
+**Why:** The app can't reliably tell offline from other failures and the
+advice is the same. `AccountBar` already knows whether there is a backend and
+a signed-in user, so the link only shows when the screen can work. The stack
+header is hidden app-wide, so the screen needs its own way back.

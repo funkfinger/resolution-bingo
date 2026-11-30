@@ -43,7 +43,8 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
 - `src/board/` — pure board rules (`board.ts`), device storage, server sync
   (`board-sync.ts` decides, `board-remote.ts` talks to Supabase), `useBoard` hook.
   The device copy is the working copy; the server follows it.
-- `src/account/` — Supabase client, session (`useUserId`), Sign in with Apple.
+- `src/account/` — Supabase client, session (`useUserId`, `useAccount`), Sign in with Apple.
+- `src/friends/` — server access for friends and invite codes.
 - `src/components/` — UI. `src/app/` — routes only; keep logic out of it.
 - Tests sit next to the code as `*.test.ts(x)`.
 - `supabase/migrations/` — database schema and row-level security. Rule: you see
@@ -91,15 +92,19 @@ cluster-wide roles.
   when a change does this.
 - docs.expo.dev is blocked in Claude cloud sessions; the same pages are at
   `https://raw.githubusercontent.com/expo/expo/main/docs/pages/<path>.mdx`.
+- Route types are generated into `.expo/types/` by `expo start`. After adding a
+  route, `npm run typecheck` fails on links to it until the dev server has run
+  once. CI doesn't generate them, so it won't catch a mistyped route.
 - Testing Library v14 is async: `await render(...)`, `await user.press(...)`.
 
 ## Status
 
-Done: a local single-user 5x5 board with bingo detection, sample-goal ideas
-and free squares, saved on the device;
+Done: a local single-user 5x5 board with bingo detection, sample-goal ideas,
+free squares and a grid or list view, saved on the device;
 CI on every PR; the database schema and access rules for accounts, server
 boards, mutual friends (by invite code) and cheers, with tests; optional Sign
-in with Apple and board sync to the server, tested against fakes only.
+in with Apple, board sync to the server and a Friends screen (invite codes),
+tested against fakes only.
 Written but never run for real: the EAS update and TestFlight workflows
 (one-time setup in `docs/release.md`). A Supabase project exists with both
 migrations applied and recorded in its migration history, and Apple enabled;
@@ -107,5 +112,5 @@ new migrations go through the Supabase CLI (`docs/release.md`) (URL and publisha
 never a secret key). Board sync and the access rules were checked once by
 hand against it with throwaway users; Sign in with Apple itself has never run:
 that needs a device build.
-Not started: friends screens (invite code, friend's board, cheers), the visual style
-(brief is out with design). See `docs/open-questions.md`.
+Not started: a friend's board and cheers, the onboarding introduction, the
+visual style (brief is out with design). See `docs/open-questions.md`.

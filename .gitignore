@@ -36,6 +36,10 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
+# Claude: agent worktrees and per-machine settings
+.claude/worktrees/
+.claude/settings.local.json
+
 example
 
 # generated native folders
