@@ -24,11 +24,38 @@ jobs:
       - run: npm run typecheck
       - run: npm run test:ci
 
+  # Database migrations and access rules, against plain Postgres.
+  db:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:db
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
+
   # Sends the JavaScript on main to installed TestFlight builds, once checks pass.
   # Builds only pick it up if their native code matches (fingerprint runtime version).
   ota-update:
     name: Publish over-the-air update
-    needs: check
+    needs: [check, db]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15

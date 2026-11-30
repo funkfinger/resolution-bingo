@@ -39,17 +39,32 @@ iOS first. Supabase is the chosen backend but is not wired in yet.
 - `src/board/` — pure board rules (`board.ts`), device storage, `useBoard` hook.
 - `src/components/` — UI. `src/app/` — routes only; keep logic out of it.
 - Tests sit next to the code as `*.test.ts(x)`.
+- `supabase/migrations/` — database schema and row-level security. Rule: you see
+  your own data and your friends' data, nothing else. `supabase/tests/` proves it
+  (`*.dbtest.mjs`, Node's test runner, plain Postgres plus `shim.sql` standing in
+  for Supabase's auth). Every policy change needs a test that fails without it.
 
 ## Commands
 
 ```bash
 npm run check      # lint + typecheck + tests with coverage — run before every commit
 npm test           # jest (add -- --watch while developing)
+npm run test:db    # database tests; needs Postgres, set TEST_DATABASE_URL (see below)
 npm run lint
 npm run typecheck
 npm run web        # run in a browser; quickest way to look at a change
 npm run ios        # needs macOS + Xcode
 ```
+
+## Database tests locally
+
+`npm run test:db` needs a Postgres 16 it can create databases in; point
+`TEST_DATABASE_URL` at its admin database (default
+`postgres://postgres:postgres@127.0.0.1:5432/postgres`). In a Claude cloud
+session Docker images can't be pulled, but Postgres 16 is installed: `initdb`
+a cluster as the `postgres` user under `/var/lib/postgresql/` and start it on
+a spare port. Test files run one at a time because the shim creates
+cluster-wide roles.
 
 ## Expo notes
 
@@ -69,8 +84,11 @@ npm run ios        # needs macOS + Xcode
 
 ## Status
 
-First slice done: a local single-user 5x5 board with bingo detection, saved on
-the device. CI runs on every PR. The EAS update and TestFlight workflows are
-written but have never run against a real account — the one-time setup in
-`docs/release.md` is still to do. Not started: accounts, anything social, the
-visual style (brief is out with design). See `docs/open-questions.md`.
+Done: a local single-user 5x5 board with bingo detection, saved on the device;
+CI on every PR; the database schema and access rules for accounts, server
+boards, mutual friends (by invite code) and cheers, with tests.
+Written but never run for real: the EAS update and TestFlight workflows
+(one-time setup in `docs/release.md`); the migration has not been applied to a
+real Supabase project. Not started: the app side of accounts and friends
+(Supabase client, Sign in with Apple, friends screens), the visual style
+(brief is out with design). See `docs/open-questions.md`.

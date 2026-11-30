@@ -65,3 +65,31 @@ anyone doing anything. Fingerprinting means an update can never land on a
 build whose native code doesn't match. Builds stay manual because they cost
 build minutes and go through Apple processing; automating "build when the
 fingerprint changes" is a possible later step. See `docs/release.md`.
+
+## 2026-11-30 — Mutual friends, joined by invite code
+**Decision:** Friendship is always mutual. Each person has an invite code;
+entering a friend's code makes the two friends immediately, with no pending
+request step. Codes can be regenerated, and either person can end a friendship.
+Friends can see each other's boards and cheers; nobody else can.
+**Why:** Sharing your code is your consent and entering it is theirs, so a
+request/accept inbox adds a step without adding safety. Rejected: one-way
+followers and private groups.
+
+## 2026-11-30 — Sign in with Apple only, for now
+**Decision:** The only sign-in method at launch is Sign in with Apple.
+**Why:** iOS-only audience; one method keeps the first version small.
+
+## 2026-11-30 — Cheers: one emoji per friend per square, before or after completion
+**Decision:** A friend can leave one cheer from a fixed set of five emoji on
+any square that has a goal, done or not. No free-text comments yet.
+**Why:** "Encouraging or celebrating" covers both before and after. A fixed set
+means nothing unpleasant can be written on someone's board.
+
+## 2026-11-30 — Database rules are tested against plain Postgres
+**Decision:** Migrations live in `supabase/migrations/`. Their tests run on
+plain Postgres 16 with a small shim for Supabase's roles and `auth.uid()`,
+using Node's built-in test runner.
+**Why:** It runs anywhere Postgres does, including CI and Claude cloud
+sessions where Supabase's Docker images can't be pulled. Trade-off: the shim
+could drift from real Supabase, so the first apply to a real project needs a
+manual check.
