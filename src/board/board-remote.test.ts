@@ -1,0 +1,139 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+import { openMyBoard, openRemoteBoard } from './board-remote';
+
+type Row = Record<string, unknown>;
+type Tables = { boards: Row[]; squares: Row[] };
+
+/** Just enough of the Supabase query builder for what board-remote uses. */
+function fakeClient(tables: Tables, failOn?: string) {
+  const calls: string[] = [];
+  const from = (table: keyof Tables) => {
+    let op = 'select';
+    let payload: Row = {};
+    const filters: [string, unknown][] = [];
+    const run = (single: boolean) => {
+      calls.push(`${op} ${table}`);
+      if (failOn === `${op} ${table}`)
+        return { data: null, error: new Error(`${op} ${table} failed`) };
+      const rows = tables[table];
+      const matches = (row: Row) => filters.every(([key, value]) => row[key] === value);
+      let result: Row[];
+      if (op === 'insert') {
+        const row = { id: `${table}-${rows.length + 1}`, ...payload };
+        rows.push(row);
+        result = [row];
+      } else {
+        result = rows.filter(matches);
+        if (op === 'update') result.forEach((row) => Object.assign(row, payload));
+      }
+      return { data: single ? (result[0] ?? null) : result, error: null };
+    };
+    const builder = {
+      select: () => builder,
+      insert: (values: Row) => ((op = 'insert'), (payload = values), builder),
+      update: (values: Row) => ((op = 'update'), (payload = values), builder),
+      eq: (key: string, value: unknown) => (filters.push([key, value]), builder),
+      maybeSingle: async () => run(true),
+      single: async () => run(true),
+      then: (resolve: (value: unknown) => unknown, reject: (reason: unknown) => unknown) =>
+        Promise.resolve(run(false)).then(resolve, reject),
+    };
+    return builder;
+  };
+  return { client: { from } as unknown as SupabaseClient, calls };
+}
+
+describe('openRemoteBoard', () => {
+  it('creates the board on first use', async () => {
+    const tables: Tables = { boards: [], squares: [] };
+    const board = await openRemoteBoard(fakeClient(tables).client, 'me', 2027);
+    expect(tables.boards).toEqual([{ id: 'boards-1', year: 2027 }]);
+    expect(board.squares.size).toBe(0);
+  });
+
+  it("opens the user's own board for the year, not a friend's or another year's", async () => {
+    const tables: Tables = {
+      boards: [
+        { id: 'friend', owner_id: 'friend', year: 2027 },
+        { id: 'old', owner_id: 'me', year: 2026 },
+        { id: 'mine', owner_id: 'me', year: 2027 },
+      ],
+      squares: [
+        {
+          board_id: 'mine',
+          position: 3,
+          title: 'Pottery',
+          completed_at: '2027-02-03T04:05:06+00:00',
+        },
+        { board_id: 'mine', position: 4, title: 'Nap', completed_at: null },
+        {
+          board_id: 'friend',
+          position: 0,
+          title: 'Not mine',
+          completed_at: null,
+        },
+      ],
+    };
+    const board = await openRemoteBoard(fakeClient(tables).client, 'me', 2027);
+    expect(tables.boards).toHaveLength(3);
+    expect([...board.squares]).toEqual([
+      [3, { title: 'Pottery', completedAt: '2027-02-03T04:05:06.000Z' }],
+      [4, { title: 'Nap', completedAt: null }],
+    ]);
+  });
+
+  it('inserts a square the first time it is saved, then updates it', async () => {
+    const tables: Tables = {
+      boards: [{ id: 'mine', owner_id: 'me', year: 2027 }],
+      squares: [],
+    };
+    const { client, calls } = fakeClient(tables);
+    const board = await openRemoteBoard(client, 'me', 2027);
+
+    await board.saveSquare(7, { title: 'Karaoke', completedAt: null });
+    expect(tables.squares).toEqual([
+      {
+        id: 'squares-1',
+        board_id: 'mine',
+        position: 7,
+        title: 'Karaoke',
+        completed_at: null,
+      },
+    ]);
+
+    calls.length = 0;
+    await board.saveSquare(7, {
+      title: 'Karaoke',
+      completedAt: '2027-05-01T00:00:00.000Z',
+    });
+    expect(tables.squares).toHaveLength(1);
+    expect(tables.squares[0].completed_at).toBe('2027-05-01T00:00:00.000Z');
+    expect(calls).toEqual(['update squares']);
+  });
+
+  it.each(['select boards', 'insert boards', 'select squares'])(
+    'fails to open when "%s" fails',
+    async (failOn) => {
+      const { client } = fakeClient({ boards: [], squares: [] }, failOn);
+      await expect(openRemoteBoard(client, 'me', 2027)).rejects.toThrow(`${failOn} failed`);
+    },
+  );
+
+  it.each(['update squares', 'insert squares'])('fails to save when "%s" fails', async (failOn) => {
+    const tables: Tables = {
+      boards: [{ id: 'mine', owner_id: 'me', year: 2027 }],
+      squares: [],
+    };
+    const board = await openRemoteBoard(fakeClient(tables, failOn).client, 'me', 2027);
+    await expect(board.saveSquare(0, { title: 'Nap', completedAt: null })).rejects.toThrow(
+      `${failOn} failed`,
+    );
+  });
+});
+
+describe('openMyBoard', () => {
+  it('refuses when no backend is configured', async () => {
+    await expect(openMyBoard('me')).rejects.toThrow('No backend is configured');
+  });
+});

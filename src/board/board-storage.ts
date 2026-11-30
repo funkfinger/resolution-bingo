@@ -1,9 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { SQUARE_COUNT, createBoard, type Board, type Square } from './board';
+import { INITIAL_SYNC_STATE, type SyncState } from './board-sync';
 
-/** On-device persistence. Will be replaced or backed by the server once accounts exist. */
+/** On-device persistence. The device copy is what the app shows; the server is synced to it. */
 export const BOARD_STORAGE_KEY = 'board.v1';
+export const SYNC_STORAGE_KEY = 'board.sync.v1';
 
 function isSquare(value: unknown): value is Square {
   if (typeof value !== 'object' || value === null) return false;
@@ -34,4 +36,30 @@ export async function loadBoard(): Promise<Board> {
 
 export async function saveBoard(board: Board): Promise<void> {
   await AsyncStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(board));
+}
+
+function isSyncState(value: unknown): value is SyncState {
+  if (typeof value !== 'object' || value === null) return false;
+  const state = value as Record<string, unknown>;
+  return (
+    (state.userId === null || typeof state.userId === 'string') &&
+    Array.isArray(state.pending) &&
+    state.pending.every((p) => Number.isInteger(p) && p >= 0 && p < SQUARE_COUNT)
+  );
+}
+
+/** Returns the saved sync state, or "never synced" if nothing usable is stored. */
+export async function loadSyncState(): Promise<SyncState> {
+  const raw = await AsyncStorage.getItem(SYNC_STORAGE_KEY);
+  if (raw === null) return INITIAL_SYNC_STATE;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return isSyncState(parsed) ? parsed : INITIAL_SYNC_STATE;
+  } catch {
+    return INITIAL_SYNC_STATE;
+  }
+}
+
+export async function saveSyncState(state: SyncState): Promise<void> {
+  await AsyncStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(state));
 }

@@ -2,6 +2,7 @@ import {
   BOARD_SIZE,
   LINES,
   SQUARE_COUNT,
+  boardYear,
   completedCount,
   createBoard,
   findBingos,
@@ -44,7 +45,10 @@ describe('setSquareTitle', () => {
 
   it('keeps completion when a done square is renamed', () => {
     const board = setSquareTitle(boardWithDone([4]), 4, 'Renamed');
-    expect(board.squares[4]).toEqual({ title: 'Renamed', completedAt: NOW.toISOString() });
+    expect(board.squares[4]).toEqual({
+      title: 'Renamed',
+      completedAt: NOW.toISOString(),
+    });
   });
 
   it('clears completion when the title is cleared', () => {
@@ -141,5 +145,16 @@ describe('completedCount and isBlackout', () => {
     const all = Array.from({ length: SQUARE_COUNT }, (_, i) => i);
     expect(isBlackout(boardWithDone(all))).toBe(true);
     expect(isBlackout(boardWithDone(all.slice(1)))).toBe(false);
+  });
+});
+
+describe('boardYear', () => {
+  it('is the current year for most of the year', () => {
+    expect(boardYear(new Date(2027, 0, 1))).toBe(2027);
+    expect(boardYear(new Date(2027, 9, 31))).toBe(2027);
+  });
+  it('is next year from November, when people plan resolutions', () => {
+    expect(boardYear(new Date(2026, 10, 1))).toBe(2027);
+    expect(boardYear(new Date(2026, 11, 31))).toBe(2027);
   });
 });

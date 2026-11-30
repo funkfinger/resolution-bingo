@@ -7,13 +7,13 @@ Move each to `decisions.md` when answered.
 - Does the 5x5 board have a free centre square, or 25 goals?
 - Can squares be edited after the board starts? Any limit?
 - Board visibility: private by default, friends-only, or public link?
-- Which year does a new board belong to? (Assumed: signing up in November or December starts next year's board.)
+- A board in use during November moves to next year's board on the server (see decisions). What should the person see then: a fresh board, or last year's carried over?
 - Should unfriending remove the cheers that person left?
 - Completion on the honour system, or optional photo/note?
 
 ## Technology
-- A Supabase project (URL and publishable key) to run against.
-- Confirm the bundle identifier (`com.funkfinger.resolutionbingo` is a placeholder) before the first EAS build.
 - E2E tests on a simulator: Maestro (assumed) — add once there is a second screen.
 - Analytics and crash reporting for the feedback loop (Sentry? PostHog?).
-- How does a local-only board move to an account when sign-in arrives?
+- Sign in with Apple has never run for real. The Supabase project is ready (migration applied, Apple enabled with the bundle identifier as client ID); what is missing is a real device or TestFlight build.
+- Account deletion in the app (Apple requires it for apps with sign-in before App Store release; not needed for TestFlight).
+- No visible sign that a change is still waiting to be sent. Needed?

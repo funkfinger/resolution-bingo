@@ -15,9 +15,20 @@ export type Board = {
   squares: Square[];
 };
 
+/**
+ * The year a board started now belongs to. From November on, people are
+ * planning next year's resolutions.
+ */
+export function boardYear(now: Date = new Date()): number {
+  return now.getMonth() >= 10 ? now.getFullYear() + 1 : now.getFullYear();
+}
+
 export function createBoard(): Board {
   return {
-    squares: Array.from({ length: SQUARE_COUNT }, () => ({ title: '', completedAt: null })),
+    squares: Array.from({ length: SQUARE_COUNT }, () => ({
+      title: '',
+      completedAt: null,
+    })),
   };
 }
 

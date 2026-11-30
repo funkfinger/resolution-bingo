@@ -25,7 +25,7 @@ done, the update job skips itself with a notice and the release workflow fails
 with a message pointing here.
 
 Before starting, settle the app name and bundle identifier in `app.json`
-(`expo.name`, `expo.ios.bundleIdentifier`, currently
+(`expo.name`, `expo.ios.bundleIdentifier`; the identifier is settled as
 `com.funkfinger.resolutionbingo`). The bundle identifier is registered with
 Apple in step 4 and is awkward to change afterwards.
 
@@ -71,6 +71,29 @@ Apple in step 4 and is awkward to change afterwards.
 9. Commit the `app.json` and `eas.json` changes and push to `main`.
 10. In App Store Connect, under TestFlight, add testers.
 
+## Accounts (Supabase and Sign in with Apple)
+
+Sign-in only appears in builds that know a Supabase project. To turn it on:
+
+1. Create a Supabase project and apply `supabase/migrations/`.
+2. In Supabase, Authentication, Providers, enable **Apple** and add the bundle
+   identifier from `app.json` as a client ID. Native sign-in needs nothing else.
+3. Give EAS the project URL and publishable key as `production` environment
+   variables, so both builds and over-the-air updates get them:
+   ```bash
+   npx eas-cli@latest env:create --environment production --name EXPO_PUBLIC_SUPABASE_URL --value <url> --visibility plaintext
+   ```
+   ```bash
+   npx eas-cli@latest env:create --environment production --name EXPO_PUBLIC_SUPABASE_KEY --value <publishable key> --visibility plaintext
+   ```
+   For local runs, copy `.env.example` to `.env`.
+4. Run **Release to TestFlight**. Adding Sign in with Apple changed the native
+   app (a new capability), so builds made before it never receive these updates.
+
+Sign in with Apple does not work in Expo Go against Supabase (the token is
+issued to Expo Go, not this app) and is unreliable on the simulator; test it
+from a TestFlight or development build on a phone.
+
 ## After setup
 
 - Merge to `main`: checks run, then the JS is published to the `production`
@@ -87,4 +110,6 @@ The workflows and config were written from the Expo docs and validated
 locally (eas.json parses with the EAS CLI's own parser, the fingerprint
 resolves, the YAML parses), but nothing has run against a real Expo or Apple
 account. Expect to fix small things on the first real run and update this
-file when you do.
+file when you do. The same goes for the accounts section: the `eas env:create`
+flags are from memory of the EAS CLI and sign-in has only been tested against
+fakes.

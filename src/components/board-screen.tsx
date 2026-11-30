@@ -2,8 +2,11 @@ import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { supabase } from '@/account/supabase';
+import { useUserId } from '@/account/use-user-id';
 import { SQUARE_COUNT, completedCount, findBingos, isBlackout } from '@/board/board';
 import { useBoard } from '@/board/use-board';
+import { AccountBar } from '@/components/account-bar';
 import { BoardGrid } from '@/components/board-grid';
 import { SquareEditor } from '@/components/square-editor';
 import { usePalette } from '@/theme';
@@ -16,7 +19,8 @@ export function bingoMessage(bingoCount: number, blackout: boolean): string | nu
 
 export function BoardScreen() {
   const palette = usePalette();
-  const { board, setTitle, toggle } = useBoard();
+  const userId = useUserId(supabase);
+  const { board, setTitle, toggle } = useBoard(userId);
   const [editing, setEditing] = useState<number | null>(null);
 
   if (board === null) {
@@ -59,6 +63,7 @@ export function BoardScreen() {
         <Text style={[styles.hint, { color: palette.textMuted }]}>
           Tap a square to add a goal or mark it done. Hold to edit.
         </Text>
+        <AccountBar client={supabase} userId={userId} />
       </View>
 
       {editing !== null && (

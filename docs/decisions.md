@@ -93,3 +93,57 @@ using Node's built-in test runner.
 sessions where Supabase's Docker images can't be pulled. Trade-off: the shim
 could drift from real Supabase, so the first apply to a real project needs a
 manual check.
+
+## 2026-11-30 — Signing in is optional; the device copy of the board is the working copy
+**Decision:** The board works without an account, exactly as before. Signing in
+(Sign in with Apple, exchanged for a Supabase session) adds a server copy. The
+app always reads and writes the device copy first and sends each changed square
+to the server afterwards; squares that could not be sent are remembered and
+retried the next time the board opens. With no Supabase URL and key configured
+(`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_KEY`) the app shows no
+sign-in at all.
+**Why:** Nobody is forced through a login before seeing their board, the app
+keeps working offline, and `main` stays releasable before a Supabase project
+exists. Rejected: sign-in wall on launch (more friction, and Apple review
+dislikes it when the core feature needs no account); server as the only copy
+(a tap on a train would fail).
+
+## 2026-11-30 — What happens to the board when you sign in
+**Decision:** First sign-in on a device: goals already on the device are kept
+and uploaded wherever the account has no goal in that square; where both have
+one, the account's wins. Later launches with the same account: the server wins
+except for changes not yet sent. Signing in with a different account replaces
+the device board with that account's board and uploads nothing.
+**Why:** A board made before signing in must not be lost, and one person's
+goals must never be uploaded into someone else's account. Per-square
+"server wins unless unsent" is the simplest rule that survives two devices;
+there is no per-field merge or conflict screen.
+
+## 2026-11-30 — Board year: November and December start next year's board
+**Decision:** A board belongs to the current year, except from 1 November,
+when it belongs to the next year (`boardYear` in `src/board/board.ts`).
+**Why:** People set resolutions up late in the year for the year ahead. This
+was the working assumption; the server needs a year for every board, so it is
+now in code. It also means a board still in use in November moves to a fresh
+year on the server — revisit before the first November with real users.
+
+## 2026-11-30 — Session is stored in AsyncStorage
+**Decision:** The Supabase session is persisted with AsyncStorage, not the keychain.
+**Why:** It is what Supabase documents for Expo and needs no extra native
+module. A session can exceed SecureStore's size limit. Revisit (encrypted
+storage) before a public release.
+
+## 2026-11-30 — Bundle identifier is com.funkfinger.resolutionbingo
+**Decision:** `com.funkfinger.resolutionbingo` is the real bundle identifier, no
+longer a placeholder.
+**Why:** It is now registered as the Apple client ID in the Supabase project,
+and Sign in with Apple tokens are issued to it. The app's display name can
+still change; the identifier should not.
+
+## 2026-11-30 — Squares are saved with update-then-insert, not upsert
+**Decision:** `board-remote.ts` updates a square and inserts only if nothing
+was updated.
+**Why:** Confirmed on the real project: an upsert is refused with "permission
+denied for table squares", because the table only grants updates to `title`
+and `completed_at` and an upsert also writes the key columns. Keeping the
+narrow grant is worth the extra round trip on a square's first save.
