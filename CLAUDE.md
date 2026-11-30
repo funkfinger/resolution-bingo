@@ -14,7 +14,7 @@ This file is the entry point for AI context. Keep it short; put detail in `docs/
 | `docs/features/` | One file per feature: user stories, what done looks like, status | A feature is proposed, changes shape, or ships |
 | `docs/decisions.md` | Decisions made, with the reason (append-only) | Any tech or product decision is settled |
 | `docs/open-questions.md` | Undecided things blocking or shaping work | A question appears or gets answered |
-| `docs/release.md` | How changes reach testers; one-time EAS/Apple setup | The pipeline or release steps change |
+| `docs/release.md` | How changes reach testers; one-time EAS/Apple setup; applying database migrations | The pipeline or release steps change |
 | `docs/design/design-brief.md` | Handoff brief for the visual style | Design constraints change |
 
 Read `docs/product.md` and `docs/decisions.md` before proposing features or
@@ -95,13 +95,15 @@ cluster-wide roles.
 
 ## Status
 
-Done: a local single-user 5x5 board with bingo detection, saved on the device;
+Done: a local single-user 5x5 board with bingo detection, sample-goal ideas
+and free squares, saved on the device;
 CI on every PR; the database schema and access rules for accounts, server
 boards, mutual friends (by invite code) and cheers, with tests; optional Sign
 in with Apple and board sync to the server, tested against fakes only.
 Written but never run for real: the EAS update and TestFlight workflows
-(one-time setup in `docs/release.md`). A Supabase project exists with the
-migration applied and Apple enabled (URL and publishable key go in `.env`,
+(one-time setup in `docs/release.md`). A Supabase project exists with both
+migrations applied and recorded in its migration history, and Apple enabled;
+new migrations go through the Supabase CLI (`docs/release.md`) (URL and publishable key go in `.env`,
 never a secret key). Board sync and the access rules were checked once by
 hand against it with throwaway users; Sign in with Apple itself has never run:
 that needs a device build.

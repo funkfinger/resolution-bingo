@@ -6,7 +6,10 @@ import {
   completedCount,
   createBoard,
   findBingos,
+  goalCount,
   isBlackout,
+  isFree,
+  setSquareFree,
   setSquareTitle,
   toggleSquare,
   type Board,
@@ -156,5 +159,78 @@ describe('boardYear', () => {
   it('is next year from November, when people plan resolutions', () => {
     expect(boardYear(new Date(2026, 10, 1))).toBe(2027);
     expect(boardYear(new Date(2026, 11, 31))).toBe(2027);
+  });
+});
+
+describe('free squares', () => {
+  /** A board of goals with the given indexes free and the given indexes done. */
+  function boardWithFree(free: number[], done: number[] = []): Board {
+    let board = boardWithDone(done);
+    for (const i of free) board = setSquareFree(board, i, true);
+    return board;
+  }
+
+  it('are not free until made so', () => {
+    expect(createBoard().squares.some(isFree)).toBe(false);
+  });
+
+  it('drop the goal and its completion when a square is made free', () => {
+    const board = setSquareFree(boardWithDone([4]), 4, true);
+    expect(board.squares[4]).toEqual({ title: '', completedAt: null, free: true });
+  });
+
+  it('go back to an empty square', () => {
+    const board = setSquareFree(setSquareFree(createBoard(), 4, true), 4, false);
+    expect(board.squares[4]).toEqual({ title: '', completedAt: null });
+  });
+
+  it('change nothing when the square is already that way', () => {
+    const board = createBoard();
+    expect(setSquareFree(board, 4, false)).toBe(board);
+    const free = setSquareFree(board, 4, true);
+    expect(setSquareFree(free, 4, true)).toBe(free);
+  });
+
+  it('reject an out-of-range index', () => {
+    expect(() => setSquareFree(createBoard(), 25, true)).toThrow(RangeError);
+  });
+
+  it('become an ordinary square when given a goal', () => {
+    const board = setSquareTitle(setSquareFree(createBoard(), 4, true), 4, 'Fly a kite');
+    expect(board.squares[4]).toEqual({ title: 'Fly a kite', completedAt: null });
+  });
+
+  it('stay free when saved with no goal', () => {
+    const free = setSquareFree(createBoard(), 4, true);
+    expect(setSquareTitle(free, 4, '   ')).toBe(free);
+  });
+
+  it('cannot be marked done', () => {
+    const free = setSquareFree(createBoard(), 4, true);
+    expect(toggleSquare(free, 4, NOW)).toBe(free);
+  });
+
+  it('fill their place in a bingo', () => {
+    expect(findBingos(boardWithFree([2], [0, 1, 3, 4]))).toEqual([[0, 1, 2, 3, 4]]);
+    expect(findBingos(boardWithFree([2], [0, 1, 3]))).toEqual([]);
+  });
+
+  it('do not make a bingo by themselves', () => {
+    expect(findBingos(boardWithFree([0, 1, 2, 3, 4]))).toEqual([]);
+    expect(findBingos(boardWithFree([0, 1, 2, 3], [4]))).toEqual([[0, 1, 2, 3, 4]]);
+  });
+
+  it('are left out of the goals to do', () => {
+    const board = boardWithFree([0, 12, 24], [1, 2]);
+    expect(goalCount(board)).toBe(22);
+    expect(completedCount(board)).toBe(2);
+    expect(goalCount(createBoard())).toBe(SQUARE_COUNT);
+  });
+
+  it('count toward a blackout, which still needs a goal done', () => {
+    const all = Array.from({ length: SQUARE_COUNT }, (_, i) => i);
+    expect(isBlackout(boardWithFree([12], all))).toBe(true);
+    expect(isBlackout(boardWithFree([12], all.slice(1)))).toBe(false);
+    expect(isBlackout(boardWithFree(all))).toBe(false);
   });
 });

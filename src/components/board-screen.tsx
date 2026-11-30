@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { supabase } from '@/account/supabase';
 import { useUserId } from '@/account/use-user-id';
-import { SQUARE_COUNT, completedCount, findBingos, isBlackout } from '@/board/board';
+import { completedCount, findBingos, goalCount, isBlackout, isFree } from '@/board/board';
 import { useBoard } from '@/board/use-board';
 import { AccountBar } from '@/components/account-bar';
 import { BoardGrid } from '@/components/board-grid';
@@ -20,7 +20,7 @@ export function bingoMessage(bingoCount: number, blackout: boolean): string | nu
 export function BoardScreen() {
   const palette = usePalette();
   const userId = useUserId(supabase);
-  const { board, setTitle, toggle } = useBoard(userId);
+  const { board, setTitle, toggle, setFree } = useBoard(userId);
   const [editing, setEditing] = useState<number | null>(null);
 
   if (board === null) {
@@ -41,7 +41,7 @@ export function BoardScreen() {
           My Bingo Board
         </Text>
         <Text style={[styles.progress, { color: palette.textMuted }]}>
-          {completedCount(board)} of {SQUARE_COUNT} done
+          {completedCount(board)} of {goalCount(board)} done
         </Text>
       </View>
 
@@ -70,6 +70,11 @@ export function BoardScreen() {
         <SquareEditor
           initialTitle={board.squares[editing].title}
           taken={board.squares.map((square) => square.title)}
+          free={isFree(board.squares[editing])}
+          onSetFree={(free) => {
+            setFree(editing, free);
+            setEditing(null);
+          }}
           onCancel={() => setEditing(null)}
           onSave={(title) => {
             setTitle(editing, title);

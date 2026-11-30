@@ -1,4 +1,4 @@
-import { createBoard, setSquareTitle, type Board, type Square } from './board';
+import { createBoard, setSquareFree, setSquareTitle, type Board, type Square } from './board';
 import { planSync } from './board-sync';
 
 const EMPTY: Square = { title: '', completedAt: null };
@@ -105,5 +105,40 @@ describe('planSync', () => {
       expect(plan.board.squares[1]).toEqual(goal('Mine'));
       expect(plan.state).toEqual({ userId: 'me', pending: [] });
     });
+  });
+});
+
+describe('planSync with free squares', () => {
+  const FREE: Square = { title: '', completedAt: null, free: true };
+  const neverSynced = { userId: null, pending: [] };
+
+  it('sends free squares set before signing in', () => {
+    const local = setSquareFree(boardWith({ 0: 'Pottery' }), 12, true);
+    const plan = planSync(local, neverSynced, 'me', new Map());
+    expect(plan.board).toEqual(local);
+    expect(plan.state.pending).toEqual([0, 12]);
+  });
+
+  it("keeps the account's free square over a goal written before signing in", () => {
+    const plan = planSync(boardWith({ 3: 'Karaoke' }), neverSynced, 'me', new Map([[3, FREE]]));
+    expect(plan.board.squares[3]).toEqual(FREE);
+    expect(plan.state.pending).toEqual([]);
+  });
+
+  it("keeps the account's goal over a free square set before signing in", () => {
+    const local = setSquareFree(createBoard(), 3, true);
+    const plan = planSync(local, neverSynced, 'me', new Map([[3, goal('Karaoke')]]));
+    expect(plan.board.squares[3]).toEqual(goal('Karaoke'));
+    expect(plan.state.pending).toEqual([]);
+  });
+
+  it('takes free squares from the server on the same account', () => {
+    const plan = planSync(
+      createBoard(),
+      { userId: 'me', pending: [] },
+      'me',
+      new Map([[12, FREE]]),
+    );
+    expect(plan.board.squares[12]).toEqual(FREE);
   });
 });

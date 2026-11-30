@@ -75,7 +75,8 @@ Apple in step 4 and is awkward to change afterwards.
 
 Sign-in only appears in builds that know a Supabase project. To turn it on:
 
-1. Create a Supabase project and apply `supabase/migrations/`.
+1. Create a Supabase project and apply `supabase/migrations/` (see "Database
+   migrations" below).
 2. In Supabase, Authentication, Providers, enable **Apple** and add the bundle
    identifier from `app.json` as a client ID. Native sign-in needs nothing else.
 3. Give EAS the project URL and publishable key as `production` environment
@@ -93,6 +94,62 @@ Sign-in only appears in builds that know a Supabase project. To turn it on:
 Sign in with Apple does not work in Expo Go against Supabase (the token is
 issued to Expo Go, not this app) and is unreliable on the simulator; test it
 from a TestFlight or development build on a phone.
+
+## Database migrations
+
+Schema changes are files in `supabase/migrations/`, applied to the Supabase
+project with the Supabase CLI (checked against CLI 3.4.0; run any command with
+`--help` if it has changed).
+
+One-time setup on a machine:
+
+```bash
+brew install supabase/tap/supabase
+```
+```bash
+supabase login
+```
+```bash
+supabase link --project-ref <project ref>
+```
+
+`login` opens a browser. `link` asks for the database password (Supabase
+dashboard, Database, Settings). The project ref is the first part of the
+project URL in `.env`.
+
+To apply new migrations:
+
+```bash
+supabase migration list --remote
+```
+```bash
+supabase db push --remote --dry-run
+```
+```bash
+supabase db push --remote
+```
+
+`list` shows which files the project has had; the dry run prints what would
+be applied. Without `--remote` these commands target a local database, which
+this project doesn't run.
+
+Apply a migration before any build whose code needs it reaches people, and
+only once the database tests for it pass in CI. Write migrations so the app
+already in people's hands keeps working after they are applied (add columns
+with defaults; don't rename or drop what old code reads).
+
+Never run `supabase config push`. `supabase/config.jsonc` is the CLI's
+untouched default, not a description of the real project, and pushing it would
+overwrite the project's real settings (such as the Apple sign-in provider).
+
+The first two migrations (`20261130000000`, `20261130000100`) were applied by
+hand in the dashboard before the CLI was set up. They were then marked as applied
+with `supabase migration repair --remote --status applied <version>`, so the
+CLI doesn't run them again.
+
+Run from an agent, the CLI refuses to change the real project until the
+command is repeated with `--yes`. That flag is the owner's confirmation: an
+agent asks first, every time.
 
 ## After setup
 

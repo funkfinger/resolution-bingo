@@ -169,3 +169,24 @@ and travel with the branch that builds them; an issue tracker is neither.
 was the smallest way to get ideas in front of people. An over-the-air update
 can change the list without a new build. Revisit if the list should grow or
 change faster than releases do.
+
+## 2026-11-30 — How free squares work
+**Decision:** Any square can be free, with no limit on how many. Free is a
+choice made in the square editor; an empty square is not free. A free square
+has no goal, can't be marked done, and fills its place in a line. A line or
+board made only of free squares is not a bingo or a blackout: at least one
+goal in it must be done. Progress counts goals only, so the total shrinks
+("4 of 24 done"). Making a square free drops the goal it had.
+**Why:** No limit and no fixed position is the least the app has to explain
+or enforce, and it lets someone start with five goals if that's what they
+have. Requiring one done goal keeps celebrations for things people did.
+Counting goals only keeps "done" honest. These are first answers, chosen to
+get the feature in front of people; cheap to change.
+
+## 2026-11-30 — Free squares are a column on `squares`
+**Decision:** `squares.is_free` (default false), with a check that a free
+square has no title and no completion. On the device a square carries
+`free: true`, left out otherwise.
+**Why:** Friends need to see which squares are free, so it has to be on the
+server. Leaving the field out on ordinary squares means boards saved before
+this still load unchanged.

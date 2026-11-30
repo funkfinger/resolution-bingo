@@ -57,6 +57,16 @@ describe('useBoard signed out', () => {
     await settled(async () => expect((await loadSyncState()).pending).toEqual([3]));
   });
 
+  it('makes a square free and back again', async () => {
+    const { result } = await mount(null, fakeServer().open);
+    await act(async () => result.current.setFree(12, true));
+    expect(result.current.board?.squares[12]).toEqual({ title: '', completedAt: null, free: true });
+    await settled(async () => expect((await loadBoard()).squares[12].free).toBe(true));
+
+    await act(async () => result.current.setFree(12, false));
+    expect(result.current.board?.squares[12]).toEqual({ title: '', completedAt: null });
+  });
+
   it('ignores changes that change nothing', async () => {
     const { result } = await mount(null, fakeServer().open);
     await act(async () => result.current.toggle(0)); // empty squares can't be completed
@@ -97,6 +107,16 @@ describe('useBoard signed in', () => {
     await settled(() => expect(server.saved.get(4)?.completedAt).not.toBeNull());
     expect(server.saved.get(4)?.title).toBe('Nap');
     await settled(async () => expect((await loadSyncState()).pending).toEqual([]));
+  });
+
+  it('sends a free square to the server', async () => {
+    const server = fakeServer();
+    const { result } = await mount('me', server.open);
+    await settled(() => expect(server.open).toHaveBeenCalled());
+    await act(async () => result.current.setFree(12, true));
+    await settled(() =>
+      expect(server.saved.get(12)).toEqual({ title: '', completedAt: null, free: true }),
+    );
   });
 
   it('keeps a change that could not be sent and sends it next time', async () => {
