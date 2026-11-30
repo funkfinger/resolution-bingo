@@ -29,7 +29,39 @@ architecture. When a question in `open-questions.md` is answered, move it to
 - **Tone: fun.** Board items are things people enjoy doing, not chores. Copy
   and UX should celebrate, never nag or guilt.
 
+## Stack
+
+Expo SDK 58 (React Native, Expo Router, TypeScript strict, React Compiler on).
+iOS first. Supabase is the chosen backend but is not wired in yet.
+
+- `src/board/` — pure board rules (`board.ts`), device storage, `useBoard` hook.
+- `src/components/` — UI. `src/app/` — routes only; keep logic out of it.
+- Tests sit next to the code as `*.test.ts(x)`.
+
+## Commands
+
+```bash
+npm run check      # lint + typecheck + tests with coverage — run before every commit
+npm test           # jest (add -- --watch while developing)
+npm run lint
+npm run typecheck
+npm run web        # run in a browser; quickest way to look at a change
+npm run ios        # needs macOS + Xcode
+```
+
+## Expo notes
+
+- Expo changes between SDKs. Check the versioned docs
+  (https://docs.expo.dev/versions/v58.0.0/, index at https://docs.expo.dev/llms.txt)
+  before using an Expo, EAS or React Native API from memory.
+- Add packages with `npx expo install <pkg>` so versions match the SDK. If that
+  can't reach Expo's servers (it can't from Claude cloud sessions), take the
+  version from `node_modules/expo/bundledNativeModules.json` and `npm install` it.
+- Never create `ios/` or `android/` by hand; configure native behavior in `app.json`.
+- Testing Library v14 is async: `await render(...)`, `await user.press(...)`.
+
 ## Status
 
-Repo scaffold only. No tech stack chosen yet — see `docs/open-questions.md`.
-Commands (build, test, lint, run) will be listed here once the stack exists.
+First slice done: a local single-user 5x5 board with bingo detection, saved on
+the device. CI runs on every PR. Not done yet: EAS/TestFlight pipeline,
+accounts, anything social. See `docs/open-questions.md`.

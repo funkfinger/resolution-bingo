@@ -25,3 +25,32 @@ first feature, not a later hardening step.
 ## 2026-11-30 — Boards are 5x5
 **Decision:** Every board is a fixed 5x5 grid (25 squares).
 **Why:** The classic bingo shape; one size keeps layout and bingo detection simple.
+
+## 2026-11-30 — Expo (React Native, TypeScript) for the client
+**Decision:** Build the app with Expo and Expo Router in TypeScript. Builds and
+TestFlight submission go through EAS; JS-only fixes ship as over-the-air updates.
+**Why:** Fastest loop from tester feedback to a fix on phones. Lint, typecheck
+and tests run on Linux CI, with no Mac needed. The owner's background is
+JavaScript. Android stays possible from the same code if iOS finds a following.
+Rejected: SwiftUI (best polish, but every fix needs a TestFlight build, CI needs
+macOS, Android would be a rewrite) and Flutter (no first-party OTA updates).
+
+## 2026-11-30 — Supabase for the backend
+**Decision:** Use Supabase (Postgres, auth, realtime) when accounts and social
+features are built. Not added to the code yet.
+**Why:** Friends, boards and cheers are relational; row-level security puts
+visibility rules in the database where they can be tested; the stack runs
+locally in Docker for CI. Rejected: Firebase (feed queries are awkward in
+Firestore) and a custom API (slower to first feedback).
+
+## 2026-11-30 — First slice is a local, single-user board
+**Decision:** The first build has no accounts: one board saved on the device
+with AsyncStorage. Tap an empty square to add a goal, tap to mark done, hold
+to edit; completed lines are highlighted.
+**Why:** It is the smallest thing testers can react to, and the board rules
+(`src/board/board.ts`) carry over unchanged once the server exists.
+
+## 2026-11-30 — CI gates on lint, typecheck, tests and coverage
+**Decision:** GitHub Actions runs `npm run check` steps on every PR and push to
+main. Jest fails below 90% statements/lines/functions or 80% branches.
+**Why:** "Heavy test coverage" needs a number the pipeline enforces.

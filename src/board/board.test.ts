@@ -1,0 +1,145 @@
+import {
+  BOARD_SIZE,
+  LINES,
+  SQUARE_COUNT,
+  completedCount,
+  createBoard,
+  findBingos,
+  isBlackout,
+  setSquareTitle,
+  toggleSquare,
+  type Board,
+} from './board';
+
+const NOW = new Date('2027-01-01T12:00:00.000Z');
+
+/** A board with every square titled and the given indexes completed. */
+function boardWithDone(done: number[]): Board {
+  let board = createBoard();
+  for (let i = 0; i < SQUARE_COUNT; i++) board = setSquareTitle(board, i, `Goal ${i}`);
+  for (const i of done) board = toggleSquare(board, i, NOW);
+  return board;
+}
+
+describe('createBoard', () => {
+  it('makes 25 empty, incomplete squares', () => {
+    const board = createBoard();
+    expect(board.squares).toHaveLength(25);
+    expect(board.squares.every((s) => s.title === '' && s.completedAt === null)).toBe(true);
+  });
+
+  it('gives each square its own object', () => {
+    const board = createBoard();
+    expect(board.squares[0]).not.toBe(board.squares[1]);
+  });
+});
+
+describe('setSquareTitle', () => {
+  it('sets a trimmed title without mutating the original', () => {
+    const board = createBoard();
+    const next = setSquareTitle(board, 3, '  Try pottery  ');
+    expect(next.squares[3].title).toBe('Try pottery');
+    expect(board.squares[3].title).toBe('');
+  });
+
+  it('keeps completion when a done square is renamed', () => {
+    const board = setSquareTitle(boardWithDone([4]), 4, 'Renamed');
+    expect(board.squares[4]).toEqual({ title: 'Renamed', completedAt: NOW.toISOString() });
+  });
+
+  it('clears completion when the title is cleared', () => {
+    const board = setSquareTitle(boardWithDone([4]), 4, '   ');
+    expect(board.squares[4]).toEqual({ title: '', completedAt: null });
+  });
+
+  it.each([-1, 25, 1.5, NaN])('rejects index %p', (index) => {
+    expect(() => setSquareTitle(createBoard(), index, 'x')).toThrow(RangeError);
+  });
+});
+
+describe('toggleSquare', () => {
+  it('completes a titled square with the given time', () => {
+    const board = toggleSquare(setSquareTitle(createBoard(), 0, 'Go camping'), 0, NOW);
+    expect(board.squares[0].completedAt).toBe('2027-01-01T12:00:00.000Z');
+  });
+
+  it('un-completes a completed square', () => {
+    const board = toggleSquare(boardWithDone([7]), 7, NOW);
+    expect(board.squares[7].completedAt).toBeNull();
+  });
+
+  it('leaves an empty square alone', () => {
+    const board = createBoard();
+    expect(toggleSquare(board, 0, NOW)).toBe(board);
+  });
+
+  it('does not mutate the original', () => {
+    const board = boardWithDone([]);
+    toggleSquare(board, 0, NOW);
+    expect(board.squares[0].completedAt).toBeNull();
+  });
+
+  it('rejects an out-of-range index', () => {
+    expect(() => toggleSquare(createBoard(), 25, NOW)).toThrow(RangeError);
+  });
+});
+
+describe('LINES', () => {
+  it('has 5 rows, 5 columns and 2 diagonals of 5 squares each', () => {
+    expect(LINES).toHaveLength(12);
+    expect(LINES.every((line) => line.length === BOARD_SIZE)).toBe(true);
+  });
+
+  it('contains the expected rows, columns and diagonals', () => {
+    expect(LINES).toContainEqual([0, 1, 2, 3, 4]);
+    expect(LINES).toContainEqual([20, 21, 22, 23, 24]);
+    expect(LINES).toContainEqual([0, 5, 10, 15, 20]);
+    expect(LINES).toContainEqual([4, 9, 14, 19, 24]);
+    expect(LINES).toContainEqual([0, 6, 12, 18, 24]);
+    expect(LINES).toContainEqual([4, 8, 12, 16, 20]);
+  });
+});
+
+describe('findBingos', () => {
+  it('finds nothing on a fresh board', () => {
+    expect(findBingos(createBoard())).toEqual([]);
+  });
+
+  it('finds nothing with four in a row', () => {
+    expect(findBingos(boardWithDone([0, 1, 2, 3]))).toEqual([]);
+  });
+
+  it.each(LINES.map((line) => [line]))('detects line %p', (line) => {
+    expect(findBingos(boardWithDone([...line]))).toEqual([line]);
+  });
+
+  it('finds a row and a column that cross', () => {
+    const bingos = findBingos(boardWithDone([10, 11, 12, 13, 14, 2, 7, 17, 22]));
+    expect(bingos).toEqual([
+      [10, 11, 12, 13, 14],
+      [2, 7, 12, 17, 22],
+    ]);
+  });
+
+  it('loses the bingo when a square is un-completed', () => {
+    const board = toggleSquare(boardWithDone([0, 1, 2, 3, 4]), 2, NOW);
+    expect(findBingos(board)).toEqual([]);
+  });
+
+  it('finds all 12 lines on a full board', () => {
+    const all = Array.from({ length: SQUARE_COUNT }, (_, i) => i);
+    expect(findBingos(boardWithDone(all))).toHaveLength(12);
+  });
+});
+
+describe('completedCount and isBlackout', () => {
+  it('counts completed squares', () => {
+    expect(completedCount(boardWithDone([1, 5, 9]))).toBe(3);
+  });
+
+  it('is a blackout only when all 25 are done', () => {
+    const all = Array.from({ length: SQUARE_COUNT }, (_, i) => i);
+    expect(isBlackout(boardWithDone(all))).toBe(true);
+    expect(isBlackout(boardWithDone(all.slice(1)))).toBe(false);
+  });
+});

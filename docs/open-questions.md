@@ -12,11 +12,8 @@ Move each to `decisions.md` when answered.
 - Completion on the honour system, or optional photo/note?
 
 ## Technology
-- Client: React Native (Expo) vs Flutter vs native SwiftUI (iOS first, Android later).
-- Backend: managed (Supabase / Firebase) vs custom API.
-- Auth: Apple / Google sign-in, email magic link, or phone?
-- Distribution for early feedback: TestFlight + Play internal testing, Expo
-  preview builds, or a PWA first?
-- CI/CD: GitHub Actions assumed; build service (EAS, Fastlane, Codemagic)?
-- Test strategy: unit + component + E2E tool (Maestro / Detox / Patrol)?
-- Analytics and crash reporting for the feedback loop?
+- Auth: Sign in with Apple only, or also email magic link / Google?
+- Bundle identifier and Expo account for EAS builds and TestFlight.
+- E2E tests on a simulator: Maestro (assumed) — add once there is a second screen.
+- Analytics and crash reporting for the feedback loop (Sentry? PostHog?).
+- How does a local-only board move to an account when sign-in arrives?
