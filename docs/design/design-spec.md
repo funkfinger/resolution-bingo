@@ -129,14 +129,14 @@ There is no badge on bingo lines (a star and a ribbon were tried and removed).
 
 ### Free squares: behaviour
 
-Decided: a board can have several free squares, in any position.
+Behaviour is already settled in `docs/decisions.md` (2026-11-30, "How free squares work") and built in `src/board/board.ts`; the design follows it:
 
-Assumed, not yet confirmed by Jay:
+- Any square can be free, with no limit on how many. It is a choice made in the square editor.
+- A free square counts toward lines but cannot be completed, so it is not tappable as "done" in play.
+- Free squares are not goals: the count shrinks ("4 of 24 done") and a blackout is every goal square done.
+- A line of nothing but free squares is not a bingo, so no celebration fires for it.
 
-- Free squares count toward lines.
-- They are placed during board setup and are not tappable in play.
-- They do not count as "done"; a blackout means every non-free square is done.
-- Open product question: without a cap, a board can be set up as an instant bingo.
+This look answers the open question "Design should give it its own look". Whether friends can cheer a free square is still open.
 
 ## Celebrations
 
