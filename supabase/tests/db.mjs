@@ -21,6 +21,18 @@ export async function createTestDb() {
 
   async function close() {
     await pool.end();
+    // pool.end() can resolve before the server has let go of every connection.
+    // Dropping with force at that moment kills one mid-goodbye, and its error
+    // lands after the tests finished and fails the file. Wait for them to go;
+    // force stays as the fallback so a stuck connection can't block the drop.
+    for (let attempt = 0; attempt < 100; attempt += 1) {
+      const { rows } = await admin.query(
+        'select count(*)::int as open from pg_stat_activity where datname = $1',
+        [name],
+      );
+      if (rows[0].open === 0) break;
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
     await admin.query(`drop database ${name} with (force)`);
     await admin.end();
   }
