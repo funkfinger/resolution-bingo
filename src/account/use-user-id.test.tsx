@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { act, renderHook } from '@testing-library/react-native';
 import { AppState, type AppStateStatus } from 'react-native';
 
-import { useUserId } from './use-user-id';
+import { useAccount, useUserId } from './use-user-id';
 
 type Listener = (event: string, session: { user: { id: string } } | null) => void;
 
@@ -24,6 +24,20 @@ function fakeClient() {
     emit: (session: { user: { id: string } } | null) => listener('EVENT', session),
   };
 }
+
+describe('useAccount', () => {
+  it('is undefined until the stored session has been read, then follows it', async () => {
+    const fake = fakeClient();
+    const { result } = await renderHook(() => useAccount(fake.client));
+    expect(result.current).toBeUndefined();
+
+    await act(async () => fake.emit(null));
+    expect(result.current).toBeNull();
+
+    await act(async () => fake.emit({ user: { id: 'me' } }));
+    expect(result.current).toBe('me');
+  });
+});
 
 describe('useUserId', () => {
   it('is null with no backend', async () => {

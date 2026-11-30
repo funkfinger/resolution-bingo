@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import * as AppleAuthentication from 'expo-apple-authentication';
+import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useColorScheme } from 'react-native';
 
@@ -12,7 +13,7 @@ type Props = {
   userId: string | null;
 };
 
-/** Sign-in invitation when signed out, sign-out link when signed in. Signing in is optional. */
+/** Sign-in invitation when signed out; Friends and sign-out links when signed in. Signing in is optional. */
 export function AccountBar({ client, userId }: Props) {
   const palette = usePalette();
   const dark = useColorScheme() === 'dark';
@@ -40,12 +41,22 @@ export function AccountBar({ client, userId }: Props) {
         <Text style={[styles.note, { color: palette.textMuted }]}>
           Your board is saved to your account.
         </Text>
-        <Pressable
-          accessibilityRole="button"
-          hitSlop={12}
-          onPress={() => void client.auth.signOut()}>
-          <Text style={[styles.link, { color: palette.accent }]}>Sign out</Text>
-        </Pressable>
+        <View style={styles.links}>
+          <Link
+            href="/friends"
+            accessibilityRole="link"
+            style={[styles.link, { color: palette.accent }]}
+          >
+            Friends
+          </Link>
+          <Pressable
+            accessibilityRole="button"
+            hitSlop={12}
+            onPress={() => void client.auth.signOut()}
+          >
+            <Text style={[styles.link, { color: palette.accent }]}>Sign out</Text>
+          </Pressable>
+        </View>
       </View>
     );
   }
@@ -80,6 +91,7 @@ export function AccountBar({ client, userId }: Props) {
 const styles = StyleSheet.create({
   bar: { alignSelf: 'stretch', alignItems: 'center', gap: 8 },
   note: { fontSize: 13, textAlign: 'center' },
+  links: { flexDirection: 'row', gap: 24, alignItems: 'center' },
   link: { fontSize: 15, fontWeight: '600' },
   apple: { width: 220, height: 44 },
 });

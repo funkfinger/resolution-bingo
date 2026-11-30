@@ -2,9 +2,12 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
-/** The signed-in user's id, or null when signed out or when there is no backend. */
-export function useUserId(client: SupabaseClient | null): string | null {
-  const [userId, setUserId] = useState<string | null>(null);
+/**
+ * The signed-in user's id, null when signed out, or undefined while the stored
+ * session has not been read yet (and always when there is no backend).
+ */
+export function useAccount(client: SupabaseClient | null): string | null | undefined {
+  const [userId, setUserId] = useState<string | null | undefined>(undefined);
 
   useEffect(() => {
     if (client === null) return;
@@ -24,4 +27,9 @@ export function useUserId(client: SupabaseClient | null): string | null {
   }, [client]);
 
   return userId;
+}
+
+/** The signed-in user's id, or null when signed out or when there is no backend. */
+export function useUserId(client: SupabaseClient | null): string | null {
+  return useAccount(client) ?? null;
 }

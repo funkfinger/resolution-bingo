@@ -21,6 +21,11 @@ jest.mock('expo-apple-authentication', () => {
       }),
   };
 });
+jest.mock('expo-router', () => {
+  const { createElement } = jest.requireActual<typeof import('react')>('react');
+  const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
+  return { Link: (props: object) => createElement(Text, props) };
+});
 jest.mock('@/account/apple-sign-in', () => ({ signInWithApple: jest.fn() }));
 
 const isAvailableAsync = jest.mocked(AppleAuthentication.isAvailableAsync);
@@ -83,5 +88,17 @@ describe('AccountBar', () => {
 
     await userEvent.setup().press(screen.getByText('Sign out'));
     expect(signOut).toHaveBeenCalled();
+  });
+
+  it('links to Friends only when signed in', async () => {
+    const view = await render(<AccountBar client={client} userId="me" />);
+    expect(screen.getByRole('link', { name: 'Friends' })).toHaveProp('href', '/friends');
+
+    await view.rerender(<AccountBar client={client} userId={null} />);
+    await screen.findByLabelText('Sign in with Apple');
+    expect(screen.queryByText('Friends')).not.toBeOnTheScreen();
+
+    await view.rerender(<AccountBar client={null} userId="me" />);
+    expect(screen.queryByText('Friends')).not.toBeOnTheScreen();
   });
 });
