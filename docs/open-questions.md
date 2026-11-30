@@ -18,7 +18,8 @@ Stories are in `features/new-board-onboarding.md`.
 - What do friends see on a free square, and can they cheer it?
 - List view: for setup only, or a permanent second way to see the board all year? The design brief says to avoid checklist and to-do conventions, so a year-round list needs a look that isn't one.
 - Is the introduction a few screens before the board, or hints on the board itself?
-- Sample goals: bundled in the app (works offline, changes need an update) or fetched from the server (can grow without a release)? Who writes the list, and how long is "long"?
+- Sample goals: the first list (about 135) was drafted by Claude and needs a read by a person for tone and for anything that doesn't travel (seasons, places, drinking). Add, cut, group by theme?
+- Asking for an idea replaces whatever is in the box, including a goal being edited (Cancel still keeps the old one). Fine, or should it ask first?
 - Does a new year's board get the same walkthrough, or a shorter one?
 - The design brief is already out and predates all of this: it lists the free square as undecided and onboarding as out of scope. Send design an update?
 

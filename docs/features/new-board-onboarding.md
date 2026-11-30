@@ -1,7 +1,7 @@
 # New-board onboarding
 
-**Status:** idea (nothing built). Today a new board is 25 empty squares and a
-one-line hint.
+**Status:** building. The ideas button is built; free squares, the list view
+and the introduction are not started.
 
 ## Who and why
 
@@ -60,7 +60,9 @@ See "New-board onboarding" in `../open-questions.md`.
 Each is useful alone and can ship separately, in roughly this order:
 
 1. **Ideas button** in the square editor: a bundled list and "another one".
-   No schema change, no new screen.
+   No schema change, no new screen. **Built:** the list is
+   `src/board/sample-goals.ts`. Ideas skip goals already on the board and
+   don't repeat until the list runs out.
 2. **Free squares.** Needs a board-rules change and a database change, since
    friends must see a free square as free.
 3. **List view** of the board, switchable with the grid.

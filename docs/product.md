@@ -41,4 +41,5 @@ suggestions, shared/group boards, yearly recap.
 Stories for each feature are in `features/`.
 
 - [New-board onboarding](features/new-board-onboarding.md): an introduction,
-  grid and list views, free squares, and sample goals for ideas. Status: idea.
+  grid and list views, free squares, and sample goals for ideas. Status:
+  building (ideas button done).
