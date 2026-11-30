@@ -11,13 +11,15 @@ This file is the entry point for AI context. Keep it short; put detail in `docs/
 | File | Holds | Update when |
 |---|---|---|
 | `docs/product.md` | What we are building and for whom; MVP scope | Scope or product intent changes |
+| `docs/features/` | One file per feature: user stories, what done looks like, status | A feature is proposed, changes shape, or ships |
 | `docs/decisions.md` | Decisions made, with the reason (append-only) | Any tech or product decision is settled |
 | `docs/open-questions.md` | Undecided things blocking or shaping work | A question appears or gets answered |
 | `docs/release.md` | How changes reach testers; one-time EAS/Apple setup | The pipeline or release steps change |
 | `docs/design/design-brief.md` | Handoff brief for the visual style | Design constraints change |
 
 Read `docs/product.md` and `docs/decisions.md` before proposing features or
-architecture. When a question in `open-questions.md` is answered, move it to
+architecture. Before building a feature, read its file in `docs/features/`;
+if it has none, write one first. When a question in `open-questions.md` is answered, move it to
 `decisions.md` with the reasoning.
 
 ## Working principles

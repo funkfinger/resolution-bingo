@@ -147,3 +147,17 @@ was updated.
 denied for table squares", because the table only grants updates to `title`
 and `completed_at` and an upsert also writes the key columns. Keeping the
 narrow grant is worth the extra round trip on a square's first save.
+
+## 2026-11-30 — Free squares are the person's choice
+**Decision:** A board does not need 25 goals. The person can make squares free
+instead; a free square counts as done for bingos. Not built yet; how many and
+where are still open (see `open-questions.md`).
+**Why:** Inventing 25 goals is the hardest part of starting a board. Nobody
+should be stuck on setup or pad a board with goals they don't care about.
+
+## 2026-11-30 — Feature descriptions live in `docs/features/`
+**Decision:** One short file per feature holds its user stories, what done
+looks like and what is out, with a status line (idea, ready, building, shipped).
+`product.md` stays the overview.
+**Why:** Stories in the repo are read at the start of every working session
+and travel with the branch that builds them; an issue tracker is neither.
