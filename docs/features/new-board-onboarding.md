@@ -1,0 +1,67 @@
+# New-board onboarding
+
+**Status:** idea (nothing built). Today a new board is 25 empty squares and a
+one-line hint.
+
+## Who and why
+
+Someone opening the app for the first time, or starting a new year's board.
+They may not know what a resolution bingo board is, and 25 blank squares is a
+lot to face cold. Setup should feel like the fun part: by the end they have a
+board they're excited about, without having had to invent 25 goals from nothing.
+
+## Stories
+
+### Learn what it is
+- When I open the app for the first time, I'm shown briefly what a bingo board
+  of goals is and how it works (fill squares with things I'd enjoy, mark them
+  off, a full line is a bingo), so I know what I'm making before I start.
+- I can skip the introduction and go straight to my board.
+
+### Fill it in, as a board or as a list
+- When I'm filling in my board, I can switch between the bingo grid and a list
+  of the same 25 squares, so I can use whichever is easier. The list is for
+  entering and scanning goals; the grid shows what the board will look like.
+- Both views show the same board. A change in one is there in the other.
+
+### Free squares
+- When I don't have 25 goals, I can make a square a free square instead, so my
+  board is ready to use without filling every one.
+- A free square counts as done for bingos.
+- I can turn a free square back into a goal later.
+
+### Ideas when I'm stuck
+- When I'm stuck on a square, I can ask for an idea and get a sample goal.
+- If it isn't for me, I tap again for another one, as many times as I like.
+- When I like one, I take it, and I can reword it to make it mine.
+- Ideas come from a long list of fun, enjoyable goals in the app's tone
+  ("try a pottery class", not "lose 10 lbs").
+
+## Done looks like
+
+- A first-time user reaches a usable board without being told how by anyone
+  outside the app.
+- A board can be started with fewer than 25 goals written.
+- Every goal can be entered from either view.
+- Nobody is blocked or nagged for leaving squares empty or for skipping.
+
+## Out for now
+
+- Ideas tailored to the person (interests, location, past boards).
+- Sharing or copying goals from a friend's board.
+- Whole-board templates ("fill my board for me").
+
+## Undecided
+
+See "New-board onboarding" in `../open-questions.md`.
+
+## Smallest first slices (suggestion)
+
+Each is useful alone and can ship separately, in roughly this order:
+
+1. **Ideas button** in the square editor: a bundled list and "another one".
+   No schema change, no new screen.
+2. **Free squares.** Needs a board-rules change and a database change, since
+   friends must see a free square as free.
+3. **List view** of the board, switchable with the grid.
+4. **Introduction** shown on first open, once the pieces it describes exist.

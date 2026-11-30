@@ -11,13 +11,15 @@ This file is the entry point for AI context. Keep it short; put detail in `docs/
 | File | Holds | Update when |
 |---|---|---|
 | `docs/product.md` | What we are building and for whom; MVP scope | Scope or product intent changes |
+| `docs/features/` | One file per feature: user stories, what done looks like, status | A feature is proposed, changes shape, or ships |
 | `docs/decisions.md` | Decisions made, with the reason (append-only) | Any tech or product decision is settled |
 | `docs/open-questions.md` | Undecided things blocking or shaping work | A question appears or gets answered |
 | `docs/release.md` | How changes reach testers; one-time EAS/Apple setup | The pipeline or release steps change |
 | `docs/design/design-brief.md` | Handoff brief for the visual style | Design constraints change |
 
 Read `docs/product.md` and `docs/decisions.md` before proposing features or
-architecture. When a question in `open-questions.md` is answered, move it to
+architecture. Before building a feature, read its file in `docs/features/`;
+if it has none, write one first. When a question in `open-questions.md` is answered, move it to
 `decisions.md` with the reasoning.
 
 ## Working principles
@@ -34,9 +36,14 @@ architecture. When a question in `open-questions.md` is answered, move it to
 ## Stack
 
 Expo SDK 58 (React Native, Expo Router, TypeScript strict, React Compiler on).
-iOS first. Supabase is the chosen backend but is not wired in yet.
+iOS first. Supabase is the backend; the app runs without it (local board, no
+sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
+(see `.env.example`).
 
-- `src/board/` — pure board rules (`board.ts`), device storage, `useBoard` hook.
+- `src/board/` — pure board rules (`board.ts`), device storage, server sync
+  (`board-sync.ts` decides, `board-remote.ts` talks to Supabase), `useBoard` hook.
+  The device copy is the working copy; the server follows it.
+- `src/account/` — Supabase client, session (`useUserId`), Sign in with Apple.
 - `src/components/` — UI. `src/app/` — routes only; keep logic out of it.
 - Tests sit next to the code as `*.test.ts(x)`.
 - `supabase/migrations/` — database schema and row-level security. Rule: you see
@@ -55,6 +62,10 @@ npm run typecheck
 npm run web        # run in a browser; quickest way to look at a change
 npm run ios        # needs macOS + Xcode
 ```
+
+Install with `npm ci`. To add a package on a machine with npm 11, use
+`npx npm@10 install <pkg>` (CI is on Node 22 / npm 10; npm 11 rewrites
+unrelated lines of `package-lock.json`).
 
 ## Database tests locally
 
@@ -86,9 +97,13 @@ cluster-wide roles.
 
 Done: a local single-user 5x5 board with bingo detection, saved on the device;
 CI on every PR; the database schema and access rules for accounts, server
-boards, mutual friends (by invite code) and cheers, with tests.
+boards, mutual friends (by invite code) and cheers, with tests; optional Sign
+in with Apple and board sync to the server, tested against fakes only.
 Written but never run for real: the EAS update and TestFlight workflows
-(one-time setup in `docs/release.md`); the migration has not been applied to a
-real Supabase project. Not started: the app side of accounts and friends
-(Supabase client, Sign in with Apple, friends screens), the visual style
+(one-time setup in `docs/release.md`). A Supabase project exists with the
+migration applied and Apple enabled (URL and publishable key go in `.env`,
+never a secret key). Board sync and the access rules were checked once by
+hand against it with throwaway users; Sign in with Apple itself has never run:
+that needs a device build.
+Not started: friends screens (invite code, friend's board, cheers), the visual style
 (brief is out with design). See `docs/open-questions.md`.

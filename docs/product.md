@@ -17,7 +17,8 @@ your progress and cheer you on.
 ## Core concepts
 
 - **Board** — a grid of squares owned by one user, for a period (default: a year).
-- **Square** — one goal; has a title and a completed state.
+- **Square** — one goal; has a title and a completed state. A square can be
+  a **free square** instead, which counts as done (planned, not built).
 - **Bingo** — a completed row, column or diagonal. Full board = blackout.
 - **Friend / follower** — someone who can see a board and react to it.
 - **Cheer** — a reaction or comment on a completed square or a bingo.
@@ -32,5 +33,12 @@ your progress and cheer you on.
 
 ## Explicitly later
 
-Photos/proof on squares, comments, push notifications, item suggestions,
-shared/group boards, yearly recap.
+Photos/proof on squares, comments, push notifications, personalised item
+suggestions, shared/group boards, yearly recap.
+
+## Features
+
+Stories for each feature are in `features/`.
+
+- [New-board onboarding](features/new-board-onboarding.md): an introduction,
+  grid and list views, free squares, and sample goals for ideas. Status: idea.

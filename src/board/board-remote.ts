@@ -1,0 +1,85 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+import { supabase } from '@/account/supabase';
+
+import { boardYear, type Square } from './board';
+import type { RemoteSquares } from './board-sync';
+
+/** One person's board on the server, as loaded when it was opened. */
+export type RemoteBoard = {
+  squares: RemoteSquares;
+  saveSquare: (position: number, square: Square) => Promise<void>;
+};
+
+type SquareRow = {
+  position: number;
+  title: string;
+  completed_at: string | null;
+};
+
+/** Finds the user's board for the year, creating it on first use, and loads its squares. */
+export async function openRemoteBoard(
+  client: SupabaseClient,
+  userId: string,
+  year: number,
+): Promise<RemoteBoard> {
+  // Friends' boards are visible too, so ask for our own explicitly.
+  const found = await client
+    .from('boards')
+    .select('id')
+    .eq('owner_id', userId)
+    .eq('year', year)
+    .maybeSingle();
+  if (found.error) throw found.error;
+
+  let boardId: string;
+  if (found.data) {
+    boardId = found.data.id;
+  } else {
+    const created = await client.from('boards').insert({ year }).select('id').single();
+    if (created.error) throw created.error;
+    boardId = created.data.id;
+  }
+
+  const rows = await client
+    .from('squares')
+    .select('position, title, completed_at')
+    .eq('board_id', boardId);
+  if (rows.error) throw rows.error;
+
+  const squares = new Map<number, Square>();
+  for (const row of rows.data as SquareRow[]) {
+    squares.set(row.position, {
+      title: row.title,
+      completedAt: row.completed_at === null ? null : new Date(row.completed_at).toISOString(),
+    });
+  }
+
+  return {
+    squares,
+    // Update first, insert if there was nothing to update. An upsert would also
+    // try to write board_id and position, which the database does not allow.
+    async saveSquare(position, square) {
+      const values = { title: square.title, completed_at: square.completedAt };
+      const updated = await client
+        .from('squares')
+        .update(values)
+        .eq('board_id', boardId)
+        .eq('position', position)
+        .select('position');
+      if (updated.error) throw updated.error;
+      if (updated.data.length > 0) return;
+
+      const inserted = await client
+        .from('squares')
+        .insert({ board_id: boardId, position, ...values });
+      if (inserted.error) throw inserted.error;
+    },
+  };
+}
+
+/** Opens the signed-in user's board for the current board year. */
+export async function openMyBoard(userId: string): Promise<RemoteBoard> {
+  if (supabase === null) throw new Error('No backend is configured');
+  return openRemoteBoard(supabase, userId, boardYear());
+}

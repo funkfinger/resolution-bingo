@@ -4,16 +4,27 @@ Move each to `decisions.md` when answered.
 
 ## Product
 - App name? ("Resolution Bingo" is a placeholder.)
-- Does the 5x5 board have a free centre square, or 25 goals?
 - Can squares be edited after the board starts? Any limit?
 - Board visibility: private by default, friends-only, or public link?
-- Which year does a new board belong to? (Assumed: signing up in November or December starts next year's board.)
+- A board in use during November moves to next year's board on the server (see decisions). What should the person see then: a fresh board, or last year's carried over?
 - Should unfriending remove the cheers that person left?
 - Completion on the honour system, or optional photo/note?
 
+## New-board onboarding
+Stories are in `features/new-board-onboarding.md`.
+- Free squares: how many may a board have (any number, or a cap so a board isn't mostly free)? Can any square be free, or only the centre?
+- Is a square left empty the same as a free square, or does it simply not count until it has a goal? (The stories assume free is a deliberate choice.)
+- Do free squares count in "N of 25 done", or does the total shrink to the number of goals?
+- What do friends see on a free square, and can they cheer it?
+- List view: for setup only, or a permanent second way to see the board all year? The design brief says to avoid checklist and to-do conventions, so a year-round list needs a look that isn't one.
+- Is the introduction a few screens before the board, or hints on the board itself?
+- Sample goals: bundled in the app (works offline, changes need an update) or fetched from the server (can grow without a release)? Who writes the list, and how long is "long"?
+- Does a new year's board get the same walkthrough, or a shorter one?
+- The design brief is already out and predates all of this: it lists the free square as undecided and onboarding as out of scope. Send design an update?
+
 ## Technology
-- A Supabase project (URL and publishable key) to run against.
-- Confirm the bundle identifier (`com.funkfinger.resolutionbingo` is a placeholder) before the first EAS build.
 - E2E tests on a simulator: Maestro (assumed) — add once there is a second screen.
 - Analytics and crash reporting for the feedback loop (Sentry? PostHog?).
-- How does a local-only board move to an account when sign-in arrives?
+- Sign in with Apple has never run for real. The Supabase project is ready (migration applied, Apple enabled with the bundle identifier as client ID); what is missing is a real device or TestFlight build.
+- Account deletion in the app (Apple requires it for apps with sign-in before App Store release; not needed for TestFlight).
+- No visible sign that a change is still waiting to be sent. Needed?

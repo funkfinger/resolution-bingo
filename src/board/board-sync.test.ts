@@ -1,0 +1,109 @@
+import { createBoard, setSquareTitle, type Board, type Square } from './board';
+import { planSync } from './board-sync';
+
+const EMPTY: Square = { title: '', completedAt: null };
+const goal = (title: string, completedAt: string | null = null): Square => ({
+  title,
+  completedAt,
+});
+
+function boardWith(goals: Record<number, string>): Board {
+  let board = createBoard();
+  for (const [position, title] of Object.entries(goals)) {
+    board = setSquareTitle(board, Number(position), title);
+  }
+  return board;
+}
+
+describe('planSync', () => {
+  describe('first sign-in on this device', () => {
+    const neverSynced = { userId: null, pending: [] };
+
+    it('sends every goal up when the account has no board yet', () => {
+      const local = boardWith({ 0: 'Pottery', 7: 'Karaoke' });
+      const plan = planSync(local, neverSynced, 'me', new Map());
+      expect(plan.board).toEqual(local);
+      expect(plan.state).toEqual({ userId: 'me', pending: [0, 7] });
+    });
+
+    it('keeps the account board and adds device goals only where it has none', () => {
+      const local = boardWith({ 0: 'Pottery', 1: 'Karaoke' });
+      const remote = new Map([
+        [1, goal('See a comet', '2027-01-02T03:04:05.000Z')],
+        [2, goal('Nap')],
+      ]);
+      const plan = planSync(local, neverSynced, 'me', remote);
+      expect(plan.board.squares[0]).toEqual(goal('Pottery'));
+      expect(plan.board.squares[1]).toEqual(goal('See a comet', '2027-01-02T03:04:05.000Z'));
+      expect(plan.board.squares[2]).toEqual(goal('Nap'));
+      expect(plan.state).toEqual({ userId: 'me', pending: [0] });
+    });
+
+    it('treats a cleared server square as free', () => {
+      const plan = planSync(boardWith({ 3: 'Pottery' }), neverSynced, 'me', new Map([[3, EMPTY]]));
+      expect(plan.board.squares[3]).toEqual(goal('Pottery'));
+      expect(plan.state.pending).toEqual([3]);
+    });
+
+    it('ignores edits tracked while signed out; the whole board is new to the server', () => {
+      const plan = planSync(
+        boardWith({ 4: 'Pottery' }),
+        { userId: null, pending: [9] },
+        'me',
+        new Map(),
+      );
+      expect(plan.state.pending).toEqual([4]);
+    });
+  });
+
+  describe('same account as last time', () => {
+    it('takes the server board, except for changes not sent yet', () => {
+      const local = boardWith({ 0: 'Old title', 1: 'Edited here' });
+      const remote = new Map([
+        [0, goal('Changed on another phone')],
+        [1, goal('Stale')],
+        [5, goal('Added on another phone')],
+      ]);
+      const plan = planSync(local, { userId: 'me', pending: [1] }, 'me', remote);
+      expect(plan.board.squares[0]).toEqual(goal('Changed on another phone'));
+      expect(plan.board.squares[1]).toEqual(goal('Edited here'));
+      expect(plan.board.squares[5]).toEqual(goal('Added on another phone'));
+      expect(plan.state).toEqual({ userId: 'me', pending: [1] });
+    });
+
+    it('keeps an unsent clearing of a square', () => {
+      const plan = planSync(
+        createBoard(),
+        { userId: 'me', pending: [2] },
+        'me',
+        new Map([[2, goal('Nap')]]),
+      );
+      expect(plan.board.squares[2]).toEqual(EMPTY);
+    });
+
+    it('empties squares the server no longer has', () => {
+      const plan = planSync(
+        boardWith({ 6: 'Gone' }),
+        { userId: 'me', pending: [] },
+        'me',
+        new Map(),
+      );
+      expect(plan.board).toEqual(createBoard());
+    });
+  });
+
+  describe('a different account', () => {
+    it("replaces the device board and sends nothing of the other person's", () => {
+      const local = boardWith({ 0: "Someone else's goal" });
+      const plan = planSync(
+        local,
+        { userId: 'them', pending: [0] },
+        'me',
+        new Map([[1, goal('Mine')]]),
+      );
+      expect(plan.board.squares[0]).toEqual(EMPTY);
+      expect(plan.board.squares[1]).toEqual(goal('Mine'));
+      expect(plan.state).toEqual({ userId: 'me', pending: [] });
+    });
+  });
+});
