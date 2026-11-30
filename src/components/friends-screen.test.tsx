@@ -1,0 +1,225 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { render, screen, userEvent } from '@testing-library/react-native';
+import { Share } from 'react-native';
+
+import { useAccount } from '@/account/use-user-id';
+import { acceptInvite, loadMyFriends, type MyFriends } from '@/friends/friends-remote';
+
+import { FriendsScreen, UNNAMED_FRIEND, friendsMessage, shareMessage } from './friends-screen';
+
+jest.mock('expo-router', () => {
+  const { createElement } = jest.requireActual<typeof import('react')>('react');
+  const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
+  return {
+    Link: ({ dismissTo, ...props }: { dismissTo?: boolean }) =>
+      createElement(Text, {
+        ...props,
+        testID: dismissTo ? 'dismiss-link' : 'link',
+      }),
+  };
+});
+jest.mock('@/account/use-user-id', () => ({ useAccount: jest.fn() }));
+jest.mock('@/friends/friends-remote', () => ({
+  ...jest.requireActual<typeof import('@/friends/friends-remote')>('@/friends/friends-remote'),
+  loadMyFriends: jest.fn(),
+  acceptInvite: jest.fn(),
+}));
+
+const account = jest.mocked(useAccount);
+const load = jest.mocked(loadMyFriends);
+const accept = jest.mocked(acceptInvite);
+const client = {} as SupabaseClient;
+
+const alone: MyFriends = { code: 'AB12CD34EF', friends: [] };
+const withAda: MyFriends = {
+  code: 'AB12CD34EF',
+  friends: [{ id: 'ada', name: 'Ada' }],
+};
+
+let share: jest.SpyInstance;
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  account.mockReturnValue('me');
+  load.mockResolvedValue(alone);
+  share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction', activityType: undefined });
+});
+
+async function renderReady() {
+  await render(<FriendsScreen client={client} />);
+  await screen.findByText('AB12C D34EF');
+  return userEvent.setup();
+}
+
+async function enterCode(user: ReturnType<typeof userEvent.setup>, code: string) {
+  await user.type(screen.getByLabelText("Friend's invite code"), code);
+  await user.press(screen.getByRole('button', { name: 'Add friend' }));
+}
+
+describe('shareMessage', () => {
+  it('carries the code in its readable form', () => {
+    expect(shareMessage('AB12CD34EF')).toBe(
+      'Be my friend on Resolution Bingo! My invite code is AB12C D34EF',
+    );
+  });
+});
+
+describe('friendsMessage', () => {
+  it('celebrates a new friend by name', () => {
+    expect(friendsMessage({ id: 'a', name: 'Ada' }, false)).toBe('You and Ada are friends now! 🎉');
+  });
+  it('copes with a friend who has no name, or is missing from the list', () => {
+    expect(friendsMessage({ id: 'a', name: '' }, false)).toMatch(/You and your friend are friends/);
+    expect(friendsMessage(undefined, false)).toMatch(/You and your friend are friends/);
+  });
+  it('is relaxed about a code entered twice', () => {
+    expect(friendsMessage({ id: 'a', name: 'Ada' }, true)).toBe(
+      'You and Ada are already friends. Nothing more to do!',
+    );
+  });
+});
+
+describe('FriendsScreen', () => {
+  it('points back to the board when there is no backend', async () => {
+    await render(<FriendsScreen />);
+    expect(screen.getByText(/Friends are for signed-in boards/)).toBeOnTheScreen();
+    expect(screen.getByTestId('dismiss-link')).toHaveProp('href', '/');
+    expect(load).not.toHaveBeenCalled();
+  });
+
+  it('asks a signed-out person to sign in, without loading anything', async () => {
+    account.mockReturnValue(null);
+    await render(<FriendsScreen client={client} />);
+    expect(screen.getByText(/Sign in from your board/)).toBeOnTheScreen();
+    expect(load).not.toHaveBeenCalled();
+  });
+
+  it('waits quietly while the stored session is being read', async () => {
+    account.mockReturnValue(undefined);
+    await render(<FriendsScreen client={client} />);
+    expect(screen.getByLabelText('Loading your friends')).toBeOnTheScreen();
+    expect(screen.queryByText(/Sign in from your board/)).not.toBeOnTheScreen();
+  });
+
+  it('shows my code, readable on screen and spelled out for a screen reader', async () => {
+    await renderReady();
+    expect(load).toHaveBeenCalledWith(client, 'me');
+    expect(screen.getByLabelText('Your invite code: A B 1 2 C D 3 4 E F')).toBeOnTheScreen();
+    expect(screen.getByText(/Nobody here yet/)).toBeOnTheScreen();
+  });
+
+  it('shares my code', async () => {
+    const user = await renderReady();
+    await user.press(screen.getByRole('button', { name: 'Share my code' }));
+    expect(share).toHaveBeenCalledWith({ message: shareMessage('AB12CD34EF') });
+  });
+
+  it('shrugs off a share that fails', async () => {
+    share.mockRejectedValue(new Error('no share sheet'));
+    const user = await renderReady();
+    await user.press(screen.getByRole('button', { name: 'Share my code' }));
+    expect(screen.getByText('AB12C D34EF')).toBeOnTheScreen();
+  });
+
+  it('lists friends, with a stand-in for a friend with no name', async () => {
+    load.mockResolvedValue({
+      code: 'AB12CD34EF',
+      friends: [
+        { id: 'ada', name: 'Ada' },
+        { id: 'x', name: '' },
+      ],
+    });
+    await renderReady();
+    expect(screen.getByText('Ada')).toBeOnTheScreen();
+    expect(screen.getByText(UNNAMED_FRIEND)).toBeOnTheScreen();
+    expect(screen.queryByText(/Nobody here yet/)).not.toBeOnTheScreen();
+  });
+
+  it('offers another go when friends cannot be loaded', async () => {
+    load.mockRejectedValueOnce(new Error('offline'));
+    await render(<FriendsScreen client={client} />);
+    expect(await screen.findByText(/couldn't reach the server/)).toBeOnTheScreen();
+
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('AB12C D34EF')).toBeOnTheScreen();
+  });
+
+  it('will not send an empty code', async () => {
+    const user = await renderReady();
+    expect(screen.getByRole('button', { name: 'Add friend' })).toBeDisabled();
+    await user.type(screen.getByLabelText("Friend's invite code"), ' - ', {
+      submitEditing: true,
+    });
+    expect(screen.getByRole('button', { name: 'Add friend' })).toBeDisabled();
+    expect(accept).not.toHaveBeenCalled();
+  });
+
+  it('adds a friend from their code and celebrates', async () => {
+    accept.mockResolvedValue({ kind: 'friends', friendId: 'ada' });
+    const user = await renderReady();
+    load.mockResolvedValue(withAda);
+
+    await enterCode(user, 'zz99y x88ww');
+    expect(await screen.findByText('You and Ada are friends now! 🎉')).toBeOnTheScreen();
+    expect(accept).toHaveBeenCalledWith(client, 'zz99y x88ww');
+    expect(screen.getByText('Ada')).toBeOnTheScreen();
+    expect(screen.getByLabelText("Friend's invite code")).toHaveProp('value', '');
+  });
+
+  it('sends the code from the keyboard too', async () => {
+    accept.mockResolvedValue({ kind: 'friends', friendId: 'ada' });
+    const user = await renderReady();
+    load.mockResolvedValue(withAda);
+    await user.type(screen.getByLabelText("Friend's invite code"), 'ZZ99YX88WW', {
+      submitEditing: true,
+    });
+    expect(await screen.findByText('You and Ada are friends now! 🎉')).toBeOnTheScreen();
+  });
+
+  it('is relaxed when the code belongs to someone who is already a friend', async () => {
+    load.mockResolvedValue(withAda);
+    accept.mockResolvedValue({ kind: 'friends', friendId: 'ada' });
+    const user = await renderReady();
+    await enterCode(user, 'ZZ99YX88WW');
+    expect(await screen.findByText(/You and Ada are already friends/)).toBeOnTheScreen();
+  });
+
+  it('still celebrates when the list cannot be refreshed afterwards', async () => {
+    accept.mockResolvedValue({ kind: 'friends', friendId: 'ada' });
+    const user = await renderReady();
+    load.mockRejectedValue(new Error('offline'));
+    await enterCode(user, 'ZZ99YX88WW');
+    expect(await screen.findByText('You and your friend are friends now! 🎉')).toBeOnTheScreen();
+    expect(screen.getByText('AB12C D34EF')).toBeOnTheScreen();
+  });
+
+  it('is kind about a code that matches nobody, and clears the note on typing', async () => {
+    accept.mockResolvedValue({ kind: 'unknown-code' });
+    const user = await renderReady();
+    await enterCode(user, 'NOPE');
+    expect(await screen.findByText(/doesn't match anyone yet/)).toBeOnTheScreen();
+    expect(screen.getByLabelText("Friend's invite code")).toHaveProp('value', 'NOPE');
+
+    await user.type(screen.getByLabelText("Friend's invite code"), '1');
+    expect(screen.queryByText(/doesn't match anyone yet/)).not.toBeOnTheScreen();
+  });
+
+  it('is playful about my own code', async () => {
+    accept.mockResolvedValue({ kind: 'own-code' });
+    const user = await renderReady();
+    await enterCode(user, 'AB12CD34EF');
+    expect(await screen.findByText(/That's your own code!/)).toBeOnTheScreen();
+  });
+
+  it('says the server could not be reached when offline, and lets me try again', async () => {
+    accept.mockRejectedValueOnce(new Error('Network request failed'));
+    const user = await renderReady();
+    await enterCode(user, 'ZZ99YX88WW');
+    expect(await screen.findByText(/couldn't reach the server/)).toBeOnTheScreen();
+
+    accept.mockResolvedValue({ kind: 'friends', friendId: 'ada' });
+    load.mockResolvedValue(withAda);
+    await user.press(screen.getByRole('button', { name: 'Add friend' }));
+    expect(await screen.findByText('You and Ada are friends now! 🎉')).toBeOnTheScreen();
+  });
+});
