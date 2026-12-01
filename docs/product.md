@@ -56,6 +56,8 @@ Stories for each feature are in `features/`.
 - [Print your board](features/print-board.md): print the card, or save it as
   a PDF, daubed or clean. Status: building (first slice built; needs a new
   TestFlight build; not yet seen on a device).
+- [Growing board](features/growing-board.md): the card fills the screen and
+  goal text is fitted to its square. Status: built.
 
 ### Backlog
 
@@ -66,3 +68,5 @@ Proposed, not designed or started. In no agreed order.
 - [iPad](features/ipad.md): run as a real iPad app, with the card kept a
   comfortable size. First slice built (portrait, a phone-wide column);
   landscape, multitasking and a wide-screen layout are not designed.
+- Goal text inside the daub: when a square is daubed, give its text enough
+  padding that the words sit inside the blot instead of running past its edges.

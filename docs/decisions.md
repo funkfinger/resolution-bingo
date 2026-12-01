@@ -552,3 +552,35 @@ screen's background full width and the change to each file a few lines.
 - `app.json` changed, so the runtime fingerprint changes: testers need a new
   TestFlight build, and over-the-air updates published after this do not reach
   the old build.
+
+## 2026-12-01 — Squares need not be square: the card grows to fit the screen
+**Decision:** Jay decided the board's squares do not have to be square. In the
+grid view the card fills the space between the header and the hint above the
+menu, so squares are taller than wide on most phones. Limits, which are
+Claude's: a square is at most 1.5 times as tall as wide, and where there is
+too little height for 0.75 the card narrows instead of squashing or running
+off the screen. The goal's type size is now fitted to the square as drawn
+(largest of 18 to 12pt with no broken word; down to 9pt only for one long
+word) and replaces the table of sizes by character count. The blot is at most
+1.25 times as tall as wide. The shape is the caller's choice: the board
+screen measures its room, and `CardPiece` (the introduction's pictures) keeps
+square squares. Detail in `docs/features/growing-board.md`.
+**Why:** On Jay's phone the square card left empty space under it while goals
+were broken mid-word ("Visit a lighthouse") or cut off ("Throw a par…"). 1.5
+because the tallest iPhone gives about 1.4, so every phone fills, while an
+iPad column or a tall browser window does not stretch squares into strips.
+Widths are estimated from the font's letter widths because React Native
+cannot measure text before drawing it; the estimate leans a few percent wide,
+so the cost of being wrong is a size smaller, not a broken word.
+
+## 2026-12-01 — On an iPad the board gets a wider column than the other screens
+**Decision:** The board screen's column is half as wide as the window is high
+(590pt on an 11-inch iPad in portrait), never narrower than the phone column
+and never wider than the window: `boardColumn` / `useBoardMargin` in
+`src/layout.ts`. Every phone is unchanged. The other screens, the goal editor
+and the square's details stay phone-wide.
+**Why:** Jay, seeing the iPad and the growing board together: with a
+phone-wide column the card stopped two thirds of the way down, because a
+square is at most 1.5 times as tall as wide, and the hint was left alone at
+the bottom. Half the height is about the width at which the card reaches the
+bottom. This replaces "every screen in a phone-wide column" for the board only.

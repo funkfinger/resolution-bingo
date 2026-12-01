@@ -1,6 +1,6 @@
 /**
  * Every screen on a window wider than a phone (an iPad): what is on it stays
- * in a phone-wide column in the middle. See `src/layout.ts`.
+ * in a column in the middle, phone-wide except for the board. See `src/layout.ts`.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { render, screen } from '@testing-library/react-native';
@@ -65,11 +65,12 @@ describe('the board screen', () => {
     expect(await boardPadding(PHONE)).toBe(21);
   });
 
-  it('keeps the card as wide as on the biggest phone, in the middle of an iPad', async () => {
+  it("gives the card a wider column on an iPad, half the window's height, so it reaches the bottom", async () => {
     const padding = await boardPadding(IPAD);
-    expect(padding).toBe(218);
+    // The column is 597pt of the 834 (half of 1194), with the usual 21pt inside it.
+    expect(padding).toBe(118 + 21);
     // The banner, title, count, card and hint all sit between these margins.
-    expect(IPAD - 2 * padding).toBe(PHONE_WIDTH - 2 * 21);
+    expect(IPAD - 2 * padding).toBeGreaterThan(PHONE_WIDTH - 2 * 21);
     expect(screen.getAllByRole('button', { name: /^Square \d+/ })).toHaveLength(25);
   });
 });

@@ -53,7 +53,8 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
   holds the person's light / dark / system choice, applied app-wide at start. Fonts load
   in `src/app/_layout.tsx`; pick a family from `fonts`, never set `fontWeight`.
 - `src/layout.ts` — the widest a screen's content gets (`PHONE_WIDTH`). A new screen adds
-  `useWideMargin()` to its side padding so it stays a phone-wide column on an iPad.
+  `useWideMargin()` to its side padding so it stays a phone-wide column on an iPad. The board screen
+  uses `useBoardMargin()`, a wider column on a tall window, so the growing card reaches the bottom.
 - `src/reset.ts` — "Reset app": the list of everything kept on the device (`DEVICE_KEYS`; add new
   storage keys to it) and the restart.
 - `src/intro/` — the first-open introduction: its words and whether this device has seen it.

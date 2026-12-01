@@ -40,6 +40,10 @@ card is the whole product; it should look as crisp there as on a phone.
   adds the wide margin to its own side padding: the board, the introduction
   (splash and pages), Connect!, Account, Friends, the goal editor, and the
   items of the bottom menu.
+- The board is the exception: `boardColumn` / `useBoardMargin` give it a column
+  half as wide as the window is high (590pt on an 11-inch iPad in portrait), so
+  the growing card reaches the bottom of the screen. Its squares are then wider
+  than on a phone; the goal text keeps its phone sizes.
 - Tests: `src/layout.test.tsx` and `src/components/wide-screen.test.tsx`.
 
 ## Seen and not seen
