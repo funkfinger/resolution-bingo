@@ -8,7 +8,6 @@
     "scheme": "resolutionbingo",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.funkfinger.bingo",
       "supportsTablet": true,
       "config": {
