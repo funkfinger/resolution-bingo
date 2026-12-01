@@ -14,7 +14,6 @@ import Svg, { Path } from 'react-native-svg';
 
 import { pickSampleGoal } from '@/board/sample-goals';
 import { NauticalStar } from '@/components/nautical-star';
-import { OutlinedText, Stripes } from '@/components/outlined-text';
 import { fonts, usePalette } from '@/theme';
 
 export const MAX_TITLE_LENGTH = 60;
@@ -25,16 +24,17 @@ type Props = {
   taken?: readonly string[];
   /** Whether the square is a free square right now. */
   free?: boolean;
-  /** Makes the square free, or an ordinary empty square again. Omit to hide the switch. */
+  /** Makes the square free, or an ordinary empty square again. Omit to hide the choice. */
   onSetFree?: (free: boolean) => void;
   onSave: (title: string) => void;
   onCancel: () => void;
 };
 
 /**
- * The dialog for a square: type its goal, ask for an idea, or switch it to a
- * free square. Nothing changes until Save, so the switch can be flipped back
- * and the goal typed so far is still there. Mount it only while editing.
+ * The dialog for a square. Its header is the choice between a goal and a free
+ * square; under it, type the goal or ask for an idea. Nothing changes until
+ * Save, so the choice can be flipped back and the goal typed so far is still
+ * there. Mount it only while editing.
  */
 export function SquareEditor({
   initialTitle,
@@ -83,56 +83,57 @@ export function SquareEditor({
         {/* Held at the top, so it stays put when the keyboard comes and goes. */}
         <SafeAreaView edges={['top']} style={styles.top}>
           <View
+            accessibilityViewIsModal
+            accessibilityLabel="Edit square"
             style={[
               styles.card,
               { backgroundColor: palette.background, borderColor: palette.squareBorder },
             ]}>
-            <View style={[styles.header, { backgroundColor: palette.background }]}>
-              <Stripes color={palette.squareBorder} height={HEADER_HEIGHT} />
-              <View
-                accessible
-                accessibilityRole="header"
-                accessibilityLabel={initialTitle === '' ? 'New goal' : 'Edit goal'}
-                style={styles.heading}>
-                <OutlinedText
-                  style={styles.headingText}
-                  fill={palette.background}
-                  outline={palette.squareBorder}
-                  shadow={3}>
-                  {initialTitle === '' ? 'New goal' : 'Edit goal'}
-                </OutlinedText>
-              </View>
-              {onSetFree !== undefined && (
-                <Pressable
-                  accessibilityRole="switch"
-                  accessibilityLabel="Free square"
-                  accessibilityHint="A free square needs no goal and counts toward bingos"
-                  accessibilityState={{ checked: free }}
-                  onPress={() => setFree(!free)}
-                  style={[
-                    styles.freeSwitch,
-                    { backgroundColor: palette.background, borderColor: palette.squareBorder },
-                  ]}>
-                  <NauticalStar color={palette.squareText} size={20} />
-                  <Text style={[styles.freeLabel, { color: palette.squareText }]}>FREE</Text>
-                  <View
+            {/* The header is the choice itself: this square holds a goal, or it is free. */}
+            <View
+              accessibilityRole={onSetFree === undefined ? undefined : 'radiogroup'}
+              accessibilityLabel="Square type"
+              style={[styles.header, { backgroundColor: palette.squareBorder }]}>
+              {(onSetFree === undefined ? KINDS.slice(0, 1) : KINDS).map((kind) => {
+                const selected = kind.free === free;
+                const color = selected ? palette.accentText : palette.squareText;
+                return (
+                  <Pressable
+                    key={kind.label}
+                    accessibilityRole={onSetFree === undefined ? 'header' : 'radio'}
+                    accessibilityLabel={kind.accessibilityLabel}
+                    accessibilityHint={onSetFree === undefined ? undefined : kind.hint}
+                    accessibilityState={onSetFree === undefined ? undefined : { checked: selected }}
+                    disabled={onSetFree === undefined}
+                    onPress={() => setFree(kind.free)}
                     style={[
-                      styles.track,
-                      {
-                        borderColor: palette.squareBorder,
-                        backgroundColor: free ? palette.squareBorder : palette.background,
-                        justifyContent: free ? 'flex-end' : 'flex-start',
-                      },
+                      styles.kind,
+                      { backgroundColor: selected ? palette.accent : palette.background },
                     ]}>
-                    <View
-                      style={[
-                        styles.knob,
-                        { backgroundColor: free ? palette.background : palette.squareBorder },
-                      ]}
-                    />
-                  </View>
-                </Pressable>
-              )}
+                    {kind.free ? (
+                      <NauticalStar color={color} size={26} />
+                    ) : (
+                      <Svg width={26} height={26} viewBox="0 0 24 24">
+                        <Path
+                          d="M5 3v18"
+                          fill="none"
+                          stroke={color}
+                          strokeWidth={2}
+                          strokeLinecap="round"
+                        />
+                        <Path
+                          d="M5 4h14l-4 4.5 4 4.5H5z"
+                          fill={color}
+                          stroke={color}
+                          strokeWidth={2}
+                          strokeLinejoin="round"
+                        />
+                      </Svg>
+                    )}
+                    <Text style={[styles.kindText, { color }]}>{kind.label}</Text>
+                  </Pressable>
+                );
+              })}
             </View>
 
             <View style={styles.body}>
@@ -241,35 +242,37 @@ export function SquareEditor({
   );
 }
 
-const HEADER_HEIGHT = 60;
+/** The two things a square can be, as the two halves of the dialog's header. */
+const KINDS = [
+  {
+    free: false,
+    label: 'GOAL',
+    accessibilityLabel: 'Goal square',
+    hint: 'This square holds something you want to do',
+  },
+  {
+    free: true,
+    label: 'FREE',
+    accessibilityLabel: 'Free square',
+    hint: 'A free square needs no goal and counts toward bingos',
+  },
+] as const;
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1 },
   top: { flex: 1, paddingHorizontal: 24, paddingTop: 24 },
   card: { borderWidth: 4 },
-  header: {
-    height: HEADER_HEIGHT,
-    overflow: 'hidden',
+  // Two tiles on a backing in the rule colour: a 4pt rule between and below.
+  header: { flexDirection: 'row', gap: 4, paddingBottom: 4 },
+  kind: {
+    flex: 1,
+    height: 60,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    paddingLeft: 16,
-    paddingRight: 8,
+    justifyContent: 'center',
+    gap: 10,
   },
-  heading: { flexShrink: 1 },
-  headingText: { fontFamily: fonts.display, fontSize: 28, lineHeight: 38 },
-  freeSwitch: {
-    height: 44,
-    paddingHorizontal: 10,
-    borderWidth: 2,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  freeLabel: { fontFamily: fonts.boldItalic, fontSize: 14, letterSpacing: 1.7 },
-  track: { width: 44, height: 24, padding: 2, borderWidth: 2, flexDirection: 'row' },
-  knob: { width: 16, height: 16 },
+  kindText: { fontFamily: fonts.display, fontSize: 24, letterSpacing: 1 },
   body: { paddingTop: 20, paddingHorizontal: 16, paddingBottom: 16, gap: 20 },
   field: { gap: 6 },
   fieldTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },

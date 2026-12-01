@@ -69,7 +69,7 @@ Each is useful alone and can ship separately, in roughly this order:
    don't repeat until the list runs out.
 2. **Free squares.** Needs a board-rules change and a database change, since
    friends must see a free square as free. **Built:** any square can be made
-   free with the editor's Free switch, and back again. The migration
+   free by choosing Free in the editor's header, and back again. The migration
    `20261130000100_free_squares.sql` is applied to the Supabase project.
 3. **List view** of the board, switchable with the grid. **Built:** a
    Board / List switch in the board screen's header swaps the grid for

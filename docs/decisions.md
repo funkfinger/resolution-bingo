@@ -330,3 +330,13 @@ empty square again. While the switch is on, the goal box and "Give me an
 idea" are off.
 **Why:** It follows the artboard, and it makes "free" undoable inside the
 dialog: before, one tap made the square free and dropped its goal at once.
+
+## 2026-11-30 — The editor's header is the Goal / Free choice
+**Decision:** The goal editor has no title. Its header is two tiles, "GOAL"
+(flag) and "FREE" (star); the chosen one is filled red. This replaces the
+title with a small Free switch beside it. The choice still applies on Save.
+Where the board allows no free squares, the header is a single "GOAL" tile.
+**Why:** The switch's on and off states were the same shapes with the colours
+swapped, so it did not look as if it had changed. Two named tiles say what
+the square is, and what it would become. From the updated artboards (D · Goal
+editor, D · Goal editor, free on).
