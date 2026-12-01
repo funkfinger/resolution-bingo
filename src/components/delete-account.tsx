@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
+import { confirmWithApple } from '@/account/apple-sign-in';
 import { deleteAccount } from '@/account/delete-account';
 import { ActionButton } from '@/components/action-button';
 import { fonts, usePalette } from '@/theme';
@@ -11,7 +12,7 @@ export const DELETE_ACCOUNT_COPY = {
   about:
     'Finished with your account? Deleting it removes your board, your name, your invite code, your friends list and every cheer you’ve given or been given, from our server and from this phone. It can’t be undone.',
   apple:
-    'Afterwards, to stop this app appearing under your Apple Account too, open the Settings app, tap your name, then Sign in with Apple.',
+    'You’ll be asked to confirm with Apple first, which also takes this app off your Apple Account’s Sign in with Apple list. If it’s still listed afterwards, open the Settings app, tap your name, then Sign in with Apple.',
   ask: 'Your board, your friends and your cheers will be deleted for good, everywhere. This can’t be undone.',
   working: 'Deleting your account…',
   failed: 'That didn’t work. Want to try again?',
@@ -25,15 +26,23 @@ type Props = {
 
 /**
  * "Delete my account": removes the account and everything in it from the
- * server, then clears this phone. It asks first, and says plainly what goes.
+ * server, then clears this phone. It asks first, says plainly what goes, and
+ * has the person confirm with Apple so Apple forgets the app too.
  */
 export function DeleteAccount({ client, onDone }: Props) {
   const palette = usePalette();
   const [state, setState] = useState<'idle' | 'working' | 'failed'>('idle');
 
-  const remove = () => {
+  const remove = async () => {
     setState('working');
-    deleteAccount(client).then(onDone, () => setState('failed'));
+    // Apple's sheet comes first: it is the person confirming it is them, and
+    // its code is what lets the server tell Apple to forget the app.
+    const confirmed = await confirmWithApple();
+    if ('cancelled' in confirmed) {
+      setState('idle');
+      return;
+    }
+    deleteAccount(client, confirmed.code).then(onDone, () => setState('failed'));
   };
 
   return (
@@ -56,7 +65,7 @@ export function DeleteAccount({ client, onDone }: Props) {
           if (state === 'working') return;
           Alert.alert('Delete your account?', DELETE_ACCOUNT_COPY.ask, [
             { text: 'Keep my account', style: 'cancel' },
-            { text: 'Delete', style: 'destructive', onPress: remove },
+            { text: 'Delete', style: 'destructive', onPress: () => void remove() },
           ]);
         }}
       />

@@ -208,6 +208,43 @@ verifies the `.ipa`, and can build on another Mac over ssh
 (`build.sh remote mac-ai.local`). Both this Mac and `mac-ai.local` built
 successfully with it on 2026-12-01. Use the skill rather than the bare command.
 
+## The delete-account function
+
+`supabase/functions/delete-account/` tells Apple when an account is deleted
+(`features/delete-account.md`). It is deployed and given its secrets
+separately from the app. The app works without it: deletion falls back to the
+database function.
+
+One-time, by Jay, because it makes and handles a key:
+
+1. In the Apple Developer account, Certificates, Identifiers & Profiles, Keys:
+   add a key with "Sign in with Apple" ticked, configured for the
+   `com.funkfinger.bingo` App ID. Download the `.p8` file (once only) and note
+   its Key ID. The Team ID is on the Membership page.
+2. Set the secrets on the project. The key file's contents never go in the
+   repo, a chat, or `.env`:
+
+   ```bash
+   supabase secrets set --remote APPLE_TEAM_ID=<team id> APPLE_KEY_ID=<key id>
+   supabase secrets set --remote APPLE_PRIVATE_KEY="$(cat /path/to/AuthKey_<key id>.p8)"
+   ```
+
+   `APPLE_CLIENT_ID` is optional and defaults to `com.funkfinger.bingo`.
+
+Deploy, after asking, as it changes the live project:
+
+```bash
+supabase functions deploy delete-account --remote
+```
+
+The function checks the caller's sign-in itself. If calls from the app are
+turned away before reaching it (a 401 that never shows in the function's
+logs), deploy with `--no-verify-jwt`; the function's own check still applies.
+Deployed on 2026-12-01 without that flag, after Jay set the three secrets in
+the Supabase dashboard (Edge Functions, Secrets) from his phone. Run from an
+agent, the deploy needs `--yes`, which is the owner's confirmation as with
+migrations. Not yet called from a signed-in phone.
+
 ## After setup
 
 - Merge to `main`: checks run, then the JS is published to the `production`

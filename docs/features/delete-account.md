@@ -31,15 +31,37 @@ signing in with Apple again made a fresh account with a blank name.
 - A person can only delete themself: the server function takes no argument
   and acts on whoever is signed in. Friends keep their own boards; they lose
   the friendship and the cheers that person gave them.
-- It says how to remove the app from "Sign in with Apple" in the phone's
-  Settings, because the app can't do that part itself yet (below).
+- After "Delete" the person confirms with Apple's own sheet. Its one-time
+  code goes to the server, which uses it to tell Apple to forget the app for
+  that person, then deletes the account. Closing Apple's sheet cancels the
+  deletion; nothing is deleted.
+- Telling Apple never holds up deleting. If Apple's sheet gives no code, if
+  Apple refuses, or if the server function is missing or failing, the account
+  is still deleted. The screen says how to remove the app from
+  "Sign in with Apple" in the phone's Settings for that case.
+
+## How telling Apple works
+
+- `src/account/apple-sign-in.ts`, `confirmWithApple`: shows Apple's sheet and
+  returns its authorization code (single use, good for five minutes).
+- `src/account/delete-account.ts`: sends the code to the `delete-account`
+  Edge Function; falls back to calling `delete_my_account` directly if the
+  function fails in any way.
+- `supabase/functions/delete-account/`: checks who is calling, swaps the code
+  for a refresh token at Apple, revokes it, then calls `delete_my_account` as
+  the caller. `handler.ts` holds all of it and is covered by jest;
+  `index.ts` only plugs it into the Edge runtime. It needs four secrets
+  (`../release.md`, "The delete-account function"). Without them it deletes
+  without telling Apple.
+
+Status of this part: written and tested against fakes on 2026-12-01. The
+function was deployed that day with its Apple key set as secrets; it answers
+and turns away calls that are not signed in. It has not been used from a
+phone yet, so a real sign-in reaching it and Apple accepting the revocation
+are both unproven.
 
 ## Not done
 
-- Revoking the person's Sign in with Apple tokens with Apple. Apple says apps
-  "should" do this; it needs an Apple key on a server, which this project
-  does not have. See `../open-questions.md`, "Account deletion".
 - Deleting from a signed-out phone, or from the web. You sign in, then delete.
-- Asking the person to sign in again first (Apple allows it, doesn't require it).
 - Another phone signed in to the deleted account is not told. Its sign-in
   stops working within the hour and its saves fail quietly until then.

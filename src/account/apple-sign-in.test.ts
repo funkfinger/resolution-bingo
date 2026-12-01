@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import * as AppleAuthentication from 'expo-apple-authentication';
 
-import { signInWithApple } from './apple-sign-in';
+import { confirmWithApple, signInWithApple } from './apple-sign-in';
 
 jest.mock('expo-apple-authentication', () => ({
   signInAsync: jest.fn(),
@@ -113,5 +113,27 @@ describe('signInWithApple', () => {
     const fake = fakeClient(new Error('bad token'));
     await expect(signInWithApple(fake.client)).rejects.toThrow('bad token');
     expect(fake.from).not.toHaveBeenCalled();
+  });
+});
+
+describe('confirmWithApple', () => {
+  it('shows Apple’s sheet, asking for nothing, and returns its code', async () => {
+    appleReturns({ authorizationCode: 'code-1' });
+    await expect(confirmWithApple()).resolves.toEqual({ code: 'code-1' });
+    expect(signInAsync).toHaveBeenCalledWith({ requestedScopes: [] });
+  });
+
+  it('says so when the person closes the sheet', async () => {
+    signInAsync.mockRejectedValue(
+      Object.assign(new Error('closed'), { code: 'ERR_REQUEST_CANCELED' }),
+    );
+    await expect(confirmWithApple()).resolves.toEqual({ cancelled: true });
+  });
+
+  it('has no code, but is not a "no", when Apple gives none or fails', async () => {
+    appleReturns({ authorizationCode: null });
+    await expect(confirmWithApple()).resolves.toEqual({ code: null });
+    signInAsync.mockRejectedValue(new Error('Apple is having a moment'));
+    await expect(confirmWithApple()).resolves.toEqual({ code: null });
   });
 });

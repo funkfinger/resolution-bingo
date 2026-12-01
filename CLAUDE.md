@@ -67,6 +67,9 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
   uses the board's own components: `SquareTile` / `CardPiece`, `BannerLetters`, `SignFace`,
   `ActionButton`. Don't draw copies. `src/app/` — routes only; keep logic out of it.
 - Tests sit next to the code as `*.test.ts(x)`.
+- `supabase/functions/` — Edge Functions. `delete-account` tells Apple when an account is deleted;
+  its logic is in `handler.ts` (plain TypeScript, tested by jest), `index.ts` is the Deno entry point
+  and is left out of typechecking. Secrets and deploying: `docs/release.md`.
 - `supabase/migrations/` — database schema and row-level security. Rule: you see
   your own data and your friends' data, nothing else. `supabase/tests/` proves it
   (`*.dbtest.mjs`, Node's test runner, plain Postgres plus `shim.sql` standing in
@@ -156,7 +159,10 @@ middle of a wide window, except the board, whose column is wider so the card rea
 (`src/layout.ts`). Seen in an iPad simulator in portrait only, not on a real iPad. Landscape, multitasking and a wider layout are not designed (`docs/features/ipad.md`).
 "Delete my account" on Account removes the account and all its data on the server
 (`delete_my_account`, migration `20261201010000`, applied 2026-12-01), then
-resets the phone; it worked on a TestFlight build against the real server (Jay, 2026-12-01). It does not revoke
-Apple's tokens (`docs/open-questions.md`, "Account deletion").
+resets the phone; it worked on a TestFlight build against the real server (Jay, 2026-12-01). Telling Apple on deletion
+(the `delete-account` Edge Function, with the person confirming on Apple's sheet) is deployed
+with its Apple key (2026-12-01) and tested against fakes, but has not been tried from a phone: whether Apple
+accepts the revocation is unproven. If it fails the app falls back to the direct delete
+(`docs/open-questions.md`, "Account deletion").
 A build with all of the above (print and iPad need it) was started from main on 2026-12-01.
 Not started: a friend's board and cheers. See `docs/open-questions.md`.

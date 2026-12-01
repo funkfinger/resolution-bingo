@@ -2,19 +2,23 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { act, render, screen, userEvent } from '@testing-library/react-native';
 import { Alert, type AlertButton } from 'react-native';
 
+import { confirmWithApple } from '@/account/apple-sign-in';
 import { deleteAccount } from '@/account/delete-account';
 
 import { DELETE_ACCOUNT_COPY, DeleteAccount } from './delete-account';
 
 jest.mock('@/account/delete-account', () => ({ deleteAccount: jest.fn() }));
+jest.mock('@/account/apple-sign-in', () => ({ confirmWithApple: jest.fn() }));
 
 const remove = jest.mocked(deleteAccount);
+const confirm = jest.mocked(confirmWithApple);
 const client = {} as SupabaseClient;
 let alert: jest.SpyInstance;
 
 beforeEach(() => {
   jest.clearAllMocks();
   remove.mockResolvedValue();
+  confirm.mockResolvedValue({ code: 'apple-code' });
   alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 });
 
@@ -66,7 +70,36 @@ describe('DeleteAccount', () => {
   it('deletes on "Delete", then says it is done', async () => {
     const { onDone, buttons } = await renderDelete();
     await act(async () => buttons[1].onPress?.());
-    expect(remove).toHaveBeenCalledWith(client);
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(remove).toHaveBeenCalledWith(client, 'apple-code');
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  it('says it will ask Apple, and how to tidy up by hand if that fails', async () => {
+    await render(<DeleteAccount client={client} onDone={jest.fn()} />);
+    expect(DELETE_ACCOUNT_COPY.apple).toContain('confirm with Apple');
+    expect(DELETE_ACCOUNT_COPY.apple).toContain('Settings');
+  });
+
+  it('deletes nothing if the person closes Apple’s sheet', async () => {
+    confirm.mockResolvedValueOnce({ cancelled: true });
+    const { onDone, buttons } = await renderDelete();
+    await act(async () => buttons[1].onPress?.());
+    expect(remove).not.toHaveBeenCalled();
+    expect(onDone).not.toHaveBeenCalled();
+    expect(screen.queryByText(DELETE_ACCOUNT_COPY.working)).not.toBeOnTheScreen();
+    expect(screen.queryByText(DELETE_ACCOUNT_COPY.failed)).not.toBeOnTheScreen();
+
+    // And it can be started again.
+    await press();
+    expect(alert).toHaveBeenCalledTimes(2);
+  });
+
+  it('still deletes when Apple gives no code', async () => {
+    confirm.mockResolvedValueOnce({ code: null });
+    const { onDone, buttons } = await renderDelete();
+    await act(async () => buttons[1].onPress?.());
+    expect(remove).toHaveBeenCalledWith(client, null);
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
