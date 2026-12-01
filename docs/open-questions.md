@@ -3,7 +3,7 @@
 Move each to `decisions.md` when answered.
 
 ## Product
-- The app is named "Funkfinger Bingo" (see decisions). Still carrying the old name: the slug and EAS project (`resolution-bingo`), the URL scheme (`resolutionbingo`), the repo, and the App Store Connect listing, which was created as "Resolution Bingo (b62f21)". Rename which, and when? The first TestFlight build shows "Resolution Bingo" on the home screen; the new name appears from the next build.
+- The app is named "Funkfinger Bingo" (see decisions). Still carrying the old name: the slug and EAS project (`resolution-bingo`), the URL scheme (`resolutionbingo`), and the repo. (The App Store Connect listing has been renamed.) Rename which, and when? The first TestFlight build shows "Resolution Bingo" on the home screen; the new name appears from the next build.
 - Can squares be edited after the board starts? Any limit?
 - Board visibility: private by default, friends-only, or public link?
 - A board in use during November moves to next year's board on the server (see decisions). What should the person see then: a fresh board, or last year's carried over?
@@ -44,6 +44,6 @@ Stories are in `features/friends.md`. The invite-code screen is built.
 ## Technology
 - E2E tests on a simulator: Maestro (assumed) — add once there is a second screen.
 - Analytics and crash reporting for the feedback loop (Sentry? PostHog?).
-- Sign in with Apple has never run for real. The Supabase project is ready (migrations applied, Apple enabled with the bundle identifier `com.funkfinger.bingo` as client ID); what is missing is a real device or TestFlight build.
+- Sign in with Apple works on a TestFlight build (first tried 2026-11-30). Not yet checked on a device: that the board made before signing in reaches the server, the Friends screen, the Account screen and signing out.
 - Account deletion in the app (Apple requires it for apps with sign-in before App Store release; not needed for TestFlight).
 - No visible sign that a change is still waiting to be sent. Needed?

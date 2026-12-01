@@ -31,7 +31,7 @@ beyond the account owner).
 What differed from the steps as written: `eas submit` offered to generate the
 App Store Connect API key itself, so step 5 was not needed as a separate
 command. The app's name was taken on the App Store, so the listing was created
-with a generated name and needs renaming in App Store Connect.
+with a generated name; it has since been renamed in App Store Connect.
 
 These steps need an interactive login to Expo and Apple, so a person has to do
 them once, from any computer with Node (a Mac is not required). Until they are
@@ -185,4 +185,4 @@ account. Expect to fix small things on the first real run and update this
 file when you do. Run so far: `eas init`, `eas update:configure`, setting the environment
 variables, `eas build` and `eas submit`, all of which worked as written (`eas env:create` is deprecated in
 favour of `eas env:set`, which the steps above now use; `env:set` itself has
-not been run). Sign-in has only been tested against fakes.
+not been run). Sign in with Apple has since worked on that first TestFlight build.
