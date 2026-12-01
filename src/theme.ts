@@ -51,6 +51,9 @@ const palettes = {
 
 export type Palette = { [K in keyof typeof palettes.light]: string };
 
+/** The light colours whatever the phone is set to: for paper (`board-print.ts`). */
+export const lightPalette: Palette = palettes.light;
+
 export function usePalette(): Palette {
   return useColorScheme() === 'dark' ? palettes.dark : palettes.light;
 }

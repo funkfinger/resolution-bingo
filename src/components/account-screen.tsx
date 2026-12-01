@@ -9,6 +9,7 @@ import { ActionButton } from '@/components/action-button';
 import { DeleteAccount } from '@/components/delete-account';
 import { ResetApp } from '@/components/reset-app';
 import { Segments } from '@/components/segments';
+import { useWideMargin } from '@/layout';
 import { fonts, usePalette } from '@/theme';
 import { useAppearance } from '@/use-appearance';
 
@@ -31,6 +32,7 @@ type Props = {
  */
 export function AccountScreen({ client = supabase, onLeave }: Props) {
   const palette = usePalette();
+  const wide = useWideMargin();
   const account = useAccount(client);
   const { choice, setChoice } = useAppearance();
 
@@ -40,7 +42,12 @@ export function AccountScreen({ client = supabase, onLeave }: Props) {
   }, [gone, onLeave]);
 
   return (
-    <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: palette.background }]}>
+    <SafeAreaView
+      edges={['top']}
+      style={[
+        styles.screen,
+        { backgroundColor: palette.background, paddingHorizontal: 21 + wide },
+      ]}>
       <Text accessibilityRole="header" style={[styles.title, { color: palette.accent }]}>
         Account
       </Text>
@@ -77,7 +84,7 @@ export function AccountScreen({ client = supabase, onLeave }: Props) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, paddingHorizontal: 21, paddingTop: 12, gap: 16 },
+  screen: { flex: 1, paddingTop: 12, gap: 16 },
   title: { fontFamily: fonts.display, fontSize: 34 },
   content: { gap: 20, paddingBottom: 24 },
   body: { fontFamily: fonts.body, fontSize: 19, lineHeight: 24 },

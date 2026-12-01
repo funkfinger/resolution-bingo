@@ -21,8 +21,11 @@ import { BoardBanner, progressLine } from '@/components/board-banner';
 import { BoardGrid } from '@/components/board-grid';
 import { BoardList } from '@/components/board-list';
 import { BoardTitle } from '@/components/board-title';
+import { PrintButton } from '@/components/print-button';
+import { SquareDetails } from '@/components/square-details';
 import { SquareEditor } from '@/components/square-editor';
 import { ViewSwitch } from '@/components/view-switch';
+import { useBoardMargin } from '@/layout';
 import { fonts, usePalette } from '@/theme';
 
 /**
@@ -37,10 +40,12 @@ export function celebrationFor(board: Board, index: number): Celebration | null 
 
 export function BoardScreen() {
   const palette = usePalette();
+  const wide = useBoardMargin();
   const userId = useUserId(supabase);
   const { board, setTitle, toggle, setFree, rename } = useBoard(userId);
   const { view, setView } = useBoardView();
   const [editing, setEditing] = useState<number | null>(null);
+  const [showing, setShowing] = useState<number | null>(null);
   // `id` makes each celebration a new sign, so two in a row both play.
   const [celebration, setCelebration] = useState<{ id: number; text: Celebration } | null>(null);
 
@@ -58,22 +63,33 @@ export function BoardScreen() {
     goals: goalCount(board),
     bingos: bingos.length,
   });
+  /** Marks a goal done or not done, with the sign if that finishes something. */
+  const toggleGoal = (index: number) => {
+    const text = celebrationFor(board, index);
+    if (text !== null) setCelebration({ id: (celebration?.id ?? 0) + 1, text });
+    toggle(index);
+  };
   // The grid and the list are two views of one board, so they share these.
   const squares = {
     board,
     bingoSquares: new Set(bingos.flat()),
     // Only a goal can be marked done; an empty or free square opens the editor.
     onPressSquare: (index: number) => {
-      if (board.squares[index].title === '') {
-        setEditing(index);
-        return;
-      }
-      const text = celebrationFor(board, index);
-      if (text !== null) setCelebration({ id: (celebration?.id ?? 0) + 1, text });
-      toggle(index);
+      if (board.squares[index].title === '') setEditing(index);
+      else toggleGoal(index);
     },
-    onLongPressSquare: setEditing,
+    // A goal or a free square has details to show; an empty square has
+    // nothing yet, so holding it adds a goal, like a tap.
+    onLongPressSquare: (index: number) => {
+      const square = board.squares[index];
+      if (square.title === '' && !isFree(square)) setEditing(index);
+      else setShowing(index);
+    },
   };
+
+  const sign = celebration !== null && (
+    <BingoSign key={celebration.id} text={celebration.text} onDone={() => setCelebration(null)} />
+  );
 
   return (
     <SafeAreaView
@@ -83,7 +99,7 @@ export function BoardScreen() {
         styles.screen,
         // Darker than the paper, in both views, so the squares and rows read
         // as lighter paper lying on it.
-        { backgroundColor: palette.backgroundDeep },
+        { backgroundColor: palette.backgroundDeep, paddingHorizontal: SIDE + wide },
       ]}>
       <BoardBanner />
       <BoardTitle title={board.title ?? ''} fallback={defaultBoardTitle()} onChange={rename} />
@@ -97,24 +113,42 @@ export function BoardScreen() {
           {progress}
         </Text>
         <ViewSwitch view={view} onChange={setView} />
+        <PrintButton board={board} title={board.title ?? defaultBoardTitle()} />
       </View>
 
-      <View style={view === 'list' ? styles.list : styles.grid}>
-        {view === 'list' ? <BoardList {...squares} /> : <BoardGrid {...squares} />}
-        {celebration !== null && (
-          <BingoSign
-            key={celebration.id}
-            text={celebration.text}
-            onDone={() => setCelebration(null)}
-          />
-        )}
-      </View>
+      {/* The grid grows into the room it has; the sign goes over the card itself. */}
+      {view === 'list' ? (
+        <View style={styles.list}>
+          <BoardList {...squares} />
+          {sign}
+        </View>
+      ) : (
+        <BoardGrid {...squares}>{sign}</BoardGrid>
+      )}
 
       <View style={styles.footer}>
         <Text style={[styles.hint, { color: palette.textMuted }]}>
-          Tap a goal to daub it done. Hold to edit.
+          Tap a goal to daub it done. Hold for details.
         </Text>
       </View>
+
+      {showing !== null && (
+        <SquareDetails
+          square={board.squares[showing]}
+          index={showing}
+          inBingo={squares.bingoSquares.has(showing)}
+          // Back to the board, so the daub and any sign are seen.
+          onToggleDone={() => {
+            toggleGoal(showing);
+            setShowing(null);
+          }}
+          onEdit={() => {
+            setEditing(showing);
+            setShowing(null);
+          }}
+          onClose={() => setShowing(null)}
+        />
+      )}
 
       {editing !== null && (
         <SquareEditor
@@ -136,12 +170,13 @@ export function BoardScreen() {
   );
 }
 
+// 21pt side margins: the card is 348pt wide on a 390pt phone. A wide screen adds to them.
+const SIDE = 21;
+
 const styles = StyleSheet.create({
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  // 21pt side margins: the card is 348pt wide on a 390pt phone.
   screen: {
     flex: 1,
-    paddingHorizontal: 21,
     paddingTop: 12,
     paddingBottom: 10,
     gap: 10,
@@ -156,7 +191,6 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
     textTransform: 'uppercase',
   },
-  grid: { alignSelf: 'stretch' },
   list: { flex: 1, alignSelf: 'stretch' },
   footer: { alignSelf: 'stretch', gap: 8, alignItems: 'center' },
   hint: { fontFamily: fonts.body, fontSize: 15, textAlign: 'center' },

@@ -8,6 +8,7 @@ import { signInWithApple } from '@/account/apple-sign-in';
 import { supabase } from '@/account/supabase';
 import { useAccount } from '@/account/use-user-id';
 import { ResetApp } from '@/components/reset-app';
+import { useWideMargin } from '@/layout';
 import { fonts, usePalette } from '@/theme';
 
 export const CONNECT_GAINS = [
@@ -35,6 +36,7 @@ type Props = {
  */
 export function ConnectScreen({ client = supabase, onDone }: Props) {
   const palette = usePalette();
+  const wide = useWideMargin();
   const dark = useColorScheme() === 'dark';
   const account = useAccount(client);
   const [appleAvailable, setAppleAvailable] = useState<boolean | null>(null);
@@ -64,7 +66,7 @@ export function ConnectScreen({ client = supabase, onDone }: Props) {
 
   return (
     <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: palette.background }]}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, { paddingHorizontal: 21 + wide }]}>
         <Text accessibilityRole="header" style={[styles.title, { color: palette.accent }]}>
           Connect!
         </Text>
@@ -136,7 +138,7 @@ export function ConnectScreen({ client = supabase, onDone }: Props) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { paddingHorizontal: 21, paddingTop: 12, paddingBottom: 24, gap: 16 },
+  content: { paddingTop: 12, paddingBottom: 24, gap: 16 },
   title: { fontFamily: fonts.display, fontSize: 34 },
   label: { fontFamily: fonts.bold, fontSize: 13, letterSpacing: 1.8, textTransform: 'uppercase' },
   body: { fontFamily: fonts.body, fontSize: 19, lineHeight: 24 },

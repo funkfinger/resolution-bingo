@@ -74,8 +74,8 @@ Each is useful alone and can ship separately, in roughly this order:
    Board / List switch in the board screen's header swaps the grid for
    `src/components/board-list.tsx`, a scrolling list of the same 25 squares in
    board order. Rows act like squares (tap an empty or free one to open the
-   editor, tap a goal to mark it done, hold to edit) and use the same labels
-   and colours. No checkboxes or strike-through: a row is a wide square with a
+   editor, tap a goal to mark it done, hold for its details) and use the same
+   labels and colours. No checkboxes or strike-through: a row is a wide square with a
    number tile, and a done goal says "Done!". The chosen view is remembered on
    the device (`src/board/board-view.ts`); it starts as the grid. The list is
    always available, not only during setup; whether it should be is the

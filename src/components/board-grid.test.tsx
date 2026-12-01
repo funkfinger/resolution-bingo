@@ -1,5 +1,5 @@
-import { render, screen, userEvent } from '@testing-library/react-native';
-import { StyleSheet, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
+import { StyleSheet, Text, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
 import {
   createBoard,
@@ -31,8 +31,9 @@ async function renderGrid(bingoSquares: number[] = []) {
       board={sample()}
       bingoSquares={new Set(bingoSquares)}
       onPressSquare={onPressSquare}
-      onLongPressSquare={onLongPressSquare}
-    />,
+      onLongPressSquare={onLongPressSquare}>
+      <Text>over the card</Text>
+    </BoardGrid>,
   );
   return { onPressSquare, onLongPressSquare, user: userEvent.setup() };
 }
@@ -40,9 +41,9 @@ async function renderGrid(bingoSquares: number[] = []) {
 describe('squareLabel and squareHint', () => {
   const board = sample();
   it.each([
-    [0, 'Square 1, Fly a kite, to do', 'Tap to mark done, hold to edit'],
-    [2, 'Square 3, Go bowling, done', 'Tap to mark done, hold to edit'],
-    [3, 'Square 4, free', 'Tap to change'],
+    [0, 'Square 1, Fly a kite, to do', 'Tap to mark done, hold for details'],
+    [2, 'Square 3, Go bowling, done', 'Tap to mark done, hold for details'],
+    [3, 'Square 4, free', 'Tap to change, hold for details'],
     [4, 'Square 5, empty', 'Tap to add a goal'],
   ])('describe square %i', (index, label, hint) => {
     expect(squareLabel(index, board.squares[index])).toBe(label);
@@ -50,7 +51,59 @@ describe('squareLabel and squareHint', () => {
   });
 });
 
+/** Tells the grid how much room it has, as the screen does once it is laid out. */
+async function giveRoom(width: number, height: number) {
+  await fireEvent(screen.getByTestId('board-room'), 'layout', {
+    nativeEvent: { layout: { x: 0, y: 0, width, height } },
+  });
+}
+
+const flat = (element: { props: { style?: StyleProp<ViewStyle> } }) =>
+  StyleSheet.flatten(element.props.style) ?? {};
+
 describe('BoardGrid', () => {
+  it('is not shown until it knows how much room it has', async () => {
+    await renderGrid();
+    expect(screen.getByTestId('board-card')).not.toBeVisible();
+    await giveRoom(360, 479);
+    expect(screen.getByTestId('board-card')).toBeVisible();
+  });
+
+  it('fills the room it is given, so squares can be taller than wide', async () => {
+    await renderGrid();
+    await giveRoom(360, 479);
+    expect(flat(screen.getByTestId('board-card'))).toMatchObject({ width: 360, height: 479 });
+  });
+
+  it('stops growing in a very tall room', async () => {
+    await renderGrid();
+    await giveRoom(360, 1200);
+    // Squares 68pt wide, so at most 102pt tall.
+    expect(flat(screen.getByTestId('board-card')).height).toBeCloseTo(20 + 5 * 102);
+  });
+
+  it('sets goals larger, on more lines, when squares are taller', async () => {
+    await renderGrid();
+    await giveRoom(348, 348);
+    expect(screen.getByText(LONG)).toHaveProp('numberOfLines', 4);
+    await giveRoom(398, 554);
+    expect(screen.getByText(LONG)).toHaveStyle({ fontSize: 13 });
+    expect(screen.getByText(LONG)).toHaveProp('numberOfLines', 5);
+  });
+
+  it('keeps the blot near round on a tall square, with the goal still over its twin', async () => {
+    await renderGrid();
+    await giveRoom(398, 554);
+    const blot = flat(screen.getByTestId('blot-2'));
+    expect(blot.top).toBeCloseTo(8.65);
+    expect(blot.bottom).toBeCloseTo(8.65);
+  });
+
+  it('draws what it is given over the card', async () => {
+    await renderGrid();
+    expect(screen.getByText('over the card')).toBeOnTheScreen();
+  });
+
   it('draws 25 squares', async () => {
     await renderGrid();
     expect(screen.getAllByRole('button')).toHaveLength(25);

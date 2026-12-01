@@ -1,0 +1,169 @@
+import { lightPalette } from '@/theme';
+
+import { createBoard, setSquareFree, setSquareTitle, toggleSquare, type Board } from './board';
+import { boardPrintHtml, escapeHtml, printTextSize } from './board-print';
+
+/** A board with goals in its first `count` squares. */
+function titled(count: number): Board {
+  let board = createBoard();
+  for (let i = 0; i < count; i++) board = setSquareTitle(board, i, `Goal ${i + 1}`);
+  return board;
+}
+
+function done(board: Board, ...indexes: number[]): Board {
+  return indexes.reduce((next, index) => toggleSquare(next, index), board);
+}
+
+/** The printed squares, in board order. */
+function squaresOf(html: string): string[] {
+  const grid = html.slice(html.indexOf('<div class="grid">'), html.indexOf('</main>'));
+  return grid.split('\n').filter((line) => line.startsWith('<div class="square'));
+}
+
+const count = (html: string, piece: string) => html.split(piece).length - 1;
+
+describe('escapeHtml', () => {
+  it('escapes everything that could end text or an attribute', () => {
+    expect(escapeHtml(`<b a="1" b='2'>Tom & Jerry</b>`)).toBe(
+      '&lt;b a=&quot;1&quot; b=&#39;2&#39;&gt;Tom &amp; Jerry&lt;/b&gt;',
+    );
+  });
+
+  it('leaves ordinary text alone', () => {
+    expect(escapeHtml('Try a pottery class')).toBe('Try a pottery class');
+  });
+});
+
+describe('printTextSize', () => {
+  it('gets smaller as the goal gets longer', () => {
+    expect(printTextSize('See a play')).toBe(24);
+    expect(printTextSize('Try a pottery class')).toBe(18);
+    expect(printTextSize('Make a loaf of sourdough bread')).toBe(15);
+    expect(printTextSize('Walk every street in the neighbourhood with a camera in hand')).toBe(13);
+  });
+
+  it('drops a size for a word too long to fit across the square', () => {
+    expect(printTextSize('Skateboard')).toBe(18);
+    expect(printTextSize('Go paragliding')).toBe(15);
+  });
+
+  it('ignores space around the goal', () => {
+    expect(printTextSize('  See a play  ')).toBe(24);
+  });
+});
+
+describe('boardPrintHtml', () => {
+  it('is one HTML page with the banner, the title and 25 squares', () => {
+    const html = boardPrintHtml(titled(3), 'My Goals 2027', { daubed: true });
+    expect(html.startsWith('<!DOCTYPE html>')).toBe(true);
+    expect(html).toContain(
+      '<div class="banner" role="img" aria-label="Bingo"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>',
+    );
+    expect(html).toContain('<h1 class="title">My Goals 2027</h1>');
+    expect(html).toContain('<title>My Goals 2027</title>');
+    expect(squaresOf(html)).toHaveLength(25);
+  });
+
+  it('prints the squares in board order, each goal in full', () => {
+    const long = 'Walk every street in the neighbourhood with a camera in hand';
+    const board = setSquareTitle(titled(2), 24, long);
+    const squares = squaresOf(boardPrintHtml(board, 'T', { daubed: true }));
+    expect(squares[0]).toBe(
+      '<div class="square"><span class="goal" style="font-size:24pt">Goal 1</span></div>',
+    );
+    expect(squares[1]).toContain('>Goal 2<');
+    expect(squares[24]).toContain(`style="font-size:13pt">${long}<`);
+  });
+
+  it('leaves an empty square blank', () => {
+    const squares = squaresOf(boardPrintHtml(createBoard(), 'T', { daubed: true }));
+    expect(new Set(squares)).toEqual(new Set(['<div class="square"></div>']));
+  });
+
+  it('marks a free square with FREE and the star', () => {
+    const board = setSquareFree(createBoard(), 12, true);
+    const squares = squaresOf(boardPrintHtml(board, 'T', { daubed: false }));
+    expect(squares[12]).toContain('class="square free"');
+    expect(squares[12]).toContain('<span class="free-label">FREE</span><svg class="star"');
+    expect(count(squares.join(''), '<svg')).toBe(1);
+  });
+
+  it('escapes goals and the title', () => {
+    const board = setSquareTitle(createBoard(), 0, 'Read <i>Emma</i> & "Persuasion"');
+    const html = boardPrintHtml(board, `Jay's <script>alert(1)</script>`, { daubed: true });
+    expect(squaresOf(html)[0]).toContain(
+      '>Read &lt;i&gt;Emma&lt;/i&gt; &amp; &quot;Persuasion&quot;<',
+    );
+    expect(html).toContain('<h1 class="title">Jay&#39;s &lt;script&gt;alert(1)&lt;/script&gt;</h1>');
+    expect(html).not.toContain('<script>');
+    expect(html).not.toContain('<i>');
+  });
+
+  describe('daubed', () => {
+    it('puts a blot on a done goal, with the goal printed again inside it', () => {
+      const squares = squaresOf(boardPrintHtml(done(titled(3), 1), 'T', { daubed: true }));
+      expect(squares[1]).toBe(
+        '<div class="square done">' +
+          '<span class="goal" style="font-size:24pt">Goal 2</span>' +
+          '<div class="blot" style="transform:rotate(5deg)">' +
+          '<div class="blot-text" style="transform:rotate(-5deg)">' +
+          '<span class="goal" style="font-size:24pt">Goal 2</span>' +
+          '</div></div></div>',
+      );
+      expect(squares[0]).not.toContain('blot');
+      expect(squares[2]).not.toContain('blot');
+    });
+
+    it('turns each blot as the phone does', () => {
+      const squares = squaresOf(boardPrintHtml(done(titled(4), 0, 2, 3), 'T', { daubed: true }));
+      expect(squares[0]).toContain('rotate(-8deg)');
+      expect(squares[2]).toContain('rotate(12deg)');
+      expect(squares[3]).toContain('rotate(-4deg)');
+    });
+
+    it('marks every square of a finished line, free ones too', () => {
+      const board = done(setSquareFree(titled(5), 2, true), 0, 1, 3, 4);
+      const squares = squaresOf(boardPrintHtml(board, 'T', { daubed: true }));
+      expect(squares[0]).toContain('class="square done line"');
+      expect(squares[2]).toContain('class="square free line"');
+      expect(squares.filter((square) => square.includes(' line"'))).toHaveLength(5);
+    });
+
+    it('has no line when the row is not finished', () => {
+      const html = boardPrintHtml(done(titled(5), 0, 1, 2, 3), 'T', { daubed: true });
+      expect(squaresOf(html).join('')).not.toContain(' line"');
+    });
+  });
+
+  describe('clean', () => {
+    it('prints done goals like any other, with no blot and no line', () => {
+      const board = done(titled(5), 0, 1, 2, 3, 4);
+      const squares = squaresOf(boardPrintHtml(board, 'T', { daubed: false }));
+      expect(squares[0]).toBe(
+        '<div class="square"><span class="goal" style="font-size:24pt">Goal 1</span></div>',
+      );
+      expect(squares.join('')).not.toContain('blot');
+      expect(squares.join('')).not.toContain('line');
+      expect(squares.join('')).not.toContain('done');
+    });
+
+    it('prints exactly what a board with nothing done prints', () => {
+      const board = setSquareFree(titled(6), 5, true);
+      expect(boardPrintHtml(done(board, 0, 3), 'T', { daubed: false })).toBe(
+        boardPrintHtml(board, 'T', { daubed: false }),
+      );
+    });
+  });
+
+  it('uses the light palette and keeps backgrounds when printed', () => {
+    const html = boardPrintHtml(titled(1), 'T', { daubed: true });
+    expect(html).toContain(`background: ${lightPalette.squareBorder}`);
+    expect(html).toContain(`background: ${lightPalette.done}; color: ${lightPalette.doneText}`);
+    expect(html).toContain(`background: ${lightPalette.bingo}; color: ${lightPalette.bingoText}`);
+    expect(html).toContain('print-color-adjust: exact');
+  });
+
+  it('is 7 inches wide, which fits Letter and A4', () => {
+    expect(boardPrintHtml(createBoard(), 'T', { daubed: true })).toContain('width: 504pt');
+  });
+});

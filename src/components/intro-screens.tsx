@@ -20,6 +20,7 @@ import { CardPiece } from '@/components/board-grid';
 import { CheerPill } from '@/components/cheer-pill';
 import { Stripes } from '@/components/outlined-text';
 import { introPages, type IntroPicture } from '@/intro/intro';
+import { useWideMargin } from '@/layout';
 import { fonts, usePalette } from '@/theme';
 
 /** How far a splash letter floats either side of rest, and how long each way takes. */
@@ -97,6 +98,7 @@ function Floating({
 function Splash({ onNext }: { onNext: () => void }) {
   const palette = usePalette();
   const { width, height } = useWindowDimensions();
+  const wide = useWideMargin();
   // Still until the reduced-motion setting is known, and for good if it is on.
   const [still, setStill] = useState(true);
 
@@ -113,14 +115,16 @@ function Splash({ onNext }: { onNext: () => void }) {
   }, []);
 
   // As big as five letters fit across without touching, up to the artboard's 92pt.
-  const size = Math.min(92, (width - 32) / 5);
+  const size = Math.min(92, (width - wide * 2 - 32) / 5);
   const lineHeight = Math.round(size * 1.3);
 
   return (
     <View testID="intro-splash" style={[styles.splash, { backgroundColor: palette.background }]}>
       {/* Heavier than the banner's 2pt: fine stripes over a whole screen shimmer. */}
       <Stripes color={palette.squareBorder} height={height} size={3} />
-      <SafeAreaView edges={['top', 'bottom']} style={styles.splashContent}>
+      <SafeAreaView
+        edges={['top', 'bottom']}
+        style={[styles.splashContent, { paddingHorizontal: 16 + wide }]}>
         <View style={styles.splashMiddle}>
           <View
             style={[
@@ -213,6 +217,7 @@ type Props = {
 export function IntroScreens({ offerConnect, onDone, onConnect }: Props) {
   const palette = usePalette();
   const { height } = useWindowDimensions();
+  const wide = useWideMargin();
   // 0 is the splash; the pages follow.
   const [step, setStep] = useState(0);
   const pages = introPages(offerConnect);
@@ -228,7 +233,10 @@ export function IntroScreens({ offerConnect, onDone, onConnect }: Props) {
   return (
     <SafeAreaView
       edges={['top', 'bottom']}
-      style={[styles.screen, { backgroundColor: palette.background }]}>
+      style={[
+        styles.screen,
+        { backgroundColor: palette.background, paddingHorizontal: 21 + wide },
+      ]}>
       <View style={styles.top}>
         {!last && (
           <Pressable accessibilityRole="button" onPress={onDone} hitSlop={8} style={styles.skip}>
@@ -287,7 +295,7 @@ export function IntroScreens({ offerConnect, onDone, onConnect }: Props) {
 
 const styles = StyleSheet.create({
   splash: { flex: 1, overflow: 'hidden' },
-  splashContent: { flex: 1, paddingHorizontal: 16, paddingBottom: 24 },
+  splashContent: { flex: 1, paddingBottom: 24 },
   splashMiddle: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 34 },
   plate: { borderWidth: 4, paddingHorizontal: 18, paddingVertical: 9 },
   plateText: {
@@ -300,7 +308,7 @@ const styles = StyleSheet.create({
   splashLetters: { alignSelf: 'stretch' },
   splashNext: { marginHorizontal: 5, borderWidth: 2, padding: 4 },
 
-  screen: { flex: 1, paddingHorizontal: 21, paddingTop: 4, paddingBottom: 16, gap: 20 },
+  screen: { flex: 1, paddingTop: 4, paddingBottom: 16, gap: 20 },
   top: { height: 44, alignItems: 'flex-end', justifyContent: 'center' },
   skip: { height: 44, paddingHorizontal: 4, justifyContent: 'center' },
   skipText: {

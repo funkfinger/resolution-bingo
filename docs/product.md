@@ -50,6 +50,14 @@ Stories for each feature are in `features/`.
 - [Board title](features/board-title.md): name your board. Status: built.
 - [Reset app](features/reset-app.md): clear this phone and start over. Status:
   built.
+- [Square details](features/square-details.md): hold a square to see its
+  goal in full and when it was done, and edit it from there. Status: building
+  (the details page is done; the rest is in the backlog below).
+- [Print your board](features/print-board.md): print the card, or save it as
+  a PDF, daubed or clean. Status: building (first slice built; needs a new
+  TestFlight build; not yet seen on a device).
+- [Growing board](features/growing-board.md): the card fills the screen and
+  goal text is fitted to its square. Status: built.
 - [Delete my account](features/delete-account.md): remove the account and
   everything in it, for good. Status: built; its migration is not applied yet.
 
@@ -57,8 +65,10 @@ Stories for each feature are in `features/`.
 
 Proposed, not designed or started. In no agreed order.
 
-- [Print your board](features/print-board.md): print the card or save it as a
-  PDF.
-- [Square details](features/square-details.md): holding a square opens its
-  details instead of the editor (edit from there); a camera photo as proof of
-  a done goal; friends' likes and comments on the details page.
+- [Square details](features/square-details.md), the rest: a camera photo as
+  proof of a done goal; friends' likes and comments on the details page.
+- [iPad](features/ipad.md): run as a real iPad app, with the card kept a
+  comfortable size. First slice built (portrait, a phone-wide column);
+  landscape, multitasking and a wide-screen layout are not designed.
+- Goal text inside the daub: when a square is daubed, give its text enough
+  padding that the words sit inside the blot instead of running past its edges.
