@@ -19,6 +19,11 @@ is published (downloaded on first launch, applied on the next).
 
 ## One-time setup
 
+**Where this stands (2026-11-30):** steps 1 to 3 are done. The EAS project is
+`@funkfinger/resolution-bingo`, `app.json` has its project ID and update URL,
+and the Supabase URL and publishable key are set as `production` variables
+(step 3 of "Accounts" below). Steps 4 onwards have not been run.
+
 These steps need an interactive login to Expo and Apple, so a person has to do
 them once, from any computer with Node (a Mac is not required). Until they are
 done, the update job skips itself with a notice and the release workflow fails
@@ -82,11 +87,12 @@ Sign-in only appears in builds that know a Supabase project. To turn it on:
 3. Give EAS the project URL and publishable key as `production` environment
    variables, so both builds and over-the-air updates get them:
    ```bash
-   npx eas-cli@latest env:create --environment production --name EXPO_PUBLIC_SUPABASE_URL --value <url> --visibility plaintext
+   npx eas-cli@latest env:set --environment production --name EXPO_PUBLIC_SUPABASE_URL --value <url> --visibility plaintext
    ```
    ```bash
-   npx eas-cli@latest env:create --environment production --name EXPO_PUBLIC_SUPABASE_KEY --value <publishable key> --visibility plaintext
+   npx eas-cli@latest env:set --environment production --name EXPO_PUBLIC_SUPABASE_KEY --value <publishable key> --visibility plaintext
    ```
+   Check them with `npx eas-cli@latest env:list --environment production`.
    For local runs, copy `.env.example` to `.env`.
 4. Run **Release to TestFlight**. Adding Sign in with Apple changed the native
    app (a new capability), so builds made before it never receive these updates.
@@ -167,6 +173,7 @@ The workflows and config were written from the Expo docs and validated
 locally (eas.json parses with the EAS CLI's own parser, the fingerprint
 resolves, the YAML parses), but nothing has run against a real Expo or Apple
 account. Expect to fix small things on the first real run and update this
-file when you do. The same goes for the accounts section: the `eas env:create`
-flags are from memory of the EAS CLI and sign-in has only been tested against
-fakes.
+file when you do. Run so far: `eas init`, `eas update:configure` and setting the environment
+variables, all of which worked as written (`eas env:create` is deprecated in
+favour of `eas env:set`, which the steps above now use; `env:set` itself has
+not been run). Sign-in has only been tested against fakes.
