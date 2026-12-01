@@ -56,6 +56,14 @@ describe('deleteAccount', () => {
     expect(reset).toHaveBeenCalledWith(client);
   });
 
+  it('tells the server why there is no code, when it knows', async () => {
+    const { client, invoke } = fakeClient();
+    await deleteAccount(client, null, 'ERR_REQUEST_UNKNOWN');
+    expect(invoke).toHaveBeenCalledWith('delete-account', {
+      body: { noCodeBecause: 'ERR_REQUEST_UNKNOWN' },
+    });
+  });
+
   it.each([
     ['is not there', notThere],
     ['cannot be reached', new Error('Network request failed')],

@@ -132,8 +132,13 @@ describe('confirmWithApple', () => {
 
   it('has no code, but is not a "no", when Apple gives none or fails', async () => {
     appleReturns({ authorizationCode: null });
-    await expect(confirmWithApple()).resolves.toEqual({ code: null });
+    await expect(confirmWithApple()).resolves.toEqual({ code: null, why: 'NO_CODE_IN_ANSWER' });
     signInAsync.mockRejectedValue(new Error('Apple is having a moment'));
-    await expect(confirmWithApple()).resolves.toEqual({ code: null });
+    await expect(confirmWithApple()).resolves.toEqual({ code: null, why: 'UNKNOWN_ERROR' });
+  });
+
+  it('passes on Apple’s own error code as the reason', async () => {
+    signInAsync.mockRejectedValue(Object.assign(new Error('?'), { code: 'ERR_REQUEST_UNKNOWN' }));
+    await expect(confirmWithApple()).resolves.toEqual({ code: null, why: 'ERR_REQUEST_UNKNOWN' });
   });
 });

@@ -59,14 +59,19 @@ export async function signInWithApple(client: SupabaseClient): Promise<'signed-i
  *
  * Closing the sheet means "not now". Anything else that goes wrong only means
  * there is no code: the account can still be deleted, just without Apple
- * being told.
+ * being told. `why` then says what happened, for the server's log: Apple's
+ * error code, never anything about the person.
  */
-export async function confirmWithApple(): Promise<{ cancelled: true } | { code: string | null }> {
+export async function confirmWithApple(): Promise<
+  { cancelled: true } | { code: string } | { code: null; why: string }
+> {
   try {
     const credential = await AppleAuthentication.signInAsync({ requestedScopes: [] });
-    return { code: credential.authorizationCode ?? null };
+    if (credential.authorizationCode) return { code: credential.authorizationCode };
+    return { code: null, why: 'NO_CODE_IN_ANSWER' };
   } catch (error) {
     if (isCancel(error)) return { cancelled: true };
-    return { code: null };
+    const code = (error as { code?: unknown } | null)?.code;
+    return { code: null, why: typeof code === 'string' ? code : 'UNKNOWN_ERROR' };
   }
 }

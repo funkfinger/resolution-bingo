@@ -219,6 +219,30 @@ describe('handle', () => {
     expect(noted.mock.calls).toEqual([['Apple not told: the app sent no authorization code']]);
   });
 
+  it('notes the app’s reason for having no code, if it looks like an error name', async () => {
+    await handle(
+      request({ noCodeBecause: 'ERR_REQUEST_UNKNOWN' }),
+      withApple(),
+      fakeNetwork().fetcher,
+    );
+    expect(noted.mock.calls).toEqual([
+      ['Apple not told: the app sent no authorization code (ERR_REQUEST_UNKNOWN)'],
+    ]);
+  });
+
+  it('keeps anything else the app sends as a reason out of the logs', async () => {
+    await handle(
+      request({ noCodeBecause: 'jay@example.com\nfake line' }),
+      withApple(),
+      fakeNetwork().fetcher,
+    );
+    await handle(request({ noCodeBecause: 42 }), withApple(), fakeNetwork().fetcher);
+    expect(noted.mock.calls).toEqual([
+      ['Apple not told: the app sent no authorization code'],
+      ['Apple not told: the app sent no authorization code'],
+    ]);
+  });
+
   it('notes in the logs when the Apple key is not set up', async () => {
     await handle(request({ authorizationCode: 'code-1' }), env(), fakeNetwork().fetcher);
     expect(noted.mock.calls).toEqual([['Apple not told: the Apple key is not set up']]);

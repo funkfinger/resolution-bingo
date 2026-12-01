@@ -10,10 +10,11 @@ import { resetApp } from '@/reset';
 async function deletedWithApple(
   client: SupabaseClient,
   authorizationCode: string | null,
+  why: string | undefined,
 ): Promise<boolean> {
   try {
     const { data, error } = await client.functions.invoke('delete-account', {
-      body: authorizationCode === null ? {} : { authorizationCode },
+      body: authorizationCode !== null ? { authorizationCode } : why ? { noCodeBecause: why } : {},
     });
     return !error && (data as { deleted?: unknown } | null)?.deleted === true;
   } catch {
@@ -29,7 +30,8 @@ async function deletedWithApple(
  * With a code from `confirmWithApple` the server also tells Apple to forget
  * the app for this person. Deleting never depends on that: if the server
  * function fails for any reason, the account is deleted directly
- * (`delete_my_account`), as it was before the function existed.
+ * (`delete_my_account`), as it was before the function existed. Without a
+ * code, `why` (from `confirmWithApple`) goes to the server's log.
  *
  * Throws if the server did not delete the account; nothing on the phone has
  * been touched in that case, so it is safe to try again.
@@ -37,8 +39,9 @@ async function deletedWithApple(
 export async function deleteAccount(
   client: SupabaseClient,
   authorizationCode: string | null = null,
+  why?: string,
 ): Promise<void> {
-  if (!(await deletedWithApple(client, authorizationCode))) {
+  if (!(await deletedWithApple(client, authorizationCode, why))) {
     const { error } = await client.rpc('delete_my_account');
     if (error) throw error;
   }

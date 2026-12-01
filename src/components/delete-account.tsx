@@ -22,19 +22,28 @@ type Props = {
   client: SupabaseClient;
   /** Called once the account is gone and the app has been reset. */
   onDone: () => void;
+  /** How long to let the "are you sure?" question close before Apple's sheet. */
+  alertCloseMs?: number;
 };
+
+/**
+ * iOS is still closing the question when its button's handler runs, and a
+ * sheet shown at that moment can be dropped. Long enough for it to be gone.
+ */
+export const ALERT_CLOSE_MS = 600;
 
 /**
  * "Delete my account": removes the account and everything in it from the
  * server, then clears this phone. It asks first, says plainly what goes, and
  * has the person confirm with Apple so Apple forgets the app too.
  */
-export function DeleteAccount({ client, onDone }: Props) {
+export function DeleteAccount({ client, onDone, alertCloseMs = ALERT_CLOSE_MS }: Props) {
   const palette = usePalette();
   const [state, setState] = useState<'idle' | 'working' | 'failed'>('idle');
 
   const remove = async () => {
     setState('working');
+    if (alertCloseMs > 0) await new Promise((resolve) => setTimeout(resolve, alertCloseMs));
     // Apple's sheet comes first: it is the person confirming it is them, and
     // its code is what lets the server tell Apple to forget the app.
     const confirmed = await confirmWithApple();
@@ -42,7 +51,8 @@ export function DeleteAccount({ client, onDone }: Props) {
       setState('idle');
       return;
     }
-    deleteAccount(client, confirmed.code).then(onDone, () => setState('failed'));
+    const why = 'why' in confirmed ? confirmed.why : undefined;
+    deleteAccount(client, confirmed.code, why).then(onDone, () => setState('failed'));
   };
 
   return (
