@@ -47,6 +47,20 @@
     },
     "runtimeVersion": {
       "policy": "fingerprint"
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "1aa07d31-7314-481c-9a53-e9652f7733b4"
+      }
+    },
+    "owner": "funkfinger",
+    "updates": {
+      "url": "https://u.expo.dev/1aa07d31-7314-481c-9a53-e9652f7733b4"
     }
   }
 }
