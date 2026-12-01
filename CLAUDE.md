@@ -118,8 +118,10 @@ because `EXPO_TOKEN` is not set (remaining steps in `docs/release.md`). A Supaba
 migrations applied and recorded in its migration history, and Apple enabled;
 new migrations go through the Supabase CLI (`docs/release.md`) (URL and publishable key go in `.env`,
 never a secret key). Board sync and the access rules were checked once by
-hand against it with throwaway users; Sign in with Apple itself has never run:
-that needs a device build.
+hand against it with throwaway users; Sign in with Apple worked on the first
+TestFlight build (Jay, on his phone, 2026-11-30); the board, free square and
+display name reached the server (read back from the database). Friends,
+Account and signing out have not been checked on a device.
 The visual style is built for the board (grid and list), the goal editor,
 the bottom menu and the Connect! and Account screens; the Friends screen
 still has the old type and celebrations (motion, haptics) are not built.
