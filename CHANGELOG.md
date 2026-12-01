@@ -15,6 +15,11 @@ When a build is made, give those lines its number and date.
   removes the app from your Apple Account's Sign in with Apple list, so you
   don't have to do it in Settings.
 
+### Fixed
+- Apple's confirmation when deleting your account could close by itself
+  before you answered it. It now waits for the "Delete your account?"
+  question to go away first.
+
 ## 1.0.0, build 10 (2026-12-01, TestFlight): the first release
 
 The build the first release is made from. Everything below it is how it got

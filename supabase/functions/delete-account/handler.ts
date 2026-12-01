@@ -131,8 +131,17 @@ export async function handle(request: Request, env: Env, fetcher: Fetch): Promis
   const who = await fetcher(`${url}/auth/v1/user`, { headers: asCaller });
   if (!who.ok) return json(401, { error: 'not_signed_in' });
 
-  const body = (await request.json().catch(() => ({}))) as { authorizationCode?: unknown };
+  const body = (await request.json().catch(() => ({}))) as {
+    authorizationCode?: unknown;
+    noCodeBecause?: unknown;
+  };
   const code = typeof body.authorizationCode === 'string' ? body.authorizationCode : '';
+  // The app's reason for having no code is an error name such as ERR_REQUEST_UNKNOWN.
+  // Anything that isn't shaped like one is not written to the logs.
+  const why =
+    typeof body.noCodeBecause === 'string' && /^[A-Z_]{1,40}$/.test(body.noCodeBecause)
+      ? ` (${body.noCodeBecause})`
+      : '';
 
   // Every deletion leaves one line in the logs saying whether Apple was told, and if not, why.
   // Never the code, the tokens or the key: only what happened.
@@ -141,7 +150,7 @@ export async function handle(request: Request, env: Env, fetcher: Fetch): Promis
   if (!apple) {
     console.log('Apple not told: the Apple key is not set up');
   } else if (code === '') {
-    console.log('Apple not told: the app sent no authorization code');
+    console.log(`Apple not told: the app sent no authorization code${why}`);
   } else {
     try {
       await revokeWithApple(apple, code, fetcher);
