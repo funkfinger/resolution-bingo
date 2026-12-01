@@ -113,8 +113,8 @@ in with Apple (behind "Connect!" in the bottom menu), board sync to the server,
 a Friends screen (invite codes) and an Account screen, tested against fakes only.
 The EAS project exists (`@funkfinger/resolution-bingo`) with updates configured
 and the Supabase variables set. A first build was made by hand and submitted
-to TestFlight; the EAS update and TestFlight workflows in CI have never run,
-because `EXPO_TOKEN` is not set (remaining steps in `docs/release.md`). A Supabase project exists with both
+to TestFlight; the Release to TestFlight workflow has since run once from CI
+(`EXPO_TOKEN` is set); the over-the-air job has not had a merge to publish yet. A Supabase project exists with both
 migrations applied and recorded in its migration history, and Apple enabled;
 new migrations go through the Supabase CLI (`docs/release.md`) (URL and publishable key go in `.env`,
 never a secret key). Board sync and the access rules were checked once by
@@ -124,5 +124,6 @@ display name reached the server (read back from the database). Friends,
 Account and signing out have not been checked on a device.
 The visual style is built for the board (grid and list), the goal editor,
 the bottom menu and the Connect! and Account screens; the Friends screen
-still has the old type and celebrations (motion, haptics) are not built.
+still has the old type. Of the celebrations, only the BINGO! / BLACKOUT! sign
+with confetti is built; the dauber drop, the mustard sweep and haptics are not.
 Not started: a friend's board and cheers, the onboarding introduction. See `docs/open-questions.md`.

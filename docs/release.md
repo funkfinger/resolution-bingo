@@ -24,9 +24,10 @@ is published (downloaded on first launch, applied on the next).
 and the Supabase URL and publishable key are set as `production` variables
 (step 3 of "Accounts" below). The first build (1.0.0, build 2) was made and
 submitted to TestFlight; the app exists in App Store Connect and its Apple ID
-is in `eas.json`. Still to do: step 8 (`EXPO_TOKEN`, without which the
-over-the-air job and the release workflow can't run) and step 10 (testers
-beyond the account owner).
+is in `eas.json`. Step 8 is done too: `EXPO_TOKEN` is set, and the Release to TestFlight
+workflow ran once from CI and started build 3. Still to do: step 10 (testers
+beyond the account owner). The over-the-air job has not published yet; the
+first merge to `main` after the token was set is its first real run.
 
 What differed from the steps as written: `eas submit` offered to generate the
 App Store Connect API key itself, so step 5 was not needed as a separate

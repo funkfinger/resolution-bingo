@@ -32,6 +32,9 @@ The spec is `design/design-spec.md`; what was built and where it differs is in d
 - With Free chosen and no goal typed, the count reads "No goal needed" (the artboard shows only the "Kept until you save" case). Fine?
 - The list has no dark-mode artboard; dark follows the tokens. Not looked at by design.
 - The splash screen and app icon are still the Expo defaults.
+- The BINGO! sign is built; the rest of the bingo and blackout celebration is not: the mustard sweep along the line, the daubers' bounce, the banner letters hopping, full-screen confetti for a blackout, and haptics. Haptics need `expo-haptics`, a native package, so they wait for a build.
+- The BLACKOUT! sign has only been tested, never seen on a device. Its letters are 40pt to fit; the spec says only "smaller".
+- The sign is drawn for the light theme only; dark follows the tokens.
 
 ## Friends
 Stories are in `features/friends.md`. The invite-code screen is built.
