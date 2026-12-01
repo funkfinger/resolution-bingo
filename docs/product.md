@@ -34,7 +34,8 @@ your progress and cheer you on.
 
 ## Explicitly later
 
-Photos/proof on squares, comments, push notifications, personalised item
+Photos/proof on squares and comments (planned in
+`features/square-details.md`, not started), push notifications, personalised item
 suggestions, shared/group boards, yearly recap.
 
 ## Features
@@ -47,3 +48,7 @@ Stories for each feature are in `features/`.
 - [Friends](features/friends.md): become friends by invite code, see a
   friend's board, cheer their squares. Status: building (invite-code screen
   done).
+- [Square details](features/square-details.md): hold a square to see its
+  goal in full, when it was done, and to edit it; later a photo as proof and
+  friends' likes and comments. Status: building (the details page is done;
+  photo and friends not started).

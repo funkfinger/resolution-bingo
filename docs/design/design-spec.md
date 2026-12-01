@@ -87,7 +87,7 @@ Size is picked from the goal's character count; longer goals are cut off with a 
 | 29 to 44 | 13.5pt | 3 |
 | 45 to 60 | 12pt | 4 |
 
-In React Native: `numberOfLines` + `ellipsizeMode="tail"`. A truncated goal must be readable in full elsewhere: hold-to-edit on your own board, tap or hold on a friend's board (not designed yet).
+In React Native: `numberOfLines` + `ellipsizeMode="tail"`. A truncated goal must be readable in full elsewhere: the square's details on your own board (hold the square; built without a design, see `docs/features/square-details.md`), tap or hold on a friend's board (not designed yet).
 
 Dynamic Type recommendation (not yet reviewed with Jay): square text stays on this table because the box is fixed; the full-goal view, headings and body scale normally.
 
@@ -100,7 +100,7 @@ Dynamic Type recommendation (not yet reviewed with Jay): square text stays on th
   - Light: paper-coloured letters, red 4pt offset shadow plus 2pt outline.
   - Dark: green (`background`) letters, cream offset shadow and outline.
 - Sub-line under the banner, e.g. `MY YEAR • 2027 • 7 DONE • 1 BINGO`. The done count excludes free squares.
-- Below the card: only the hint "Tap a goal to daub it done. Hold to edit." There is no bingo message under the board; a bingo is announced by a sign over the board (see Celebrations) and counted in the sub-line.
+- Below the card: only the hint "Tap a goal to daub it done. Hold for details." (It read "Hold to edit." until holding began to open the square's details, 2026-12-01.) There is no bingo message under the board; a bingo is announced by a sign over the board (see Celebrations) and counted in the sub-line.
 
 ## Square states
 

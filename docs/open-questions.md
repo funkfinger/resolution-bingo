@@ -24,6 +24,21 @@ Stories are in `features/new-board-onboarding.md`.
 - Does a new year's board get the same walkthrough, or a shorter one? Today it gets none: the introduction is once per device.
 - Still to design: the Friends screen and first launch.
 
+## Square details
+Stories and slices are in `features/square-details.md`. The details page (hold a square) is built; the photo and friends' likes and comments are not.
+- The details page was built without a design: layout and wording are Claude's, on the goal editor's ruled card. It needs a look, in both themes.
+- Guessed for the first slice (see decisions); say if any should change: holding an empty square opens the editor; a free square gets details with Edit and no "Mark done"; marking done from the details closes them; Save or Cancel in the editor goes back to the board, not to the details; a goal not done reads "Not done yet".
+- The date follows the phone's language and region ("December 3" or "3 December"), with no time of day. Fine?
+- Should tapping outside the page close it? Today only "Close" does (and the back button on Android).
+- When a photo can be added, marking done from the details should probably stay on the page so the photo can go on next. Then where does the BINGO! sign show?
+- Photo: taken there and then with the camera, picked from the library, or either? Either way it is a native package, so a new TestFlight build.
+- Where are photos stored and who sees them? On the phone only is the smallest step; in the account means Supabase Storage, access rules ("you and your friends") with tests, a size limit, and deleting them with the account.
+- One photo per square, or several? Can it be replaced or removed? What happens to it when the goal is marked not done or reworded?
+- Are likes the existing cheers (one of five emoji per friend per square, already in the database) or something new?
+- Comments: length limit, can the writer edit or delete, can the board's owner remove one? Apple expects reporting and blocking for anything people write to each other before App Store release.
+- Likes and comments need a friend's board first: today a friend cannot reach a square.
+- Do friends see the details of a square that is not done yet, or only done ones?
+
 ## Visual style
 The spec is `design/design-spec.md`; what was built and where it differs is in decisions.
 - In dark mode the tomato blot on a mustard line is close in brightness (contrast 1.5 to 1). The spec calls tomato "not final"; hot pink and turquoise are the alternatives. Pick one with this in mind.
