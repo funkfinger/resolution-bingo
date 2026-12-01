@@ -87,7 +87,7 @@ Size is picked from the goal's character count; longer goals are cut off with a 
 | 29 to 44 | 13.5pt | 3 |
 | 45 to 60 | 12pt | 4 |
 
-In React Native: `numberOfLines` + `ellipsizeMode="tail"`. A truncated goal must be readable in full elsewhere: hold-to-edit on your own board, tap or hold on a friend's board (not designed yet).
+In React Native: `numberOfLines` + `ellipsizeMode="tail"`. A truncated goal must be readable in full elsewhere: the square's details on your own board (hold the square; built without a design, see `docs/features/square-details.md`), tap or hold on a friend's board (not designed yet).
 
 Dynamic Type recommendation (not yet reviewed with Jay): square text stays on this table because the box is fixed; the full-goal view, headings and body scale normally.
 
@@ -100,7 +100,7 @@ Dynamic Type recommendation (not yet reviewed with Jay): square text stays on th
   - Light: paper-coloured letters, red 4pt offset shadow plus 2pt outline.
   - Dark: green (`background`) letters, cream offset shadow and outline.
 - Sub-line under the banner, e.g. `MY YEAR • 2027 • 7 DONE • 1 BINGO`. The done count excludes free squares.
-- Below the card: only the hint "Tap a goal to daub it done. Hold to edit." There is no bingo message under the board; a bingo is announced by a sign over the board (see Celebrations) and counted in the sub-line.
+- Below the card: only the hint "Tap a goal to daub it done. Hold for details." (It read "Hold to edit." until holding began to open the square's details, 2026-12-01.) There is no bingo message under the board; a bingo is announced by a sign over the board (see Celebrations) and counted in the sub-line.
 
 ## Square states
 
@@ -209,9 +209,9 @@ A ruled paper card over the `overlay` scrim: 4pt `squareBorder` border, square c
 
 - **Header is the Goal / Free choice.** Two equal halves, 60pt tall, Alfa Slab One 24pt: a pennant flag with "GOAL", the nautical star with "FREE". The selected half is `accent` fill with `accentText`; the other is `background` with `accent`. There is no separate title.
 - **Goal line.** Small caps "GOAL" label with a character count at the right ("33 of 60"), then a write-in line: no box, a 3pt `squareBorder` rule under 22pt text in `text`.
-- **With FREE selected** the goal text stays in the field, greyed out and not editable, and the count reads "Kept until you save". Switching back to GOAL restores it. The goal is only dropped on Save.
+- **With FREE selected** there is no field to type in: the label, the count and the box give way to a single nautical star, centred, in the same height so the card does not jump. A goal typed so far is kept out of sight; switching back to GOAL restores it. The goal is only dropped on Save.
 - **Buttons.** Cancel and Save side by side, equal width, 48pt tall, caps 17pt 700. Cancel is outlined (3pt `accent` border, `accent` text); Save is `accent` fill with `accentText`.
-- **Give me an idea.** A bordered button with a light bulb, centred in a bar pinned above the system keyboard (52pt bar, 3pt `squareBorder` top rule). Dimmed while FREE is selected. Not yet drawn: a fallback for when no on-screen keyboard is showing (e.g. `npm run web`); suggested is a light-bulb button at the end of the goal line.
+- **Give me an idea.** A bordered button with a light bulb, centred in a bar pinned above the system keyboard (52pt bar, 3pt `squareBorder` top rule). Not drawn while FREE is selected, when there is no keyboard. Not yet drawn: a fallback for when no on-screen keyboard is showing (e.g. `npm run web`); suggested is a light-bulb button at the end of the goal line.
 
 ## Bottom menu
 

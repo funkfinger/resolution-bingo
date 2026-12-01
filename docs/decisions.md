@@ -455,6 +455,74 @@ sits on a darker background". The design spec is corrected to match.
 **Why:** Jay: the two views should have the same background. The list-only
 wording was a miscommunication in the handoff from design.
 
+## 2026-12-01 — Holding a square shows its details; editing moves onto that page
+**Decision:** Holding a goal, on the board or in the list, opens the square's
+details (`SquareDetails`) instead of the editor: a picture of the square,
+which square it is, the goal in full, whether it is done and when, and three
+actions, "Mark done" / "Not done yet", "Edit" and "Close". Tapping is
+unchanged. Holding an empty square opens the editor, as a tap does. Holding a
+free square opens details that say what a free square is, with "Edit" and
+"Close" but no "Mark done". Marking done (or not done) from the details goes
+back to the board; so do Save and Cancel in an editor opened from the
+details. The done date is written the way the phone writes dates ("Done
+today", "Done yesterday", "Done on December 3"). The hint under the board is
+now "Tap a goal to daub it done. Hold for details."
+**Why:** Jay asked for details on hold, with editing reached from there, as
+the home for a photo and friends' likes and comments later
+(`features/square-details.md`). An empty square has nothing to show, so
+sending a hold to the editor saves a dead-end page. A free square gets
+details so that every square with something on it answers a hold the same
+way, and because friends may be able to cheer one later. Going back to the
+board after marking done lets the daub and any BINGO! sign be seen; the sign
+is drawn on the board, under the page. Going back to the board after an edit
+is the smallest thing that works. The page has no design: it borrows the goal
+editor's ruled card. This is JavaScript only, with no database change.
+
+## 2026-12-01 — With Free chosen, the goal editor shows a star, not a greyed box
+**Decision:** When Free is chosen in the goal editor, the "Goal" label, the
+count ("No goal needed" / "Kept until you save") and the text box are not
+drawn. A single nautical star stands in their place, in the same height. The
+goal typed so far is still kept and comes back on choosing Goal; nothing
+changes until Save. "Give me an idea" goes too: it sits on the keyboard, and
+a free square has neither.
+**Why:** Jay, seeing it in the simulator: a greyed box still looks like
+somewhere to type, and the idea bar should only be there with the keyboard. This replaces the greyed-box part of the 2026-11-30 entry.
+
+## 2026-12-01 — Printing: a printer button in the board's header, and the card drawn again in HTML
+**Decision:** A printer button sits in the board's header, right of the Board /
+List switch, in both views. It opens the phone's print dialog (which on iOS
+also saves a PDF) with the board as one page. If any goal is done it first
+asks "With my daubs" or "Clean card"; with nothing done it prints at once.
+Printing uses `expo-print`, a native package, so it needs a new build. The
+page is HTML built by a pure module, `src/board/board-print.ts`: the one place
+the card is drawn outside the shared components, because a print dialog takes
+HTML, not React Native views. The button is not shown on the web version,
+where the same call prints the screen instead of the card.
+**Why:** The header already holds the board's other control, costs no height
+in either view, and keeps printing next to the thing being printed; Account
+is only reachable signed in, and printing needs no account. One icon button
+was also the smallest change to the board screen. Asking only when there is
+something to choose keeps a new board's print to one tap. Rejected: rendering
+the real components to an image and printing that (needs another native
+package, and a phone-sized picture prints soft and cuts long goals off).
+
+## 2026-12-01 — What the printed card looks like
+**Decision:** One page, always in the light theme's colours. The card is 7
+inches wide (the phone card scaled by about 1.45), which fits both Letter and
+A4 with margins, so there is no page-size setting. Top to bottom: the striped
+BINGO banner, the board's title, the ruled 5x5 grid. The card is printed in
+its paper colour on the white sheet. Every goal is printed in full, at 24 to
+13pt by length, never cut off. A free square has "FREE" and the star; an empty
+square is blank. Daubed: a done goal gets the blot and a finished line is
+mustard, as on the phone. Clean: neither. No count line, no hint, no app name.
+The page asks Google Fonts for the card's two faces and falls back to faces
+the phone has (Rockwell, Avenir Next Condensed) when it can't get them. A
+print dialog closed without printing is not treated as an error.
+**Why:** First answers, chosen to get a card onto paper. Paper has room the
+phone doesn't, so nothing needs an ellipsis. One width for both paper sizes
+avoids a setting and a guess about where the person lives. Each is listed in
+`open-questions.md` for Jay.
+
 ## 2026-12-01 — iPad: tablet support on, every screen in a phone-wide column
 **Decision:** `ios.supportsTablet` is `true`. On a window wider than 440pt (the
 biggest phone) each screen keeps the layout it has at 440pt and sits in the

@@ -55,7 +55,7 @@ export function SquareTile({
   const ink = inBingo ? palette.bingoText : palette.squareText;
   const turn = blotRotation(index);
   // The box is fixed, so the goal keeps its size here; it can be read at any
-  // text size in the editor (hold the square).
+  // text size in the square's details (hold the square).
   const goalText = {
     allowFontScaling: false,
     numberOfLines: fit.lines,
