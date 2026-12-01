@@ -3,7 +3,7 @@
 Move each to `decisions.md` when answered.
 
 ## Product
-- App name? "Resolution Bingo" is a placeholder and is taken on the App Store; "Funkfinger Bingo" is the lean, not final. The slug (`resolution-bingo`) and URL scheme (`resolutionbingo`) in `app.json` still carry the old name; change them with the name, before testers have builds.
+- The app is named "Funkfinger Bingo" (see decisions). Still carrying the old name: the slug and EAS project (`resolution-bingo`), the URL scheme (`resolutionbingo`), the repo, and the App Store Connect listing, which was created as "Resolution Bingo (b62f21)". Rename which, and when? The first TestFlight build shows "Resolution Bingo" on the home screen; the new name appears from the next build.
 - Can squares be edited after the board starts? Any limit?
 - Board visibility: private by default, friends-only, or public link?
 - A board in use during November moves to next year's board on the server (see decisions). What should the person see then: a fresh board, or last year's carried over?
@@ -39,7 +39,7 @@ Stories are in `features/friends.md`. The invite-code screen is built.
 - A friend can read my invite code: `profiles` grants select on the whole row, so friends can see each other's `friend_code` and pass it on. The app doesn't show it. Fine, or hide the code from friends (a schema change)?
 - Nothing limits guessing codes. Codes are 40 bits, so guessing is impractical, but `accept_invite` has no rate limit.
 - The friends list doesn't refresh by itself: if a friend enters my code while I'm on the screen, I see them only after leaving and coming back. Pull to refresh, or realtime?
-- The share text says "Resolution Bingo", a placeholder name, and carries no link to get the app.
+- The share text carries no link to get the app.
 
 ## Technology
 - E2E tests on a simulator: Maestro (assumed) — add once there is a second screen.

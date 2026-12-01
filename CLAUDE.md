@@ -1,4 +1,7 @@
-# Resolution Bingo (working name)
+# Funkfinger Bingo
+
+The repo, the EAS project and the URL scheme still say "resolution bingo", the
+working name. The app's name is in `app.json` and `src/app-name.ts`.
 
 Mobile app for tracking fun things you want to accomplish, laid out as a bingo
 board. Typically set up at the start of a year, resolution-style. Friends can

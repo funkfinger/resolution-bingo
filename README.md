@@ -1,4 +1,4 @@
-# Resolution Bingo (working name)
+# Funkfinger Bingo
 
 A mobile app for tracking fun things you want to do this year on a bingo
 board, with friends cheering you on.
