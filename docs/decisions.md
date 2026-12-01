@@ -431,3 +431,19 @@ switch, instead of the switch dropping below it. This replaces the wrapping
 added with the 15pt count.
 **Why:** On Jay's phone "11 OF 17 DONE • 4 BINGOS" pushed the switch onto its
 own line, which he did not want.
+
+## 2026-12-01 — "Reset app" clears this phone and nothing else
+**Decision:** Account (signed in) and Connect! (signed out) each end with a
+"Start over" section and a "Reset app" button. After a confirmation it deletes
+everything the app keeps on the device, signs this phone out if signed in, and
+starts the app again at the introduction. It never deletes anything on the
+server: a signed-in person's board is still in their account and comes back
+when they sign in. The app restarts by being drawn again under a new key
+(`useResetEpoch`), not by reloading.
+**Why:** Jay asked for a reset / delete data feature on both screens. Clearing
+the device is safe to offer anyone and is what testing the first-open
+experience needs. Deleting server data is not reversible and needs a server
+function (the app cannot delete an account with its publishable key), so it is
+left as its own decision. Only the keys the app owns are removed, by name, so
+a new stored thing has to be added to `DEVICE_KEYS`; a test fails if one is
+missed.

@@ -1,0 +1,88 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { act, renderHook } from '@testing-library/react-native';
+import { Appearance } from 'react-native';
+
+import { loadAppearance, saveAppearance } from '@/appearance';
+import { createBoard, setSquareTitle } from '@/board/board';
+import { loadBoard, loadSyncState, saveBoard, saveSyncState } from '@/board/board-storage';
+import { loadBoardView, saveBoardView } from '@/board/board-view';
+import { loadIntroSeen, saveIntroSeen } from '@/intro/intro';
+
+import { DEVICE_KEYS, resetApp, useResetEpoch } from './reset';
+
+const signOut = jest.fn(async () => ({ error: null }));
+const client = { auth: { signOut } } as unknown as SupabaseClient;
+
+let setColorScheme: jest.SpyInstance;
+
+beforeEach(async () => {
+  jest.clearAllMocks();
+  await AsyncStorage.clear();
+  setColorScheme = jest.spyOn(Appearance, 'setColorScheme').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  setColorScheme.mockRestore();
+});
+
+async function useTheApp() {
+  await saveBoard({ ...setSquareTitle(createBoard(), 0, 'Pottery'), title: 'Mine' });
+  await saveSyncState({ userId: 'me', pending: [0] });
+  await saveBoardView('list');
+  await saveAppearance('dark');
+  await saveIntroSeen();
+}
+
+describe('resetApp', () => {
+  it('puts everything kept on the device back to new', async () => {
+    await useTheApp();
+    await resetApp(null);
+
+    expect(await loadBoard()).toEqual(createBoard());
+    expect(await loadSyncState()).toEqual({ userId: null, pending: [] });
+    expect(await loadBoardView()).toBe('grid');
+    expect(await loadAppearance()).toBe('system');
+    expect(await loadIntroSeen()).toBe(false);
+  });
+
+  it('leaves nothing of the app on the device', async () => {
+    await useTheApp();
+    // Every key the app wrote is one the reset knows about.
+    expect([...(await AsyncStorage.getAllKeys())].sort()).toEqual([...DEVICE_KEYS].sort());
+    await resetApp(null);
+    expect(await AsyncStorage.getAllKeys()).toEqual([]);
+  });
+
+  it('goes back to following the phone for light and dark, at once', async () => {
+    await resetApp(null);
+    expect(setColorScheme).toHaveBeenCalledWith('unspecified');
+  });
+
+  it('signs this phone out, and only this phone', async () => {
+    await resetApp(client);
+    expect(signOut).toHaveBeenCalledWith({ scope: 'local' });
+  });
+
+  it('still clears the device when signing out fails', async () => {
+    await useTheApp();
+    signOut.mockRejectedValueOnce(new Error('offline'));
+    await resetApp(client);
+    expect(await loadBoard()).toEqual(createBoard());
+  });
+
+  it('tells the app to start again', async () => {
+    const { result } = await renderHook(() => useResetEpoch());
+    const before = result.current;
+    await act(() => resetApp(null));
+    expect(result.current).toBe(before + 1);
+  });
+
+  it('stops telling a part of the app that has gone', async () => {
+    const { result, unmount } = await renderHook(() => useResetEpoch());
+    const before = result.current;
+    await unmount();
+    await resetApp(null);
+    expect(result.current).toBe(before);
+  });
+});

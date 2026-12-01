@@ -13,6 +13,7 @@ import { useEffect } from 'react';
 import { IntroGate } from '@/components/intro-gate';
 import { AppMenu, type MenuRoute } from '@/components/menu-bar';
 import { useIntro } from '@/intro/use-intro';
+import { useResetEpoch } from '@/reset';
 import { useAppearance } from '@/use-appearance';
 
 // Keep the splash screen up until the fonts are in, so the card never shows
@@ -27,13 +28,19 @@ export default function RootLayout() {
     BarlowCondensed_700Bold,
     BarlowCondensed_700Bold_Italic,
   });
+  // "Reset app" changes this, and the whole app starts again from an empty device.
+  const epoch = useResetEpoch();
+  // If the fonts fail, carry on in the system font rather than show nothing.
+  return <App key={epoch} fontsReady={loaded || error !== null} />;
+}
+
+function App({ fontsReady }: { fontsReady: boolean }) {
   // Applies the saved light / dark choice, so the first screen is already right.
   const { choice } = useAppearance();
-  // If the fonts fail, carry on in the system font rather than show nothing.
   // Known before the first screen, so the board never flashes ahead of the introduction.
   const intro = useIntro();
   const router = useRouter();
-  const ready = (loaded || error !== null) && choice !== null && intro.seen !== null;
+  const ready = fontsReady && choice !== null && intro.seen !== null;
 
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();

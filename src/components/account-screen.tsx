@@ -1,12 +1,13 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { supabase } from '@/account/supabase';
 import { useAccount } from '@/account/use-user-id';
-import { Segments } from '@/components/segments';
 import { ActionButton } from '@/components/action-button';
+import { ResetApp } from '@/components/reset-app';
+import { Segments } from '@/components/segments';
 import { fonts, usePalette } from '@/theme';
 import { useAppearance } from '@/use-appearance';
 
@@ -23,7 +24,10 @@ type Props = {
   onLeave: () => void;
 };
 
-/** The signed-in person's account: that the board is saved, how the app looks, and signing out. */
+/**
+ * The signed-in person's account: that the board is saved, how the app looks,
+ * signing out, and starting this phone over.
+ */
 export function AccountScreen({ client = supabase, onLeave }: Props) {
   const palette = usePalette();
   const account = useAccount(client);
@@ -40,7 +44,7 @@ export function AccountScreen({ client = supabase, onLeave }: Props) {
         Account
       </Text>
       {client !== null && typeof account === 'string' && (
-        <View style={styles.content}>
+        <ScrollView contentContainerStyle={styles.content}>
           <Text style={[styles.body, { color: palette.text }]}>
             Your board is saved to your account.
           </Text>
@@ -62,7 +66,9 @@ export function AccountScreen({ client = supabase, onLeave }: Props) {
             kind="outlined"
             onPress={() => void client.auth.signOut()}
           />
-        </View>
+          {/* Leaving is automatic: resetting signs out, which sends this screen away. */}
+          <ResetApp client={client} signedIn onDone={onLeave} />
+        </ScrollView>
       )}
     </SafeAreaView>
   );
@@ -71,7 +77,7 @@ export function AccountScreen({ client = supabase, onLeave }: Props) {
 const styles = StyleSheet.create({
   screen: { flex: 1, paddingHorizontal: 21, paddingTop: 12, gap: 16 },
   title: { fontFamily: fonts.display, fontSize: 34 },
-  content: { gap: 20 },
+  content: { gap: 20, paddingBottom: 24 },
   body: { fontFamily: fonts.body, fontSize: 19, lineHeight: 24 },
   setting: { gap: 8 },
   label: { fontFamily: fonts.bold, fontSize: 13, letterSpacing: 1.8, textTransform: 'uppercase' },

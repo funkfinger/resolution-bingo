@@ -52,6 +52,8 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
 - `src/theme.ts` — colours (light and dark) and font family names. `src/appearance.ts`
   holds the person's light / dark / system choice, applied app-wide at start. Fonts load
   in `src/app/_layout.tsx`; pick a family from `fonts`, never set `fontWeight`.
+- `src/reset.ts` — "Reset app": the list of everything kept on the device (`DEVICE_KEYS`; add new
+  storage keys to it) and the restart.
 - `src/intro/` — the first-open introduction: its words and whether this device has seen it.
 - `src/components/` — UI. Anything that shows a piece of the board (the introduction's pictures)
   uses the board's own components: `SquareTile` / `CardPiece`, `BannerLetters`, `SignFace`,
@@ -130,5 +132,6 @@ The visual style is built for the board (grid and list), the goal editor,
 the bottom menu and the Connect! and Account screens; the Friends screen
 still has the old type. Of the celebrations, only the BINGO! / BLACKOUT! sign
 with confetti is built; the dauber drop, the mustard sweep and haptics are not.
-An introduction (a splash and four screens) shows on first open; not yet seen on a device.
+An introduction (a splash and four screens) shows on first open, and "Reset app" on Account and
+Connect! clears the phone (never the server) and starts over; neither has been seen on a device.
 Not started: a friend's board and cheers. See `docs/open-questions.md`.
