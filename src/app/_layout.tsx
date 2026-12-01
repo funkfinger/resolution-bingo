@@ -10,6 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { AppMenu, type MenuRoute } from '@/components/menu-bar';
+import { useAppearance } from '@/use-appearance';
 
 // Keep the splash screen up until the fonts are in, so the card never shows
 // in the system font first. The names here are the ones in `fonts` (theme.ts).
@@ -23,8 +24,10 @@ export default function RootLayout() {
     BarlowCondensed_700Bold,
     BarlowCondensed_700Bold_Italic,
   });
+  // Applies the saved light / dark choice, so the first screen is already right.
+  const { choice } = useAppearance();
   // If the fonts fail, carry on in the system font rather than show nothing.
-  const ready = loaded || error !== null;
+  const ready = (loaded || error !== null) && choice !== null;
 
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();

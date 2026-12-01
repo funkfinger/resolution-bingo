@@ -49,7 +49,8 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
   The device copy is the working copy; the server follows it.
 - `src/account/` — Supabase client, session (`useUserId`, `useAccount`), Sign in with Apple.
 - `src/friends/` — server access for friends and invite codes.
-- `src/theme.ts` — colours (light and dark) and font family names. Fonts load
+- `src/theme.ts` — colours (light and dark) and font family names. `src/appearance.ts`
+  holds the person's light / dark / system choice, applied app-wide at start. Fonts load
   in `src/app/_layout.tsx`; pick a family from `fonts`, never set `fontWeight`.
 - `src/components/` — UI. `src/app/` — routes only; keep logic out of it.
 - Tests sit next to the code as `*.test.ts(x)`.

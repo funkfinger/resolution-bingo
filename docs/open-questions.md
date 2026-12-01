@@ -27,7 +27,8 @@ The spec is `design/design-spec.md`; what was built and where it differs is in d
 - Every text pair in both themes clears WCAG AA when calculated (lowest is 4.8 to 1). Not checked: text over the banner stripes, which is decorative.
 - Square text does not grow with Dynamic Type, as the spec recommends (not yet reviewed). The goal can be read at any size in the editor.
 - The Connect! and Account screens were written without a design: type and colours from the spec, layout and wording Claude's. They need a look.
-- The Account screen only says the board is saved and offers Sign out. It is the place for setting a display name and, before App Store release, deleting the account.
+- The Appearance setting lives on the Account screen, which only signed-in people can reach. Someone who never connects follows their phone's setting with no way to change it. Fine, or should it move somewhere everyone can get to?
+- The Account screen says the board is saved, has the Appearance setting, and offers Sign out. It is the place for setting a display name and, before App Store release, deleting the account.
 - After signing out, what should happen to the board on the phone? Not decided, and the Account screen says nothing about it.
 - With Free chosen and no goal typed, the count reads "No goal needed" (the artboard shows only the "Kept until you save" case). Fine?
 - The list has no dark-mode artboard; dark follows the tokens. Not looked at by design.
