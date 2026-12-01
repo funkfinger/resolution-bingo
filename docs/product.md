@@ -50,6 +50,8 @@ Stories for each feature are in `features/`.
 - [Board title](features/board-title.md): name your board. Status: built.
 - [Reset app](features/reset-app.md): clear this phone and start over. Status:
   built.
+- [Delete my account](features/delete-account.md): remove the account and
+  everything in it, for good. Status: built; its migration is not applied yet.
 
 ### Backlog
 

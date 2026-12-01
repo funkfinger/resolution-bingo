@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { supabase } from '@/account/supabase';
 import { useAccount } from '@/account/use-user-id';
 import { ActionButton } from '@/components/action-button';
+import { DeleteAccount } from '@/components/delete-account';
 import { ResetApp } from '@/components/reset-app';
 import { Segments } from '@/components/segments';
 import { fonts, usePalette } from '@/theme';
@@ -26,7 +27,7 @@ type Props = {
 
 /**
  * The signed-in person's account: that the board is saved, how the app looks,
- * signing out, and starting this phone over.
+ * signing out, starting this phone over, and deleting the account.
  */
 export function AccountScreen({ client = supabase, onLeave }: Props) {
   const palette = usePalette();
@@ -68,6 +69,7 @@ export function AccountScreen({ client = supabase, onLeave }: Props) {
           />
           {/* Leaving is automatic: resetting signs out, which sends this screen away. */}
           <ResetApp client={client} signedIn onDone={onLeave} />
+          <DeleteAccount client={client} onDone={onLeave} />
         </ScrollView>
       )}
     </SafeAreaView>

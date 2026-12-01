@@ -25,8 +25,7 @@ Status: built, not yet on a device.
 
 ## Not done
 
-- Deleting the board or the account on the server. Apple requires a way to
-  delete an account before App Store release; that needs a server function
-  and is its own piece of work. See `../open-questions.md`.
+- Deleting anything on the server. That is "Delete my account", a separate
+  button: see `delete-account.md`.
 - A reset for someone signed out in a build with no menu (no backend): the
   Connect! screen is not reachable there.

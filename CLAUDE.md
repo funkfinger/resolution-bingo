@@ -48,6 +48,7 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
   (`board-sync.ts` decides, `board-remote.ts` talks to Supabase), `useBoard` hook.
   The device copy is the working copy; the server follows it.
 - `src/account/` — Supabase client, session (`useUserId`, `useAccount`), Sign in with Apple.
+  `delete-account.ts` deletes the account on the server, then resets the phone.
 - `src/friends/` — server access for friends and invite codes.
 - `src/theme.ts` — colours (light and dark) and font family names. `src/appearance.ts`
   holds the person's light / dark / system choice, applied app-wide at start. Fonts load
@@ -134,4 +135,8 @@ still has the old type. Of the celebrations, only the BINGO! / BLACKOUT! sign
 with confetti is built; the dauber drop, the mustard sweep and haptics are not.
 An introduction (a splash and four screens) shows on first open, and "Reset app" on Account and
 Connect! clears the phone (never the server) and starts over; neither has been seen on a device.
+"Delete my account" on Account removes the account and all its data on the server
+(`delete_my_account`, migration `20261201010000`, written and tested but not applied), then
+resets the phone; never run against the real server or seen on a device, and it does not revoke
+Apple's tokens (`docs/open-questions.md`, "Account deletion").
 Not started: a friend's board and cheers. See `docs/open-questions.md`.
