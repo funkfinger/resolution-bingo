@@ -1,6 +1,8 @@
+import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { BOARD_SIZE, isCompleted, isFree, type Board, type Square } from '@/board/board';
+import { cardLayout, INNER_RULE, OUTER_RULE, type Size } from '@/components/card-layout';
 import { SquareTile } from '@/components/square-tile';
 import { usePalette } from '@/theme';
 
@@ -10,6 +12,8 @@ type Props = {
   bingoSquares: ReadonlySet<number>;
   onPressSquare: (index: number) => void;
   onLongPressSquare: (index: number) => void;
+  /** Drawn over the card and no bigger than it: the BINGO! sign. */
+  children?: ReactNode;
 };
 
 export function squareLabel(index: number, square: Square): string {
@@ -34,31 +38,64 @@ function rowsOf<T>(items: readonly T[], columns: number): T[][] {
   return rows;
 }
 
-/** The card: a ruled grid, drawn as square tiles on a backing in the rule colour. */
-export function BoardGrid({ board, bingoSquares, onPressSquare, onLongPressSquare }: Props) {
+/**
+ * The card: a ruled grid, drawn as tiles on a backing in the rule colour. It
+ * takes all the room its parent has and grows the card into it, so squares
+ * may be taller than wide (`cardLayout` says how far). The room is only known
+ * once it has been laid out; until then the card is there but not shown.
+ */
+export function BoardGrid({
+  board,
+  bingoSquares,
+  onPressSquare,
+  onLongPressSquare,
+  children,
+}: Props) {
   const palette = usePalette();
+  const [room, setRoom] = useState<Size | null>(null);
+  const { card, square } = cardLayout({
+    columns: BOARD_SIZE,
+    rows: BOARD_SIZE,
+    // Before it is measured: the card on a 390pt phone, squares square.
+    ...(room ?? { width: 348 }),
+  });
   return (
-    <View style={[styles.card, styles.whole, { backgroundColor: palette.squareBorder }]}>
-      {rowsOf(board.squares, BOARD_SIZE).map((row, r) => (
-        <View key={r} style={styles.row}>
-          {row.map((square, c) => {
-            const index = r * BOARD_SIZE + c;
-            return (
-              <SquareTile
-                key={index}
-                testIDs
-                square={square}
-                index={index}
-                inBingo={bingoSquares.has(index)}
-                accessibilityLabel={squareLabel(index, square)}
-                accessibilityHint={squareHint(square)}
-                onPress={() => onPressSquare(index)}
-                onLongPress={() => onLongPressSquare(index)}
-              />
-            );
-          })}
+    <View
+      testID="board-room"
+      style={styles.room}
+      onLayout={({ nativeEvent: { layout } }) => {
+        if (layout.width !== room?.width || layout.height !== room?.height) {
+          setRoom({ width: layout.width, height: layout.height });
+        }
+      }}>
+      <View style={[styles.over, room === null && styles.unmeasured]}>
+        <View
+          testID="board-card"
+          style={[styles.card, card, { backgroundColor: palette.squareBorder }]}>
+          {rowsOf(board.squares, BOARD_SIZE).map((row, r) => (
+            <View key={r} style={styles.row}>
+              {row.map((item, c) => {
+                const index = r * BOARD_SIZE + c;
+                return (
+                  <SquareTile
+                    key={index}
+                    testIDs
+                    square={item}
+                    size={square}
+                    index={index}
+                    inBingo={bingoSquares.has(index)}
+                    accessibilityLabel={squareLabel(index, item)}
+                    accessibilityHint={squareHint(item)}
+                    onPress={() => onPressSquare(index)}
+                    onLongPress={() => onLongPressSquare(index)}
+                  />
+                );
+              })}
+            </View>
+          ))}
         </View>
-      ))}
+        {children}
+      </View>
     </View>
   );
 }
@@ -66,7 +103,7 @@ export function BoardGrid({ board, bingoSquares, onPressSquare, onLongPressSquar
 type PieceProps = {
   squares: readonly Square[];
   columns: number;
-  /** How wide to draw it, in points. Squares stay square. */
+  /** How wide to draw it, in points. Its squares are square. */
   width: number;
   /** Every square is part of a completed line. */
   bingo?: boolean;
@@ -84,8 +121,7 @@ type PieceProps = {
 export function CardPiece({ squares, columns, width, bingo, friend, bare }: PieceProps) {
   const palette = usePalette();
   const rows = rowsOf(squares, columns);
-  // Undo the card's padding and gaps to find what one square takes.
-  const side = (width - 8 - 3 * (columns - 1)) / columns;
+  const { card, square } = cardLayout({ columns, rows: rows.length, width });
   return (
     <View
       testID="card-piece"
@@ -94,17 +130,17 @@ export function CardPiece({ squares, columns, width, bingo, friend, bare }: Piec
       style={[
         styles.card,
         {
-          width,
-          height: 8 + rows.length * side + 3 * (rows.length - 1),
+          ...card,
           backgroundColor: friend ? palette.friendInk : palette.squareBorder,
         },
       ]}>
       {rows.map((row, r) => (
         <View key={r} style={styles.row}>
-          {row.map((square, c) => (
+          {row.map((item, c) => (
             <SquareTile
               key={c}
-              square={square}
+              square={item}
+              size={square}
               index={r * columns + c}
               inBingo={bingo}
               friend={friend}
@@ -118,8 +154,11 @@ export function CardPiece({ squares, columns, width, bingo, friend, bare }: Piec
 }
 
 const styles = StyleSheet.create({
-  // 4pt outer rule, 3pt rules between squares, square corners.
-  card: { padding: 4, gap: 3 },
-  whole: { width: '100%', aspectRatio: 1 },
-  row: { flex: 1, flexDirection: 'row', gap: 3 },
+  room: { flex: 1, alignSelf: 'stretch' },
+  // The card and whatever is drawn over it, centred when narrower than the room.
+  over: { alignSelf: 'center' },
+  unmeasured: { opacity: 0 },
+  // The rules: an outer one around the card and thinner ones between squares.
+  card: { padding: OUTER_RULE, gap: INNER_RULE },
+  row: { flex: 1, flexDirection: 'row', gap: INNER_RULE },
 });

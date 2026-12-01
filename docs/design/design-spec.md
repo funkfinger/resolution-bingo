@@ -70,7 +70,7 @@ Notes:
 | Banner letters "BINGO" | Alfa Slab One | 76pt |
 | Bingo / blackout sign | Alfa Slab One | 64pt ("BINGO!"), smaller for "BLACKOUT!" so it fits 300pt |
 | Banner sub-line | Barlow Condensed 700 | 13pt, caps, tracking 0.14em |
-| Square goal text | Barlow Condensed 600 (700 on a bingo line) | 12 to 18pt by length, line height 1.05 |
+| Square goal text | Barlow Condensed 600 (700 on a bingo line) | 12 to 18pt, fitted to the square; line height 1.05 |
 | Hint / body | Barlow Condensed 500 | 15pt |
 | "FREE" label | Barlow Condensed 700 italic | 11pt, tracking 0.12em |
 
@@ -78,24 +78,25 @@ Both faces are on Google Fonts. A full type scale for supporting screens is not 
 
 ### Square text sizing and truncation
 
-Size is picked from the goal's character count; longer goals are cut off with a tail ellipsis.
+Changed 2026-12-01 with the growing board (`docs/features/growing-board.md`); the table of sizes by character count that stood here is gone.
 
-| Goal length | Size | Max lines |
-|---|---|---|
-| Up to 12 | 18pt | 2 |
-| 13 to 28 | 15.5pt | 3 |
-| 29 to 44 | 13.5pt | 3 |
-| 45 to 60 | 12pt | 4 |
+The size is fitted to the square as it is drawn, not looked up from the goal's length: the largest whole size from 18 down to 12pt at which no word is wider than the square and the lines fit down it. Rules:
+
+- A word is never broken to make a goal fit. If one word is too wide at 12pt the goal goes smaller, to 11, 10 or 9pt, and no further.
+- A goal that fits at no size is set at 12pt and cut off with a tail ellipsis after as many lines as the square holds. On an iPhone 17 that is five lines of 12pt, about 60 characters, which is the editor's limit, so truncation is now rare there; an iPhone SE still holds four.
+- The lines take no more than nine tenths of the dauber blot's height, so a goal looks the same before and after it is daubed.
+- Widths are estimated from Barlow Condensed Bold's letter widths (bold, so a goal does not re-wrap when its line completes). The arithmetic is `squareTextFit` in `src/components/square-text.ts`.
 
 In React Native: `numberOfLines` + `ellipsizeMode="tail"`. A truncated goal must be readable in full elsewhere: hold-to-edit on your own board, tap or hold on a friend's board (not designed yet).
 
-Dynamic Type recommendation (not yet reviewed with Jay): square text stays on this table because the box is fixed; the full-goal view, headings and body scale normally.
+Dynamic Type recommendation (not yet reviewed with Jay): square text stays fitted to the box; the full-goal view, headings and body scale normally.
 
 ## The card
 
 - Screen side margin 21pt. At 390pt wide the card is 348pt; at 375pt it is 333pt.
+- **The card grows to fit the screen; squares need not be square** (Jay, 2026-12-01). In the board view the card is as tall as the space between the count line and the hint. A square is at most 1.5 times as tall as it is wide: the tallest iPhone gives about 1.4, so every phone's card fills its space, and anything taller (an iPad column, a browser window) stops there with the spare space below the card. Where there is too little height for squares three quarters as tall as wide, the card gets narrower and is centred. Pictures of a card (the introduction) keep square squares. The arithmetic is `cardLayout` in `src/components/card-layout.ts`.
 - The grid is drawn as squares on a `squareBorder`-coloured backing: 4pt outer rule, 3pt rules between squares. Square corners are not rounded.
-- Squares are about 65.6pt at 390pt wide and 62.6pt at 375pt, with 5pt inner padding. Text is centred both ways.
+- Squares are about 65.6pt wide at 390pt and 62.6pt at 375pt, with 4pt inner padding (5pt was specified; 4pt is what was built). Their height is about 67pt on an iPhone SE, 92pt on an iPhone 17 and 107pt on an iPhone 17 Pro Max, as measured in a browser at those sizes. Text is centred both ways.
 - Banner above the card: horizontal stripes 2pt `squareBorder` / 2pt `background`; five letters in a 5-column grid aligned to the board's columns.
   - Light: paper-coloured letters, red 4pt offset shadow plus 2pt outline.
   - Dark: green (`background`) letters, cream offset shadow and outline.
@@ -115,7 +116,7 @@ Dynamic Type recommendation (not yet reviewed with Jay): square text stays on th
 | Pressed | Scale 0.93, fill `squarePressed` |
 | Friend's square | As above in the friend ink; read-only |
 
-Dauber blot: inset 2pt from the square's edges, corner radii 46% / 42% / 47% / 41%, rotated per square by index mod 4 through -8°, 5°, 12°, -4°.
+Dauber blot: inset 2pt from the square's sides, corner radii 46% / 42% / 47% / 41%, rotated per square by index mod 4 through -8°, 5°, 12°, -4°. On a tall square it is centred and at most 1.25 times as tall as it is wide, so it stays a blot and does not become a stripe; on a square square that is the old 2pt inset all round. The plus of an empty square and the free square's label and star keep their sizes and sit in the middle.
 
 State never relies on colour alone: done adds a round blot shape, bingo adds heavier text and a background change, free has its own label and star.
 

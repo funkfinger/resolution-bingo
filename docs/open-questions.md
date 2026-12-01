@@ -43,6 +43,7 @@ The spec is `design/design-spec.md`; what was built and where it differs is in d
 - The BINGO! sign is built; the rest of the bingo and blackout celebration is not: the mustard sweep along the line, the daubers' bounce, the banner letters hopping, full-screen confetti for a blackout, and haptics. Haptics need `expo-haptics`, a native package, so they wait for a build.
 - The BLACKOUT! sign has only been tested, never seen on a device. Its letters are 40pt to fit; the spec says only "smaller".
 - The sign is drawn for the light theme only; dark follows the tokens.
+- The growing board's limits are Claude's: squares at most 1.5 times as tall as wide, the blot at most 1.25, goal text down to 9pt to keep one long word whole. None has been seen on a device. Is an oval blot right, or should it stay a circle with the goal running past it?
 
 ## Friends
 Stories are in `features/friends.md`. The invite-code screen is built.

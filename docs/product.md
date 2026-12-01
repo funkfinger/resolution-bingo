@@ -50,6 +50,8 @@ Stories for each feature are in `features/`.
 - [Board title](features/board-title.md): name your board. Status: built.
 - [Reset app](features/reset-app.md): clear this phone and start over. Status:
   built.
+- [Growing board](features/growing-board.md): the card fills the screen and
+  goal text is fitted to its square. Status: built.
 
 ### Backlog
 
