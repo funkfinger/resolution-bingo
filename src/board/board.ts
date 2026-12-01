@@ -19,7 +19,14 @@ export type Square = {
 /** Squares are stored row by row: index = row * BOARD_SIZE + column. */
 export type Board = {
   squares: Square[];
+  /**
+   * The name the person gave their board. Left out until they choose one, so
+   * boards saved before titles existed still load; see `defaultBoardTitle`.
+   */
+  title?: string;
 };
+
+export const BOARD_TITLE_MAX = 30;
 
 /**
  * The year a board started now belongs to. From November on, people are
@@ -36,6 +43,23 @@ export function createBoard(): Board {
       completedAt: null,
     })),
   };
+}
+
+/** What a board is called until its owner names it. */
+export function defaultBoardTitle(year: number = boardYear()): string {
+  return `My Goals ${year}`;
+}
+
+/**
+ * Names the board. An empty title, or the default typed out, goes back to the
+ * default. Anything past the limit is cut off.
+ */
+export function setBoardTitle(board: Board, title: string, year: number = boardYear()): Board {
+  const trimmed = title.trim().slice(0, BOARD_TITLE_MAX).trim();
+  const next = trimmed === defaultBoardTitle(year) ? '' : trimmed;
+  if (next === (board.title ?? '')) return board;
+  if (next === '') return { squares: board.squares };
+  return { ...board, title: next };
 }
 
 function assertIndex(index: number): void {

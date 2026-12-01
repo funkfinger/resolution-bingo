@@ -89,3 +89,26 @@ describe('free squares in storage', () => {
     expect(await loadBoard()).toEqual(createBoard());
   });
 });
+
+describe('the board title in storage', () => {
+  it('round-trips', async () => {
+    await saveBoard({ ...createBoard(), title: 'Mine' });
+    expect((await loadBoard()).title).toBe('Mine');
+  });
+
+  it('rejects a board whose title is not text', async () => {
+    await AsyncStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify({ ...createBoard(), title: 7 }));
+    expect(await loadBoard()).toEqual(createBoard());
+  });
+
+  it('remembers an unsent rename, and rejects a flag it does not understand', async () => {
+    await saveSyncState({ userId: 'me', pending: [], titlePending: true });
+    expect((await loadSyncState()).titlePending).toBe(true);
+
+    await AsyncStorage.setItem(
+      SYNC_STORAGE_KEY,
+      JSON.stringify({ userId: 'me', pending: [], titlePending: 'yes' }),
+    );
+    expect(await loadSyncState()).toEqual({ userId: null, pending: [] });
+  });
+});

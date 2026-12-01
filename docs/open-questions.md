@@ -19,7 +19,7 @@ Stories are in `features/new-board-onboarding.md`.
 - Sample goals: the first list (about 135) was drafted by Claude and needs a read by a person for tone and for anything that doesn't travel (seasons, places, drinking). Add, cut, group by theme?
 - Asking for an idea replaces whatever is in the box, including a goal being edited (Cancel still keeps the old one). Fine, or should it ask first?
 - Does a new year's board get the same walkthrough, or a shorter one?
-- The design spec (`design/design-spec.md`) covers the card; the list view and goal editor are built from artboards on the canvas that the spec does not describe yet. Still to design: the Friends screen and first launch.
+- Still to design: the Friends screen and first launch.
 
 ## Visual style
 The spec is `design/design-spec.md`; what was built and where it differs is in decisions.
@@ -32,6 +32,9 @@ The spec is `design/design-spec.md`; what was built and where it differs is in d
 - After signing out, what should happen to the board on the phone? Not decided, and the Account screen says nothing about it.
 - With Free chosen and no goal typed, the count reads "No goal needed" (the artboard shows only the "Kept until you save" case). Fine?
 - The list has no dark-mode artboard; dark follows the tokens. Not looked at by design.
+- The list's darker background in dark mode is `#0B241E`, Claude's stand-in; design has not chosen a value.
+- The board title: is "My Goals 2027" the right default, and 30 characters the right limit? Both were Claude's suggestions. Should an empty Apple name ever be offered as "Jay's Goals"?
+- Renaming the board happens in place in the header, with no Cancel: tapping away saves. Fine, or should it get its own small dialog?
 - The splash screen and app icon are still the Expo defaults.
 - The BINGO! sign is built; the rest of the bingo and blackout celebration is not: the mustard sweep along the line, the daubers' bounce, the banner letters hopping, full-screen confetti for a blackout, and haptics. Haptics need `expo-haptics`, a native package, so they wait for a build.
 - The BLACKOUT! sign has only been tested, never seen on a device. Its letters are 40pt to fit; the spec says only "smaller".

@@ -107,7 +107,7 @@ cluster-wide roles.
 ## Status
 
 Done: a local single-user 5x5 board with bingo detection, sample-goal ideas,
-free squares and a grid or list view, saved on the device;
+free squares, a board title and a grid or list view, saved on the device;
 CI on every PR; the database schema and access rules for accounts, server
 boards, mutual friends (by invite code) and cheers, with tests; optional Sign
 in with Apple (behind "Connect!" in the bottom menu), board sync to the server,
@@ -115,9 +115,9 @@ a Friends screen (invite codes) and an Account screen, tested against fakes only
 The EAS project exists (`@funkfinger/resolution-bingo`) with updates configured
 and the Supabase variables set. A first build was made by hand and submitted
 to TestFlight; the Release to TestFlight workflow has since run once from CI
-(`EXPO_TOKEN` is set); the over-the-air job has not had a merge to publish yet. A Supabase project exists with both
+(`EXPO_TOKEN` is set); the over-the-air job has not had a merge to publish yet. A Supabase project exists with the first two
 migrations applied and recorded in its migration history, and Apple enabled;
-new migrations go through the Supabase CLI (`docs/release.md`) (URL and publishable key go in `.env`,
+new migrations go through the Supabase CLI (`docs/release.md`); the third, board titles, is written but not applied yet (URL and publishable key go in `.env`,
 never a secret key). Board sync and the access rules were checked once by
 hand against it with throwaway users; Sign in with Apple worked on the first
 TestFlight build (Jay, on his phone, 2026-11-30); the board, free square and

@@ -1,7 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import {
+  boardYear,
   createBoard,
   setSquareFree,
   setSquareTitle,
@@ -76,7 +78,8 @@ const sign = (text: string) => screen.queryAllByText(text);
 describe('BoardScreen', () => {
   it('shows 25 empty squares on first launch', async () => {
     await renderWith();
-    expect(screen.getAllByRole('button')).toHaveLength(25);
+    // 25 squares and the board's title.
+    expect(screen.getAllByRole('button')).toHaveLength(26);
     expect(screen.getByText(/0 of 25 done/)).toBeOnTheScreen();
     expect(screen.getByLabelText('Square 1, empty')).toBeOnTheScreen();
   });
@@ -219,7 +222,8 @@ describe('BoardScreen', () => {
       await user.press(screen.getByLabelText('Show as a list'));
       expect(screen.getByTestId('board-list')).toBeOnTheScreen();
       expect(screen.queryByTestId('square-0')).not.toBeOnTheScreen();
-      expect(screen.getAllByRole('button')).toHaveLength(25);
+      // 25 squares and the board's title.
+      expect(screen.getAllByRole('button')).toHaveLength(26);
       expect(screen.getByRole('tab', { name: 'Show as a list' })).toBeSelected();
 
       await user.press(screen.getByLabelText('Show as a board'));
@@ -312,5 +316,37 @@ describe('BoardScreen', () => {
       await user.press(screen.getByTestId('row-4'));
       expect(sign('BINGO!')).toHaveLength(1);
     });
+  });
+});
+
+describe('BoardScreen header', () => {
+  const year = boardYear();
+
+  it('calls a new board "My Goals" and the year', async () => {
+    await renderWith();
+    expect(screen.getByRole('button', { name: `My Goals ${year}` })).toBeOnTheScreen();
+  });
+
+  it('renames the board and remembers the name', async () => {
+    const user = await renderWith();
+    await user.press(screen.getByRole('button', { name: `My Goals ${year}` }));
+    await fireEvent.changeText(screen.getByLabelText('Board title'), "Funkfinger's Goals");
+    await fireEvent(screen.getByLabelText('Board title'), 'submitEditing');
+    expect(screen.getByRole('button', { name: "Funkfinger's Goals" })).toBeOnTheScreen();
+    expect((await loadBoard()).title).toBe("Funkfinger's Goals");
+  });
+
+  it('shows a saved name on launch', async () => {
+    await renderWith({ ...createBoard(), title: 'Mine' });
+    expect(screen.getByRole('button', { name: 'Mine' })).toBeOnTheScreen();
+  });
+
+  it('puts the list, and only the list, on the darker background', async () => {
+    const user = await renderWith();
+    const background = () =>
+      StyleSheet.flatten(screen.getByTestId('board-screen').props.style).backgroundColor;
+    expect(background()).toBe('#F3E9D2');
+    await user.press(screen.getByRole('tab', { name: 'Show as a list' }));
+    expect(background()).toBe('#E4D5B5');
   });
 });
