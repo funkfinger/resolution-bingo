@@ -58,3 +58,17 @@ Stories are in `features/friends.md`. The invite-code screen is built.
 - Sign in with Apple works on a TestFlight build (first tried 2026-11-30). The board reached the server too: goals, done times, a free square and the display name from Apple were read back from the database. Not yet checked on a device: the Friends screen (needs a second account), the Account screen and signing out.
 - Account deletion in the app (Apple requires it for apps with sign-in before App Store release; not needed for TestFlight).
 - No visible sign that a change is still waiting to be sent. Needed?
+
+## Print your board
+Stories are in `features/print-board.md`. The first slice is built; nothing has been seen on a device or on paper.
+- Where the button lives: it was put in the board's header, right of the Board / List switch (see decisions). It takes 48pt plus a gap from the count line, which already shrinks to fit; a long count ("25 OF 25 DONE • 12 BINGOS") should still fit at its smallest, by arithmetic only. Keep it there, or move it (Account, or a line under the board)?
+- The button is a printer icon with no word, drawn by Claude without a design.
+- One page for both Letter and A4 (the card is 7 inches wide and centred). Enough, or does it need to fill each size?
+- The card is printed in its paper colour (`#F3E9D2`) on the white sheet, which looks like the card but uses ink over the whole card. Print it, or leave the squares white?
+- Long goals print in full, at 24 to 13pt by length. Sizes were judged from a PDF made in Chrome, not from the phone's print dialog.
+- Fonts: the page loads Alfa Slab One and Barlow Condensed from Google Fonts when printing, so the phone asks Google for them, and offline (or if the dialog doesn't wait) the card prints in Rockwell and Avenir Next Condensed. Fine, or put the fonts inside the page (bigger, but no connection needed)?
+- The question before printing ("With my daubs" / "Clean card" / "Not now") is the phone's plain alert, and its wording is Claude's. Fine, or a dialog in the card's style?
+- An empty square prints blank, to write in by hand; the phone's plus sign is not printed. Fine?
+- Nothing else is on the page: no count, no year beyond the title, no app name or link. Should a small "Funkfinger Bingo" line go at the foot?
+- Not checked on iOS: page margins and centring in the print dialog, whether the banner letters' outline (made with text shadows) and the card's colours come out, and that closing the dialog is quiet. If something fails for real, the app says nothing; the dialog is trusted to.
+- No Print button on the web version.

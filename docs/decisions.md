@@ -455,3 +455,38 @@ sits on a darker background". The design spec is corrected to match.
 **Why:** Jay: the two views should have the same background. The list-only
 wording was a miscommunication in the handoff from design.
 
+
+## 2026-12-01 — Printing: a printer button in the board's header, and the card drawn again in HTML
+**Decision:** A printer button sits in the board's header, right of the Board /
+List switch, in both views. It opens the phone's print dialog (which on iOS
+also saves a PDF) with the board as one page. If any goal is done it first
+asks "With my daubs" or "Clean card"; with nothing done it prints at once.
+Printing uses `expo-print`, a native package, so it needs a new build. The
+page is HTML built by a pure module, `src/board/board-print.ts`: the one place
+the card is drawn outside the shared components, because a print dialog takes
+HTML, not React Native views. The button is not shown on the web version,
+where the same call prints the screen instead of the card.
+**Why:** The header already holds the board's other control, costs no height
+in either view, and keeps printing next to the thing being printed; Account
+is only reachable signed in, and printing needs no account. One icon button
+was also the smallest change to the board screen. Asking only when there is
+something to choose keeps a new board's print to one tap. Rejected: rendering
+the real components to an image and printing that (needs another native
+package, and a phone-sized picture prints soft and cuts long goals off).
+
+## 2026-12-01 — What the printed card looks like
+**Decision:** One page, always in the light theme's colours. The card is 7
+inches wide (the phone card scaled by about 1.45), which fits both Letter and
+A4 with margins, so there is no page-size setting. Top to bottom: the striped
+BINGO banner, the board's title, the ruled 5x5 grid. The card is printed in
+its paper colour on the white sheet. Every goal is printed in full, at 24 to
+13pt by length, never cut off. A free square has "FREE" and the star; an empty
+square is blank. Daubed: a done goal gets the blot and a finished line is
+mustard, as on the phone. Clean: neither. No count line, no hint, no app name.
+The page asks Google Fonts for the card's two faces and falls back to faces
+the phone has (Rockwell, Avenir Next Condensed) when it can't get them. A
+print dialog closed without printing is not treated as an error.
+**Why:** First answers, chosen to get a card onto paper. Paper has room the
+phone doesn't, so nothing needs an ellipsis. One width for both paper sizes
+avoids a setting and a guess about where the person lives. Each is listed in
+`open-questions.md` for Jay.

@@ -47,3 +47,6 @@ Stories for each feature are in `features/`.
 - [Friends](features/friends.md): become friends by invite code, see a
   friend's board, cheer their squares. Status: building (invite-code screen
   done).
+- [Print your board](features/print-board.md): print the card, or save it as
+  a PDF, daubed or clean. Status: building (first slice built; needs a new
+  TestFlight build; not yet seen on a device).

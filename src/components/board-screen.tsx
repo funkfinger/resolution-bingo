@@ -21,6 +21,7 @@ import { BoardBanner, progressLine } from '@/components/board-banner';
 import { BoardGrid } from '@/components/board-grid';
 import { BoardList } from '@/components/board-list';
 import { BoardTitle } from '@/components/board-title';
+import { PrintButton } from '@/components/print-button';
 import { SquareEditor } from '@/components/square-editor';
 import { ViewSwitch } from '@/components/view-switch';
 import { fonts, usePalette } from '@/theme';
@@ -97,6 +98,7 @@ export function BoardScreen() {
           {progress}
         </Text>
         <ViewSwitch view={view} onChange={setView} />
+        <PrintButton board={board} title={board.title ?? defaultBoardTitle()} />
       </View>
 
       <View style={view === 'list' ? styles.list : styles.grid}>
