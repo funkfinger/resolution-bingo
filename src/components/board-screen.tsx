@@ -87,6 +87,10 @@ export function BoardScreen() {
     },
   };
 
+  const sign = celebration !== null && (
+    <BingoSign key={celebration.id} text={celebration.text} onDone={() => setCelebration(null)} />
+  );
+
   return (
     <SafeAreaView
       edges={['top']}
@@ -112,16 +116,15 @@ export function BoardScreen() {
         <PrintButton board={board} title={board.title ?? defaultBoardTitle()} />
       </View>
 
-      <View style={view === 'list' ? styles.list : styles.grid}>
-        {view === 'list' ? <BoardList {...squares} /> : <BoardGrid {...squares} />}
-        {celebration !== null && (
-          <BingoSign
-            key={celebration.id}
-            text={celebration.text}
-            onDone={() => setCelebration(null)}
-          />
-        )}
-      </View>
+      {/* The grid grows into the room it has; the sign goes over the card itself. */}
+      {view === 'list' ? (
+        <View style={styles.list}>
+          <BoardList {...squares} />
+          {sign}
+        </View>
+      ) : (
+        <BoardGrid {...squares}>{sign}</BoardGrid>
+      )}
 
       <View style={styles.footer}>
         <Text style={[styles.hint, { color: palette.textMuted }]}>
@@ -188,7 +191,6 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
     textTransform: 'uppercase',
   },
-  grid: { alignSelf: 'stretch' },
   list: { flex: 1, alignSelf: 'stretch' },
   footer: { alignSelf: 'stretch', gap: 8, alignItems: 'center' },
   hint: { fontFamily: fonts.body, fontSize: 15, textAlign: 'center' },

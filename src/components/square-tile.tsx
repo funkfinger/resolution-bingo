@@ -2,11 +2,24 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { isCompleted, isFree, type Square } from '@/board/board';
 import { NauticalStar } from '@/components/nautical-star';
-import { blotRotation, squareTextFit } from '@/components/square-text';
+import type { Size } from '@/components/card-layout';
+import {
+  BLOT_INSET,
+  blotInsetY,
+  blotRotation,
+  SQUARE_PADDING,
+  squareTextFit,
+} from '@/components/square-text';
 import { fonts, usePalette } from '@/theme';
 
 type Props = {
   square: Square;
+  /**
+   * How big the square is drawn, in points. Whoever lays out the card decides
+   * its shape; it need not be square. The goal's type size and the blot's
+   * shape follow from it.
+   */
+  size: Size;
   /** Where the square is on its card; it decides how the blot is turned. */
   index: number;
   /** Part of a completed line. */
@@ -35,6 +48,7 @@ type Props = {
  */
 export function SquareTile({
   square,
+  size,
   index,
   inBingo = false,
   friend = false,
@@ -49,13 +63,13 @@ export function SquareTile({
   const free = isFree(square);
   const done = isCompleted(square);
   const empty = square.title === '' && !free;
-  const fit = squareTextFit(square.title);
+  const fit = squareTextFit(square.title, size);
   const rest = inBingo ? palette.bingo : palette.square;
   // What is printed straight onto the square, outside any blot.
   const ink = inBingo ? palette.bingoText : palette.squareText;
   const turn = blotRotation(index);
-  // The box is fixed, so the goal keeps its size here; it can be read at any
-  // text size in the square's details (hold the square).
+  // The goal is fitted to the box, so it keeps its size here; it can be read
+  // at any text size in the square's details (hold the square).
   const goalText = {
     allowFontScaling: false,
     numberOfLines: fit.lines,
@@ -69,9 +83,13 @@ export function SquareTile({
       lineHeight: fit.lineHeight,
     },
   ];
+  // Close to round even on a tall square, and centred on it.
+  const blotY = blotInsetY(size);
   const blot = [
     styles.blot,
     {
+      top: blotY,
+      bottom: blotY,
       backgroundColor: friend ? palette.friendDone : palette.done,
       transform: [{ rotate: `${turn}deg` }],
     },
@@ -102,7 +120,11 @@ export function SquareTile({
         // again in the blot's text colour, clipped to the blot. It reads on
         // both sides of the edge.
         <View testID={testIDs ? `blot-${index}` : undefined} style={blot}>
-          <View style={[styles.blotText, { transform: [{ rotate: `${-turn}deg` }] }]}>
+          <View
+            style={[
+              styles.blotText,
+              { top: -blotY, bottom: -blotY, transform: [{ rotate: `${-turn}deg` }] },
+            ]}>
             <Text {...goalText} style={[titleStyle, { color: palette.doneText }]}>
               {square.title}
             </Text>
@@ -134,14 +156,12 @@ export function SquareTile({
 }
 
 const styles = StyleSheet.create({
-  square: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 4 },
+  square: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: SQUARE_PADDING },
   pressed: { transform: [{ scale: 0.93 }] },
   blot: {
     position: 'absolute',
-    top: 2,
-    right: 2,
-    bottom: 2,
-    left: 2,
+    right: BLOT_INSET,
+    left: BLOT_INSET,
     borderTopLeftRadius: '46%',
     borderTopRightRadius: '42%',
     borderBottomRightRadius: '47%',
@@ -152,11 +172,9 @@ const styles = StyleSheet.create({
   // this copy of the goal sits exactly over the one underneath.
   blotText: {
     position: 'absolute',
-    top: -2,
-    right: -2,
-    bottom: -2,
-    left: -2,
-    padding: 4,
+    right: -BLOT_INSET,
+    left: -BLOT_INSET,
+    padding: SQUARE_PADDING,
     alignItems: 'center',
     justifyContent: 'center',
   },

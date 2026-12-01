@@ -56,6 +56,8 @@ Stories for each feature are in `features/`.
 - [Print your board](features/print-board.md): print the card, or save it as
   a PDF, daubed or clean. Status: building (first slice built; needs a new
   TestFlight build; not yet seen on a device).
+- [Growing board](features/growing-board.md): the card fills the screen and
+  goal text is fitted to its square. Status: built.
 
 ### Backlog
 
