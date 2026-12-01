@@ -60,10 +60,15 @@ const request = (body: unknown = {}, headers: Record<string, string> = {}) =>
   });
 
 let logged: jest.SpyInstance;
+let noted: jest.SpyInstance;
 beforeEach(() => {
   logged = jest.spyOn(console, 'error').mockImplementation(() => {});
+  noted = jest.spyOn(console, 'log').mockImplementation(() => {});
 });
-afterEach(() => logged.mockRestore());
+afterEach(() => {
+  logged.mockRestore();
+  noted.mockRestore();
+});
 
 describe('readAppleConfig', () => {
   it('is null until all three parts of the key are set', () => {
@@ -200,6 +205,30 @@ describe('handle', () => {
     expect(written).toContain('Apple refused the authorization code (400)');
     expect(written).not.toContain('secret-code');
     expect(written).not.toContain('PRIVATE KEY');
+  });
+
+  it('notes in the logs that Apple was told, without the code', async () => {
+    const network = fakeNetwork();
+    await handle(request({ authorizationCode: 'secret-code' }), withApple(), network.fetcher);
+    expect(noted.mock.calls).toEqual([['Apple told: revocation accepted']]);
+    expect(logged).not.toHaveBeenCalled();
+  });
+
+  it('notes in the logs when the app sent no code', async () => {
+    await handle(request({}), withApple(), fakeNetwork().fetcher);
+    expect(noted.mock.calls).toEqual([['Apple not told: the app sent no authorization code']]);
+  });
+
+  it('notes in the logs when the Apple key is not set up', async () => {
+    await handle(request({ authorizationCode: 'code-1' }), env(), fakeNetwork().fetcher);
+    expect(noted.mock.calls).toEqual([['Apple not told: the Apple key is not set up']]);
+  });
+
+  it('leaves only the error in the logs when Apple says no', async () => {
+    const network = fakeNetwork({ '/auth/token': () => new Response('{}', { status: 400 }) });
+    await handle(request({ authorizationCode: 'stale' }), withApple(), network.fetcher);
+    expect(noted).not.toHaveBeenCalled();
+    expect(logged).toHaveBeenCalledTimes(1);
   });
 
   it('deletes without asking Apple when there is no code', async () => {

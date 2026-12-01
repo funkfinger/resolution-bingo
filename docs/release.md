@@ -243,7 +243,12 @@ logs), deploy with `--no-verify-jwt`; the function's own check still applies.
 Deployed on 2026-12-01 without that flag, after Jay set the three secrets in
 the Supabase dashboard (Edge Functions, Secrets) from his phone. Run from an
 agent, the deploy needs `--yes`, which is the owner's confirmation as with
-migrations. Not yet called from a signed-in phone.
+migrations. First called from a phone that day: it answered 200 and the
+account was deleted, but its logs did not say whether Apple was told.
+
+Every deletion now leaves one line in the function's logs (dashboard, Edge
+Functions, delete-account, Logs): "Apple told: revocation accepted", "Apple
+not told: ..." with the reason, or "Apple revocation failed: ...".
 
 ## After setup
 

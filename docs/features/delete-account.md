@@ -56,9 +56,11 @@ signing in with Apple again made a fresh account with a blank name.
 
 Status of this part: written and tested against fakes on 2026-12-01. The
 function was deployed that day with its Apple key set as secrets; it answers
-and turns away calls that are not signed in. It has not been used from a
-phone yet, so a real sign-in reaching it and Apple accepting the revocation
-are both unproven.
+and turns away calls that are not signed in. Jay deleted his account
+through it from his phone that day: the call reached it and the account was
+deleted. Whether Apple was told is not known: the function did not log it
+then (it does now), and the account made by signing in again had no name,
+which suggests Apple still knew the app.
 
 ## Not done
 

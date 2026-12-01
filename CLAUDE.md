@@ -161,8 +161,8 @@ middle of a wide window, except the board, whose column is wider so the card rea
 (`delete_my_account`, migration `20261201010000`, applied 2026-12-01), then
 resets the phone; it worked on a TestFlight build against the real server (Jay, 2026-12-01). Telling Apple on deletion
 (the `delete-account` Edge Function, with the person confirming on Apple's sheet) is deployed
-with its Apple key (2026-12-01) and tested against fakes, but has not been tried from a phone: whether Apple
-accepts the revocation is unproven. If it fails the app falls back to the direct delete
+with its Apple key (2026-12-01). A delete from Jay's phone went through it that day, but whether Apple
+accepted the revocation is unproven (the function's logs now say). If it fails the app falls back to the direct delete
 (`docs/open-questions.md`, "Account deletion").
 A build with all of the above (print and iPad need it) was started from main on 2026-12-01.
 Not started: a friend's board and cheers. See `docs/open-questions.md`.
