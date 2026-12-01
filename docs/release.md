@@ -202,7 +202,11 @@ The Mac needs, once:
 - Apple's own `rsync` ahead of Homebrew's on the path (the `PATH=` above).
   With Homebrew's first, the last step fails with "exportArchive Copy failed".
 
-Run `npm run check` first: the workflow does, a local build does not.
+The `local-build` skill (`.claude/skills/local-build/`) wraps all of this in one
+script, `build.sh`: it checks the Mac, runs `npm ci` and `npm run check`, builds,
+verifies the `.ipa`, and can build on another Mac over ssh
+(`build.sh remote mac-ai.local`). Both this Mac and `mac-ai.local` built
+successfully with it on 2026-12-01. Use the skill rather than the bare command.
 
 ## After setup
 
