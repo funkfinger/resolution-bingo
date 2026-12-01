@@ -10,6 +10,13 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+Nothing yet.
+
+## 1.0.0, build 10 (2026-12-01, built on a Mac, not yet uploaded)
+
+### New
+- A proper app icon: the slab "B" from the banner, on red and paper stripes.
+
 ### Fixed
 - On an iPad, a square's details now open as a phone-sized card, like the goal
   editor, instead of stretching across the whole screen.
