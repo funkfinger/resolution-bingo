@@ -7,17 +7,6 @@ import { acceptInvite, loadMyFriends, type MyFriends } from '@/friends/friends-r
 
 import { FriendsScreen, UNNAMED_FRIEND, friendsMessage, shareMessage } from './friends-screen';
 
-jest.mock('expo-router', () => {
-  const { createElement } = jest.requireActual<typeof import('react')>('react');
-  const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
-  return {
-    Link: ({ dismissTo, ...props }: { dismissTo?: boolean }) =>
-      createElement(Text, {
-        ...props,
-        testID: dismissTo ? 'dismiss-link' : 'link',
-      }),
-  };
-});
 jest.mock('@/account/use-user-id', () => ({ useAccount: jest.fn() }));
 jest.mock('@/friends/friends-remote', () => ({
   ...jest.requireActual<typeof import('@/friends/friends-remote')>('@/friends/friends-remote'),
@@ -80,17 +69,16 @@ describe('friendsMessage', () => {
 });
 
 describe('FriendsScreen', () => {
-  it('points back to the board when there is no backend', async () => {
+  it('points to Connect! when there is no backend', async () => {
     await render(<FriendsScreen />);
-    expect(screen.getByText(/Friends are for signed-in boards/)).toBeOnTheScreen();
-    expect(screen.getByTestId('dismiss-link')).toHaveProp('href', '/');
+    expect(screen.getByText(/Friends are for connected boards/)).toBeOnTheScreen();
     expect(load).not.toHaveBeenCalled();
   });
 
-  it('asks a signed-out person to sign in, without loading anything', async () => {
+  it('points a signed-out person to Connect!, without loading anything', async () => {
     account.mockReturnValue(null);
     await render(<FriendsScreen client={client} />);
-    expect(screen.getByText(/Sign in from your board/)).toBeOnTheScreen();
+    expect(screen.getByText(/Tap Connect! below/)).toBeOnTheScreen();
     expect(load).not.toHaveBeenCalled();
   });
 
@@ -98,7 +86,7 @@ describe('FriendsScreen', () => {
     account.mockReturnValue(undefined);
     await render(<FriendsScreen client={client} />);
     expect(screen.getByLabelText('Loading your friends')).toBeOnTheScreen();
-    expect(screen.queryByText(/Sign in from your board/)).not.toBeOnTheScreen();
+    expect(screen.queryByText(/Tap Connect! below/)).not.toBeOnTheScreen();
   });
 
   it('shows my code, readable on screen and spelled out for a screen reader', async () => {

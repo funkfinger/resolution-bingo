@@ -7,17 +7,17 @@ import { useUserId } from '@/account/use-user-id';
 import { completedCount, findBingos, goalCount, isBlackout, isFree } from '@/board/board';
 import { useBoard } from '@/board/use-board';
 import { useBoardView } from '@/board/use-board-view';
-import { AccountBar } from '@/components/account-bar';
+import { BoardBanner, progressLine } from '@/components/board-banner';
 import { BoardGrid } from '@/components/board-grid';
 import { BoardList } from '@/components/board-list';
 import { SquareEditor } from '@/components/square-editor';
 import { ViewSwitch } from '@/components/view-switch';
-import { usePalette } from '@/theme';
+import { fonts, usePalette } from '@/theme';
 
 export function bingoMessage(bingoCount: number, blackout: boolean): string | null {
-  if (blackout) return 'Blackout! You did everything!';
+  if (blackout) return 'Blackout!';
   if (bingoCount === 0) return null;
-  return bingoCount === 1 ? 'Bingo!' : `Bingo! ${bingoCount} lines`;
+  return bingoCount === 1 ? "That's a bingo!" : `${bingoCount} bingos!`;
 }
 
 export function BoardScreen() {
@@ -37,6 +37,11 @@ export function BoardScreen() {
 
   const bingos = findBingos(board);
   const message = bingoMessage(bingos.length, isBlackout(board));
+  const progress = progressLine({
+    done: completedCount(board),
+    goals: goalCount(board),
+    bingos: bingos.length,
+  });
   // The grid and the list are two views of one board, so they share these.
   const squares = {
     board,
@@ -48,16 +53,14 @@ export function BoardScreen() {
   };
 
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: palette.background }]}>
-      <View style={styles.header}>
-        <View style={styles.headerText}>
-          <Text accessibilityRole="header" style={[styles.heading, { color: palette.text }]}>
-            My Bingo Board
-          </Text>
-          <Text style={[styles.progress, { color: palette.textMuted }]}>
-            {completedCount(board)} of {goalCount(board)} done
-          </Text>
-        </View>
+    <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: palette.background }]}>
+      <BoardBanner />
+      <View style={styles.bar}>
+        <Text
+          accessibilityLabel={progress.replace(' • ', ', ')}
+          style={[styles.progress, { color: palette.squareText }]}>
+          {progress}
+        </Text>
         <ViewSwitch view={view} onChange={setView} />
       </View>
 
@@ -70,9 +73,8 @@ export function BoardScreen() {
           </Text>
         )}
         <Text style={[styles.hint, { color: palette.textMuted }]}>
-          Tap a square to add a goal or mark it done. Hold to edit.
+          Tap a goal to daub it done. Hold to edit.
         </Text>
-        <AccountBar client={supabase} userId={userId} />
       </View>
 
       {editing !== null && (
@@ -97,12 +99,24 @@ export function BoardScreen() {
 
 const styles = StyleSheet.create({
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  screen: { flex: 1, padding: 16, gap: 16, alignItems: 'center' },
-  header: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 12 },
-  headerText: { flex: 1, gap: 4 },
-  heading: { fontSize: 28, fontWeight: '800' },
-  progress: { fontSize: 15 },
+  // 21pt side margins: the card is 348pt wide on a 390pt phone.
+  screen: {
+    flex: 1,
+    paddingHorizontal: 21,
+    paddingTop: 12,
+    paddingBottom: 10,
+    gap: 12,
+    alignItems: 'center',
+  },
+  bar: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 12 },
+  progress: {
+    flex: 1,
+    fontFamily: fonts.bold,
+    fontSize: 13,
+    letterSpacing: 1.8,
+    textTransform: 'uppercase',
+  },
   footer: { alignSelf: 'stretch', gap: 8, alignItems: 'center' },
-  bingo: { fontSize: 26, fontWeight: '800' },
-  hint: { fontSize: 13, textAlign: 'center' },
+  bingo: { fontFamily: fonts.display, fontSize: 34, transform: [{ rotate: '-3deg' }] },
+  hint: { fontFamily: fonts.body, fontSize: 15, textAlign: 'center' },
 });

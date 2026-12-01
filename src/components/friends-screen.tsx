@@ -1,5 +1,4 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -75,20 +74,9 @@ export function FriendsScreen({ client = supabase }: Props) {
     };
   }, [client, userId, attempt]);
 
-  const back = (
-    <Link
-      dismissTo
-      href="/"
-      accessibilityRole="link"
-      style={[styles.link, { color: palette.accent }]}
-    >
-      ‹ My board
-    </Link>
-  );
   const frame = (body: React.ReactNode) => (
-    <SafeAreaView style={[styles.screen, { backgroundColor: palette.background }]}>
+    <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: palette.background }]}>
       <View style={styles.header}>
-        {back}
         <Text accessibilityRole="header" style={[styles.heading, { color: palette.text }]}>
           Friends
         </Text>
@@ -100,8 +88,7 @@ export function FriendsScreen({ client = supabase }: Props) {
   if (client === null || userId === null) {
     return frame(
       <Text style={[styles.note, { color: palette.textMuted }]}>
-        Friends are for signed-in boards. Sign in from your board and come back to swap invite
-        codes.
+        Friends are for connected boards. Tap Connect! below to get started.
       </Text>,
     );
   }
@@ -194,7 +181,7 @@ export function FriendsScreen({ client = supabase }: Props) {
           }}
           style={[styles.button, { backgroundColor: palette.accent }]}
         >
-          <Text style={[styles.buttonText, { color: palette.bingoText }]}>Share my code</Text>
+          <Text style={[styles.buttonText, { color: palette.accentText }]}>Share my code</Text>
         </Pressable>
       </View>
 
@@ -232,7 +219,7 @@ export function FriendsScreen({ client = supabase }: Props) {
           onPress={() => void send()}
           style={[styles.button, { backgroundColor: palette.accent, opacity: canSend ? 1 : 0.5 }]}
         >
-          <Text style={[styles.buttonText, { color: palette.bingoText }]}>
+          <Text style={[styles.buttonText, { color: palette.accentText }]}>
             {sending ? 'Adding…' : 'Add friend'}
           </Text>
         </Pressable>

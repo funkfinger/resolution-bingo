@@ -230,3 +230,80 @@ screen with its own "‹ My board" link, reached from a "Friends" link in
 advice is the same. `AccountBar` already knows whether there is a backend and
 a signed-in user, so the link only shows when the screen can work. The stack
 header is hidden app-wide, so the screen needs its own way back.
+
+## 2026-11-30 — The visual style is the "Vintage card"
+**Decision:** The app looks like a vintage printed bingo card: one ink colour
+on aged paper (bottle green in dark mode), a striped "BINGO" banner, a tight
+ruled grid, a dauber blot on a done goal, mustard behind a completed line.
+The spec is `docs/design/design-spec.md`; colours and font names are in
+`src/theme.ts`. Built so far: the board screen's banner, card and square
+states. Not yet: the list view, the editor, the Friends screen, celebrations.
+**Why:** It is the direction chosen from the design round. It marks state by
+shape and weight as well as colour, and looks nothing like a to-do list.
+
+## 2026-11-30 — Fonts come from npm packages and load when the app starts
+**Decision:** Alfa Slab One and Barlow Condensed come from the
+`@expo-google-fonts` packages and are loaded with `useFonts` in
+`src/app/_layout.tsx`; the splash screen stays up until they are in. Each
+weight is its own font family (`fonts` in `src/theme.ts`), so code picks a
+family and never sets `fontWeight` beside it.
+**Why:** Loading at start needs no native configuration, so a font change can
+go out over the air. If loading fails the app carries on in the system font.
+
+## 2026-11-30 — `react-native-svg` for the free square's star
+**Decision:** The nautical star is drawn with `react-native-svg`. Everything
+else on the card (blot, plus, stripes, banner letters) is plain views and text.
+**Why:** The star's half-filled points can't be drawn any other way. It is a
+native package, so it changes the runtime fingerprint; no TestFlight build
+existed yet, so nobody had to reinstall.
+
+## 2026-11-30 — Where the built card differs from the spec
+**Decision:** Four things, each seen on a simulator first:
+- A done goal is printed twice: in ink on the square, and in the blot's text
+  colour clipped to the blot. The blot is rounder than a three- or four-line
+  goal, and text past its edge was invisible (paper on paper).
+- A goal of 29 to 44 characters gets four lines, not three, and the square's
+  padding is 4pt, not 5pt. "Make a loaf of sourdough bread" was cut to
+  "sourdoug…" on three lines.
+- A goal drops a size when its longest word would not fit across the square,
+  so words are never broken mid-word.
+- The line under the banner says "5 of 24 done", not "5 done", keeping the
+  earlier decision that the total is shown and shrinks with free squares.
+The banner letters' outline is the letter repeated around itself, because
+React Native text has no stroke.
+**Why:** Each keeps a goal readable, which the spec asks for; none changes
+the look. Design should say if any of them is wrong.
+
+## 2026-11-30 — A bottom menu; signing in lives behind "Connect!"
+**Decision:** The app has a bottom menu. Signed out it shows Board and
+Connect!; signed in it shows Board, Friends and Account; with no backend
+there is no menu. Connect! is a screen that says what an account gets you and
+how signing in goes, with Apple's button on it. The board screen no longer
+mentions accounts at all. Sign-in will also be offered, skippably, in the
+onboarding introduction when that is built.
+**Why:** Someone working on their goals shouldn't be asked to sign in. The
+board works fully on the phone, so an account is an extra to go and find, not
+a step in the way. Friends is hidden when signed out because it does nothing
+without an account; Connect! is where its benefit is explained. Apple's
+button has to stay Apple's, and on its own screen it no longer sits against
+the card.
+
+## 2026-11-30 — The header follows the list view artboard
+**Decision:** Both views share one header: a smaller "BINGO" banner (44pt
+letters), then "5 of 24 done • 1 bingo" on the left with a square-cornered
+Board / List switch on its right. No title and no year. This replaces the
+spec's 76pt banner with a centred "My year • 2027 • …" line.
+**Why:** Jay preferred the artboard's header. It gives the switch a home,
+leaves more room for the card and the menu, and keeps the header the same
+when switching views.
+
+## 2026-11-30 — Bundle identifier changes to com.funkfinger.bingo
+**Decision:** The bundle identifier is `com.funkfinger.bingo`, replacing
+`com.funkfinger.resolutionbingo` (decided earlier the same day). The Apple
+client ID in the Supabase project was changed to match the same day; without
+that, Sign in with Apple tokens would be refused. The slug (`resolution-bingo`) and URL scheme
+(`resolutionbingo`) are unchanged for now.
+**Why:** The app's name is not settled ("Funkfinger Bingo" is the lean) and
+the identifier is permanent once a build is uploaded, so it should not carry
+a name that may go. No build had been uploaded, so the change cost nothing
+beyond the Supabase setting.

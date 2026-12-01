@@ -26,7 +26,7 @@ with a message pointing here.
 
 Before starting, settle the app name and bundle identifier in `app.json`
 (`expo.name`, `expo.ios.bundleIdentifier`; the identifier is settled as
-`com.funkfinger.resolutionbingo`). The bundle identifier is registered with
+`com.funkfinger.bingo`). The bundle identifier is registered with
 Apple in step 4 and is awkward to change afterwards.
 
 1. Log in to Expo (create a free account at expo.dev first):
