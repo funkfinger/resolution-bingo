@@ -51,8 +51,8 @@ export function SquareEditor({
   const [ideas, setIdeas] = useState<string[]>([]);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
 
-  // Switching to free turns the box off, which puts the keyboard away.
-  // Switching back brings it up again, so the box is ready to type in.
+  // Switching to free takes the box away, which puts the keyboard away.
+  // Switching back brings both up again, so the box is ready to type in.
   useEffect(() => {
     if (!free) input.current?.focus();
   }, [free]);
@@ -138,42 +138,42 @@ export function SquareEditor({
             </View>
 
             <View style={styles.body}>
-              <View style={styles.field}>
-                <View style={styles.fieldTop}>
-                  <Text
-                    style={[
-                      styles.label,
-                      { color: free ? palette.textMuted : palette.squareText },
-                    ]}>
-                    Goal
-                  </Text>
-                  <Text style={[styles.count, { color: palette.textMuted }]}>
-                    {free
-                      ? title === ''
-                        ? 'No goal needed'
-                        : 'Kept until you save'
-                      : `${title.length} of ${MAX_TITLE_LENGTH}`}
-                  </Text>
+              {free ? (
+                // A free square has nothing to type, so there is no box: just its star.
+                // The goal typed so far is kept, and comes back on choosing Goal.
+                <View
+                  accessible
+                  accessibilityRole="image"
+                  accessibilityLabel="Free square, no goal needed"
+                  style={styles.freeStar}>
+                  <NauticalStar color={palette.squareText} size={56} />
                 </View>
-                <TextInput
-                  ref={input}
-                  accessibilityLabel="Goal"
-                  autoFocus
-                  editable={!free}
-                  value={title}
-                  onChangeText={setTitle}
-                  onSubmitEditing={save}
-                  placeholder={free ? '' : 'What sounds fun?'}
-                  placeholderTextColor={palette.squareEmptyText}
-                  maxLength={MAX_TITLE_LENGTH}
-                  returnKeyType="done"
-                  style={[
-                    styles.input,
-                    { color: palette.text, borderBottomColor: palette.squareBorder },
-                    free && styles.off,
-                  ]}
-                />
-              </View>
+              ) : (
+                <View style={styles.field}>
+                  <View style={styles.fieldTop}>
+                    <Text style={[styles.label, { color: palette.squareText }]}>Goal</Text>
+                    <Text style={[styles.count, { color: palette.textMuted }]}>
+                      {`${title.length} of ${MAX_TITLE_LENGTH}`}
+                    </Text>
+                  </View>
+                  <TextInput
+                    ref={input}
+                    accessibilityLabel="Goal"
+                    autoFocus
+                    value={title}
+                    onChangeText={setTitle}
+                    onSubmitEditing={save}
+                    placeholder="What sounds fun?"
+                    placeholderTextColor={palette.squareEmptyText}
+                    maxLength={MAX_TITLE_LENGTH}
+                    returnKeyType="done"
+                    style={[
+                      styles.input,
+                      { color: palette.text, borderBottomColor: palette.squareBorder },
+                    ]}
+                  />
+                </View>
+              )}
               <View style={styles.actions}>
                 <ActionButton
                   label="Cancel"
@@ -261,6 +261,8 @@ const styles = StyleSheet.create({
   kindText: { fontFamily: fonts.display, fontSize: 24, letterSpacing: 1 },
   body: { paddingTop: 20, paddingHorizontal: 16, paddingBottom: 16, gap: 20 },
   field: { gap: 6 },
+  // As tall as the field it stands in for, so the card doesn't jump.
+  freeStar: { height: 72, alignItems: 'center', justifyContent: 'center' },
   fieldTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   label: { fontFamily: fonts.bold, fontSize: 13, letterSpacing: 1.8, textTransform: 'uppercase' },
   count: { fontFamily: fonts.semiBold, fontSize: 13, letterSpacing: 0.8 },

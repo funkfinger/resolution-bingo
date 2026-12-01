@@ -477,3 +477,12 @@ board after marking done lets the daub and any BINGO! sign be seen; the sign
 is drawn on the board, under the page. Going back to the board after an edit
 is the smallest thing that works. The page has no design: it borrows the goal
 editor's ruled card. This is JavaScript only, with no database change.
+
+## 2026-12-01 — With Free chosen, the goal editor shows a star, not a greyed box
+**Decision:** When Free is chosen in the goal editor, the "Goal" label, the
+count ("No goal needed" / "Kept until you save") and the text box are not
+drawn. A single nautical star stands in their place, in the same height. The
+goal typed so far is still kept and comes back on choosing Goal; nothing
+changes until Save. "Give me an idea" stays, switched off.
+**Why:** Jay, seeing it in the simulator: a greyed box still looks like
+somewhere to type. This replaces the greyed-box part of the 2026-11-30 entry.

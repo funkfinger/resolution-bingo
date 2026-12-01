@@ -209,7 +209,7 @@ A ruled paper card over the `overlay` scrim: 4pt `squareBorder` border, square c
 
 - **Header is the Goal / Free choice.** Two equal halves, 60pt tall, Alfa Slab One 24pt: a pennant flag with "GOAL", the nautical star with "FREE". The selected half is `accent` fill with `accentText`; the other is `background` with `accent`. There is no separate title.
 - **Goal line.** Small caps "GOAL" label with a character count at the right ("33 of 60"), then a write-in line: no box, a 3pt `squareBorder` rule under 22pt text in `text`.
-- **With FREE selected** the goal text stays in the field, greyed out and not editable, and the count reads "Kept until you save". Switching back to GOAL restores it. The goal is only dropped on Save.
+- **With FREE selected** there is no field to type in: the label, the count and the box give way to a single nautical star, centred, in the same height so the card does not jump. A goal typed so far is kept out of sight; switching back to GOAL restores it. The goal is only dropped on Save.
 - **Buttons.** Cancel and Save side by side, equal width, 48pt tall, caps 17pt 700. Cancel is outlined (3pt `accent` border, `accent` text); Save is `accent` fill with `accentText`.
 - **Give me an idea.** A bordered button with a light bulb, centred in a bar pinned above the system keyboard (52pt bar, 3pt `squareBorder` top rule). Dimmed while FREE is selected. Not yet drawn: a fallback for when no on-screen keyboard is showing (e.g. `npm run web`); suggested is a light-bulb button at the end of the goal line.
 
