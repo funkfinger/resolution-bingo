@@ -119,7 +119,10 @@ describe('SquareEditor', () => {
     expect(screen.getByLabelText(star)).toBeOnTheScreen();
     expect(screen.queryByLabelText('Goal')).not.toBeOnTheScreen();
     expect(screen.queryByText('0 of 60')).not.toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Give me an idea' })).toBeDisabled();
+    expect(screen.queryByText('Give me an idea')).not.toBeOnTheScreen();
+
+    await user.press(goalChoice());
+    expect(screen.getByText('Give me an idea')).toBeOnTheScreen();
   });
 
   it('keeps the goal while Free is chosen, and gives it back on choosing Goal', async () => {

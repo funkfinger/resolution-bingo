@@ -483,6 +483,7 @@ editor's ruled card. This is JavaScript only, with no database change.
 count ("No goal needed" / "Kept until you save") and the text box are not
 drawn. A single nautical star stands in their place, in the same height. The
 goal typed so far is still kept and comes back on choosing Goal; nothing
-changes until Save. "Give me an idea" stays, switched off.
+changes until Save. "Give me an idea" goes too: it sits on the keyboard, and
+a free square has neither.
 **Why:** Jay, seeing it in the simulator: a greyed box still looks like
-somewhere to type. This replaces the greyed-box part of the 2026-11-30 entry.
+somewhere to type, and the idea bar should only be there with the keyboard. This replaces the greyed-box part of the 2026-11-30 entry.
