@@ -1,10 +1,10 @@
 # Resolution Bingo: visual style spec ("Vintage card")
 
-Response to `docs/design/design-brief.md`. Created with Claude Duet AI, 2026-11-30.
+Response to `docs/design/design-brief.md`. Created with Claude Duet AI, 2026-11-30; updated the same day with the list view, goal editor, bottom menu, the bingo sign, the board title and the list view's darker background.
 
-Design canvas (private to Jay, live artboards): https://claude.ai/artifact/URi8ts1gYD33rpvQfVAFEv
+Design canvas (live artboards; build from the ones titled "D ·", the rest are rejected directions and experiments): https://claude.ai/artifact/URi8ts1gYD33rpvQfVAFEv
 
-Status: the board, square states, both themes, text sizing, free squares and celebration motion are decided. Cheers, app icon, wordmark and supporting screens are **not designed yet** (see the last section). Contrast pairs were chosen to clear WCAG AA by estimate; they have not been run through a checker.
+Status: the board, square states, both themes, text sizing, free squares, celebration motion, the list view and the goal editor are decided. Cheers, app icon, wordmark and the remaining screens are **not designed yet** (see the last section). The list view, goal editor and bingo sign are drawn in the light theme only. Contrast pairs were chosen to clear WCAG AA by estimate; they have not been run through a checker.
 
 ## Direction
 
@@ -68,7 +68,7 @@ Notes:
 | Role | Face | Size / weight |
 |---|---|---|
 | Banner letters "BINGO" | Alfa Slab One | 76pt |
-| Bingo / blackout message | Alfa Slab One | 34pt, rotated -3° |
+| Bingo / blackout sign | Alfa Slab One | 64pt ("BINGO!"), smaller for "BLACKOUT!" so it fits 300pt |
 | Banner sub-line | Barlow Condensed 700 | 13pt, caps, tracking 0.14em |
 | Square goal text | Barlow Condensed 600 (700 on a bingo line) | 12 to 18pt by length, line height 1.05 |
 | Hint / body | Barlow Condensed 500 | 15pt |
@@ -100,7 +100,7 @@ Dynamic Type recommendation (not yet reviewed with Jay): square text stays on th
   - Light: paper-coloured letters, red 4pt offset shadow plus 2pt outline.
   - Dark: green (`background`) letters, cream offset shadow and outline.
 - Sub-line under the banner, e.g. `MY YEAR • 2027 • 7 DONE • 1 BINGO`. The done count excludes free squares.
-- Below the card: the bingo message when there is at least one line ("That's a bingo!", or "N bingos!"), then the hint "Tap a goal to daub it done. Hold to edit."
+- Below the card: only the hint "Tap a goal to daub it done. Hold to edit." There is no bingo message under the board; a bingo is announced by a sign over the board (see Celebrations) and counted in the sub-line.
 
 ## Square states
 
@@ -154,27 +154,80 @@ Reduced motion: blot cross-fades in over 150 ms. Haptic stays.
 
 1. The fifth dauber lands as above; the line starts 200 ms after it settles.
 2. `bingo` fills in behind the daubers one square at a time along the line, 60 ms apart.
-3. Each dauber bounces to 108% as the sweep passes. The message stamps in from 130%. Confetti burst, 600 ms. Medium haptic.
+3. Each dauber bounces to 108% as the sweep passes. Medium haptic.
+4. A "BINGO!" sign pops in over the centre of the card, rocks side to side, and fades after about 2.6 s. Confetti falls across the board while it is up. Nothing is left under the board.
 
-Reduced motion: all five squares fade to `bingo` together over 200 ms; message fades in.
+The sign: 300pt wide, striped like the banner (2pt `squareBorder` / 2pt `background`), 4pt `squareBorder` border, hard shadow 8pt below at 25% black, letters as on the banner. It does not take touches. Rocking, as keyframes over 2.6 s: in from 30% scale at -8°, overshoot to 112% at 7°, then -6°, 6°, -5°, 3°, settling to 0° while fading out over the last fifth. Confetti: about 20 small rectangles (6 to 9pt) in `done`, `bingo` and `text`, falling roughly 430pt over 1.7 s with staggered starts.
+
+Reduced motion: all five squares fade to `bingo` together over 200 ms; the sign fades in and out without rocking; no confetti.
 
 **Blackout**
 
 1. The last dauber lands.
 2. `bingo` floods every remaining square row by row from the top, 80 ms per row.
-3. The five banner letters hop in turn, left to right. Full-screen confetti for 1.5 s. Success haptic.
-4. Rest state: the whole card stays `bingo` behind its daubers, with "Blackout!" below the board.
+3. A "BLACKOUT!" sign pops over the board and rocks like the bingo sign while the five banner letters hop in turn, left to right. Full-screen confetti for 1.5 s. Success haptic.
+4. Rest state: the sign fades; the whole card stays `bingo` behind its daubers.
 
-Reduced motion: the card fades to `bingo` in 300 ms and the message appears.
+Reduced motion: the card fades to `bingo` in 300 ms; the sign fades in and out.
+
+## Shared header (board and list views)
+
+Both views share one header, as already decided in `docs/decisions.md` ("The header follows the list view artboard"). This adds a board title to it and enlarges the count line. It replaces that decision's "No title and no year".
+
+From the top:
+
+1. **Banner.** The smaller "BINGO" banner (44pt letters), unchanged.
+2. **Board title**, new. One line, Barlow Condensed 700, 30pt, line height 1.05, left-aligned, in `squareText`. Example: "Funkfinger's Goals 2026". It is an editable field for the board: the whole line is the tap target (at least 44pt tall) with an 18pt pencil icon at its right end. Longer titles are cut off with a tail ellipsis; about 28 characters fit at 375 to 390pt wide, so a limit near 30 is suggested. What the title defaults to on a new board, and where it is stored, are not decided.
+3. **Count line and switch.** The count on the left ("6 OF 24 DONE • 1 BINGO"), now caps 15pt 700 with 0.08em tracking (was 13pt), and the Board / List switch on the right. If the two do not fit on one line, the switch wraps below the count.
+
+Board / List switch: two segments on a `squareBorder` backing with 2pt rules, 44pt tall, at least 56pt wide with 10pt side padding, caps 15pt 700. Selected is `accent` fill with `accentText`; the other is `background` with `squareText`. In dark that makes the selected half tomato with dark text; Jay has not reviewed the dark version.
+
+The count is "N of M done", where M is the number of non-free squares, in both views.
+
+On the canvas the two card artboards still show the larger 76pt banner. That is a leftover; the 44pt banner is the decided one.
+
+## List view
+
+The same card as a ruled list, one row per square, in board order.
+
+- One continuous ruled block: `squareBorder` backing, 4pt outer rule, 3pt rules between rows. No gap every five rows.
+- Each row is at least 48pt tall: a 48pt-wide number tile (Alfa Slab One 20pt), a 3pt rule, then the goal (Barlow Condensed 600, 18pt). Goal text wraps here and is never cut off, so this is where a shortened goal can be read in full.
+- The header above the list is shared with the board view: see "Shared header" below.
+- **Darker screen background.** In the list view only, the screen behind the list is a darker tan, `#E4D5B5` in light, so the rows read as lighter paper on a darker card. Row fills do not change: they stay `square` and `bingo`. The banner's light stripes and letters, the unselected half of the switch and the bottom menu bar also stay `background`. Suggested token: `backgroundDeep`. The dark-theme value has not been chosen. The count line in `accent` is close to the AA minimum on this tan by estimate, so do not go darker without darkening that text.
+
+| Row state | Appearance |
+|---|---|
+| Empty | Bold "Add a goal" in `accent`, a solid 22pt `accent` tile with a plus, and a 2pt dashed `accent` outline inset 6pt in the row |
+| Goal | Text in `squareText` |
+| Done | Dauber blot on the number tile (number in `doneText`), small caps "DONE" at the right |
+| In a bingo line | Row background `bingo`, text `bingoText` at 700; blot stays |
+| Free | Nautical star and italic "Free square"; `bingo` background when in a completed line |
+
+## Goal editor
+
+A ruled paper card over the `overlay` scrim: 4pt `squareBorder` border, square corners, 24pt from the screen edges, placed high enough to clear the keyboard.
+
+- **Header is the Goal / Free choice.** Two equal halves, 60pt tall, Alfa Slab One 24pt: a pennant flag with "GOAL", the nautical star with "FREE". The selected half is `accent` fill with `accentText`; the other is `background` with `accent`. There is no separate title.
+- **Goal line.** Small caps "GOAL" label with a character count at the right ("33 of 60"), then a write-in line: no box, a 3pt `squareBorder` rule under 22pt text in `text`.
+- **With FREE selected** the goal text stays in the field, greyed out and not editable, and the count reads "Kept until you save". Switching back to GOAL restores it. The goal is only dropped on Save.
+- **Buttons.** Cancel and Save side by side, equal width, 48pt tall, caps 17pt 700. Cancel is outlined (3pt `accent` border, `accent` text); Save is `accent` fill with `accentText`.
+- **Give me an idea.** A bordered button with a light bulb, centred in a bar pinned above the system keyboard (52pt bar, 3pt `squareBorder` top rule). Dimmed while FREE is selected. Not yet drawn: a fallback for when no on-screen keyboard is showing (e.g. `npm run web`); suggested is a light-bulb button at the end of the goal line.
+
+## Bottom menu
+
+The canvas list view shows a bottom bar with Board, Friends and Account. Those three items were a placeholder: the menu's items and the Connect! screen are as decided in `docs/decisions.md` ("A bottom menu; signing in lives behind Connect!"). Only the styling carries over: `background` bar with a 3pt `squareBorder` top rule, equal-width items 60pt tall with a 22pt line icon over a caps 13pt 700 label; the current item is `accent` with a 4pt `accent` bar along its top edge, the others `textMuted`. Sign in with Apple does not appear on the board or list screens.
 
 ## Not designed yet
 
 - Cheers: the canvas shows a provisional heart-and-count pill on a square's bottom-left corner. Emoji-style reactions and the activity list are still to do.
 - App icon and wordmark options.
-- Supporting screens: goal editor sheet, first launch, sign-in, friend's board, friends' recent completions.
+- Supporting screens: first launch, Connect! and Account, friend's board, friends' recent completions.
+- Dark-theme versions of the list view, goal editor, bottom menu and bingo sign (the canvas has the sign in dark on the dark card; the rest follow the tokens).
+- The board card artboards with the bottom menu and the 44pt banner in place (they now have the title and switch, but predate the other two).
+- The dark value for the list view's darker background.
 - Type scale for those screens; spacing and radius tokens beyond the card.
 - Dark-theme frames of the celebrations (motion is the same; colours follow the tokens).
 
 ## Superseded
 
-Directions A (Stamp card), B (Sticker night) and C (Block party) on the canvas were not chosen. The cocoa dark background was replaced by bottle green.
+Directions A (Stamp card), B (Sticker night) and C (Block party) on the canvas were not chosen. The cocoa dark background was replaced by bottle green. A bingo message under the board was replaced by the sign over it. Showing B-I-N-G-O letters inside the daubers of a completed line was tried and dropped: a square in two completed lines would need two letters.
