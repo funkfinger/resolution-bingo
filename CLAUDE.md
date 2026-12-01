@@ -112,8 +112,9 @@ boards, mutual friends (by invite code) and cheers, with tests; optional Sign
 in with Apple (behind "Connect!" in the bottom menu), board sync to the server,
 a Friends screen (invite codes) and an Account screen, tested against fakes only.
 The EAS project exists (`@funkfinger/resolution-bingo`) with updates configured
-and the Supabase variables set; no build has been made, and the EAS update and
-TestFlight workflows have never run (remaining steps in `docs/release.md`). A Supabase project exists with both
+and the Supabase variables set. A first build was made by hand and submitted
+to TestFlight; the EAS update and TestFlight workflows in CI have never run,
+because `EXPO_TOKEN` is not set (remaining steps in `docs/release.md`). A Supabase project exists with both
 migrations applied and recorded in its migration history, and Apple enabled;
 new migrations go through the Supabase CLI (`docs/release.md`) (URL and publishable key go in `.env`,
 never a secret key). Board sync and the access rules were checked once by
