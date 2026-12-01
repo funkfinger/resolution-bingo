@@ -4,7 +4,7 @@ import { useColorScheme } from 'react-native';
 const palettes = {
   light: {
     background: '#F3E9D2',
-    /** Behind the list view only, so its rows read as lighter paper. */
+    /** Behind the board, as a grid or a list, so its squares and rows read as lighter paper. */
     backgroundDeep: '#E4D5B5',
     text: '#2A1A14',
     textMuted: '#6B4A3F',

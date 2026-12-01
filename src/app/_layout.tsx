@@ -31,10 +31,10 @@ export default function RootLayout() {
   // "Reset app" changes this, and the whole app starts again from an empty device.
   const epoch = useResetEpoch();
   // If the fonts fail, carry on in the system font rather than show nothing.
-  return <App key={epoch} fontsReady={loaded || error !== null} />;
+  return <App key={epoch} restarted={epoch > 0} fontsReady={loaded || error !== null} />;
 }
 
-function App({ fontsReady }: { fontsReady: boolean }) {
+function App({ fontsReady, restarted }: { fontsReady: boolean; restarted: boolean }) {
   // Applies the saved light / dark choice, so the first screen is already right.
   const { choice } = useAppearance();
   // Known before the first screen, so the board never flashes ahead of the introduction.
@@ -45,6 +45,12 @@ function App({ fontsReady }: { fontsReady: boolean }) {
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
+
+  // After a reset the new app would still be on the screen the reset was asked
+  // from. Start it on the board, as a first open does.
+  useEffect(() => {
+    if (ready && restarted) router.replace('/');
+  }, [ready, restarted, router]);
 
   if (!ready) return null;
 

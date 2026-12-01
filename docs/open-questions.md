@@ -36,7 +36,7 @@ The spec is `design/design-spec.md`; what was built and where it differs is in d
 - After signing out, what should happen to the board on the phone? Not decided, and the Account screen says nothing about it. (Reset app is the way to clear it.)
 - With Free chosen and no goal typed, the count reads "No goal needed" (the artboard shows only the "Kept until you save" case). Fine?
 - The list has no dark-mode artboard; dark follows the tokens. Not looked at by design.
-- The list's darker background in dark mode is `#0B241E`, Claude's stand-in; design has not chosen a value.
+- The board screen's darker background (board and list views) in dark mode is `#0B241E`, Claude's stand-in; design has not chosen a value.
 - The board title: is "My Goals 2027" the right default, and 30 characters the right limit? Both were Claude's suggestions. Should an empty Apple name ever be offered as "Jay's Goals"?
 - Renaming the board happens in place in the header, with no Cancel: tapping away saves. Fine, or should it get its own small dialog?
 - The launch image and app icon are still the Expo defaults. The introduction's splash is a screen inside the app, shown after launch.

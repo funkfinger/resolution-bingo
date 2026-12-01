@@ -46,7 +46,7 @@ export function BoardScreen() {
 
   if (board === null || view === null) {
     return (
-      <View style={[styles.loading, { backgroundColor: palette.background }]}>
+      <View style={[styles.loading, { backgroundColor: palette.backgroundDeep }]}>
         <ActivityIndicator accessibilityLabel="Loading your board" />
       </View>
     );
@@ -81,8 +81,9 @@ export function BoardScreen() {
       testID="board-screen"
       style={[
         styles.screen,
-        // The list sits on a darker card so its rows read as lighter paper.
-        { backgroundColor: view === 'list' ? palette.backgroundDeep : palette.background },
+        // Darker than the paper, in both views, so the squares and rows read
+        // as lighter paper lying on it.
+        { backgroundColor: palette.backgroundDeep },
       ]}>
       <BoardBanner />
       <BoardTitle title={board.title ?? ''} fallback={defaultBoardTitle()} onChange={rename} />

@@ -447,3 +447,11 @@ function (the app cannot delete an account with its publishable key), so it is
 left as its own decision. Only the keys the app owns are removed, by name, so
 a new stored thing has to be added to `DEVICE_KEYS`; a test fails if one is
 missed.
+
+## 2026-12-01 — The board view sits on the darker background too
+**Decision:** The board screen uses `backgroundDeep` behind the card in both
+views, grid and list. This replaces "in the list view only" in "The list view
+sits on a darker background". The design spec is corrected to match.
+**Why:** Jay: the two views should have the same background. The list-only
+wording was a miscommunication in the handoff from design.
+
