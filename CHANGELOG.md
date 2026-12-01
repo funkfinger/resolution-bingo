@@ -1,0 +1,61 @@
+# Changelog
+
+What changed in Funkfinger Bingo, newest first, written for the people who use
+it. One entry per TestFlight build while the app is in testing, then one per
+App Store version. Changes that reach phones over the air, without a new
+build, go under the build they were sent to.
+
+Add a line under "Not yet in a build" in the same pull request as the change.
+When a build is made, give those lines its number and date.
+
+## Not yet in a build
+
+### Fixed
+- On an iPad, a square's details now open as a phone-sized card, like the goal
+  editor, instead of stretching across the whole screen.
+
+## 1.0.0, build 7 (2026-12-01, TestFlight)
+
+### New
+- Hold a square to see its details: the goal in full, when you did it, and
+  buttons to mark it done or edit it. Editing now starts from there.
+- Print your board, or save it as a PDF, from the printer button next to
+  Board / List. If you've daubed anything you can print it with your daubs or
+  as a clean card.
+- iPad: the app now runs as a proper iPad app.
+- Delete my account, on the Account screen. It removes your account and
+  everything in it from our server and from the phone, for good.
+
+### Changed
+- The card grows to fill the screen, so squares are taller and goals have more
+  room. Goal text is sized to fit its square and no longer breaks mid-word.
+- When a square is Free, the goal editor shows a star instead of a greyed-out
+  text box, and "Give me an idea" only appears with the keyboard.
+
+## 1.0.0, build 6 (2026-12-01, TestFlight)
+
+### New
+- Name your board. Until you do, it's called "My Goals" and the year.
+- An introduction the first time you open the app.
+- Reset app, on the Account and Connect! screens: clears this phone and starts
+  over. It never touches anything on the server.
+
+### Changed
+- The board and the list sit on a darker background, so the card stands out.
+- The count line is larger and stays on one line with the Board / List switch.
+
+## 1.0.0, builds 2 to 5 (2026-11-30 to 2026-12-01, TestFlight)
+
+The first builds, for the first testers.
+
+- A 5 by 5 bingo card of goals for the year. Tap a goal to daub it done; five
+  in a row is a BINGO!, announced with a sign and confetti.
+- "Give me an idea" suggests a goal when you're stuck.
+- Free squares.
+- A list view of the same board.
+- The vintage card look, in light and dark, with a choice of light, dark or
+  following the phone.
+- Optional Sign in with Apple, behind "Connect!", which keeps your board on
+  our server as well as on your phone.
+- Invite codes for becoming friends. Seeing a friend's board and cheering
+  their squares are not built yet.

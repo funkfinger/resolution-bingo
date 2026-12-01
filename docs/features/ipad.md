@@ -1,7 +1,7 @@
 # iPad
 
-Status: first slice built (portrait, a phone-wide column). Not yet in a build,
-so not yet seen as a real iPad app. Asked for by Jay on 2026-12-01.
+Status: first slice built (portrait; a phone-wide column, wider for the board).
+In the build started 2026-12-01; seen in an iPad simulator, not on a real iPad. Asked for by Jay on 2026-12-01.
 
 ## Who it is for and why
 
