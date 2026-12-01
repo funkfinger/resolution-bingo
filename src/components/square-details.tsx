@@ -1,6 +1,6 @@
-import { type ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { BOARD_SIZE, isCompleted, isFree, type Square } from '@/board/board';
 import { doneLine } from '@/board/done-date';
@@ -48,6 +48,9 @@ export function SquareDetails({
   children,
 }: Props) {
   const palette = usePalette();
+  // Read from the app's own measurement: a SafeAreaView here, alone in a Modal,
+  // came up with no inset and the card sat under the clock.
+  const insets = useContext(SafeAreaInsetsContext);
   const free = isFree(square);
   const done = isCompleted(square);
 
@@ -55,7 +58,9 @@ export function SquareDetails({
     <Modal transparent animationType="fade" onRequestClose={onClose}>
       <View style={[styles.backdrop, { backgroundColor: palette.overlay }]}>
         {/* Held at the top, where the editor opens, so Edit doesn't jump. */}
-        <SafeAreaView edges={['top']} style={styles.top}>
+        <View
+          testID="square-details-top"
+          style={[styles.top, { paddingTop: (insets?.top ?? 0) + TOP_GAP }]}>
           <View
             accessibilityViewIsModal
             accessibilityLabel="Square details"
@@ -89,7 +94,9 @@ export function SquareDetails({
               </View>
 
               {!free && (
-                <Text testID="square-details-status" style={[styles.status, { color: palette.text }]}>
+                <Text
+                  testID="square-details-status"
+                  style={[styles.status, { color: palette.text }]}>
                   {done ? doneLine(square.completedAt as string) : 'Not done yet'}
                 </Text>
               )}
@@ -120,18 +127,21 @@ export function SquareDetails({
               </View>
             </View>
           </View>
-        </SafeAreaView>
+        </View>
       </View>
     </Modal>
   );
 }
+
+/** The space between the status bar and the card, as in the editor. */
+const TOP_GAP = 24;
 
 /** How wide the picture of the square is, in points. */
 const PICTURE = 76;
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1 },
-  top: { flex: 1, paddingHorizontal: 24, paddingTop: 24 },
+  top: { flex: 1, paddingHorizontal: 24 },
   card: { borderWidth: 4 },
   // The picture and which square it is, over a 4pt rule as in the editor.
   header: {

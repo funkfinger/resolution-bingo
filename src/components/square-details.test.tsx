@@ -1,5 +1,6 @@
 import { render, screen, userEvent, within } from '@testing-library/react-native';
 import { Text } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { type Square } from '@/board/board';
 
@@ -49,9 +50,7 @@ describe('SquareDetails', () => {
 
   it('shows the square as the card draws it', async () => {
     await renderDetails({ square: doneNow() });
-    expect(
-      screen.getByTestId('card-piece', { includeHiddenElements: true }),
-    ).toBeOnTheScreen();
+    expect(screen.getByTestId('card-piece', { includeHiddenElements: true })).toBeOnTheScreen();
   });
 
   it('offers to mark a goal done that is not', async () => {
@@ -111,5 +110,20 @@ describe('SquareDetails', () => {
       );
       expect(order.indexOf('square-details-more')).toBe(order.length - 2);
     });
+  });
+
+  it('starts below the status bar', async () => {
+    await render(
+      <SafeAreaInsetsContext.Provider value={{ top: 59, right: 0, bottom: 34, left: 0 }}>
+        <SquareDetails
+          square={todo}
+          index={0}
+          onToggleDone={jest.fn()}
+          onEdit={jest.fn()}
+          onClose={jest.fn()}
+        />
+      </SafeAreaInsetsContext.Provider>,
+    );
+    expect(screen.getByTestId('square-details-top')).toHaveStyle({ paddingTop: 83 });
   });
 });
