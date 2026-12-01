@@ -296,3 +296,14 @@ spec's 76pt banner with a centred "My year • 2027 • …" line.
 **Why:** Jay preferred the artboard's header. It gives the switch a home,
 leaves more room for the card and the menu, and keeps the header the same
 when switching views.
+
+## 2026-11-30 — Bundle identifier changes to com.funkfinger.bingo
+**Decision:** The bundle identifier is `com.funkfinger.bingo`, replacing
+`com.funkfinger.resolutionbingo` (decided earlier the same day). The Apple
+client ID in the Supabase project was changed to match the same day; without
+that, Sign in with Apple tokens would be refused. The slug (`resolution-bingo`) and URL scheme
+(`resolutionbingo`) are unchanged for now.
+**Why:** The app's name is not settled ("Funkfinger Bingo" is the lean) and
+the identifier is permanent once a build is uploaded, so it should not carry
+a name that may go. No build had been uploaded, so the change cost nothing
+beyond the Supabase setting.

@@ -3,7 +3,7 @@
 Move each to `decisions.md` when answered.
 
 ## Product
-- App name? ("Resolution Bingo" is a placeholder.)
+- App name? "Resolution Bingo" is a placeholder and is taken on the App Store; "Funkfinger Bingo" is the lean, not final. The slug (`resolution-bingo`) and URL scheme (`resolutionbingo`) in `app.json` still carry the old name; change them with the name, before testers have builds.
 - Can squares be edited after the board starts? Any limit?
 - Board visibility: private by default, friends-only, or public link?
 - A board in use during November moves to next year's board on the server (see decisions). What should the person see then: a fresh board, or last year's carried over?
@@ -43,6 +43,6 @@ Stories are in `features/friends.md`. The invite-code screen is built.
 ## Technology
 - E2E tests on a simulator: Maestro (assumed) — add once there is a second screen.
 - Analytics and crash reporting for the feedback loop (Sentry? PostHog?).
-- Sign in with Apple has never run for real. The Supabase project is ready (migration applied, Apple enabled with the bundle identifier as client ID); what is missing is a real device or TestFlight build.
+- Sign in with Apple has never run for real. The Supabase project is ready (migrations applied, Apple enabled with the bundle identifier `com.funkfinger.bingo` as client ID); what is missing is a real device or TestFlight build.
 - Account deletion in the app (Apple requires it for apps with sign-in before App Store release; not needed for TestFlight).
 - No visible sign that a change is still waiting to be sent. Needed?
