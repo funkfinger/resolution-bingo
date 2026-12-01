@@ -165,8 +165,8 @@ CLI doesn't run them again.
 
 `20261201000000_board_titles` and `20261201010000_delete_account` (the function
 behind "Delete my account") were applied with the CLI on 2026-12-01. The delete
-function has not been called on the real project yet: try it once before
-relying on it.
+function was first used on the real project that day, from a TestFlight build,
+and removed the account and everything under it.
 
 Run from an agent, the CLI refuses to change the real project until the
 command is repeated with `--yes`. That flag is the owner's confirmation: an

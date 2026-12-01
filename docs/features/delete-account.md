@@ -1,9 +1,11 @@
 # Delete my account
 
-Status: built, not yet on a device. The server half, the
+Status: built and working. The server half, the
 `20261201010000_delete_account` migration, was applied on 2026-12-01 (see
-`../release.md`, "Database migrations"). Nobody has deleted an account on the
-real project yet.
+`../release.md`, "Database migrations"). Jay deleted his own account from a
+TestFlight build that day: the server lost the account, its Apple sign-in
+link, profile, board and squares; the phone reset to the introduction; and
+signing in with Apple again made a fresh account with a blank name.
 
 ## User stories
 

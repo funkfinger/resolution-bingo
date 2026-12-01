@@ -59,7 +59,7 @@ Stories for each feature are in `features/`.
 - [Growing board](features/growing-board.md): the card fills the screen and
   goal text is fitted to its square. Status: built.
 - [Delete my account](features/delete-account.md): remove the account and
-  everything in it, for good. Status: built; not yet tried against the real server.
+  everything in it, for good. Status: built; worked on a TestFlight build (2026-12-01).
 
 ### Backlog
 
