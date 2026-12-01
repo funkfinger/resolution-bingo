@@ -4,18 +4,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { supabase } from '@/account/supabase';
 import { useUserId } from '@/account/use-user-id';
-import {
-  boardYear,
-  completedCount,
-  findBingos,
-  goalCount,
-  isBlackout,
-  isFree,
-} from '@/board/board';
+import { completedCount, findBingos, goalCount, isBlackout, isFree } from '@/board/board';
 import { useBoard } from '@/board/use-board';
 import { useBoardView } from '@/board/use-board-view';
-import { AccountBar } from '@/components/account-bar';
-import { BoardBanner } from '@/components/board-banner';
+import { BoardBanner, progressLine } from '@/components/board-banner';
 import { BoardGrid } from '@/components/board-grid';
 import { BoardList } from '@/components/board-list';
 import { SquareEditor } from '@/components/square-editor';
@@ -45,6 +37,11 @@ export function BoardScreen() {
 
   const bingos = findBingos(board);
   const message = bingoMessage(bingos.length, isBlackout(board));
+  const progress = progressLine({
+    done: completedCount(board),
+    goals: goalCount(board),
+    bingos: bingos.length,
+  });
   // The grid and the list are two views of one board, so they share these.
   const squares = {
     board,
@@ -56,16 +53,16 @@ export function BoardScreen() {
   };
 
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: palette.background }]}>
-      <View style={styles.switch}>
+    <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: palette.background }]}>
+      <BoardBanner />
+      <View style={styles.bar}>
+        <Text
+          accessibilityLabel={progress.replace(' • ', ', ')}
+          style={[styles.progress, { color: palette.squareText }]}>
+          {progress}
+        </Text>
         <ViewSwitch view={view} onChange={setView} />
       </View>
-      <BoardBanner
-        year={boardYear()}
-        done={completedCount(board)}
-        goals={goalCount(board)}
-        bingos={bingos.length}
-      />
 
       {view === 'list' ? <BoardList {...squares} /> : <BoardGrid {...squares} />}
 
@@ -78,7 +75,6 @@ export function BoardScreen() {
         <Text style={[styles.hint, { color: palette.textMuted }]}>
           Tap a goal to daub it done. Hold to edit.
         </Text>
-        <AccountBar client={supabase} userId={userId} />
       </View>
 
       {editing !== null && (
@@ -104,8 +100,22 @@ export function BoardScreen() {
 const styles = StyleSheet.create({
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   // 21pt side margins: the card is 348pt wide on a 390pt phone.
-  screen: { flex: 1, paddingHorizontal: 21, paddingVertical: 12, gap: 12, alignItems: 'center' },
-  switch: { alignSelf: 'flex-end' },
+  screen: {
+    flex: 1,
+    paddingHorizontal: 21,
+    paddingTop: 12,
+    paddingBottom: 10,
+    gap: 12,
+    alignItems: 'center',
+  },
+  bar: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 12 },
+  progress: {
+    flex: 1,
+    fontFamily: fonts.bold,
+    fontSize: 13,
+    letterSpacing: 1.8,
+    textTransform: 'uppercase',
+  },
   footer: { alignSelf: 'stretch', gap: 8, alignItems: 'center' },
   bingo: { fontFamily: fonts.display, fontSize: 34, transform: [{ rotate: '-3deg' }] },
   hint: { fontFamily: fonts.body, fontSize: 15, textAlign: 'center' },

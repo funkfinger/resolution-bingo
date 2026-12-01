@@ -4,10 +4,12 @@ import { BarlowCondensed_600SemiBold } from '@expo-google-fonts/barlow-condensed
 import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700Bold';
 import { BarlowCondensed_700Bold_Italic } from '@expo-google-fonts/barlow-condensed/700Bold_Italic';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Tabs } from 'expo-router/js-tabs';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+
+import { AppMenu, type MenuRoute } from '@/components/menu-bar';
 
 // Keep the splash screen up until the fonts are in, so the card never shows
 // in the system font first. The names here are the ones in `fonts` (theme.ts).
@@ -33,7 +35,24 @@ export default function RootLayout() {
   return (
     <>
       <StatusBar style="auto" />
-      <Stack screenOptions={{ headerShown: false }} />
+      <Tabs
+        screenOptions={{ headerShown: false }}
+        tabBar={({ state, navigateToTab, insets }) => (
+          <AppMenu
+            current={state.routes[state.index].name}
+            bottomInset={insets.bottom}
+            onGo={(name: MenuRoute) => {
+              const route = state.routes.find((candidate) => candidate.name === name);
+              if (route) navigateToTab(route.key);
+            }}
+          />
+        )}>
+        {/* Only screens declared here are shown. */}
+        <Tabs.Screen name="index" />
+        <Tabs.Screen name="friends" />
+        <Tabs.Screen name="account" />
+        <Tabs.Screen name="connect" />
+      </Tabs>
     </>
   );
 }

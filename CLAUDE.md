@@ -106,8 +106,8 @@ Done: a local single-user 5x5 board with bingo detection, sample-goal ideas,
 free squares and a grid or list view, saved on the device;
 CI on every PR; the database schema and access rules for accounts, server
 boards, mutual friends (by invite code) and cheers, with tests; optional Sign
-in with Apple, board sync to the server and a Friends screen (invite codes),
-tested against fakes only.
+in with Apple (behind "Connect!" in the bottom menu), board sync to the server,
+a Friends screen (invite codes) and an Account screen, tested against fakes only.
 Written but never run for real: the EAS update and TestFlight workflows
 (one-time setup in `docs/release.md`). A Supabase project exists with both
 migrations applied and recorded in its migration history, and Apple enabled;
@@ -115,6 +115,7 @@ new migrations go through the Supabase CLI (`docs/release.md`) (URL and publisha
 never a secret key). Board sync and the access rules were checked once by
 hand against it with throwaway users; Sign in with Apple itself has never run:
 that needs a device build.
-The visual style is built for the board screen's banner and card only; the
-list view, editor, Friends screen and celebrations still have the old type.
+The visual style is built for the board screen, the bottom menu and the
+Connect! and Account screens; the list rows, editor, Friends screen and
+celebrations still have the old type.
 Not started: a friend's board and cheers, the onboarding introduction. See `docs/open-questions.md`.

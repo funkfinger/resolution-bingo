@@ -15,7 +15,7 @@ Stories are in `features/new-board-onboarding.md`.
 - Free squares were built with first answers to these (see decisions); say if any should change: any square, no limit on how many, the total shrinks ("4 of 24 done").
 - Can friends cheer a free square? Nothing stops it in the database today, and no screen shows a friend's board yet.
 - List view: for setup only, or a permanent second way to see the board all year? It was built as always available (see decisions); if it should be setup-only, the switch needs a rule for when to hide.
-- Is the introduction a few screens before the board, or hints on the board itself?
+- Is the introduction a few screens before the board, or hints on the board itself? Either way it ends by offering to connect (sign in), skippable; see decisions.
 - Sample goals: the first list (about 135) was drafted by Claude and needs a read by a person for tone and for anything that doesn't travel (seasons, places, drinking). Add, cut, group by theme?
 - Asking for an idea replaces whatever is in the box, including a goal being edited (Cancel still keeps the old one). Fine, or should it ask first?
 - Does a new year's board get the same walkthrough, or a shorter one?
@@ -26,8 +26,9 @@ The spec is `design/design-spec.md`; what was built and where it differs is in d
 - In dark mode the tomato blot on a mustard line is close in brightness (contrast 1.5 to 1). The spec calls tomato "not final"; hot pink and turquoise are the alternatives. Pick one with this in mind.
 - Every text pair in both themes clears WCAG AA when calculated (lowest is 4.8 to 1). Not checked: text over the banner stripes, which is decorative.
 - Square text does not grow with Dynamic Type, as the spec recommends (not yet reviewed). The goal can be read at any size in the editor.
-- The Board / List switch sits alone above the banner, where the spec has nothing. Where should it live?
-- The banner letters touch at their outlines on a 402pt-wide phone. Tighter letters, or fine?
+- The Connect! and Account screens were written without a design: type and colours from the spec, layout and wording Claude's. They need a look.
+- The Account screen only says the board is saved and offers Sign out. It is the place for setting a display name and, before App Store release, deleting the account.
+- After signing out, what should happen to the board on the phone? Not decided, and the Account screen says nothing about it.
 - The goal editor's "Save" button is dark text on red in light mode (2.6 to 1); it should use `accentText`. Left alone because the editor is being reworked.
 - The splash screen and app icon are still the Expo defaults.
 

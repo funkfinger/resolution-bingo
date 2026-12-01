@@ -18,6 +18,9 @@ board they're excited about, without having had to invent 25 goals from nothing.
   of goals is and how it works (fill squares with things I'd enjoy, mark them
   off, a full line is a bingo), so I know what I'm making before I start.
 - I can skip the introduction and go straight to my board.
+- At the end of the introduction I'm offered the chance to connect my board
+  to an account (the same screen as Connect! in the menu). Saying "not now"
+  is as easy as saying yes, and I'm not asked again while I work on my goals.
 
 ### Fill it in, as a board or as a list
 - When I'm filling in my board, I can switch between the bingo grid and a list

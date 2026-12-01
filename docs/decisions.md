@@ -273,3 +273,26 @@ The banner letters' outline is the letter repeated around itself, because
 React Native text has no stroke.
 **Why:** Each keeps a goal readable, which the spec asks for; none changes
 the look. Design should say if any of them is wrong.
+
+## 2026-11-30 — A bottom menu; signing in lives behind "Connect!"
+**Decision:** The app has a bottom menu. Signed out it shows Board and
+Connect!; signed in it shows Board, Friends and Account; with no backend
+there is no menu. Connect! is a screen that says what an account gets you and
+how signing in goes, with Apple's button on it. The board screen no longer
+mentions accounts at all. Sign-in will also be offered, skippably, in the
+onboarding introduction when that is built.
+**Why:** Someone working on their goals shouldn't be asked to sign in. The
+board works fully on the phone, so an account is an extra to go and find, not
+a step in the way. Friends is hidden when signed out because it does nothing
+without an account; Connect! is where its benefit is explained. Apple's
+button has to stay Apple's, and on its own screen it no longer sits against
+the card.
+
+## 2026-11-30 — The header follows the list view artboard
+**Decision:** Both views share one header: a smaller "BINGO" banner (44pt
+letters), then "5 of 24 done • 1 bingo" on the left with a square-cornered
+Board / List switch on its right. No title and no year. This replaces the
+spec's 76pt banner with a centred "My year • 2027 • …" line.
+**Why:** Jay preferred the artboard's header. It gives the switch a home,
+leaves more room for the card and the menu, and keeps the header the same
+when switching views.
