@@ -41,8 +41,8 @@ function tile(index: number): unknown {
 describe('squareHint', () => {
   it('says what a tap does for each kind of square', () => {
     const board = sampleBoard();
-    expect(squareHint(board.squares[0])).toBe('Tap to mark done, hold to edit');
-    expect(squareHint(board.squares[2])).toBe('Tap to change');
+    expect(squareHint(board.squares[0])).toBe('Tap to mark done, hold for details');
+    expect(squareHint(board.squares[2])).toBe('Tap to change, hold for details');
     expect(squareHint(board.squares[3])).toBe('Tap to add a goal');
   });
 });

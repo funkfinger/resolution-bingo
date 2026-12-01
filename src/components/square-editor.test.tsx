@@ -13,6 +13,7 @@ async function renderEditor(props: Partial<React.ComponentProps<typeof SquareEdi
 
 const goal = () => screen.getByLabelText('Goal').props.value as string;
 const goalChoice = () => screen.getByRole('radio', { name: 'Goal square' });
+const star = 'Free square, no goal needed';
 const freeChoice = () => screen.getByRole('radio', { name: 'Free square' });
 
 describe('SquareEditor', () => {
@@ -110,26 +111,39 @@ describe('SquareEditor', () => {
     expect(onSave).not.toHaveBeenCalled();
   });
 
+  it('shows a star in place of the goal box while Free is chosen', async () => {
+    const { user } = await renderEditor({ onSetFree: jest.fn() });
+    expect(screen.queryByLabelText(star)).not.toBeOnTheScreen();
+
+    await user.press(freeChoice());
+    expect(screen.getByLabelText(star)).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Goal')).not.toBeOnTheScreen();
+    expect(screen.queryByText('0 of 60')).not.toBeOnTheScreen();
+    expect(screen.queryByText('Give me an idea')).not.toBeOnTheScreen();
+
+    await user.press(goalChoice());
+    expect(screen.getByText('Give me an idea')).toBeOnTheScreen();
+  });
+
   it('keeps the goal while Free is chosen, and gives it back on choosing Goal', async () => {
     const onSetFree = jest.fn();
     const { user, onSave } = await renderEditor({ initialTitle: 'Fly a kite', onSetFree });
     await user.press(freeChoice());
-    expect(screen.getByText('Kept until you save')).toBeOnTheScreen();
-    expect(goal()).toBe('Fly a kite');
-    expect(screen.getByLabelText('Goal')).toHaveProp('editable', false);
-    expect(screen.getByRole('button', { name: 'Give me an idea' })).toBeDisabled();
+    expect(screen.queryByLabelText('Goal')).not.toBeOnTheScreen();
 
     await user.press(goalChoice());
+    expect(goal()).toBe('Fly a kite');
     expect(screen.getByText('10 of 60')).toBeOnTheScreen();
     await user.press(screen.getByText('Save'));
     expect(onSave).toHaveBeenCalledWith('Fly a kite');
     expect(onSetFree).not.toHaveBeenCalled();
   });
 
-  it('says no goal is needed when a free square has none', async () => {
+  it('opens a free square on its star', async () => {
     await renderEditor({ free: true, onSetFree: jest.fn() });
     expect(freeChoice()).toBeChecked();
-    expect(screen.getByText('No goal needed')).toBeOnTheScreen();
+    expect(screen.getByLabelText(star)).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Goal')).not.toBeOnTheScreen();
   });
 
   it('changes nothing when a free square is saved still free', async () => {

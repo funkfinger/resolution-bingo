@@ -20,9 +20,9 @@ export function squareLabel(index: number, square: Square): string {
 }
 
 export function squareHint(square: Square): string {
-  if (isFree(square)) return 'Tap to change';
+  if (isFree(square)) return 'Tap to change, hold for details';
   if (square.title === '') return 'Tap to add a goal';
-  return 'Tap to mark done, hold to edit';
+  return 'Tap to mark done, hold for details';
 }
 
 /** Cuts a list of squares into rows of `columns`. */

@@ -134,4 +134,8 @@ still has the old type. Of the celebrations, only the BINGO! / BLACKOUT! sign
 with confetti is built; the dauber drop, the mustard sweep and haptics are not.
 An introduction (a splash and four screens) shows on first open, and "Reset app" on Account and
 Connect! clears the phone (never the server) and starts over; neither has been seen on a device.
+Holding a goal or a free square opens its details (`SquareDetails`: the goal in full, when it
+was done, "Mark done" / "Not done yet", "Edit", "Close"); the editor is reached from there, or by
+holding an empty square. Not seen on a device, and not designed. Its photo and its friends' likes
+and comments are not started (`docs/features/square-details.md`).
 Not started: a friend's board and cheers. See `docs/open-questions.md`.
