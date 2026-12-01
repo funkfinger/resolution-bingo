@@ -100,6 +100,6 @@ Stories are in `features/print-board.md`. The first slice is built; nothing has 
 
 ## Account deletion
 See decisions and `features/delete-account.md`.
-- Telling Apple on deletion is written but not live: it needs Jay to make a Sign in with Apple key and set it as secrets, and the `delete-account` function deployed (`release.md`, "The delete-account function"). Until then deletion works as before. Once live, try it once on a phone: after deleting, the app should be gone from Settings, your name, Sign in with Apple, and signing in again should show Apple's first-time sheet and give the name again.
+- Telling Apple on deletion is deployed (function and Apple key, 2026-12-01) but not proven. Try it once on a phone: after deleting, the app should be gone from Settings, your name, Sign in with Apple, and signing in again should show Apple's first-time sheet and give the name again.
 - Closing Apple's sheet cancels the deletion. Right, or should it delete anyway without telling Apple?
 - The wording on the Account screen, the confirmation, and the Settings directions ("open the Settings app, tap your name, then Sign in with Apple") are Claude's and have not been read by Jay or checked against a phone.

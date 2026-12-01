@@ -55,8 +55,10 @@ signing in with Apple again made a fresh account with a blank name.
   without telling Apple.
 
 Status of this part: written and tested against fakes on 2026-12-01. The
-function is not deployed and no Apple key exists yet, so on a phone today the
-app falls back to the direct delete, exactly as before.
+function was deployed that day with its Apple key set as secrets; it answers
+and turns away calls that are not signed in. It has not been used from a
+phone yet, so a real sign-in reaching it and Apple accepting the revocation
+are both unproven.
 
 ## Not done
 

@@ -240,7 +240,10 @@ supabase functions deploy delete-account --remote
 The function checks the caller's sign-in itself. If calls from the app are
 turned away before reaching it (a 401 that never shows in the function's
 logs), deploy with `--no-verify-jwt`; the function's own check still applies.
-Not deployed yet as of 2026-12-01, so neither command has been run here.
+Deployed on 2026-12-01 without that flag, after Jay set the three secrets in
+the Supabase dashboard (Edge Functions, Secrets) from his phone. Run from an
+agent, the deploy needs `--yes`, which is the owner's confirmation as with
+migrations. Not yet called from a signed-in phone.
 
 ## After setup
 
