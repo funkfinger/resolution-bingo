@@ -51,8 +51,8 @@ export function SquareEditor({
   const [ideas, setIdeas] = useState<string[]>([]);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
 
-  // Switching to free turns the box off, which puts the keyboard away.
-  // Switching back brings it up again, so the box is ready to type in.
+  // Switching to free takes the box away, which puts the keyboard away.
+  // Switching back brings both up again, so the box is ready to type in.
   useEffect(() => {
     if (!free) input.current?.focus();
   }, [free]);
@@ -138,42 +138,42 @@ export function SquareEditor({
             </View>
 
             <View style={styles.body}>
-              <View style={styles.field}>
-                <View style={styles.fieldTop}>
-                  <Text
-                    style={[
-                      styles.label,
-                      { color: free ? palette.textMuted : palette.squareText },
-                    ]}>
-                    Goal
-                  </Text>
-                  <Text style={[styles.count, { color: palette.textMuted }]}>
-                    {free
-                      ? title === ''
-                        ? 'No goal needed'
-                        : 'Kept until you save'
-                      : `${title.length} of ${MAX_TITLE_LENGTH}`}
-                  </Text>
+              {free ? (
+                // A free square has nothing to type, so there is no box: just its star.
+                // The goal typed so far is kept, and comes back on choosing Goal.
+                <View
+                  accessible
+                  accessibilityRole="image"
+                  accessibilityLabel="Free square, no goal needed"
+                  style={styles.freeStar}>
+                  <NauticalStar color={palette.squareText} size={56} />
                 </View>
-                <TextInput
-                  ref={input}
-                  accessibilityLabel="Goal"
-                  autoFocus
-                  editable={!free}
-                  value={title}
-                  onChangeText={setTitle}
-                  onSubmitEditing={save}
-                  placeholder={free ? '' : 'What sounds fun?'}
-                  placeholderTextColor={palette.squareEmptyText}
-                  maxLength={MAX_TITLE_LENGTH}
-                  returnKeyType="done"
-                  style={[
-                    styles.input,
-                    { color: palette.text, borderBottomColor: palette.squareBorder },
-                    free && styles.off,
-                  ]}
-                />
-              </View>
+              ) : (
+                <View style={styles.field}>
+                  <View style={styles.fieldTop}>
+                    <Text style={[styles.label, { color: palette.squareText }]}>Goal</Text>
+                    <Text style={[styles.count, { color: palette.textMuted }]}>
+                      {`${title.length} of ${MAX_TITLE_LENGTH}`}
+                    </Text>
+                  </View>
+                  <TextInput
+                    ref={input}
+                    accessibilityLabel="Goal"
+                    autoFocus
+                    value={title}
+                    onChangeText={setTitle}
+                    onSubmitEditing={save}
+                    placeholder="What sounds fun?"
+                    placeholderTextColor={palette.squareEmptyText}
+                    maxLength={MAX_TITLE_LENGTH}
+                    returnKeyType="done"
+                    style={[
+                      styles.input,
+                      { color: palette.text, borderBottomColor: palette.squareBorder },
+                    ]}
+                  />
+                </View>
+              )}
               <View style={styles.actions}>
                 <ActionButton
                   label="Cancel"
@@ -187,42 +187,41 @@ export function SquareEditor({
           </View>
         </SafeAreaView>
 
-        {/* Sits on top of the keyboard, or at the bottom of the screen without one. */}
-        <SafeAreaView
-          edges={['bottom']}
-          style={[
-            styles.ideaBar,
-            { backgroundColor: palette.background, borderTopColor: palette.squareBorder },
-          ]}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityHint="Fills in a sample goal you can keep or change"
-            accessibilityState={{ disabled: free }}
-            disabled={free}
-            onPress={suggest}
-            style={({ pressed }) => [
-              styles.idea,
-              {
-                borderColor: palette.squareBorder,
-                backgroundColor: pressed ? palette.squarePressed : palette.background,
-              },
-              free && styles.off,
+        {/* Sits on top of the keyboard. A free square has no keyboard and needs no idea. */}
+        {!free && (
+          <SafeAreaView
+            edges={['bottom']}
+            style={[
+              styles.ideaBar,
+              { backgroundColor: palette.background, borderTopColor: palette.squareBorder },
             ]}>
-            <Svg width={22} height={22} viewBox="0 0 24 24">
-              <Path
-                d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.3 1.1 2.2h5c.1-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3z"
-                fill="none"
-                stroke={palette.squareText}
-                strokeWidth={2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </Svg>
-            <Text style={[styles.ideaText, { color: palette.squareText }]}>
-              {ideas.length === 0 ? 'Give me an idea' : 'Another one'}
-            </Text>
-          </Pressable>
-        </SafeAreaView>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityHint="Fills in a sample goal you can keep or change"
+              onPress={suggest}
+              style={({ pressed }) => [
+                styles.idea,
+                {
+                  borderColor: palette.squareBorder,
+                  backgroundColor: pressed ? palette.squarePressed : palette.background,
+                },
+              ]}>
+              <Svg width={22} height={22} viewBox="0 0 24 24">
+                <Path
+                  d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.3 1.1 2.2h5c.1-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3z"
+                  fill="none"
+                  stroke={palette.squareText}
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </Svg>
+              <Text style={[styles.ideaText, { color: palette.squareText }]}>
+                {ideas.length === 0 ? 'Give me an idea' : 'Another one'}
+              </Text>
+            </Pressable>
+          </SafeAreaView>
+        )}
       </KeyboardAvoidingView>
     </Modal>
   );
@@ -261,6 +260,8 @@ const styles = StyleSheet.create({
   kindText: { fontFamily: fonts.display, fontSize: 24, letterSpacing: 1 },
   body: { paddingTop: 20, paddingHorizontal: 16, paddingBottom: 16, gap: 20 },
   field: { gap: 6 },
+  // As tall as the field it stands in for, so the card doesn't jump.
+  freeStar: { height: 70, alignItems: 'center', justifyContent: 'center' },
   fieldTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   label: { fontFamily: fonts.bold, fontSize: 13, letterSpacing: 1.8, textTransform: 'uppercase' },
   count: { fontFamily: fonts.semiBold, fontSize: 13, letterSpacing: 0.8 },
@@ -271,7 +272,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semiBold,
     fontSize: 22,
   },
-  off: { opacity: 0.45 },
   actions: { flexDirection: 'row', gap: 10 },
   button: { flex: 1 },
   ideaBar: { borderTopWidth: 3, alignItems: 'center', paddingHorizontal: 12, paddingVertical: 4 },
