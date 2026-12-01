@@ -617,3 +617,13 @@ may live in the app. Apple's guidance says apps "should" revoke; its technote
 TN3194 says that without tokens you must still delete the account and direct
 the person to revoke access by hand, which is what this does. What it would
 take to do properly is in `open-questions.md`.
+
+## 2026-12-01 — Account deletion confirmed on the real project
+**Decision:** None changed; this records an answer. On the real Supabase
+project `delete_my_account` is allowed to delete from `auth.users`, and the
+person's Apple sign-in link goes with the account. Signing in with Apple
+afterwards makes a new account, and Apple does not send the name again, so the
+display name starts blank.
+**Why:** It was an open question, since the migration had only been tested on
+plain Postgres. Jay deleted his own account from a TestFlight build and the
+tables were read back before and after.

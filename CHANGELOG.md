@@ -12,7 +12,10 @@ When a build is made, give those lines its number and date.
 
 Nothing yet.
 
-## 1.0.0, build 10 (2026-12-01, built on a Mac, not yet uploaded)
+## 1.0.0, build 10 (2026-12-01, TestFlight): the first release
+
+The build the first release is made from. Everything below it is how it got
+here; from here on, every change people will notice gets a line above.
 
 ### New
 - A proper app icon: the slab "B" from the banner, on red and paper stripes.

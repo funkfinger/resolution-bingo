@@ -156,7 +156,7 @@ middle of a wide window, except the board, whose column is wider so the card rea
 (`src/layout.ts`). Seen in an iPad simulator in portrait only, not on a real iPad. Landscape, multitasking and a wider layout are not designed (`docs/features/ipad.md`).
 "Delete my account" on Account removes the account and all its data on the server
 (`delete_my_account`, migration `20261201010000`, applied 2026-12-01), then
-resets the phone; never yet run against the real server or seen on a device, and it does not revoke
+resets the phone; it worked on a TestFlight build against the real server (Jay, 2026-12-01). It does not revoke
 Apple's tokens (`docs/open-questions.md`, "Account deletion").
 A build with all of the above (print and iPad need it) was started from main on 2026-12-01.
 Not started: a friend's board and cheers. See `docs/open-questions.md`.
