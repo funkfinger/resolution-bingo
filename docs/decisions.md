@@ -522,3 +522,33 @@ print dialog closed without printing is not treated as an error.
 phone doesn't, so nothing needs an ellipsis. One width for both paper sizes
 avoids a setting and a guess about where the person lives. Each is listed in
 `open-questions.md` for Jay.
+
+## 2026-12-01 — iPad: tablet support on, every screen in a phone-wide column
+**Decision:** `ios.supportsTablet` is `true`. On a window wider than 440pt (the
+biggest phone) each screen keeps the layout it has at 440pt and sits in the
+middle; the background and the menu's bar run edge to edge. One place decides
+this: `wideMargin` / `useWideMargin` in `src/layout.ts`, which each screen adds
+to its own side padding. The card is therefore never wider than 398pt, and
+square text sizes are unchanged. `ios.requireFullScreen` is left unset and
+`"orientation": "portrait"` is kept.
+**Why:** Jay asked for iPad compatibility. Without tablet support an iPad runs
+the phone app scaled up. A column is the smallest change that stops things
+stretching, needs no new design, and keeps squares at the size their text was
+tuned for. Adding to padding, not wrapping screens in a new view, keeps each
+screen's background full width and the change to each file a few lines.
+**What turning it on implies (Expo SDK 58 docs and `@expo/config-plugins`):**
+- With tablet support on and `requireFullScreen` not set, Expo writes all four
+  orientations for iPad (`UISupportedInterfaceOrientations~ipad`), whatever
+  `orientation` says, because Apple rejects a multitasking iPad app without
+  them (ITMS-90474). So `"orientation": "portrait"` holds on iPhone only; an
+  iPad can turn the app on its side and put it in Split View or Slide Over.
+- `ios.requireFullScreen: true` was the opt-out. Expo's docs say that from
+  iOS 27 it "no longer opts your app out of being resized", so orientation
+  locks cannot be relied on, and Apple has deprecated the key. Their advice is
+  to lay out for the space available. We did not set it: it would buy a
+  portrait lock only on older iPads and is going away.
+- So the layout has to cope with any window. Width is handled by the column.
+  Height is not: a short window (landscape on a small iPad) is an open question.
+- `app.json` changed, so the runtime fingerprint changes: testers need a new
+  TestFlight build, and over-the-air updates published after this do not reach
+  the old build.

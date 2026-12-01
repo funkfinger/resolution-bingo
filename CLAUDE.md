@@ -52,6 +52,8 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
 - `src/theme.ts` — colours (light and dark) and font family names. `src/appearance.ts`
   holds the person's light / dark / system choice, applied app-wide at start. Fonts load
   in `src/app/_layout.tsx`; pick a family from `fonts`, never set `fontWeight`.
+- `src/layout.ts` — the widest a screen's content gets (`PHONE_WIDTH`). A new screen adds
+  `useWideMargin()` to its side padding so it stays a phone-wide column on an iPad.
 - `src/reset.ts` — "Reset app": the list of everything kept on the device (`DEVICE_KEYS`; add new
   storage keys to it) and the restart.
 - `src/intro/` — the first-open introduction: its words and whether this device has seen it.
@@ -144,4 +146,7 @@ and comments are not started (`docs/features/square-details.md`).
 Print your board (`docs/features/print-board.md`): a printer button in the board's header opens
 the print dialog with a one-page card, daubed or clean. It adds `expo-print`, a native package, so
 it needs a new TestFlight build; it has not been seen on a device or on paper.
+iPad: tablet support is on in `app.json` and every screen keeps to a phone-wide column in the
+middle of a wide window (`src/layout.ts`); it needs a new TestFlight build and has not been seen
+on a real iPad. Landscape, multitasking and a wider layout are not designed (`docs/features/ipad.md`).
 Not started: a friend's board and cheers. See `docs/open-questions.md`.

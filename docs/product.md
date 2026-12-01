@@ -63,3 +63,6 @@ Proposed, not designed or started. In no agreed order.
 
 - [Square details](features/square-details.md), the rest: a camera photo as
   proof of a done goal; friends' likes and comments on the details page.
+- [iPad](features/ipad.md): run as a real iPad app, with the card kept a
+  comfortable size. First slice built (portrait, a phone-wide column);
+  landscape, multitasking and a wide-screen layout are not designed.

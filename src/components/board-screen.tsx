@@ -25,6 +25,7 @@ import { PrintButton } from '@/components/print-button';
 import { SquareDetails } from '@/components/square-details';
 import { SquareEditor } from '@/components/square-editor';
 import { ViewSwitch } from '@/components/view-switch';
+import { useWideMargin } from '@/layout';
 import { fonts, usePalette } from '@/theme';
 
 /**
@@ -39,6 +40,7 @@ export function celebrationFor(board: Board, index: number): Celebration | null 
 
 export function BoardScreen() {
   const palette = usePalette();
+  const wide = useWideMargin();
   const userId = useUserId(supabase);
   const { board, setTitle, toggle, setFree, rename } = useBoard(userId);
   const { view, setView } = useBoardView();
@@ -93,7 +95,7 @@ export function BoardScreen() {
         styles.screen,
         // Darker than the paper, in both views, so the squares and rows read
         // as lighter paper lying on it.
-        { backgroundColor: palette.backgroundDeep },
+        { backgroundColor: palette.backgroundDeep, paddingHorizontal: SIDE + wide },
       ]}>
       <BoardBanner />
       <BoardTitle title={board.title ?? ''} fallback={defaultBoardTitle()} onChange={rename} />
@@ -165,12 +167,13 @@ export function BoardScreen() {
   );
 }
 
+// 21pt side margins: the card is 348pt wide on a 390pt phone. A wide screen adds to them.
+const SIDE = 21;
+
 const styles = StyleSheet.create({
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  // 21pt side margins: the card is 348pt wide on a 390pt phone.
   screen: {
     flex: 1,
-    paddingHorizontal: 21,
     paddingTop: 12,
     paddingBottom: 10,
     gap: 10,

@@ -15,6 +15,7 @@ import Svg, { Path } from 'react-native-svg';
 import { pickSampleGoal } from '@/board/sample-goals';
 import { ActionButton } from '@/components/action-button';
 import { NauticalStar } from '@/components/nautical-star';
+import { useWideMargin } from '@/layout';
 import { fonts, usePalette } from '@/theme';
 
 export const MAX_TITLE_LENGTH = 60;
@@ -46,6 +47,7 @@ export function SquareEditor({
   onCancel,
 }: Props) {
   const palette = usePalette();
+  const wide = useWideMargin();
   const [title, setTitle] = useState(initialTitle);
   const [free, setFree] = useState(initiallyFree);
   const [ideas, setIdeas] = useState<string[]>([]);
@@ -82,7 +84,7 @@ export function SquareEditor({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={[styles.backdrop, { backgroundColor: palette.overlay }]}>
         {/* Held at the top, so it stays put when the keyboard comes and goes. */}
-        <SafeAreaView edges={['top']} style={styles.top}>
+        <SafeAreaView edges={['top']} style={[styles.top, { paddingHorizontal: 24 + wide }]}>
           <View
             accessibilityViewIsModal
             accessibilityLabel="Edit square"
@@ -245,7 +247,7 @@ const KINDS = [
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1 },
-  top: { flex: 1, paddingHorizontal: 24, paddingTop: 24 },
+  top: { flex: 1, paddingTop: 24 },
   card: { borderWidth: 4 },
   // Two tiles on a backing in the rule colour: a 4pt rule between and below.
   header: { flexDirection: 'row', gap: 4, paddingBottom: 4 },

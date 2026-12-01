@@ -3,6 +3,7 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { supabase } from '@/account/supabase';
 import { useAccount } from '@/account/use-user-id';
+import { useWideMargin } from '@/layout';
 import { fonts, usePalette } from '@/theme';
 
 /** The routes the menu can show, by their file name in `src/app/`. */
@@ -77,6 +78,8 @@ type BarProps = {
 /** The bottom menu: an icon over a caps label for each place, a bar over the current one. */
 export function MenuBar({ routes, current, onGo, bottomInset: bottom = 0 }: BarProps) {
   const palette = usePalette();
+  // The bar runs edge to edge; its items stay under the screen's column.
+  const wide = useWideMargin();
 
   // No menu still has to keep the screen clear of the home indicator.
   if (routes.length === 0) {
@@ -90,6 +93,7 @@ export function MenuBar({ routes, current, onGo, bottomInset: bottom = 0 }: BarP
         styles.bar,
         {
           paddingBottom: bottom,
+          paddingHorizontal: wide,
           backgroundColor: palette.background,
           borderTopColor: palette.squareBorder,
         },
