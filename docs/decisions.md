@@ -340,3 +340,12 @@ Where the board allows no free squares, the header is a single "GOAL" tile.
 swapped, so it did not look as if it had changed. Two named tiles say what
 the square is, and what it would become. From the updated artboards (D · Goal
 editor, D · Goal editor, free on).
+
+## 2026-11-30 — The app is named "Funkfinger Bingo"
+**Decision:** The app's name is "Funkfinger Bingo". It is in `app.json`
+(`expo.name`, the home screen) and `src/app-name.ts` (anywhere the app says its
+own name), with a test that keeps the two the same.
+**Why:** Jay's choice: it is his own handle, so there are no collisions and no
+trademark question, and it works as a house brand. "Resolution Bingo" is taken
+on the App Store. The name can change with any app update; the bundle
+identifier, `com.funkfinger.bingo`, does not depend on it.

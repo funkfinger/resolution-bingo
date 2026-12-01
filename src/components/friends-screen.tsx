@@ -22,6 +22,7 @@ import {
   type Friend,
   type MyFriends,
 } from '@/friends/friends-remote';
+import { APP_NAME } from '@/app-name';
 import { usePalette } from '@/theme';
 
 /** Shown in place of a name for a friend whose profile has none yet. */
@@ -30,7 +31,7 @@ export const UNNAMED_FRIEND = 'A friend (no name yet)';
 const COULD_NOT_REACH = "We couldn't reach the server just now. Give it another go in a moment.";
 
 export function shareMessage(code: string): string {
-  return `Be my friend on Resolution Bingo! My invite code is ${formatInviteCode(code)}`;
+  return `Be my friend on ${APP_NAME}! My invite code is ${formatInviteCode(code)}`;
 }
 
 /** What to say after a friend's code went through. */

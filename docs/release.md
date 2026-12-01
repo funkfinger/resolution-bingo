@@ -19,10 +19,19 @@ is published (downloaded on first launch, applied on the next).
 
 ## One-time setup
 
-**Where this stands (2026-11-30):** steps 1 to 3 are done. The EAS project is
+**Where this stands (2026-11-30):** steps 1 to 7 are done. The EAS project is
 `@funkfinger/resolution-bingo`, `app.json` has its project ID and update URL,
 and the Supabase URL and publishable key are set as `production` variables
-(step 3 of "Accounts" below). Steps 4 onwards have not been run.
+(step 3 of "Accounts" below). The first build (1.0.0, build 2) was made and
+submitted to TestFlight; the app exists in App Store Connect and its Apple ID
+is in `eas.json`. Still to do: step 8 (`EXPO_TOKEN`, without which the
+over-the-air job and the release workflow can't run) and step 10 (testers
+beyond the account owner).
+
+What differed from the steps as written: `eas submit` offered to generate the
+App Store Connect API key itself, so step 5 was not needed as a separate
+command. The app's name was taken on the App Store, so the listing was created
+with a generated name and needs renaming in App Store Connect.
 
 These steps need an interactive login to Expo and Apple, so a person has to do
 them once, from any computer with Node (a Mac is not required). Until they are
@@ -173,7 +182,7 @@ The workflows and config were written from the Expo docs and validated
 locally (eas.json parses with the EAS CLI's own parser, the fingerprint
 resolves, the YAML parses), but nothing has run against a real Expo or Apple
 account. Expect to fix small things on the first real run and update this
-file when you do. Run so far: `eas init`, `eas update:configure` and setting the environment
-variables, all of which worked as written (`eas env:create` is deprecated in
+file when you do. Run so far: `eas init`, `eas update:configure`, setting the environment
+variables, `eas build` and `eas submit`, all of which worked as written (`eas env:create` is deprecated in
 favour of `eas env:set`, which the steps above now use; `env:set` itself has
 not been run). Sign-in has only been tested against fakes.
