@@ -23,6 +23,7 @@ import {
   type MyFriends,
 } from '@/friends/friends-remote';
 import { APP_NAME } from '@/app-name';
+import { useWideMargin } from '@/layout';
 import { usePalette } from '@/theme';
 
 /** Shown in place of a name for a friend whose profile has none yet. */
@@ -52,6 +53,7 @@ type Loaded = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; 
 /** My invite code, a box for a friend's code, and my friends. Signed-in people only. */
 export function FriendsScreen({ client = supabase }: Props) {
   const palette = usePalette();
+  const wide = useWideMargin();
   const userId = useAccount(client);
   const [loaded, setLoaded] = useState<Loaded>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
@@ -76,7 +78,12 @@ export function FriendsScreen({ client = supabase }: Props) {
   }, [client, userId, attempt]);
 
   const frame = (body: React.ReactNode) => (
-    <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: palette.background }]}>
+    <SafeAreaView
+      edges={['top']}
+      style={[
+        styles.screen,
+        { backgroundColor: palette.background, paddingHorizontal: 16 + wide },
+      ]}>
       <View style={styles.header}>
         <Text accessibilityRole="header" style={[styles.heading, { color: palette.text }]}>
           Friends

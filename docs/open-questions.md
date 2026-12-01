@@ -44,6 +44,17 @@ The spec is `design/design-spec.md`; what was built and where it differs is in d
 - The BLACKOUT! sign has only been tested, never seen on a device. Its letters are 40pt to fit; the spec says only "smaller".
 - The sign is drawn for the light theme only; dark follows the tokens.
 
+## iPad
+Stories are in `features/ipad.md`. The first slice (a phone-wide column in portrait) is built.
+- Landscape: an iPad build rotates whatever `app.json` says (see decisions). Support it properly, or accept the centred column on its side? In the web build at an iPad mini's landscape size (1133x744) the board just fitted; with the status bar and home indicator it may not. Not designed, not seen on a device.
+- Split View, Slide Over and resizable windows: the app does not opt out (and cannot from iOS 27). Narrow windows get the phone layout. Is that enough, and what should a very short window do?
+- The card on an iPad is the size it is on the biggest phone (398pt), Claude's choice so square text needs no change. Should it be bigger on a big screen? That needs square text that scales and a look from design.
+- Should a wide screen show the board and the list side by side instead of the switch?
+- iPad screenshots for the App Store (13-inch) are needed once a build supports iPad. Who makes them, and of which screens?
+- On a tall iPad the board and the text screens sit at the top of the column with empty paper below. Centre them, or fill the space with something?
+- The column is 440pt for every screen, text screens included (Connect!, Account, Friends). Claude's guess; the design spec has no tablet artboards.
+- Account's Appearance choice says "Match the phone", and Connect! says "this phone", on an iPad too. Change the wording per device?
+
 ## Friends
 Stories are in `features/friends.md`. The invite-code screen is built.
 - Display names will often be empty: Apple shares a name only on the first sign-in, and only if the person allows it. Friends can't tell unnamed friends apart, and the app has no way to set a name. Probably the next thing to build.
