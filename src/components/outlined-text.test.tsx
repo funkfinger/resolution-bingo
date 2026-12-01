@@ -37,4 +37,19 @@ describe('Stripes', () => {
     );
     expect(screen.getByTestId('box').children).toHaveLength(16);
   });
+
+  it('can be heavier, for a big area', async () => {
+    await render(
+      <View testID="box">
+        <Stripes color="#b00" height={60} size={3} />
+      </View>,
+    );
+    const stripes = screen.getByTestId('box').children as unknown as {
+      props: { style: unknown };
+    }[];
+    expect(stripes).toHaveLength(10);
+    expect(stripes[1].props.style).toEqual(
+      expect.arrayContaining([expect.objectContaining({ top: 6, height: 3 })]),
+    );
+  });
 });

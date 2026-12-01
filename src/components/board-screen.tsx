@@ -89,6 +89,9 @@ export function BoardScreen() {
       <View style={styles.bar}>
         <Text
           accessibilityLabel={progress.replace(' • ', ', ')}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.7}
           style={[styles.progress, { color: palette.squareText }]}>
           {progress}
         </Text>
@@ -143,16 +146,10 @@ const styles = StyleSheet.create({
     gap: 10,
     alignItems: 'center',
   },
-  // On a narrow phone or with large text, the switch drops below the count.
-  bar: {
-    alignSelf: 'stretch',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: 12,
-  },
+  // The count and the switch share one line; a long count shrinks to fit.
+  bar: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 12 },
   progress: {
-    flexGrow: 1,
+    flex: 1,
     fontFamily: fonts.bold,
     fontSize: 15,
     letterSpacing: 1.2,

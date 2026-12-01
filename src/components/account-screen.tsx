@@ -1,11 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { supabase } from '@/account/supabase';
 import { useAccount } from '@/account/use-user-id';
 import { Segments } from '@/components/segments';
+import { ActionButton } from '@/components/action-button';
 import { fonts, usePalette } from '@/theme';
 import { useAppearance } from '@/use-appearance';
 
@@ -56,16 +57,11 @@ export function AccountScreen({ client = supabase, onLeave }: Props) {
               />
             </View>
           )}
-          <Pressable
-            accessibilityRole="button"
+          <ActionButton
+            label="Sign out"
+            kind="outlined"
             onPress={() => void client.auth.signOut()}
-            style={({ pressed }) => [
-              styles.button,
-              { borderColor: palette.squareBorder, backgroundColor: palette.square },
-              pressed && { backgroundColor: palette.squarePressed },
-            ]}>
-            <Text style={[styles.buttonText, { color: palette.squareText }]}>Sign out</Text>
-          </Pressable>
+          />
         </View>
       )}
     </SafeAreaView>
@@ -79,11 +75,4 @@ const styles = StyleSheet.create({
   body: { fontFamily: fonts.body, fontSize: 19, lineHeight: 24 },
   setting: { gap: 8 },
   label: { fontFamily: fonts.bold, fontSize: 13, letterSpacing: 1.8, textTransform: 'uppercase' },
-  button: { height: 48, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
-  buttonText: {
-    fontFamily: fonts.bold,
-    fontSize: 17,
-    letterSpacing: 1.7,
-    textTransform: 'uppercase',
-  },
 });

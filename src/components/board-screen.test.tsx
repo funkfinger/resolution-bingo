@@ -341,6 +341,15 @@ describe('BoardScreen header', () => {
     expect(screen.getByRole('button', { name: 'Mine' })).toBeOnTheScreen();
   });
 
+  it('keeps the count on one line beside the switch, shrinking it if need be', async () => {
+    await renderWith();
+    const count = screen.getByText(/0 of 25 done/);
+    expect(count).toHaveProp('numberOfLines', 1);
+    expect(count).toHaveProp('adjustsFontSizeToFit', true);
+    const bar = StyleSheet.flatten(count.parent?.parent?.props.style ?? {});
+    expect(bar.flexWrap).toBeUndefined();
+  });
+
   it('puts the list, and only the list, on the darker background', async () => {
     const user = await renderWith();
     const background = () =>

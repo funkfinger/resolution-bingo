@@ -407,3 +407,27 @@ drops below it if they don't fit side by side. In dark, `backgroundDeep` is
 `#0B241E`, a deeper bottle green picked by Claude as a stand-in.
 **Why:** From the updated design spec, so rows read as lighter paper on a
 card. The spec has not chosen the dark value.
+
+## 2026-12-01 — An introduction on first open, built from the board's own parts
+**Decision:** The first time the app is opened it shows a splash and four
+screens, as in the design spec's "Splash and onboarding". It is shown once per
+device (`intro.v1`), drawn over the app, which is mounted underneath but takes
+no touches and is hidden from screen readers. The fourth screen ("Better with
+friends") appears only when there is a backend and nobody is signed in;
+otherwise the third is the last and ends on "Start my card". To follow the
+spec's rule (reuse, do not redraw), the board's square, the banner's letters,
+the sign's face and the buttons were pulled out as `SquareTile` / `CardPiece`,
+`BannerLetters`, `SignFace` and `ActionButton`, and the board, the goal editor
+and the Account screen now use those same components.
+**Why:** From the design. Keeping the app mounted means the board is already
+loaded when the introduction ends and "Connect!" can navigate at once. One
+set of components means the pictures cannot drift from the real board.
+The splash is a screen in the app, not the launch image: changing the launch
+image is an `app.json` change and needs a new build.
+
+## 2026-12-01 — The count and the Board / List switch stay on one line
+**Decision:** The count line shrinks (down to 70%) to share a line with the
+switch, instead of the switch dropping below it. This replaces the wrapping
+added with the 15pt count.
+**Why:** On Jay's phone "11 OF 17 DONE • 4 BINGOS" pushed the switch onto its
+own line, which he did not want.

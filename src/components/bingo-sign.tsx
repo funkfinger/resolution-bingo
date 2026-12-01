@@ -27,6 +27,34 @@ const pieces = Array.from({ length: CONFETTI }, (_, k) => ({
   end: at((k % 7) * 70 + FALL_MS),
 }));
 
+/**
+ * The sign itself, standing still: a striped plate with a hard shadow and the
+ * banner's letters. `BingoSign` animates it; a picture of a bingo can show it
+ * as it is.
+ */
+export function SignFace({ text }: { text: Celebration }) {
+  const palette = usePalette();
+  return (
+    <>
+      <View style={styles.shadow} />
+      <View
+        style={[
+          styles.face,
+          { borderColor: palette.squareBorder, backgroundColor: palette.background },
+        ]}>
+        <Stripes color={palette.squareBorder} height={SIGN_HEIGHT} />
+        <OutlinedText
+          style={[styles.letters, text === 'BLACKOUT!' && styles.longLetters]}
+          fill={palette.background}
+          outline={palette.squareBorder}
+          shadow={3}>
+          {text}
+        </OutlinedText>
+      </View>
+    </>
+  );
+}
+
 type Props = {
   text: Celebration;
   /** Called when the sign has faded, so the parent can take it away. */
@@ -146,21 +174,7 @@ export function BingoSign({ text, onDone }: Props) {
           />
         ))}
       <Animated.View testID="bingo-sign" style={[styles.sign, { opacity, transform: rocking }]}>
-        <View style={styles.shadow} />
-        <View
-          style={[
-            styles.face,
-            { borderColor: palette.squareBorder, backgroundColor: palette.background },
-          ]}>
-          <Stripes color={palette.squareBorder} height={SIGN_HEIGHT} />
-          <OutlinedText
-            style={[styles.letters, text === 'BLACKOUT!' && styles.longLetters]}
-            fill={palette.background}
-            outline={palette.squareBorder}
-            shadow={3}>
-            {text}
-          </OutlinedText>
-        </View>
+        <SignFace text={text} />
       </Animated.View>
     </View>
   );

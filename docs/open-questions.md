@@ -15,10 +15,13 @@ Stories are in `features/new-board-onboarding.md`.
 - Free squares were built with first answers to these (see decisions); say if any should change: any square, no limit on how many, the total shrinks ("4 of 24 done").
 - Can friends cheer a free square? Nothing stops it in the database today, and no screen shows a friend's board yet.
 - List view: for setup only, or a permanent second way to see the board all year? It was built as always available (see decisions); if it should be setup-only, the switch needs a rule for when to hide.
-- Is the introduction a few screens before the board, or hints on the board itself? Either way it ends by offering to connect (sign in), skippable; see decisions.
+- The splash reads "Funkfinger's Resolution" over "BINGO"; the app's name is "Funkfinger Bingo". Should they match?
+- Someone who already has a board sees the introduction once after updating, like a new person. Fine, or skip it for a board that already has goals?
+- The introduction can't be seen again once dismissed. Add "Show the introduction" somewhere (Account?), if only for testing?
+- The introduction's copy has not been read line by line by Jay. Should screens 2 and 3 merge? Dark versions follow the tokens and have no artboards.
 - Sample goals: the first list (about 135) was drafted by Claude and needs a read by a person for tone and for anything that doesn't travel (seasons, places, drinking). Add, cut, group by theme?
 - Asking for an idea replaces whatever is in the box, including a goal being edited (Cancel still keeps the old one). Fine, or should it ask first?
-- Does a new year's board get the same walkthrough, or a shorter one?
+- Does a new year's board get the same walkthrough, or a shorter one? Today it gets none: the introduction is once per device.
 - Still to design: the Friends screen and first launch.
 
 ## Visual style
@@ -35,7 +38,7 @@ The spec is `design/design-spec.md`; what was built and where it differs is in d
 - The list's darker background in dark mode is `#0B241E`, Claude's stand-in; design has not chosen a value.
 - The board title: is "My Goals 2027" the right default, and 30 characters the right limit? Both were Claude's suggestions. Should an empty Apple name ever be offered as "Jay's Goals"?
 - Renaming the board happens in place in the header, with no Cancel: tapping away saves. Fine, or should it get its own small dialog?
-- The splash screen and app icon are still the Expo defaults.
+- The launch image and app icon are still the Expo defaults. The introduction's splash is a screen inside the app, shown after launch.
 - The BINGO! sign is built; the rest of the bingo and blackout celebration is not: the mustard sweep along the line, the daubers' bounce, the banner letters hopping, full-screen confetti for a blackout, and haptics. Haptics need `expo-haptics`, a native package, so they wait for a build.
 - The BLACKOUT! sign has only been tested, never seen on a device. Its letters are 40pt to fit; the spec says only "smaller".
 - The sign is drawn for the light theme only; dark follows the tokens.

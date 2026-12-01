@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { pickSampleGoal } from '@/board/sample-goals';
+import { ActionButton } from '@/components/action-button';
 import { NauticalStar } from '@/components/nautical-star';
 import { fonts, usePalette } from '@/theme';
 
@@ -174,28 +175,13 @@ export function SquareEditor({
                 />
               </View>
               <View style={styles.actions}>
-                <Pressable
-                  accessibilityRole="button"
+                <ActionButton
+                  label="Cancel"
+                  kind="outlined"
                   onPress={onCancel}
-                  style={({ pressed }) => [
-                    styles.button,
-                    {
-                      borderColor: palette.squareBorder,
-                      backgroundColor: pressed ? palette.squarePressed : palette.background,
-                    },
-                  ]}>
-                  <Text style={[styles.buttonText, { color: palette.squareText }]}>Cancel</Text>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={save}
-                  style={({ pressed }) => [
-                    styles.button,
-                    { borderColor: palette.accent, backgroundColor: palette.accent },
-                    pressed && styles.pressed,
-                  ]}>
-                  <Text style={[styles.buttonText, { color: palette.accentText }]}>Save</Text>
-                </Pressable>
+                  style={styles.button}
+                />
+                <ActionButton label="Save" kind="filled" onPress={save} style={styles.button} />
               </View>
             </View>
           </View>
@@ -287,14 +273,7 @@ const styles = StyleSheet.create({
   },
   off: { opacity: 0.45 },
   actions: { flexDirection: 'row', gap: 10 },
-  button: { flex: 1, height: 48, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
-  pressed: { opacity: 0.8 },
-  buttonText: {
-    fontFamily: fonts.bold,
-    fontSize: 17,
-    letterSpacing: 1.7,
-    textTransform: 'uppercase',
-  },
+  button: { flex: 1 },
   ideaBar: { borderTopWidth: 3, alignItems: 'center', paddingHorizontal: 12, paddingVertical: 4 },
   idea: {
     height: 44,

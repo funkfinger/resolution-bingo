@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { OutlinedText, Stripes } from '@/components/outlined-text';
@@ -23,6 +23,45 @@ export function progressLine({ done, goals, bingos }: Progress): string {
   return parts.join(' • ');
 }
 
+type LettersProps = {
+  /** Letter size in points. */
+  size: number;
+  /** The height of each letter's line; as tall as its box, so tops are not clipped. */
+  lineHeight: number;
+  /** The solid shadow's offset. */
+  shadow?: number;
+  /** Wraps each letter, e.g. to move it. Gets the letter's place, 0 to 4. */
+  wrap?: (letter: ReactNode, place: number) => ReactNode;
+};
+
+/**
+ * The five outlined letters, one over each of the board's columns. The banner
+ * is these on stripes; anything else that spells BINGO uses them too.
+ */
+export function BannerLetters({ size, lineHeight, shadow = SHADOW, wrap }: LettersProps) {
+  const palette = usePalette();
+  return (
+    <View style={styles.letters}>
+      {LETTERS.map((character, place) => {
+        const letter = (
+          <OutlinedText
+            style={[styles.letter, { fontSize: size, lineHeight }]}
+            fill={palette.background}
+            outline={palette.squareBorder}
+            shadow={shadow}>
+            {character}
+          </OutlinedText>
+        );
+        return (
+          <View key={character} style={styles.column}>
+            {wrap ? wrap(letter, place) : letter}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
 /** The striped "BINGO" banner, with its letters over the board's columns. */
 export function BoardBanner() {
   const palette = usePalette();
@@ -30,8 +69,6 @@ export function BoardBanner() {
   const scale = width / DESIGN_WIDTH;
   const fontSize = LETTER_SIZE * scale;
   const height = Math.round((PADDING_TOP + LETTER_SIZE + PADDING_BOTTOM) * scale);
-  // A line as tall as the banner centres the letter and leaves its top unclipped.
-  const letter = { fontSize, lineHeight: height };
 
   return (
     <View
@@ -41,19 +78,8 @@ export function BoardBanner() {
       onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
       style={[styles.banner, { height, backgroundColor: palette.background }]}>
       <Stripes color={palette.squareBorder} height={height} />
-      <View style={styles.letters}>
-        {LETTERS.map((character) => (
-          <View key={character} style={styles.column}>
-            <OutlinedText
-              style={[styles.letter, letter]}
-              fill={palette.background}
-              outline={palette.squareBorder}
-              shadow={SHADOW}>
-              {character}
-            </OutlinedText>
-          </View>
-        ))}
-      </View>
+      {/* A line as tall as the banner centres the letters and leaves their tops unclipped. */}
+      <BannerLetters size={fontSize} lineHeight={height} />
     </View>
   );
 }

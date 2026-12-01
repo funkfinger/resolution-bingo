@@ -41,15 +41,23 @@ export function OutlinedText({ children, style, fill, outline, shadow = 0 }: Pro
   );
 }
 
-const STRIPE = 2;
+type StripesProps = {
+  color: string;
+  height: number;
+  /** How thick each stripe and each gap is; 2pt unless a big area needs heavier. */
+  size?: number;
+};
 
-/** Horizontal 2pt stripes filling the parent, which needs `overflow: 'hidden'`. */
-export function Stripes({ color, height }: { color: string; height: number }) {
-  const count = Math.ceil(height / (STRIPE * 2));
+/** Horizontal stripes filling the parent, which needs `overflow: 'hidden'`. */
+export function Stripes({ color, height, size = 2 }: StripesProps) {
+  const count = Math.ceil(height / (size * 2));
   return (
     <>
       {Array.from({ length: count }, (_, i) => (
-        <View key={i} style={[styles.stripe, { top: i * STRIPE * 2, backgroundColor: color }]} />
+        <View
+          key={i}
+          style={[styles.stripe, { top: i * size * 2, height: size, backgroundColor: color }]}
+        />
       ))}
     </>
   );
@@ -57,5 +65,5 @@ export function Stripes({ color, height }: { color: string; height: number }) {
 
 const styles = StyleSheet.create({
   layer: { position: 'absolute', width: '100%' },
-  stripe: { position: 'absolute', left: 0, right: 0, height: STRIPE },
+  stripe: { position: 'absolute', left: 0, right: 0 },
 });

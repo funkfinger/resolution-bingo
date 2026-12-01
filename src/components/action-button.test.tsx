@@ -1,0 +1,32 @@
+import { render, screen, userEvent } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
+
+import { ActionButton } from './action-button';
+
+const look = () => StyleSheet.flatten(screen.getByRole('button').props.style);
+
+describe('ActionButton', () => {
+  it('is a button with its label that does what it is for', async () => {
+    const onPress = jest.fn();
+    await render(<ActionButton label="Next" kind="filled" onPress={onPress} />);
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Next' }));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('is filled for the main action and paper for the quieter one', async () => {
+    const { rerender } = await render(
+      <ActionButton label="Go" kind="filled" onPress={jest.fn()} />,
+    );
+    expect(look().backgroundColor).toBe('#B3261E');
+    await rerender(<ActionButton label="Go" kind="outlined" onPress={jest.fn()} />);
+    expect(look().backgroundColor).toBe('#F3E9D2');
+    expect(look().borderColor).toBe('#B3261E');
+  });
+
+  it('takes layout from its caller', async () => {
+    await render(
+      <ActionButton label="Go" kind="filled" onPress={jest.fn()} style={{ height: 52 }} />,
+    );
+    expect(look().height).toBe(52);
+  });
+});
