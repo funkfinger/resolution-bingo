@@ -34,19 +34,30 @@ your progress and cheer you on.
 
 ## Explicitly later
 
-Photos/proof on squares, comments, push notifications, personalised item
-suggestions, shared/group boards, yearly recap.
+Push notifications, personalised item suggestions, shared/group boards, yearly
+recap. (Photos as proof and comments moved to the backlog on 2026-12-01; see
+Square details below.)
 
 ## Features
 
 Stories for each feature are in `features/`.
 
 - [New-board onboarding](features/new-board-onboarding.md): an introduction,
-  grid and list views, free squares, and sample goals for ideas. Status:
-  building (ideas button, free squares and list view done).
+  grid and list views, free squares, and sample goals for ideas. Status: built.
 - [Friends](features/friends.md): become friends by invite code, see a
   friend's board, cheer their squares. Status: building (invite-code screen
   done).
+- [Board title](features/board-title.md): name your board. Status: built.
+- [Reset app](features/reset-app.md): clear this phone and start over. Status:
+  built.
 - [Print your board](features/print-board.md): print the card, or save it as
   a PDF, daubed or clean. Status: building (first slice built; needs a new
   TestFlight build; not yet seen on a device).
+
+### Backlog
+
+Proposed, not designed or started. In no agreed order.
+
+- [Square details](features/square-details.md): holding a square opens its
+  details instead of the editor (edit from there); a camera photo as proof of
+  a done goal; friends' likes and comments on the details page.
