@@ -172,6 +172,38 @@ Run from an agent, the CLI refuses to change the real project until the
 command is repeated with `--yes`. That flag is the owner's confirmation: an
 agent asks first, every time.
 
+## Building on a Mac instead of on EAS
+
+The free EAS plan has a monthly limit on cloud builds and a long queue for
+submissions (about 80 minutes on 2026-12-01). The same build can run on a Mac
+and be uploaded with Apple's Transporter app, which uses neither. First done
+on 2026-12-01 (build 10).
+
+```bash
+PATH="/usr/bin:$PATH" LC_ALL=en_US.UTF-8 EAS_LOCAL_BUILD_ARTIFACTS_DIR="$PWD/dist" \
+  npx eas-cli build --platform ios --profile production --local --non-interactive
+```
+
+It takes about seven minutes and leaves an `.ipa` in `dist/` (ignored by git).
+Upload it with Transporter (Mac App Store), signed in with the Apple ID. The
+build number still comes from EAS and goes up on every attempt, including
+failed ones, so numbers can skip.
+
+The Mac needs, once:
+
+- Xcode, opened once so its first-launch setup is done.
+- Node 22, CocoaPods and fastlane (`brew install node@22 cocoapods fastlane`).
+- `npx eas-cli login`. Signing credentials are downloaded from EAS each time.
+- Apple's current intermediate certificate in the login keychain. Without it
+  the build stops with "Distribution certificate ... hasn't been imported
+  successfully". Download `AppleWWDRCAG3.cer` from
+  https://www.apple.com/certificateauthority/ and run
+  `security add-certificates -k ~/Library/Keychains/login.keychain-db AppleWWDRCAG3.cer`.
+- Apple's own `rsync` ahead of Homebrew's on the path (the `PATH=` above).
+  With Homebrew's first, the last step fails with "exportArchive Copy failed".
+
+Run `npm run check` first: the workflow does, a local build does not.
+
 ## After setup
 
 - Merge to `main`: checks run, then the JS is published to the `production`
