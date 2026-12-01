@@ -134,14 +134,20 @@ export async function handle(request: Request, env: Env, fetcher: Fetch): Promis
   const body = (await request.json().catch(() => ({}))) as { authorizationCode?: unknown };
   const code = typeof body.authorizationCode === 'string' ? body.authorizationCode : '';
 
+  // Every deletion leaves one line in the logs saying whether Apple was told, and if not, why.
+  // Never the code, the tokens or the key: only what happened.
   let revoked = false;
   const apple = readAppleConfig(env);
-  if (apple && code !== '') {
+  if (!apple) {
+    console.log('Apple not told: the Apple key is not set up');
+  } else if (code === '') {
+    console.log('Apple not told: the app sent no authorization code');
+  } else {
     try {
       await revokeWithApple(apple, code, fetcher);
       revoked = true;
+      console.log('Apple told: revocation accepted');
     } catch (error) {
-      // Never the code, the tokens or the key: only what went wrong.
       console.error('Apple revocation failed:', error instanceof Error ? error.message : 'unknown');
     }
   }
