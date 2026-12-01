@@ -53,12 +53,13 @@ Stories for each feature are in `features/`.
 - [Square details](features/square-details.md): hold a square to see its
   goal in full and when it was done, and edit it from there. Status: building
   (the details page is done; the rest is in the backlog below).
+- [Print your board](features/print-board.md): print the card, or save it as
+  a PDF, daubed or clean. Status: building (first slice built; needs a new
+  TestFlight build; not yet seen on a device).
 
 ### Backlog
 
 Proposed, not designed or started. In no agreed order.
 
-- [Print your board](features/print-board.md): print the card or save it as a
-  PDF.
 - [Square details](features/square-details.md), the rest: a camera photo as
   proof of a done goal; friends' likes and comments on the details page.

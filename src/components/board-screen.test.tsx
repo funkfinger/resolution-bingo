@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
+import * as Print from 'expo-print';
 import { StyleSheet } from 'react-native';
 
 import {
@@ -11,6 +12,7 @@ import {
   type Board,
 } from '@/board/board';
 import { BOARD_STORAGE_KEY, loadBoard, saveBoard } from '@/board/board-storage';
+import { boardPrintHtml } from '@/board/board-print';
 import { loadBoardView, saveBoardView } from '@/board/board-view';
 
 import { BoardScreen, celebrationFor } from './board-screen';
@@ -39,8 +41,11 @@ jest.mock('@/components/bingo-sign', () => {
   };
 });
 
+jest.mock('expo-print', () => ({ printAsync: jest.fn(() => Promise.resolve()) }));
+
 beforeEach(async () => {
   await AsyncStorage.clear();
+  jest.mocked(Print.printAsync).mockClear();
 });
 
 describe('celebrationFor', () => {
@@ -76,10 +81,20 @@ describe('celebrationFor', () => {
 const sign = (text: string) => screen.queryAllByText(text);
 
 describe('BoardScreen', () => {
+  it('prints the board under its own name from the header, in both views', async () => {
+    const board = titled(3);
+    const user = await renderWith(board);
+    await user.press(screen.getByRole('button', { name: 'Print your board' }));
+    await user.press(screen.getByLabelText('Show as a list'));
+    await user.press(screen.getByRole('button', { name: 'Print your board' }));
+    const html = boardPrintHtml(board, `My Goals ${boardYear()}`, { daubed: false });
+    expect(jest.mocked(Print.printAsync).mock.calls).toEqual([[{ html }], [{ html }]]);
+  });
+
   it('shows 25 empty squares on first launch', async () => {
     await renderWith();
-    // 25 squares and the board's title.
-    expect(screen.getAllByRole('button')).toHaveLength(26);
+    // 25 squares, the board's title and the print button.
+    expect(screen.getAllByRole('button')).toHaveLength(27);
     expect(screen.getByText(/0 of 25 done/)).toBeOnTheScreen();
     expect(screen.getByLabelText('Square 1, empty')).toBeOnTheScreen();
   });
@@ -311,7 +326,7 @@ describe('BoardScreen', () => {
       expect(screen.getByTestId('board-list')).toBeOnTheScreen();
       expect(screen.queryByTestId('square-0')).not.toBeOnTheScreen();
       // 25 squares and the board's title.
-      expect(screen.getAllByRole('button')).toHaveLength(26);
+      expect(screen.getAllByRole('button')).toHaveLength(27);
       expect(screen.getByRole('tab', { name: 'Show as a list' })).toBeSelected();
 
       await user.press(screen.getByLabelText('Show as a board'));

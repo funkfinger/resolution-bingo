@@ -55,6 +55,9 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
 - `src/reset.ts` — "Reset app": the list of everything kept on the device (`DEVICE_KEYS`; add new
   storage keys to it) and the restart.
 - `src/intro/` — the first-open introduction: its words and whether this device has seen it.
+- `src/board/board-print.ts` — the board as one printed page of HTML, for the print dialog
+  (`src/components/print-button.tsx`). The one place the card is drawn outside the shared
+  components; a change to the card's look has to be made there too.
 - `src/components/` — UI. Anything that shows a piece of the board (the introduction's pictures)
   uses the board's own components: `SquareTile` / `CardPiece`, `BannerLetters`, `SignFace`,
   `ActionButton`. Don't draw copies. `src/app/` — routes only; keep logic out of it.
@@ -138,4 +141,7 @@ Holding a goal or a free square opens its details (`SquareDetails`: the goal in 
 was done, "Mark done" / "Not done yet", "Edit", "Close"); the editor is reached from there, or by
 holding an empty square. Not seen on a device, and not designed. Its photo and its friends' likes
 and comments are not started (`docs/features/square-details.md`).
+Print your board (`docs/features/print-board.md`): a printer button in the board's header opens
+the print dialog with a one-page card, daubed or clean. It adds `expo-print`, a native package, so
+it needs a new TestFlight build; it has not been seen on a device or on paper.
 Not started: a friend's board and cheers. See `docs/open-questions.md`.
