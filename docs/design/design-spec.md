@@ -1,6 +1,6 @@
 # Resolution Bingo: visual style spec ("Vintage card")
 
-Response to `docs/design/design-brief.md`. Created with Claude Duet AI, 2026-11-30; updated the same day with the list view, goal editor, bottom menu, the bingo sign, the board title and the list view's darker background.
+Response to `docs/design/design-brief.md`. Created with Claude Duet AI, 2026-11-30; updated the same day and on 2026-12-01 (splash and onboarding) with the list view, goal editor, bottom menu, the bingo sign, the board title and the list view's darker background.
 
 Design canvas (live artboards; build from the ones titled "D ·", the rest are rejected directions and experiments): https://claude.ai/artifact/URi8ts1gYD33rpvQfVAFEv
 
@@ -217,11 +217,47 @@ A ruled paper card over the `overlay` scrim: 4pt `squareBorder` border, square c
 
 The canvas list view shows a bottom bar with Board, Friends and Account. Those three items were a placeholder: the menu's items and the Connect! screen are as decided in `docs/decisions.md` ("A bottom menu; signing in lives behind Connect!"). Only the styling carries over: `background` bar with a 3pt `squareBorder` top rule, equal-width items 60pt tall with a 22pt line icon over a caps 13pt 700 label; the current item is `accent` with a 4pt `accent` bar along its top edge, the others `textMuted`. Sign in with Apple does not appear on the board or list screens.
 
+## Splash and onboarding
+
+A first pass, drawn in the light theme only. Artboards on the canvas: "D · Splash" and "D · Onboarding 1" to "4". Shown to someone opening the app for the first time, before the board. Stories are in `docs/features/new-board-onboarding.md`.
+
+### Rule for building these: reuse, do not redraw
+
+Everything on these screens that shows a board element must be drawn with the same components and styles the board itself uses: the striped banner and its outlined slab letters, squares in every state (goal, empty, free with the nautical star, done with the dauber, bingo), the ruled grid, the BINGO! sign, the cheer pill, and the outlined and filled buttons. Do not make onboarding-only copies with their own colours, sizes or shapes. The test: if the board's style changes later, the onboarding illustrations change with it and nobody has to edit them.
+
+The artboards are a guide to layout and content, not to exact measurements. Where an artboard and the existing component disagree (letter spacing, outline width, square padding), the existing component wins. In particular the letters on the splash artboard are not spaced accurately; lay them out with the banner's own letter layout.
+
+### Splash
+
+- Full-screen stripes in `squareBorder` and `background`. The artboard uses 3pt stripes, slightly heavier than the banner's 2pt, because fine stripes over a whole screen can shimmer; adjust on a device if needed.
+- A ruled paper plate (4pt `squareBorder` border, `background` fill) reading "FUNKFINGER'S RESOLUTION" in caps, Barlow Condensed 700, about 24pt, 0.16em tracking, in `squareText`.
+- Below it, the five letters B I N G O at large size (about 92pt on the artboard) in the banner's outlined style.
+- Motion: each letter floats up and down about 12pt either side of its rest position, 1.4 s each way, easing in and out, forever; each letter starts 0.18 s after the one before it, so the word moves as a slow wave. Reduced motion: the letters stay still.
+- A "Next" button pinned near the bottom: full width inside the 21pt margins, 56pt tall, `accent` fill with `accentText`, with a 4pt `background` border and a thin `squareBorder` line outside it so it reads against the stripes.
+- The wording "Funkfinger's Resolution" over "BINGO" is Jay's. The app's name in `src/app-name.ts` is "Funkfinger Bingo"; whether the two should match is his call.
+
+### Onboarding screens
+
+Four screens with the same layout, top to bottom: "Skip" at the top right; a 300pt-tall striped panel holding a small illustration made of real board elements; a headline (Alfa Slab One, about 34pt, `accent`); body copy (Barlow Condensed 500, about 21pt, `text`); four progress squares (12pt, 2pt `accent` outline, the current one filled); a full-width "Next" button (52pt, `accent` fill).
+
+| # | Headline | Body | Illustration |
+|---|---|---|---|
+| 1 | Fill your card | Twenty-five squares for things you'd enjoy this year. Big, small or silly. Stuck on one? Ask for an idea, or make it a free square. | A 3 by 2 piece of the grid: goals, one empty square, one free square |
+| 2 | Did the thing? Daub it. | Tap a square when you've done it. There are no deadlines and nothing to keep up with. Your card waits for you. | Three squares in a row, the middle one daubed |
+| 3 | Five in a row is a bingo | Across, down or corner to corner. Free squares count. Fill the whole card and that's a blackout. | A completed line of five with the BINGO! sign tilted over it |
+| 4 | Better with friends | Connect to keep your card safe on all your devices, see friends' cards and cheer each other on. Or skip it. Your card works fine without. | Two small cards side by side, one in `friendInk`, with a cheer pill |
+
+- Skip goes straight to the board from any of the first three screens.
+- The last screen has no Skip. It ends on two equal-width buttons, "Not now" (outlined) and "Connect!" (filled), so declining is as easy as accepting. "Connect!" opens the existing Connect! screen.
+- The copy was written by Claude to the brief's tone and has not been reviewed line by line by Jay.
+
+Not decided: whether a new year's board shows the same screens or a shorter set; whether screens 2 and 3 should merge; dark-theme versions.
+
 ## Not designed yet
 
 - Cheers: the canvas shows a provisional heart-and-count pill on a square's bottom-left corner. Emoji-style reactions and the activity list are still to do.
 - App icon and wordmark options.
-- Supporting screens: first launch, Connect! and Account, friend's board, friends' recent completions.
+- Supporting screens: friend's board, friends' recent completions. (Connect! and Account are built in the app without artboards.)
 - Dark-theme versions of the list view, goal editor, bottom menu and bingo sign (the canvas has the sign in dark on the dark card; the rest follow the tokens).
 - The board card artboards with the bottom menu and the 44pt banner in place (they now have the title and switch, but predate the other two).
 - The dark value for the list view's darker background.
