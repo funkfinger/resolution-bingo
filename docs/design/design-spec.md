@@ -1,6 +1,6 @@
 # Resolution Bingo: visual style spec ("Vintage card")
 
-Response to `docs/design/design-brief.md`. Created with Claude Duet AI, 2026-11-30; updated the same day with the list view, goal editor, bottom menu and the bingo sign.
+Response to `docs/design/design-brief.md`. Created with Claude Duet AI, 2026-11-30; updated the same day with the list view, goal editor, bottom menu, the bingo sign, the board title and the list view's darker background.
 
 Design canvas (live artboards; build from the ones titled "D ·", the rest are rejected directions and experiments): https://claude.ai/artifact/URi8ts1gYD33rpvQfVAFEv
 
@@ -170,14 +170,30 @@ Reduced motion: all five squares fade to `bingo` together over 200 ms; the sign 
 
 Reduced motion: the card fades to `bingo` in 300 ms; the sign fades in and out.
 
+## Shared header (board and list views)
+
+Both views share one header, as already decided in `docs/decisions.md` ("The header follows the list view artboard"). This adds a board title to it and enlarges the count line. It replaces that decision's "No title and no year".
+
+From the top:
+
+1. **Banner.** The smaller "BINGO" banner (44pt letters), unchanged.
+2. **Board title**, new. One line, Barlow Condensed 700, 30pt, line height 1.05, left-aligned, in `squareText`. Example: "Funkfinger's Goals 2026". It is an editable field for the board: the whole line is the tap target (at least 44pt tall) with an 18pt pencil icon at its right end. Longer titles are cut off with a tail ellipsis; about 28 characters fit at 375 to 390pt wide, so a limit near 30 is suggested. What the title defaults to on a new board, and where it is stored, are not decided.
+3. **Count line and switch.** The count on the left ("6 OF 24 DONE • 1 BINGO"), now caps 15pt 700 with 0.08em tracking (was 13pt), and the Board / List switch on the right. If the two do not fit on one line, the switch wraps below the count.
+
+Board / List switch: two segments on a `squareBorder` backing with 2pt rules, 44pt tall, at least 56pt wide with 10pt side padding, caps 15pt 700. Selected is `accent` fill with `accentText`; the other is `background` with `squareText`. In dark that makes the selected half tomato with dark text; Jay has not reviewed the dark version.
+
+The count is "N of M done", where M is the number of non-free squares, in both views.
+
+On the canvas the two card artboards still show the larger 76pt banner. That is a leftover; the 44pt banner is the decided one.
+
 ## List view
 
 The same card as a ruled list, one row per square, in board order.
 
 - One continuous ruled block: `squareBorder` backing, 4pt outer rule, 3pt rules between rows. No gap every five rows.
 - Each row is at least 48pt tall: a 48pt-wide number tile (Alfa Slab One 20pt), a 3pt rule, then the goal (Barlow Condensed 600, 18pt). Goal text wraps here and is never cut off, so this is where a shortened goal can be read in full.
-- Above the list: a smaller banner (44pt letters), then one line with the count on the left ("6 OF 24 DONE • 1 BINGO") and the Board / List switch on the right.
-- Board / List switch: two segments on a `squareBorder` backing with 2pt rules, 44pt tall, caps 15pt 700. Selected is `accent` fill with `accentText`; the other is `background` with `accent` text.
+- The header above the list is shared with the board view: see "Shared header" below.
+- **Darker screen background.** In the list view only, the screen behind the list is a darker tan, `#E4D5B5` in light, so the rows read as lighter paper on a darker card. Row fills do not change: they stay `square` and `bingo`. The banner's light stripes and letters, the unselected half of the switch and the bottom menu bar also stay `background`. Suggested token: `backgroundDeep`. The dark-theme value has not been chosen. The count line in `accent` is close to the AA minimum on this tan by estimate, so do not go darker without darkening that text.
 
 | Row state | Appearance |
 |---|---|
@@ -207,7 +223,8 @@ The canvas list view shows a bottom bar with Board, Friends and Account. Those t
 - App icon and wordmark options.
 - Supporting screens: first launch, Connect! and Account, friend's board, friends' recent completions.
 - Dark-theme versions of the list view, goal editor, bottom menu and bingo sign (the canvas has the sign in dark on the dark card; the rest follow the tokens).
-- The board screen with the Board / List switch and bottom menu in place (the card artboards predate both).
+- The board card artboards with the bottom menu and the 44pt banner in place (they now have the title and switch, but predate the other two).
+- The dark value for the list view's darker background.
 - Type scale for those screens; spacing and radius tokens beyond the card.
 - Dark-theme frames of the celebrations (motion is the same; colours follow the tokens).
 
