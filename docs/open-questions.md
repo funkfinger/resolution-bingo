@@ -47,7 +47,7 @@ The spec is `design/design-spec.md`; what was built and where it differs is in d
 - The Connect! and Account screens were written without a design: type and colours from the spec, layout and wording Claude's. They need a look.
 - The Appearance setting lives on the Account screen, which only signed-in people can reach. Someone who never connects follows their phone's setting with no way to change it. Fine, or should it move somewhere everyone can get to?
 - The Account screen says the board is saved, has the Appearance setting, and offers Sign out and Reset app. It is the place for setting a display name and, before App Store release, deleting the account.
-- Reset app clears the phone only. Should a signed-in person also be able to delete their board, or their whole account, from the server? Apple requires account deletion before App Store release; it needs a server function and a migration.
+- Reset app clears the phone only; deleting the whole account is now built (see `features/delete-account.md`). Should a signed-in person also be able to delete just their board and keep the account?
 - After signing out, what should happen to the board on the phone? Not decided, and the Account screen says nothing about it. (Reset app is the way to clear it.)
 - The list has no dark-mode artboard; dark follows the tokens. Not looked at by design.
 - The board screen's darker background (board and list views) in dark mode is `#0B241E`, Claude's stand-in; design has not chosen a value.
@@ -82,7 +82,6 @@ Stories are in `features/friends.md`. The invite-code screen is built.
 - E2E tests on a simulator: Maestro (assumed) — add once there is a second screen.
 - Analytics and crash reporting for the feedback loop (Sentry? PostHog?).
 - Sign in with Apple works on a TestFlight build (first tried 2026-11-30). The board reached the server too: goals, done times, a free square and the display name from Apple were read back from the database. Not yet checked on a device: the Friends screen (needs a second account), the Account screen and signing out.
-- Account deletion in the app (Apple requires it for apps with sign-in before App Store release; not needed for TestFlight).
 - No visible sign that a change is still waiting to be sent. Needed?
 
 ## Print your board
@@ -98,3 +97,10 @@ Stories are in `features/print-board.md`. The first slice is built; nothing has 
 - Nothing else is on the page: no count, no year beyond the title, no app name or link. Should a small "Funkfinger Bingo" line go at the foot?
 - Not checked on iOS: page margins and centring in the print dialog, whether the banner letters' outline (made with text shadows) and the card's colours come out, and that closing the dialog is quiet. If something fails for real, the app says nothing; the dialog is trusted to.
 - No Print button on the web version.
+
+## Account deletion
+Built without Apple token revocation (see decisions and `features/delete-account.md`).
+- Revoke Sign in with Apple tokens when an account is deleted? Apple: apps "should". Today the person is pointed to Settings instead, and until they do that, signing in again skips Apple's first-time sheet, so the app is not given their name a second time. Doing it properly needs, from Jay: a Sign in with Apple key (a `.p8` file, with its Key ID and the Team ID) made in the Apple Developer account for `com.funkfinger.bingo`; somewhere on a server to keep it as a secret, most likely a Supabase Edge Function; and that function deployed. The app would send the function Apple's authorization code at sign-in (the app receives it today and drops it) to be exchanged for a refresh token and stored, and deletion would revoke that token before deleting the user. People who signed in before that exists have no stored token and stay on the Settings route. Check Supabase's Apple docs again first in case it has started doing this itself.
+- The wording on the Account screen, the confirmation, and the Settings directions ("open the Settings app, tap your name, then Sign in with Apple") are Claude's and have not been read by Jay or checked against a phone.
+- The migration is checked against plain Postgres only. On the real project, confirm once with a throwaway user that the function is allowed to delete from `auth.users` and that the user's sessions go with it.
+- Does App Store review also want a way to ask for deletion from outside the app (a web page or an email address in the listing)? Not looked into.

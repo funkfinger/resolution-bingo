@@ -163,6 +163,13 @@ hand in the dashboard before the CLI was set up. They were then marked as applie
 with `supabase migration repair --remote --status applied <version>`, so the
 CLI doesn't run them again.
 
+Written but not applied to the real project yet (2026-12-01):
+`20261201010000_delete_account` (the function behind "Delete my account").
+It only adds a function, so the app already on phones is unaffected, and it
+can be applied before or after the app update that calls it; until it is,
+"Delete my account" reports that it didn't work and deletes nothing. After
+applying, try it once with a throwaway account.
+
 Run from an agent, the CLI refuses to change the real project until the
 command is repeated with `--yes`. That flag is the owner's confirmation: an
 agent asks first, every time.

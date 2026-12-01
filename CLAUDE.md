@@ -48,6 +48,7 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
   (`board-sync.ts` decides, `board-remote.ts` talks to Supabase), `useBoard` hook.
   The device copy is the working copy; the server follows it.
 - `src/account/` — Supabase client, session (`useUserId`, `useAccount`), Sign in with Apple.
+  `delete-account.ts` deletes the account on the server, then resets the phone.
 - `src/friends/` — server access for friends and invite codes.
 - `src/theme.ts` — colours (light and dark) and font family names. `src/appearance.ts`
   holds the person's light / dark / system choice, applied app-wide at start. Fonts load
@@ -150,4 +151,8 @@ it needs a new TestFlight build; it has not been seen on a device or on paper.
 iPad: tablet support is on in `app.json` and every screen keeps to a phone-wide column in the
 middle of a wide window (`src/layout.ts`); it needs a new TestFlight build and has not been seen
 on a real iPad. Landscape, multitasking and a wider layout are not designed (`docs/features/ipad.md`).
+"Delete my account" on Account removes the account and all its data on the server
+(`delete_my_account`, migration `20261201010000`, written and tested but not applied), then
+resets the phone; never run against the real server or seen on a device, and it does not revoke
+Apple's tokens (`docs/open-questions.md`, "Account deletion").
 Not started: a friend's board and cheers. See `docs/open-questions.md`.

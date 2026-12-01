@@ -584,3 +584,36 @@ phone-wide column the card stopped two thirds of the way down, because a
 square is at most 1.5 times as tall as wide, and the hint was left alone at
 the bottom. Half the height is about the width at which the card reaches the
 bottom. This replaces "every screen in a phone-wide column" for the board only.
+
+## 2026-12-01 — Deleting an account is one database function
+**Decision:** "Delete my account" on the Account screen calls
+`public.delete_my_account()`, a `security definer` function that deletes the
+caller's own row in `auth.users`. It takes no argument, so there is nobody
+else it can delete. Every table already hangs off `auth.users` with
+`on delete cascade` (profile, boards, squares, friendships, cheers given and
+received), so that one delete removes everything; no table needed changing.
+Only after the server says yes does the app clear the phone, with the same
+reset "Reset app" uses. A failed call clears nothing.
+**Why:** The app holds only the publishable key, which cannot delete an auth
+user, and Apple requires in-app deletion for apps with sign-in. A database
+function needs no secret key anywhere and no new service to deploy, and it is
+tested with the rest of the access rules. Rejected: an Edge Function calling
+`auth.admin.deleteUser` (needs the secret key and a deploy step this project
+doesn't have yet); marking accounts deleted and cleaning up later (the data
+would still be there, which is not what the button says). Known limits:
+an access token already issued keeps working for up to an hour, though there
+is nothing left for it to read; and Supabase refuses to delete a user who
+owns Storage objects, which matters once photos exist.
+
+## 2026-12-01 — Account deletion ships without revoking Apple's tokens
+**Decision:** Deleting an account does not call Apple's token revocation
+endpoint. The screen tells the person where to remove the app from Sign in
+with Apple in the phone's Settings instead.
+**Why:** Revocation (`POST https://appleid.apple.com/auth/revoke`) needs a
+client secret signed with a Sign in with Apple private key, and a refresh or
+access token that only exists if a server exchanged the sign-in's
+authorization code using that same secret. The app has neither, and no key
+may live in the app. Apple's guidance says apps "should" revoke; its technote
+TN3194 says that without tokens you must still delete the account and direct
+the person to revoke access by hand, which is what this does. What it would
+take to do properly is in `open-questions.md`.

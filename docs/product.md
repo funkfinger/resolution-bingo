@@ -58,6 +58,8 @@ Stories for each feature are in `features/`.
   TestFlight build; not yet seen on a device).
 - [Growing board](features/growing-board.md): the card fills the screen and
   goal text is fitted to its square. Status: built.
+- [Delete my account](features/delete-account.md): remove the account and
+  everything in it, for good. Status: built; its migration is not applied yet.
 
 ### Backlog
 
