@@ -25,7 +25,7 @@ import { PrintButton } from '@/components/print-button';
 import { SquareDetails } from '@/components/square-details';
 import { SquareEditor } from '@/components/square-editor';
 import { ViewSwitch } from '@/components/view-switch';
-import { useWideMargin } from '@/layout';
+import { useBoardMargin } from '@/layout';
 import { fonts, usePalette } from '@/theme';
 
 /**
@@ -40,7 +40,7 @@ export function celebrationFor(board: Board, index: number): Celebration | null 
 
 export function BoardScreen() {
   const palette = usePalette();
-  const wide = useWideMargin();
+  const wide = useBoardMargin();
   const userId = useUserId(supabase);
   const { board, setTitle, toggle, setFree, rename } = useBoard(userId);
   const { view, setView } = useBoardView();

@@ -572,3 +572,15 @@ iPad column or a tall browser window does not stretch squares into strips.
 Widths are estimated from the font's letter widths because React Native
 cannot measure text before drawing it; the estimate leans a few percent wide,
 so the cost of being wrong is a size smaller, not a broken word.
+
+## 2026-12-01 — On an iPad the board gets a wider column than the other screens
+**Decision:** The board screen's column is half as wide as the window is high
+(590pt on an 11-inch iPad in portrait), never narrower than the phone column
+and never wider than the window: `boardColumn` / `useBoardMargin` in
+`src/layout.ts`. Every phone is unchanged. The other screens, the goal editor
+and the square's details stay phone-wide.
+**Why:** Jay, seeing the iPad and the growing board together: with a
+phone-wide column the card stopped two thirds of the way down, because a
+square is at most 1.5 times as tall as wide, and the hint was left alone at
+the bottom. Half the height is about the width at which the card reaches the
+bottom. This replaces "every screen in a phone-wide column" for the board only.
