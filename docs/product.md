@@ -68,3 +68,5 @@ Proposed, not designed or started. In no agreed order.
 - [iPad](features/ipad.md): run as a real iPad app, with the card kept a
   comfortable size. First slice built (portrait, a phone-wide column);
   landscape, multitasking and a wide-screen layout are not designed.
+- Goal text inside the daub: when a square is daubed, give its text enough
+  padding that the words sit inside the blot instead of running past its edges.
