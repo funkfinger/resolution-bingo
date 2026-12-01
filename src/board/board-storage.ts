@@ -19,8 +19,13 @@ function isSquare(value: unknown): value is Square {
 
 function isBoard(value: unknown): value is Board {
   if (typeof value !== 'object' || value === null) return false;
-  const squares = (value as Record<string, unknown>).squares;
-  return Array.isArray(squares) && squares.length === SQUARE_COUNT && squares.every(isSquare);
+  const { squares, title } = value as Record<string, unknown>;
+  return (
+    Array.isArray(squares) &&
+    squares.length === SQUARE_COUNT &&
+    squares.every(isSquare) &&
+    (title === undefined || typeof title === 'string')
+  );
 }
 
 /** Returns the saved board, or a fresh one if nothing usable is stored. */
@@ -45,7 +50,8 @@ function isSyncState(value: unknown): value is SyncState {
   return (
     (state.userId === null || typeof state.userId === 'string') &&
     Array.isArray(state.pending) &&
-    state.pending.every((p) => Number.isInteger(p) && p >= 0 && p < SQUARE_COUNT)
+    state.pending.every((p) => Number.isInteger(p) && p >= 0 && p < SQUARE_COUNT) &&
+    (state.titlePending === undefined || state.titlePending === true)
   );
 }
 

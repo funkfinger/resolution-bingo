@@ -180,6 +180,44 @@ describe('boards and squares', () => {
     }
   });
 
+  it('can be named by the owner, who sees the name, as do friends', async () => {
+    assert.equal(
+      await count(alice, `update public.boards set title = 'Alice''s Goals' where id = $1`, [aliceBoard]),
+      1,
+    );
+    for (const user of [alice, bob]) {
+      const { rows } = await db.as(user, (q) =>
+        q('select title from public.boards where id = $1', [aliceBoard]),
+      );
+      assert.equal(rows[0].title, "Alice's Goals");
+    }
+  });
+
+  it('start with no name', async () => {
+    const dave = await db.createUser('Dave');
+    const board = await db.createBoard(dave);
+    const { rows } = await db.as(dave, (q) => q('select title from public.boards where id = $1', [board]));
+    assert.equal(rows[0].title, '');
+  });
+
+  it('cannot be named by a friend or a stranger', async () => {
+    for (const user of [bob, carol]) {
+      assert.equal(
+        await count(user, `update public.boards set title = 'Hacked' where id = $1`, [aliceBoard]),
+        0,
+      );
+    }
+  });
+
+  it('cannot change owner or year, and reject a name over 30 characters', async () => {
+    await denied(db.as(alice, (q) => q('update public.boards set owner_id = $1 where id = $2', [bob, aliceBoard])));
+    await denied(db.as(alice, (q) => q('update public.boards set year = 2030 where id = $1', [aliceBoard])));
+    await assert.rejects(
+      db.as(alice, (q) => q('update public.boards set title = $1 where id = $2', ['x'.repeat(31), aliceBoard])),
+      { code: '23514' },
+    );
+  });
+
   it('record when a square last changed', async () => {
     const read = async () =>
       (await db.as(alice, (q) => q('select updated_at from public.squares where board_id = $1', [aliceBoard])))

@@ -381,3 +381,29 @@ Apple's sign-in button.
 phone's own setting. Overriding the scheme in one place means no screen can
 be left behind in the wrong theme. It is how this phone should look, so it
 stays on the phone, like the board / list choice.
+
+## 2026-12-01 — Boards have a title, "My Goals" and the year until named
+**Decision:** The shared header shows an editable board title under the
+banner, as in the updated design spec. This replaces "No title and no year" in
+"The header follows the list view artboard". Until the owner names the board
+it is called "My Goals 2027" (the board's year); that default is worked out
+when shown, not stored. A title is at most 30 characters. It is edited in
+place: tap the line, type, Return or tap away. It is saved with the board on
+the device and, signed in, in a new `boards.title` column that only the owner
+can change. Sync treats it like a square: a title from before signing in is
+kept unless the account has one; after that the server wins except for an
+unsent rename.
+**Why:** Jay asked for it after seeing the app on his phone. The spec left the
+default, the limit and the storage open; Jay said to go with Claude's
+suggestions. Not storing the default means a board nobody named picks up the
+right year by itself and nothing has to be synced for it. Editing in place is
+the smallest thing that works and needs no second dialog.
+
+## 2026-12-01 — The list view sits on a darker background
+**Decision:** In the list view only, the screen behind the list is
+`backgroundDeep` (`#E4D5B5` in light). Rows, the banner, the switch and the
+menu keep their colours. The count line is 15pt, up from 13pt, and the switch
+drops below it if they don't fit side by side. In dark, `backgroundDeep` is
+`#0B241E`, a deeper bottle green picked by Claude as a stand-in.
+**Why:** From the updated design spec, so rows read as lighter paper on a
+card. The spec has not chosen the dark value.

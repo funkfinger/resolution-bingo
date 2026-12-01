@@ -25,11 +25,17 @@ function fakeServer(initial: [number, Square][] = []) {
   const saveSquare = jest.fn(async (position: number, square: Square) => {
     saved.set(position, square);
   });
+  const name = { title: '' };
+  const saveTitle = jest.fn(async (title: string) => {
+    name.title = title;
+  });
   const open = jest.fn(async (): Promise<RemoteBoard> => ({
     squares: new Map(saved),
+    title: name.title,
     saveSquare,
+    saveTitle,
   }));
-  return { saved, saveSquare, open };
+  return { saved, name, saveSquare, saveTitle, open };
 }
 
 async function mount(userId: string | null, open: (userId: string) => Promise<RemoteBoard>) {
@@ -193,5 +199,90 @@ describe('useBoard signed in', () => {
 
     await settled(() => expect(server.saved.get(2)?.title).toBe('Second'));
     await settled(async () => expect((await loadSyncState()).pending).toEqual([]));
+  });
+});
+
+describe('useBoard and the board title', () => {
+  it('renames the board on the device when signed out', async () => {
+    const server = fakeServer();
+    const { result } = await mount(null, server.open);
+    await act(async () => result.current.rename('Mine'));
+
+    expect(result.current.board?.title).toBe('Mine');
+    expect(server.saveTitle).not.toHaveBeenCalled();
+    await settled(async () => expect((await loadBoard()).title).toBe('Mine'));
+    await settled(async () => expect((await loadSyncState()).titlePending).toBe(true));
+  });
+
+  it('ignores a rename that changes nothing', async () => {
+    const { result } = await mount(null, fakeServer().open);
+    await act(async () => result.current.rename('  '));
+    expect(await loadSyncState()).toEqual({ userId: null, pending: [] });
+  });
+
+  it('uploads a title chosen before signing in', async () => {
+    await saveBoard({ ...createBoard(), title: 'Mine' });
+    const server = fakeServer();
+    await mount('me', server.open);
+    await settled(() => expect(server.name.title).toBe('Mine'));
+    await settled(async () => expect(await loadSyncState()).toEqual({ userId: 'me', pending: [] }));
+  });
+
+  it("shows the account's title on a new device", async () => {
+    const server = fakeServer();
+    server.name.title = 'From my other phone';
+    const { result } = await mount('me', server.open);
+    await settled(() => expect(result.current.board?.title).toBe('From my other phone'));
+    expect(server.saveTitle).not.toHaveBeenCalled();
+  });
+
+  it('sends a rename as it happens', async () => {
+    const server = fakeServer();
+    const { result } = await mount('me', server.open);
+    await settled(async () => expect((await loadSyncState()).userId).toBe('me'));
+    await act(async () => result.current.rename('Mine'));
+    await settled(() => expect(server.name.title).toBe('Mine'));
+    await settled(async () => expect((await loadSyncState()).titlePending).toBeUndefined());
+  });
+
+  it('keeps a rename that could not be sent and sends it next time', async () => {
+    const server = fakeServer();
+    server.saveTitle.mockRejectedValueOnce(new Error('offline'));
+    const first = await mount('me', server.open);
+    await settled(async () => expect((await loadSyncState()).userId).toBe('me'));
+    await act(async () => first.result.current.rename('Mine'));
+    await settled(() => expect(server.saveTitle).toHaveBeenCalledTimes(1));
+    expect(server.name.title).toBe('');
+    expect((await loadSyncState()).titlePending).toBe(true);
+    await first.unmount();
+
+    const second = await mount('me', server.open);
+    await settled(() => expect(server.name.title).toBe('Mine'));
+    expect(second.result.current.board?.title).toBe('Mine');
+    await settled(async () => expect((await loadSyncState()).titlePending).toBeUndefined());
+  });
+
+  it('only clears a pending rename once the latest one has been sent', async () => {
+    const server = fakeServer();
+    let release: () => void = () => {};
+    server.saveTitle.mockImplementationOnce(
+      (title) =>
+        new Promise<void>((resolve) => {
+          release = () => {
+            server.name.title = title;
+            resolve();
+          };
+        }),
+    );
+    const { result } = await mount('me', server.open);
+    await settled(async () => expect((await loadSyncState()).userId).toBe('me'));
+
+    await act(async () => result.current.rename('First'));
+    await settled(() => expect(server.saveTitle).toHaveBeenCalledTimes(1));
+    await act(async () => result.current.rename('Second'));
+    await act(async () => release());
+
+    await settled(() => expect(server.name.title).toBe('Second'));
+    await settled(async () => expect((await loadSyncState()).titlePending).toBeUndefined());
   });
 });

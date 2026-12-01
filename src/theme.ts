@@ -4,6 +4,8 @@ import { useColorScheme } from 'react-native';
 const palettes = {
   light: {
     background: '#F3E9D2',
+    /** Behind the list view only, so its rows read as lighter paper. */
+    backgroundDeep: '#E4D5B5',
     text: '#2A1A14',
     textMuted: '#6B4A3F',
     square: '#F3E9D2',
@@ -26,6 +28,8 @@ const palettes = {
   },
   dark: {
     background: '#12332B',
+    // Not chosen by design yet: a deeper bottle green, standing in.
+    backgroundDeep: '#0B241E',
     text: '#F0E2C4',
     textMuted: '#C4CDB4',
     square: '#12332B',

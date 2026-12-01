@@ -153,3 +153,35 @@ describe('openMyBoard', () => {
     await expect(openMyBoard('me')).rejects.toThrow('No backend is configured');
   });
 });
+
+describe('the board title on the server', () => {
+  it('is empty for a new board and read from an existing one', async () => {
+    const fresh = await openRemoteBoard(fakeClient({ boards: [], squares: [] }).client, 'me', 2027);
+    expect(fresh.title).toBe('');
+
+    const tables: Tables = {
+      boards: [{ id: 'mine', owner_id: 'me', year: 2027, title: 'Mine' }],
+      squares: [],
+    };
+    expect((await openRemoteBoard(fakeClient(tables).client, 'me', 2027)).title).toBe('Mine');
+  });
+
+  it('is saved to this board only', async () => {
+    const tables: Tables = {
+      boards: [
+        { id: 'mine', owner_id: 'me', year: 2027, title: '' },
+        { id: 'friend', owner_id: 'friend', year: 2027, title: 'Theirs' },
+      ],
+      squares: [],
+    };
+    const board = await openRemoteBoard(fakeClient(tables).client, 'me', 2027);
+    await board.saveTitle('Mine');
+    expect(tables.boards.map((row) => row.title)).toEqual(['Mine', 'Theirs']);
+  });
+
+  it('reports a failure to save', async () => {
+    const tables: Tables = { boards: [{ id: 'mine', owner_id: 'me', year: 2027 }], squares: [] };
+    const board = await openRemoteBoard(fakeClient(tables, 'update boards').client, 'me', 2027);
+    await expect(board.saveTitle('Mine')).rejects.toThrow('update boards failed');
+  });
+});

@@ -8,7 +8,10 @@ import type { RemoteSquares } from './board-sync';
 /** One person's board on the server, as loaded when it was opened. */
 export type RemoteBoard = {
   squares: RemoteSquares;
+  /** Empty until the owner names the board. */
+  title: string;
   saveSquare: (position: number, square: Square) => Promise<void>;
+  saveTitle: (title: string) => Promise<void>;
 };
 
 type SquareRow = {
@@ -27,19 +30,22 @@ export async function openRemoteBoard(
   // Friends' boards are visible too, so ask for our own explicitly.
   const found = await client
     .from('boards')
-    .select('id')
+    .select('id, title')
     .eq('owner_id', userId)
     .eq('year', year)
     .maybeSingle();
   if (found.error) throw found.error;
 
   let boardId: string;
+  let title: string;
   if (found.data) {
     boardId = found.data.id;
+    title = found.data.title ?? '';
   } else {
-    const created = await client.from('boards').insert({ year }).select('id').single();
+    const created = await client.from('boards').insert({ year }).select('id, title').single();
     if (created.error) throw created.error;
     boardId = created.data.id;
+    title = created.data.title ?? '';
   }
 
   const rows = await client
@@ -64,6 +70,11 @@ export async function openRemoteBoard(
 
   return {
     squares,
+    title,
+    async saveTitle(next) {
+      const updated = await client.from('boards').update({ title: next }).eq('id', boardId);
+      if (updated.error) throw updated.error;
+    },
     // Update first, insert if there was nothing to update. An upsert would also
     // try to write board_id and position, which the database does not allow.
     async saveSquare(position, square) {

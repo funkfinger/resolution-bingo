@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { supabase } from '@/account/supabase';
 import { useUserId } from '@/account/use-user-id';
 import {
+  defaultBoardTitle,
   completedCount,
   findBingos,
   goalCount,
@@ -19,6 +20,7 @@ import { BingoSign, type Celebration } from '@/components/bingo-sign';
 import { BoardBanner, progressLine } from '@/components/board-banner';
 import { BoardGrid } from '@/components/board-grid';
 import { BoardList } from '@/components/board-list';
+import { BoardTitle } from '@/components/board-title';
 import { SquareEditor } from '@/components/square-editor';
 import { ViewSwitch } from '@/components/view-switch';
 import { fonts, usePalette } from '@/theme';
@@ -36,7 +38,7 @@ export function celebrationFor(board: Board, index: number): Celebration | null 
 export function BoardScreen() {
   const palette = usePalette();
   const userId = useUserId(supabase);
-  const { board, setTitle, toggle, setFree } = useBoard(userId);
+  const { board, setTitle, toggle, setFree, rename } = useBoard(userId);
   const { view, setView } = useBoardView();
   const [editing, setEditing] = useState<number | null>(null);
   // `id` makes each celebration a new sign, so two in a row both play.
@@ -74,8 +76,16 @@ export function BoardScreen() {
   };
 
   return (
-    <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: palette.background }]}>
+    <SafeAreaView
+      edges={['top']}
+      testID="board-screen"
+      style={[
+        styles.screen,
+        // The list sits on a darker card so its rows read as lighter paper.
+        { backgroundColor: view === 'list' ? palette.backgroundDeep : palette.background },
+      ]}>
       <BoardBanner />
+      <BoardTitle title={board.title ?? ''} fallback={defaultBoardTitle()} onChange={rename} />
       <View style={styles.bar}>
         <Text
           accessibilityLabel={progress.replace(' • ', ', ')}
@@ -130,15 +140,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: 21,
     paddingTop: 12,
     paddingBottom: 10,
-    gap: 12,
+    gap: 10,
     alignItems: 'center',
   },
-  bar: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 12 },
+  // On a narrow phone or with large text, the switch drops below the count.
+  bar: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 12,
+  },
   progress: {
-    flex: 1,
+    flexGrow: 1,
     fontFamily: fonts.bold,
-    fontSize: 13,
-    letterSpacing: 1.8,
+    fontSize: 15,
+    letterSpacing: 1.2,
     textTransform: 'uppercase',
   },
   grid: { alignSelf: 'stretch' },

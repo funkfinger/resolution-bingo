@@ -1,16 +1,19 @@
 import {
   BOARD_SIZE,
-  LINES,
-  SQUARE_COUNT,
+  BOARD_TITLE_MAX,
   boardYear,
   completedCount,
   createBoard,
+  defaultBoardTitle,
   findBingos,
   goalCount,
   isBlackout,
   isFree,
+  LINES,
+  setBoardTitle,
   setSquareFree,
   setSquareTitle,
+  SQUARE_COUNT,
   toggleSquare,
   type Board,
 } from './board';
@@ -232,5 +235,41 @@ describe('free squares', () => {
     expect(isBlackout(boardWithFree([12], all))).toBe(true);
     expect(isBlackout(boardWithFree([12], all.slice(1)))).toBe(false);
     expect(isBlackout(boardWithFree(all))).toBe(false);
+  });
+});
+
+describe('board title', () => {
+  it('is "My Goals" and the year until the person names the board', () => {
+    expect(defaultBoardTitle(2027)).toBe('My Goals 2027');
+    expect(defaultBoardTitle(new Date(2026, 10, 30).getFullYear() + 1)).toBe('My Goals 2027');
+  });
+
+  it("is the person's own once they choose one", () => {
+    const board = setBoardTitle(createBoard(), "  Funkfinger's Goals  ", 2027);
+    expect(board.title).toBe("Funkfinger's Goals");
+  });
+
+  it('keeps the squares when the board is named', () => {
+    const board = setSquareTitle(createBoard(), 3, 'Pottery');
+    expect(setBoardTitle(board, 'Mine', 2027).squares).toBe(board.squares);
+  });
+
+  it('goes back to the default when cleared, or when the default is typed out', () => {
+    const named = setBoardTitle(createBoard(), 'Mine', 2027);
+    expect(setBoardTitle(named, '   ', 2027)).toEqual(createBoard());
+    expect(setBoardTitle(named, 'My Goals 2027', 2027)).toEqual(createBoard());
+    expect('title' in setBoardTitle(named, '', 2027)).toBe(false);
+  });
+
+  it('cuts a long title off at the limit', () => {
+    const board = setBoardTitle(createBoard(), 'x'.repeat(BOARD_TITLE_MAX + 5), 2027);
+    expect(board.title).toHaveLength(BOARD_TITLE_MAX);
+  });
+
+  it('returns the same board when nothing changes', () => {
+    const fresh = createBoard();
+    expect(setBoardTitle(fresh, '', 2027)).toBe(fresh);
+    const named = setBoardTitle(fresh, 'Mine', 2027);
+    expect(setBoardTitle(named, ' Mine ', 2027)).toBe(named);
   });
 });

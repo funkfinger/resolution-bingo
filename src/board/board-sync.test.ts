@@ -142,3 +142,48 @@ describe('planSync with free squares', () => {
     expect(plan.board.squares[12]).toEqual(FREE);
   });
 });
+
+describe('planSync and the board title', () => {
+  const named = (title: string): Board => ({ ...createBoard(), title });
+
+  it('sends up a title chosen before signing in when the account has none', () => {
+    const plan = planSync(named('Mine'), { userId: null, pending: [] }, 'me', new Map(), '');
+    expect(plan.board.title).toBe('Mine');
+    expect(plan.state).toEqual({ userId: 'me', pending: [], titlePending: true });
+  });
+
+  it("keeps the account's title over one chosen before signing in", () => {
+    const plan = planSync(named('Mine'), { userId: null, pending: [] }, 'me', new Map(), 'Theirs');
+    expect(plan.board.title).toBe('Theirs');
+    expect(plan.state.titlePending).toBeUndefined();
+  });
+
+  it('takes the server title on the same account, unless a rename is unsent', () => {
+    const synced = { userId: 'me', pending: [] };
+    expect(planSync(named('Old'), synced, 'me', new Map(), 'New').board.title).toBe('New');
+
+    const unsent = { ...synced, titlePending: true as const };
+    const plan = planSync(named('Mine'), unsent, 'me', new Map(), 'Server');
+    expect(plan.board.title).toBe('Mine');
+    expect(plan.state.titlePending).toBe(true);
+  });
+
+  it('sends up a title that was cleared but not sent', () => {
+    const unsent = { userId: 'me', pending: [], titlePending: true as const };
+    const plan = planSync(createBoard(), unsent, 'me', new Map(), 'Server');
+    expect('title' in plan.board).toBe(false);
+    expect(plan.state.titlePending).toBe(true);
+  });
+
+  it('leaves the title out when neither side has one', () => {
+    const plan = planSync(createBoard(), { userId: 'me', pending: [] }, 'me', new Map());
+    expect('title' in plan.board).toBe(false);
+  });
+
+  it("replaces someone else's title with this account's", () => {
+    const theirs = { userId: 'them', pending: [], titlePending: true as const };
+    const plan = planSync(named('Theirs'), theirs, 'me', new Map(), 'Mine');
+    expect(plan.board.title).toBe('Mine');
+    expect(plan.state).toEqual({ userId: 'me', pending: [] });
+  });
+});

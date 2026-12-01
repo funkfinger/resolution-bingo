@@ -6,6 +6,8 @@ export type SyncState = {
   userId: string | null;
   /** Squares changed here that the server has not confirmed yet. */
   pending: number[];
+  /** The board's title was changed here and the server has not confirmed it. Left out otherwise. */
+  titlePending?: true;
 };
 
 export const INITIAL_SYNC_STATE: SyncState = { userId: null, pending: [] };
@@ -29,18 +31,26 @@ const isFilled = (square: Square | undefined) =>
  *   board is lost.
  * - A different account: the board on the device belongs to someone else, so
  *   it is replaced by this account's board.
+ *
+ * The board's title follows the same three rules; an empty title means
+ * "not named yet".
  */
 export function planSync(
   local: Board,
   state: SyncState,
   userId: string,
   remote: RemoteSquares,
+  remoteTitle = '',
 ): { board: Board; state: SyncState } {
+  const localTitle = local.title ?? '';
   let base = local;
   let pending: number[];
+  let titlePending = false;
   if (state.userId === userId) {
     pending = state.pending;
+    titlePending = state.titlePending === true;
   } else if (state.userId === null) {
+    titlePending = localTitle !== '' && remoteTitle === '';
     pending = local.squares.flatMap((square, position) =>
       isFilled(square) && !isFilled(remote.get(position)) ? [position] : [],
     );
@@ -50,12 +60,14 @@ export function planSync(
   }
 
   const unsent = new Set(pending);
+  const title = titlePending ? localTitle : remoteTitle;
   return {
     board: {
+      ...(title === '' ? {} : { title }),
       squares: base.squares.map((square, position) =>
         unsent.has(position) ? square : (remote.get(position) ?? EMPTY_SQUARE),
       ),
     },
-    state: { userId, pending },
+    state: { userId, pending, ...(titlePending ? { titlePending } : {}) },
   };
 }
