@@ -115,7 +115,7 @@ new migrations go through the Supabase CLI (`docs/release.md`) (URL and publisha
 never a secret key). Board sync and the access rules were checked once by
 hand against it with throwaway users; Sign in with Apple itself has never run:
 that needs a device build.
-The visual style is built for the board screen, the bottom menu and the
-Connect! and Account screens; the list rows, editor, Friends screen and
-celebrations still have the old type.
+The visual style is built for the board (grid and list), the goal editor,
+the bottom menu and the Connect! and Account screens; the Friends screen
+still has the old type and celebrations (motion, haptics) are not built.
 Not started: a friend's board and cheers, the onboarding introduction. See `docs/open-questions.md`.

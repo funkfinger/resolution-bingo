@@ -74,29 +74,86 @@ describe('SquareEditor', () => {
     expect(SAMPLE_GOALS).toContain(goal());
   });
 
-  it('offers no free-square option unless the board allows it', async () => {
-    await renderEditor();
-    expect(screen.queryByText('Or make this a free square')).not.toBeOnTheScreen();
+  it('counts the characters used', async () => {
+    const { user } = await renderEditor();
+    expect(screen.getByText('0 of 60')).toBeOnTheScreen();
+    await user.type(screen.getByLabelText('Goal'), 'Fly a kite');
+    expect(screen.getByText('10 of 60')).toBeOnTheScreen();
   });
 
-  it('makes the square free', async () => {
+  it('is headed "New goal" for an empty square', async () => {
+    await renderEditor();
+    expect(screen.getByRole('header', { name: 'New goal' })).toBeOnTheScreen();
+  });
+
+  it('is headed "Edit goal" for a square that has one', async () => {
+    await renderEditor({ initialTitle: 'Fly a kite' });
+    expect(screen.getByRole('header', { name: 'Edit goal' })).toBeOnTheScreen();
+  });
+
+  it('offers no free-square switch unless the board allows it', async () => {
+    await renderEditor();
+    expect(screen.queryByRole('switch')).not.toBeOnTheScreen();
+  });
+
+  it('makes the square free, but only on Save', async () => {
     const onSetFree = jest.fn();
     const { user, onSave } = await renderEditor({ onSetFree });
-    await user.press(screen.getByText('Or make this a free square'));
+    const freeSwitch = screen.getByRole('switch', { name: 'Free square' });
+    expect(freeSwitch).not.toBeChecked();
+
+    await user.press(freeSwitch);
+    expect(screen.getByRole('switch', { name: 'Free square' })).toBeChecked();
+    expect(onSetFree).not.toHaveBeenCalled();
+
+    await user.press(screen.getByText('Save'));
     expect(onSetFree).toHaveBeenCalledWith(true);
     expect(onSave).not.toHaveBeenCalled();
   });
 
+  it('keeps the goal while the switch is on, and gives it back when flipped off', async () => {
+    const onSetFree = jest.fn();
+    const { user, onSave } = await renderEditor({ initialTitle: 'Fly a kite', onSetFree });
+    await user.press(screen.getByRole('switch'));
+    expect(screen.getByText('Kept until you save')).toBeOnTheScreen();
+    expect(goal()).toBe('Fly a kite');
+    expect(screen.getByLabelText('Goal')).toHaveProp('editable', false);
+    expect(screen.getByRole('button', { name: 'Give me an idea' })).toBeDisabled();
+
+    await user.press(screen.getByRole('switch'));
+    expect(screen.getByText('10 of 60')).toBeOnTheScreen();
+    await user.press(screen.getByText('Save'));
+    expect(onSave).toHaveBeenCalledWith('Fly a kite');
+    expect(onSetFree).not.toHaveBeenCalled();
+  });
+
+  it('says no goal is needed when a free square has none', async () => {
+    await renderEditor({ free: true, onSetFree: jest.fn() });
+    expect(screen.getByRole('switch')).toBeChecked();
+    expect(screen.getByText('No goal needed')).toBeOnTheScreen();
+  });
+
+  it('changes nothing when a free square is saved still free', async () => {
+    const onSetFree = jest.fn();
+    const { user, onSave, onCancel } = await renderEditor({ free: true, onSetFree });
+    await user.press(screen.getByText('Save'));
+    expect(onSetFree).not.toHaveBeenCalled();
+    expect(onSave).not.toHaveBeenCalled();
+    expect(onCancel).toHaveBeenCalled();
+  });
+
   it('turns a free square back into an empty one', async () => {
     const onSetFree = jest.fn();
-    const { user } = await renderEditor({ free: true, onSetFree });
-    expect(screen.getByText('Free square')).toBeOnTheScreen();
-    await user.press(screen.getByText('Make it an empty square again'));
+    const { user, onSave } = await renderEditor({ free: true, onSetFree });
+    await user.press(screen.getByRole('switch'));
+    await user.press(screen.getByText('Save'));
     expect(onSetFree).toHaveBeenCalledWith(false);
+    expect(onSave).not.toHaveBeenCalled();
   });
 
   it('lets a free square take a goal instead', async () => {
     const { user, onSave } = await renderEditor({ free: true, onSetFree: jest.fn() });
+    await user.press(screen.getByRole('switch'));
     await user.type(screen.getByLabelText('Goal'), 'Fly a kite');
     await user.press(screen.getByText('Save'));
     expect(onSave).toHaveBeenCalledWith('Fly a kite');

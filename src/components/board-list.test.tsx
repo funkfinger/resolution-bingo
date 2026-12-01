@@ -33,8 +33,9 @@ async function renderList(board: Board, bingoSquares: number[] = []) {
   return { user: userEvent.setup(), onPressSquare, onLongPressSquare };
 }
 
-function background(index: number): unknown {
-  return StyleSheet.flatten(screen.getByTestId(`row-${index}`).props.style).backgroundColor;
+/** The background of a row's number tile. */
+function tile(index: number): unknown {
+  return StyleSheet.flatten(screen.getByTestId(`row-number-${index}`).props.style).backgroundColor;
 }
 
 describe('squareHint', () => {
@@ -60,29 +61,39 @@ describe('BoardList', () => {
 
   it('shows each square as a goal, done, free or empty', async () => {
     await renderList(sampleBoard());
-    expect(screen.getByLabelText('Square 1, Try pottery, to do')).toHaveTextContent(
-      '1Try pottery',
-    );
+    expect(screen.getByLabelText('Square 1, Try pottery, to do')).toHaveTextContent('1Try pottery');
     expect(screen.getByLabelText('Square 2, See a comet, done')).toHaveTextContent(
-      '2See a cometDone!',
+      '2See a cometDone',
     );
-    expect(screen.getByLabelText('Square 3, free')).toHaveTextContent('3★ Free square');
-    expect(screen.getByLabelText('Square 4, empty')).toHaveTextContent('4+ Add a goal');
-    expect(screen.getAllByText('Done!')).toHaveLength(1);
+    expect(screen.getByLabelText('Square 3, free')).toHaveTextContent('3Free square');
+    expect(screen.getByLabelText('Square 4, empty')).toHaveTextContent('4Add a goal');
+    expect(screen.getAllByText('Done')).toHaveLength(1);
   });
 
-  it('colours done and free rows alike, and bingo rows differently', async () => {
-    await renderList(sampleBoard(), [1]);
-    const done = background(2);
-    expect(done).not.toBe(background(0));
-    expect(background(1)).not.toBe(done);
-    expect(background(1)).not.toBe(background(0));
-    expect(background(3)).toBe(background(0));
-  });
-
-  it('colours a done row like a free one when it is not in a bingo', async () => {
+  it('daubs the number of a done goal, and only a done goal', async () => {
     await renderList(sampleBoard());
-    expect(background(1)).toBe(background(2));
+    expect(screen.getByTestId('row-blot-1')).toBeOnTheScreen();
+    expect(screen.queryByTestId('row-blot-0')).not.toBeOnTheScreen();
+    expect(screen.queryByTestId('row-blot-2')).not.toBeOnTheScreen();
+    expect(screen.queryByTestId('row-blot-3')).not.toBeOnTheScreen();
+  });
+
+  it('marks a free square with the star', async () => {
+    await renderList(sampleBoard());
+    expect(screen.getAllByTestId('nautical-star')).toHaveLength(1);
+    expect(screen.getByText('Free square')).toHaveStyle({ textTransform: 'uppercase' });
+  });
+
+  it('shows a row in a line with a different background and heavier text', async () => {
+    await renderList(sampleBoard(), [1]);
+    expect(tile(1)).not.toBe(tile(0));
+    expect(tile(2)).toBe(tile(0));
+    expect(screen.getByText('See a comet')).toHaveStyle({ fontFamily: 'BarlowCondensed_700Bold' });
+    expect(screen.getByText('Try pottery')).toHaveStyle({
+      fontFamily: 'BarlowCondensed_600SemiBold',
+    });
+    // Done is still told by the blot and the word, not by the colour.
+    expect(screen.getByTestId('row-blot-1')).toBeOnTheScreen();
   });
 
   it('does not look like a checklist', async () => {

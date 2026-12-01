@@ -19,7 +19,7 @@ Stories are in `features/new-board-onboarding.md`.
 - Sample goals: the first list (about 135) was drafted by Claude and needs a read by a person for tone and for anything that doesn't travel (seasons, places, drinking). Add, cut, group by theme?
 - Asking for an idea replaces whatever is in the box, including a goal being edited (Cancel still keeps the old one). Fine, or should it ask first?
 - Does a new year's board get the same walkthrough, or a shorter one?
-- The design spec (`design/design-spec.md`) covers the card only. Still to design: the list row, the Board / List switch, the goal editor, the Friends screen, sign-in and first launch. They use the new colours now but not the new type.
+- The design spec (`design/design-spec.md`) covers the card; the list view and goal editor are built from artboards on the canvas that the spec does not describe yet. Still to design: the Friends screen and first launch.
 
 ## Visual style
 The spec is `design/design-spec.md`; what was built and where it differs is in decisions.
@@ -29,7 +29,10 @@ The spec is `design/design-spec.md`; what was built and where it differs is in d
 - The Connect! and Account screens were written without a design: type and colours from the spec, layout and wording Claude's. They need a look.
 - The Account screen only says the board is saved and offers Sign out. It is the place for setting a display name and, before App Store release, deleting the account.
 - After signing out, what should happen to the board on the phone? Not decided, and the Account screen says nothing about it.
-- The goal editor's "Save" button is dark text on red in light mode (2.6 to 1); it should use `accentText`. Left alone because the editor is being reworked.
+- The editor's Free switch is hard to read: on and off are the same shapes with the colours swapped, so it doesn't look like it changed. Jay is redesigning the dialog with design: the whole header becomes the toggle ("Goal <> Free") and "New goal" becomes "Goal". Not built; wait for the design.
+- The editor's heading is "New goal" or "Edit goal"; the artboard shows only "Edit goal". "What sounds fun?" moved from the heading to the box's placeholder. Fine?
+- With the Free switch on and no goal typed, the count reads "No goal needed" (the artboard shows only the "Kept until you save" case). Fine?
+- The list has no dark-mode artboard; dark follows the tokens. Not looked at by design.
 - The splash screen and app icon are still the Expo defaults.
 
 ## Friends

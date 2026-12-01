@@ -121,7 +121,8 @@ describe('BoardScreen', () => {
     expect(screen.getByText(/4 of 25 done/)).toBeOnTheScreen();
 
     await user.press(screen.getByLabelText('Square 5, empty'));
-    await user.press(screen.getByText('Or make this a free square'));
+    await user.press(screen.getByRole('switch', { name: 'Free square' }));
+    await user.press(screen.getByText('Save'));
 
     expect(screen.getByLabelText('Square 5, free')).toBeOnTheScreen();
     expect(screen.queryByLabelText('Goal')).not.toBeOnTheScreen();
@@ -133,13 +134,15 @@ describe('BoardScreen', () => {
   it('opens a free square to change it, without marking it done', async () => {
     const user = await renderWith(setSquareFree(createBoard(), 6, true));
     await user.press(screen.getByLabelText('Square 7, free'));
-    await user.press(screen.getByText('Make it an empty square again'));
+    await user.press(screen.getByRole('switch', { name: 'Free square' }));
+    await user.press(screen.getByText('Save'));
     expect(screen.getByLabelText('Square 7, empty')).toBeOnTheScreen();
   });
 
   it('turns a free square into a goal', async () => {
     const user = await renderWith(setSquareFree(createBoard(), 6, true));
     await user.press(screen.getByLabelText('Square 7, free'));
+    await user.press(screen.getByRole('switch', { name: 'Free square' }));
     await user.type(screen.getByLabelText('Goal'), 'Fly a kite');
     await user.press(screen.getByText('Save'));
     expect(screen.getByLabelText('Square 7, Fly a kite, to do')).toBeOnTheScreen();
@@ -234,7 +237,8 @@ describe('BoardScreen', () => {
       await saveBoardView('list');
       const user = await renderWith(setSquareFree(createBoard(), 6, true));
       await user.press(screen.getByTestId('row-6'));
-      await user.press(screen.getByText('Make it an empty square again'));
+      await user.press(screen.getByRole('switch', { name: 'Free square' }));
+      await user.press(screen.getByText('Save'));
       expect(screen.getByLabelText('Square 7, empty')).toBeOnTheScreen();
     });
 
