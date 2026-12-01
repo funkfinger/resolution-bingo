@@ -90,4 +90,10 @@ describe('AccountScreen', () => {
     await render(<AccountScreen client={client} onLeave={jest.fn()} />);
     expect(await screen.findByRole('radio', { name: 'Always light' })).toBeChecked();
   });
+
+  it('offers to reset the app, and says the board stays in the account', async () => {
+    await render(<AccountScreen client={client} onLeave={jest.fn()} />);
+    expect(await screen.findByRole('button', { name: 'Reset app' })).toBeOnTheScreen();
+    expect(screen.getByText(/Your board stays safe in your account/)).toBeOnTheScreen();
+  });
 });

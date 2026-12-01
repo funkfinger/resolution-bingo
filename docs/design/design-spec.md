@@ -1,6 +1,6 @@
 # Resolution Bingo: visual style spec ("Vintage card")
 
-Response to `docs/design/design-brief.md`. Created with Claude Duet AI, 2026-11-30; updated the same day and on 2026-12-01 (splash and onboarding) with the list view, goal editor, bottom menu, the bingo sign, the board title and the list view's darker background.
+Response to `docs/design/design-brief.md`. Created with Claude Duet AI, 2026-11-30; updated the same day and on 2026-12-01 (splash and onboarding) with the list view, goal editor, bottom menu, the bingo sign, the board title and the board screen's darker background.
 
 Design canvas (live artboards; build from the ones titled "D ·", the rest are rejected directions and experiments): https://claude.ai/artifact/URi8ts1gYD33rpvQfVAFEv
 
@@ -193,7 +193,7 @@ The same card as a ruled list, one row per square, in board order.
 - One continuous ruled block: `squareBorder` backing, 4pt outer rule, 3pt rules between rows. No gap every five rows.
 - Each row is at least 48pt tall: a 48pt-wide number tile (Alfa Slab One 20pt), a 3pt rule, then the goal (Barlow Condensed 600, 18pt). Goal text wraps here and is never cut off, so this is where a shortened goal can be read in full.
 - The header above the list is shared with the board view: see "Shared header" below.
-- **Darker screen background.** In the list view only, the screen behind the list is a darker tan, `#E4D5B5` in light, so the rows read as lighter paper on a darker card. Row fills do not change: they stay `square` and `bingo`. The banner's light stripes and letters, the unselected half of the switch and the bottom menu bar also stay `background`. Suggested token: `backgroundDeep`. The dark-theme value has not been chosen. The count line in `accent` is close to the AA minimum on this tan by estimate, so do not go darker without darkening that text.
+- **Darker screen background.** The screen behind the card is a darker tan, `#E4D5B5` in light, in both the board view and the list view, so the squares and rows read as lighter paper on a darker card. (An earlier version of this spec said the list view only; that was a miscommunication, corrected by Jay on 2026-12-01.) Square and row fills do not change: they stay `square` and `bingo`. The banner's light stripes and letters, the unselected half of the switch and the bottom menu bar also stay `background`. Suggested token: `backgroundDeep`. The dark-theme value has not been chosen. The count line in `accent` is close to the AA minimum on this tan by estimate, so do not go darker without darkening that text.
 
 | Row state | Appearance |
 |---|---|
@@ -260,7 +260,7 @@ Not decided: whether a new year's board shows the same screens or a shorter set;
 - Supporting screens: friend's board, friends' recent completions. (Connect! and Account are built in the app without artboards.)
 - Dark-theme versions of the list view, goal editor, bottom menu and bingo sign (the canvas has the sign in dark on the dark card; the rest follow the tokens).
 - The board card artboards with the bottom menu and the 44pt banner in place (they now have the title and switch, but predate the other two).
-- The dark value for the list view's darker background.
+- The dark value for the board screen's darker background (both views).
 - Type scale for those screens; spacing and radius tokens beyond the card.
 - Dark-theme frames of the celebrations (motion is the same; colours follow the tokens).
 

@@ -1,4 +1,5 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
+import { StyleSheet, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
 import {
   createBoard,
@@ -8,7 +9,7 @@ import {
   type Board,
 } from '@/board/board';
 
-import { BoardGrid, squareHint, squareLabel } from './board-grid';
+import { BoardGrid, CardPiece, squareHint, squareLabel } from './board-grid';
 
 const LONG = 'Cook through five recipes from the book on the shelf';
 
@@ -106,5 +107,57 @@ describe('BoardGrid', () => {
     await user.longPress(screen.getByLabelText('Square 1, Fly a kite, to do'));
     expect(onPressSquare).toHaveBeenCalledWith(4);
     expect(onLongPressSquare).toHaveBeenCalledWith(0);
+  });
+});
+
+describe('CardPiece', () => {
+  const hidden = { includeHiddenElements: true };
+  const squares = [
+    { title: 'Nap', completedAt: null },
+    { title: 'See a comet', completedAt: '2027-01-01T00:00:00.000Z' },
+    { title: '', completedAt: null },
+    { title: '', completedAt: null, free: true as const },
+  ];
+  const look = (element: { props: { style?: StyleProp<ViewStyle & TextStyle> } }) =>
+    StyleSheet.flatten(element.props.style) ?? {};
+
+  it('draws the same squares as the board, with nothing to press', async () => {
+    await render(<CardPiece squares={squares} columns={2} width={200} />);
+    expect(screen.getByText('Nap', hidden)).toBeOnTheScreen();
+    expect(screen.getAllByText('See a comet', hidden)).toHaveLength(2); // ink, and on the blot
+    expect(screen.getByTestId('nautical-star', hidden)).toBeOnTheScreen();
+    expect(screen.queryAllByRole('button', hidden)).toHaveLength(0);
+  });
+
+  it('is kept from screen readers: it is a picture', async () => {
+    await render(<CardPiece squares={squares} columns={2} width={200} />);
+    expect(screen.queryByText('Nap')).not.toBeOnTheScreen();
+  });
+
+  it('keeps its squares square at any number of columns', async () => {
+    await render(<CardPiece squares={squares} columns={4} width={200} />);
+    // One row of four: 8pt of rule outside, three 3pt rules between.
+    const side = (200 - 8 - 9) / 4;
+    expect(look(screen.getByTestId('card-piece', hidden))).toMatchObject({
+      width: 200,
+      height: 8 + side,
+      backgroundColor: '#B3261E',
+    });
+  });
+
+  it("draws a friend's card in the friend's ink", async () => {
+    await render(<CardPiece squares={squares} columns={2} width={200} friend />);
+    expect(look(screen.getByTestId('card-piece', hidden)).backgroundColor).toBe('#1F4E79');
+  });
+
+  it('can leave the words out for a card too small to read', async () => {
+    await render(<CardPiece squares={squares} columns={2} width={100} bare />);
+    expect(screen.queryByText('Nap', hidden)).not.toBeOnTheScreen();
+    expect(screen.queryByTestId('nautical-star', hidden)).not.toBeOnTheScreen();
+  });
+
+  it('turns every square mustard for a finished line', async () => {
+    await render(<CardPiece squares={squares.slice(0, 2)} columns={2} width={200} bingo />);
+    expect(look(screen.getByText('Nap', hidden)).color).toBe('#2A1A14');
   });
 });

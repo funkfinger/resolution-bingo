@@ -1,8 +1,7 @@
 # New-board onboarding
 
-**Status:** building. The ideas button, free squares and the list view are
-built (the list view has not been looked at on a device yet); the introduction
-is not started.
+**Status:** built, not yet on a device. The ideas button, free squares, the
+list view and the introduction (a splash and four screens) are all built.
 
 ## Who and why
 
@@ -82,3 +81,13 @@ Each is useful alone and can ship separately, in roughly this order:
    always available, not only during setup; whether it should be is the
    owner's call and still open.
 4. **Introduction** shown on first open, once the pieces it describes exist.
+   **Built:** a splash ("Funkfinger's Resolution" over floating BINGO letters)
+   and four screens, from the "Splash and onboarding" section of the design
+   spec. Skip is on the first three; the last ends on "Not now" and
+   "Connect!" side by side, and Connect! opens the existing Connect! screen.
+   Shown once per device (`intro.v1`, `src/intro/`); the app sits underneath
+   it, out of reach, until it is done. The last screen is left out when there
+   is no backend or the person is already signed in, and the third then ends
+   on "Start my card". Every picture is made from the board's own components
+   (`SquareTile` and `CardPiece`, `BannerLetters`, `SignFace`,
+   `ActionButton`), so a change to the board's look changes them too.

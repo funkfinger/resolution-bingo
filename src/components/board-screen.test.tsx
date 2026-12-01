@@ -341,11 +341,20 @@ describe('BoardScreen header', () => {
     expect(screen.getByRole('button', { name: 'Mine' })).toBeOnTheScreen();
   });
 
-  it('puts the list, and only the list, on the darker background', async () => {
+  it('keeps the count on one line beside the switch, shrinking it if need be', async () => {
+    await renderWith();
+    const count = screen.getByText(/0 of 25 done/);
+    expect(count).toHaveProp('numberOfLines', 1);
+    expect(count).toHaveProp('adjustsFontSizeToFit', true);
+    const bar = StyleSheet.flatten(count.parent?.parent?.props.style ?? {});
+    expect(bar.flexWrap).toBeUndefined();
+  });
+
+  it('puts the board and the list on the same darker background', async () => {
     const user = await renderWith();
     const background = () =>
       StyleSheet.flatten(screen.getByTestId('board-screen').props.style).backgroundColor;
-    expect(background()).toBe('#F3E9D2');
+    expect(background()).toBe('#E4D5B5');
     await user.press(screen.getByRole('tab', { name: 'Show as a list' }));
     expect(background()).toBe('#E4D5B5');
   });

@@ -4,12 +4,16 @@ import { BarlowCondensed_600SemiBold } from '@expo-google-fonts/barlow-condensed
 import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700Bold';
 import { BarlowCondensed_700Bold_Italic } from '@expo-google-fonts/barlow-condensed/700Bold_Italic';
 import { useFonts } from 'expo-font';
+import { useRouter } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { IntroGate } from '@/components/intro-gate';
 import { AppMenu, type MenuRoute } from '@/components/menu-bar';
+import { useIntro } from '@/intro/use-intro';
+import { useResetEpoch } from '@/reset';
 import { useAppearance } from '@/use-appearance';
 
 // Keep the splash screen up until the fonts are in, so the card never shows
@@ -24,19 +28,40 @@ export default function RootLayout() {
     BarlowCondensed_700Bold,
     BarlowCondensed_700Bold_Italic,
   });
+  // "Reset app" changes this, and the whole app starts again from an empty device.
+  const epoch = useResetEpoch();
+  // If the fonts fail, carry on in the system font rather than show nothing.
+  return <App key={epoch} restarted={epoch > 0} fontsReady={loaded || error !== null} />;
+}
+
+function App({ fontsReady, restarted }: { fontsReady: boolean; restarted: boolean }) {
   // Applies the saved light / dark choice, so the first screen is already right.
   const { choice } = useAppearance();
-  // If the fonts fail, carry on in the system font rather than show nothing.
-  const ready = (loaded || error !== null) && choice !== null;
+  // Known before the first screen, so the board never flashes ahead of the introduction.
+  const intro = useIntro();
+  const router = useRouter();
+  const ready = fontsReady && choice !== null && intro.seen !== null;
 
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
 
+  // After a reset the new app would still be on the screen the reset was asked
+  // from. Start it on the board, as a first open does.
+  useEffect(() => {
+    if (ready && restarted) router.replace('/');
+  }, [ready, restarted, router]);
+
   if (!ready) return null;
 
   return (
-    <>
+    <IntroGate
+      show={!intro.seen}
+      onDone={intro.finish}
+      onConnect={() => {
+        intro.finish();
+        router.navigate('/connect');
+      }}>
       <StatusBar style="auto" />
       <Tabs
         screenOptions={{ headerShown: false }}
@@ -56,6 +81,6 @@ export default function RootLayout() {
         <Tabs.Screen name="account" />
         <Tabs.Screen name="connect" />
       </Tabs>
-    </>
+    </IntroGate>
   );
 }

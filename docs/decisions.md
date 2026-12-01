@@ -407,3 +407,51 @@ drops below it if they don't fit side by side. In dark, `backgroundDeep` is
 `#0B241E`, a deeper bottle green picked by Claude as a stand-in.
 **Why:** From the updated design spec, so rows read as lighter paper on a
 card. The spec has not chosen the dark value.
+
+## 2026-12-01 — An introduction on first open, built from the board's own parts
+**Decision:** The first time the app is opened it shows a splash and four
+screens, as in the design spec's "Splash and onboarding". It is shown once per
+device (`intro.v1`), drawn over the app, which is mounted underneath but takes
+no touches and is hidden from screen readers. The fourth screen ("Better with
+friends") appears only when there is a backend and nobody is signed in;
+otherwise the third is the last and ends on "Start my card". To follow the
+spec's rule (reuse, do not redraw), the board's square, the banner's letters,
+the sign's face and the buttons were pulled out as `SquareTile` / `CardPiece`,
+`BannerLetters`, `SignFace` and `ActionButton`, and the board, the goal editor
+and the Account screen now use those same components.
+**Why:** From the design. Keeping the app mounted means the board is already
+loaded when the introduction ends and "Connect!" can navigate at once. One
+set of components means the pictures cannot drift from the real board.
+The splash is a screen in the app, not the launch image: changing the launch
+image is an `app.json` change and needs a new build.
+
+## 2026-12-01 — The count and the Board / List switch stay on one line
+**Decision:** The count line shrinks (down to 70%) to share a line with the
+switch, instead of the switch dropping below it. This replaces the wrapping
+added with the 15pt count.
+**Why:** On Jay's phone "11 OF 17 DONE • 4 BINGOS" pushed the switch onto its
+own line, which he did not want.
+
+## 2026-12-01 — "Reset app" clears this phone and nothing else
+**Decision:** Account (signed in) and Connect! (signed out) each end with a
+"Start over" section and a "Reset app" button. After a confirmation it deletes
+everything the app keeps on the device, signs this phone out if signed in, and
+starts the app again at the introduction. It never deletes anything on the
+server: a signed-in person's board is still in their account and comes back
+when they sign in. The app restarts by being drawn again under a new key
+(`useResetEpoch`), not by reloading.
+**Why:** Jay asked for a reset / delete data feature on both screens. Clearing
+the device is safe to offer anyone and is what testing the first-open
+experience needs. Deleting server data is not reversible and needs a server
+function (the app cannot delete an account with its publishable key), so it is
+left as its own decision. Only the keys the app owns are removed, by name, so
+a new stored thing has to be added to `DEVICE_KEYS`; a test fails if one is
+missed.
+
+## 2026-12-01 — The board view sits on the darker background too
+**Decision:** The board screen uses `backgroundDeep` behind the card in both
+views, grid and list. This replaces "in the list view only" in "The list view
+sits on a darker background". The design spec is corrected to match.
+**Why:** Jay: the two views should have the same background. The list-only
+wording was a miscommunication in the handoff from design.
+

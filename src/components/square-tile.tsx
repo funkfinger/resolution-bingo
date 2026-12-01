@@ -1,0 +1,169 @@
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { isCompleted, isFree, type Square } from '@/board/board';
+import { NauticalStar } from '@/components/nautical-star';
+import { blotRotation, squareTextFit } from '@/components/square-text';
+import { fonts, usePalette } from '@/theme';
+
+type Props = {
+  square: Square;
+  /** Where the square is on its card; it decides how the blot is turned. */
+  index: number;
+  /** Part of a completed line. */
+  inBingo?: boolean;
+  /** A friend's square: the blot is in the friend's ink. */
+  friend?: boolean;
+  /** Just the paper and the blot, for cards too small to read. */
+  bare?: boolean;
+  /** Given on the real board; left out, the square is only a picture. */
+  onPress?: () => void;
+  onLongPress?: () => void;
+  accessibilityLabel?: string;
+  accessibilityHint?: string;
+  /** Names the square and its blot for tests: `square-3`, `blot-3`. */
+  testIDs?: boolean;
+};
+
+/**
+ * One square of a card, in whatever state it is in: empty, a goal, done (a
+ * dauber blot), free (a star), and mustard behind all of that on a completed
+ * line. State never rests on colour alone: done adds the blot's shape, a line
+ * adds heavier text, a free square has its own label and star.
+ *
+ * This is the only drawing of a square. The board uses it, and so does
+ * anything that shows a picture of a board.
+ */
+export function SquareTile({
+  square,
+  index,
+  inBingo = false,
+  friend = false,
+  bare = false,
+  onPress,
+  onLongPress,
+  accessibilityLabel,
+  accessibilityHint,
+  testIDs = false,
+}: Props) {
+  const palette = usePalette();
+  const free = isFree(square);
+  const done = isCompleted(square);
+  const empty = square.title === '' && !free;
+  const fit = squareTextFit(square.title);
+  const rest = inBingo ? palette.bingo : palette.square;
+  // What is printed straight onto the square, outside any blot.
+  const ink = inBingo ? palette.bingoText : palette.squareText;
+  const turn = blotRotation(index);
+  // The box is fixed, so the goal keeps its size here; it can be read at any
+  // text size in the editor (hold the square).
+  const goalText = {
+    allowFontScaling: false,
+    numberOfLines: fit.lines,
+    ellipsizeMode: 'tail',
+  } as const;
+  const titleStyle = [
+    styles.title,
+    {
+      fontFamily: inBingo ? fonts.bold : fonts.semiBold,
+      fontSize: fit.fontSize,
+      lineHeight: fit.lineHeight,
+    },
+  ];
+  const blot = [
+    styles.blot,
+    {
+      backgroundColor: friend ? palette.friendDone : palette.done,
+      transform: [{ rotate: `${turn}deg` }],
+    },
+  ];
+
+  const face = bare ? (
+    done && <View style={blot} />
+  ) : empty ? (
+    <View style={styles.plus}>
+      <View style={[styles.plusAcross, { backgroundColor: palette.squareEmptyText }]} />
+      <View style={[styles.plusDown, { backgroundColor: palette.squareEmptyText }]} />
+    </View>
+  ) : free ? (
+    <View style={styles.free}>
+      <Text allowFontScaling={false} style={[styles.freeLabel, { color: ink }]}>
+        FREE
+      </Text>
+      <NauticalStar color={ink} />
+    </View>
+  ) : (
+    <>
+      <Text {...goalText} style={[titleStyle, { color: ink }]}>
+        {square.title}
+      </Text>
+      {done && (
+        // The blot is rounder than the text block, so a long goal runs past
+        // its edge. The goal is printed twice: in ink on the square, and
+        // again in the blot's text colour, clipped to the blot. It reads on
+        // both sides of the edge.
+        <View testID={testIDs ? `blot-${index}` : undefined} style={blot}>
+          <View style={[styles.blotText, { transform: [{ rotate: `${-turn}deg` }] }]}>
+            <Text {...goalText} style={[titleStyle, { color: palette.doneText }]}>
+              {square.title}
+            </Text>
+          </View>
+        </View>
+      )}
+    </>
+  );
+
+  if (onPress === undefined) {
+    return <View style={[styles.square, { backgroundColor: rest }]}>{face}</View>;
+  }
+  return (
+    <Pressable
+      testID={testIDs ? `square-${index}` : undefined}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
+      onPress={onPress}
+      onLongPress={onLongPress}
+      style={({ pressed }) => [
+        styles.square,
+        { backgroundColor: pressed ? palette.squarePressed : rest },
+        pressed && styles.pressed,
+      ]}>
+      {face}
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  square: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 4 },
+  pressed: { transform: [{ scale: 0.93 }] },
+  blot: {
+    position: 'absolute',
+    top: 2,
+    right: 2,
+    bottom: 2,
+    left: 2,
+    borderTopLeftRadius: '46%',
+    borderTopRightRadius: '42%',
+    borderBottomRightRadius: '47%',
+    borderBottomLeftRadius: '41%',
+    overflow: 'hidden',
+  },
+  // The size of the square again, centred on the blot and turned back, so
+  // this copy of the goal sits exactly over the one underneath.
+  blotText: {
+    position: 'absolute',
+    top: -2,
+    right: -2,
+    bottom: -2,
+    left: -2,
+    padding: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  title: { textAlign: 'center' },
+  plus: { width: 20, height: 20, alignItems: 'center', justifyContent: 'center' },
+  plusAcross: { position: 'absolute', width: 20, height: 2, borderRadius: 1 },
+  plusDown: { position: 'absolute', width: 2, height: 20, borderRadius: 1 },
+  free: { alignItems: 'center', gap: 1 },
+  freeLabel: { fontFamily: fonts.boldItalic, fontSize: 11, letterSpacing: 1.3 },
+});

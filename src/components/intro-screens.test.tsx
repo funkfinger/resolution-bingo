@@ -1,0 +1,154 @@
+import { render, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { AccessibilityInfo, Animated } from 'react-native';
+
+import { IntroScreens } from './intro-screens';
+
+async function renderIntro(offerConnect = true) {
+  const onDone = jest.fn();
+  const onConnect = jest.fn();
+  await render(<IntroScreens offerConnect={offerConnect} onDone={onDone} onConnect={onConnect} />);
+  return { user: userEvent.setup(), onDone, onConnect };
+}
+
+// The pictures are hidden from screen readers, so they have to be asked for.
+const hidden = { includeHiddenElements: true };
+const next = () => screen.getByRole('button', { name: 'Next' });
+
+beforeEach(() => {
+  // Still letters, so nothing is left running between tests.
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
+describe('the splash', () => {
+  it('opens on the name and the five letters', async () => {
+    await renderIntro();
+    expect(screen.getByTestId('intro-splash')).toBeOnTheScreen();
+    expect(screen.getByText('Funkfinger’s Resolution')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Bingo' })).toBeOnTheScreen();
+    expect(screen.getAllByTestId('floating-letter')).toHaveLength(5);
+  });
+
+  it('has no Skip, only Next', async () => {
+    await renderIntro();
+    expect(screen.queryByText('Skip')).not.toBeOnTheScreen();
+    expect(next()).toBeOnTheScreen();
+  });
+
+  it('keeps the letters still when motion is reduced', async () => {
+    const loop = jest.spyOn(Animated, 'loop');
+    await renderIntro();
+    await waitFor(() => expect(AccessibilityInfo.isReduceMotionEnabled).toHaveBeenCalled());
+    expect(loop).not.toHaveBeenCalled();
+  });
+
+  it('floats each letter otherwise, one after another', async () => {
+    jest.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValue(false);
+    // Stand-ins: a real loop never finishes, which a test cannot wait for.
+    const start = jest.fn();
+    const stop = jest.fn();
+    const stub = { start, stop } as unknown as Animated.CompositeAnimation;
+    const loop = jest.spyOn(Animated, 'loop').mockReturnValue(stub);
+    const delay = jest.spyOn(Animated, 'delay').mockReturnValue(stub);
+    jest.spyOn(Animated, 'sequence').mockReturnValue(stub);
+    jest.spyOn(Animated, 'timing').mockReturnValue(stub);
+
+    await renderIntro();
+    await waitFor(() => expect(loop).toHaveBeenCalledTimes(5));
+    expect(delay.mock.calls.map(([ms]) => ms)).toEqual([0, 180, 360, 540, 720]);
+    expect(start).toHaveBeenCalledTimes(5);
+
+    await screen.unmount();
+    expect(stop).toHaveBeenCalledTimes(5);
+  });
+});
+
+describe('the screens', () => {
+  it('walks through four screens, each with its picture', async () => {
+    const { user } = await renderIntro();
+    await user.press(next());
+    expect(screen.getByRole('header', { name: 'Fill your card' })).toBeOnTheScreen();
+    expect(screen.getByTestId('intro-picture-fill', hidden)).toBeOnTheScreen();
+    expect(screen.getByLabelText('Step 1 of 4')).toBeOnTheScreen();
+
+    await user.press(next());
+    expect(screen.getByRole('header', { name: 'Did the thing? Daub it.' })).toBeOnTheScreen();
+    expect(screen.getByTestId('intro-picture-daub', hidden)).toBeOnTheScreen();
+
+    await user.press(next());
+    expect(screen.getByRole('header', { name: 'Five in a row is a bingo' })).toBeOnTheScreen();
+    expect(screen.getByTestId('intro-picture-bingo', hidden)).toBeOnTheScreen();
+    expect(screen.getByLabelText('Step 3 of 4')).toBeOnTheScreen();
+
+    await user.press(next());
+    expect(screen.getByRole('header', { name: 'Better with friends' })).toBeOnTheScreen();
+    expect(screen.getByTestId('intro-picture-friends', hidden)).toBeOnTheScreen();
+    expect(screen.getByTestId('cheer-pill', hidden)).toBeOnTheScreen();
+  });
+
+  it('draws its pictures with pieces of the real card', async () => {
+    const { user } = await renderIntro();
+    await user.press(next());
+    expect(screen.getByTestId('card-piece', hidden)).toBeOnTheScreen();
+    // A goal, and a free square with the board's own star.
+    expect(screen.getByText('Try a pottery class', hidden)).toBeOnTheScreen();
+    expect(screen.getByTestId('nautical-star', hidden)).toBeOnTheScreen();
+  });
+
+  it('keeps its pictures away from screen readers', async () => {
+    const { user } = await renderIntro();
+    await user.press(next());
+    expect(screen.getByTestId('intro-picture-fill', hidden)).toHaveProp(
+      'importantForAccessibility',
+      'no-hide-descendants',
+    );
+  });
+
+  it.each([1, 2, 3])('can be skipped from screen %i', async (presses) => {
+    const { user, onDone, onConnect } = await renderIntro();
+    for (let i = 0; i < presses; i += 1) await user.press(next());
+    await user.press(screen.getByRole('button', { name: 'Skip' }));
+    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(onConnect).not.toHaveBeenCalled();
+  });
+
+  it('ends on two equal choices, with no Skip', async () => {
+    const { user, onDone, onConnect } = await renderIntro();
+    for (let i = 0; i < 4; i += 1) await user.press(next());
+    expect(screen.queryByText('Skip')).not.toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Next' })).not.toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Connect!' }));
+    expect(onConnect).toHaveBeenCalledTimes(1);
+    await user.press(screen.getByRole('button', { name: 'Not now' }));
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('with nothing to connect to', () => {
+  it('has three screens and ends by starting the card', async () => {
+    const { user, onDone } = await renderIntro(false);
+    await user.press(next());
+    expect(screen.getByLabelText('Step 1 of 3')).toBeOnTheScreen();
+    await user.press(next());
+    await user.press(next());
+    expect(screen.getByRole('header', { name: 'Five in a row is a bingo' })).toBeOnTheScreen();
+    expect(screen.queryByText('Skip')).not.toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Connect!' })).not.toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Start my card' }));
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays on the last screen if the friends screen goes away under it', async () => {
+    const { user } = await renderIntro(true);
+    for (let i = 0; i < 4; i += 1) await user.press(next());
+    await screen.rerender(
+      <IntroScreens offerConnect={false} onDone={jest.fn()} onConnect={jest.fn()} />,
+    );
+    expect(screen.getByRole('header', { name: 'Five in a row is a bingo' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Start my card' })).toBeOnTheScreen();
+  });
+});
