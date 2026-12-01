@@ -307,3 +307,26 @@ that, Sign in with Apple tokens would be refused. The slug (`resolution-bingo`) 
 the identifier is permanent once a build is uploaded, so it should not carry
 a name that may go. No build had been uploaded, so the change cost nothing
 beyond the Supabase setting.
+
+## 2026-11-30 — The list view and goal editor follow their artboards
+**Decision:** The list is ruled like the card: number tiles and goal tiles on
+a backing in the rule colour. A done goal gets a dauber blot behind its
+number and the word "Done"; a row in a completed line turns mustard with
+heavier text; an empty row is a dashed "Add a goal". The gap after every
+fifth row is gone. The goal editor is a bordered dialog with a striped
+header, a "Free" switch, a character count, Cancel and Save, and "Give me an
+idea" on a bar above the keyboard.
+**Why:** Both now have designs on the canvas (D · List view, D · Goal editor).
+The earlier list look and its five-row gaps were placeholders from before the
+visual style existed.
+
+## 2026-11-30 — A free square is chosen with a switch and applied on Save
+**Decision:** The editor's "Free" switch replaces the "Or make this a free
+square" link. Flipping it changes nothing until Save: the goal typed so far
+stays in the box, greyed, with "Kept until you save", and flipping back gives
+it back. Saving with the switch on makes the square free and drops the goal,
+as before. Saving a free square with the switch off and no goal makes it an
+empty square again. While the switch is on, the goal box and "Give me an
+idea" are off.
+**Why:** It follows the artboard, and it makes "free" undoable inside the
+dialog: before, one tap made the square free and dropped its goal at once.

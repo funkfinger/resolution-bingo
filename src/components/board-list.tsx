@@ -1,8 +1,10 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { BOARD_SIZE, isCompleted, isFree, type Board } from '@/board/board';
+import { isCompleted, isFree, type Board } from '@/board/board';
 import { squareHint, squareLabel } from '@/components/board-grid';
-import { usePalette } from '@/theme';
+import { NauticalStar } from '@/components/nautical-star';
+import { blotRotation } from '@/components/square-text';
+import { fonts, usePalette } from '@/theme';
 
 type Props = {
   board: Board;
@@ -13,89 +15,129 @@ type Props = {
 };
 
 /**
- * The board's 25 squares in board order, one per row. Each row is a wide
- * square: a number tile and the goal, coloured like the grid. Deliberately no
+ * The board's 25 squares in board order, one per row, ruled like the card:
+ * tiles on a backing in the rule colour. Each row is a number tile and the
+ * goal. A done goal gets a dauber blot behind its number and the word "Done";
+ * a row in a completed line turns mustard with heavier text. Deliberately no
  * checkboxes or strike-through; this is a board, not a to-do list.
  */
 export function BoardList({ board, bingoSquares, onPressSquare, onLongPressSquare }: Props) {
   const palette = usePalette();
 
   return (
-    <ScrollView
-      testID="board-list"
-      style={styles.scroll}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}>
-      {board.squares.map((square, index) => {
-        const free = isFree(square);
-        const completed = isCompleted(square);
-        // A free square already counts, so it looks done.
-        const done = completed || free;
-        const inBingo = bingoSquares.has(index);
-        const empty = square.title === '' && !free;
-        const background = inBingo ? palette.bingo : done ? palette.done : palette.square;
-        const color = inBingo
-          ? palette.bingoText
-          : done
-            ? palette.doneText
-            : empty
-              ? palette.squareEmptyText
-              : palette.text;
-        return (
-          <Pressable
-            key={index}
-            testID={`row-${index}`}
-            accessibilityRole="button"
-            accessibilityLabel={squareLabel(index, square)}
-            accessibilityHint={squareHint(square)}
-            onPress={() => onPressSquare(index)}
-            onLongPress={() => onLongPressSquare(index)}
-            style={({ pressed }) => [
-              styles.row,
-              { backgroundColor: background, borderColor: palette.squareBorder },
-              // A little air between board rows, so the list still reads as a board.
-              index > 0 && index % BOARD_SIZE === 0 && styles.newBoardRow,
-              pressed && styles.pressed,
-            ]}>
-            <View style={[styles.number, { borderColor: color }]}>
-              <Text style={[styles.numberText, { color }]}>{index + 1}</Text>
-            </View>
-            <Text style={[styles.title, { color }, empty && styles.emptyTitle]}>
-              {empty ? '+ Add a goal' : free ? '★ Free square' : square.title}
-            </Text>
-            {completed && <Text style={[styles.cue, { color }]}>Done!</Text>}
-          </Pressable>
-        );
-      })}
+    <ScrollView testID="board-list" style={styles.scroll} showsVerticalScrollIndicator={false}>
+      <View style={[styles.card, { backgroundColor: palette.squareBorder }]}>
+        {board.squares.map((square, index) => {
+          const free = isFree(square);
+          const done = isCompleted(square);
+          const inBingo = bingoSquares.has(index);
+          const empty = square.title === '' && !free;
+          const background = inBingo ? palette.bingo : palette.square;
+          // What is printed straight onto a tile, outside any blot.
+          const ink = inBingo ? palette.bingoText : palette.squareText;
+          const heavy = inBingo || empty;
+          return (
+            <Pressable
+              key={index}
+              testID={`row-${index}`}
+              accessibilityRole="button"
+              accessibilityLabel={squareLabel(index, square)}
+              accessibilityHint={squareHint(square)}
+              onPress={() => onPressSquare(index)}
+              onLongPress={() => onLongPressSquare(index)}
+              style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+              <View
+                testID={`row-number-${index}`}
+                style={[styles.number, { backgroundColor: background }]}>
+                {done && (
+                  <View
+                    testID={`row-blot-${index}`}
+                    style={[
+                      styles.blot,
+                      {
+                        backgroundColor: palette.done,
+                        transform: [{ rotate: `${blotRotation(index)}deg` }],
+                      },
+                    ]}
+                  />
+                )}
+                <Text style={[styles.numberText, { color: done ? palette.doneText : ink }]}>
+                  {index + 1}
+                </Text>
+              </View>
+              <View style={[styles.goal, { backgroundColor: background }]}>
+                {empty ? (
+                  <>
+                    <View style={[styles.dashes, { borderColor: palette.squareBorder }]} />
+                    <View style={[styles.plus, { backgroundColor: palette.accent }]}>
+                      <View style={[styles.plusAcross, { backgroundColor: palette.accentText }]} />
+                      <View style={[styles.plusDown, { backgroundColor: palette.accentText }]} />
+                    </View>
+                    <Text style={[styles.title, styles.heavy, { color: ink }]}>Add a goal</Text>
+                  </>
+                ) : free ? (
+                  <>
+                    <NauticalStar color={ink} size={22} />
+                    <Text style={[styles.title, styles.free, { color: ink }]}>Free square</Text>
+                  </>
+                ) : (
+                  <>
+                    <Text style={[styles.title, heavy && styles.heavy, { color: ink }]}>
+                      {square.title}
+                    </Text>
+                    {done && <Text style={[styles.cue, { color: ink }]}>Done</Text>}
+                  </>
+                )}
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   scroll: { flex: 1, alignSelf: 'stretch' },
-  content: { gap: 6, paddingBottom: 8 },
-  row: {
-    minHeight: 48,
+  // 4pt outer rule, 3pt rules between tiles, as on the card.
+  card: { padding: 4, gap: 3 },
+  row: { minHeight: 48, flexDirection: 'row', gap: 3 },
+  pressed: { opacity: 0.7 },
+  number: { width: 48, alignItems: 'center', justifyContent: 'center' },
+  numberText: { fontFamily: fonts.display, fontSize: 20 },
+  blot: {
+    position: 'absolute',
+    top: 4,
+    left: 4,
+    width: 40,
+    height: 40,
+    borderTopLeftRadius: '46%',
+    borderTopRightRadius: '42%',
+    borderBottomRightRadius: '47%',
+    borderBottomLeftRadius: '41%',
+  },
+  goal: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    borderRadius: 10,
-    borderWidth: 1,
+    gap: 10,
     paddingVertical: 8,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
   },
-  newBoardRow: { marginTop: 10 },
-  pressed: { opacity: 0.7 },
-  number: {
-    width: 30,
-    height: 30,
-    borderRadius: 8,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+  title: { flex: 1, fontFamily: fonts.semiBold, fontSize: 18, lineHeight: 21 },
+  heavy: { fontFamily: fonts.bold },
+  free: { fontFamily: fonts.boldItalic, letterSpacing: 1.5, textTransform: 'uppercase' },
+  cue: { fontFamily: fonts.bold, fontSize: 12, letterSpacing: 1.4, textTransform: 'uppercase' },
+  dashes: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+    bottom: 4,
+    left: 4,
+    borderWidth: 2,
+    borderStyle: 'dashed',
   },
-  numberText: { fontSize: 13, fontWeight: '700' },
-  title: { flex: 1, fontSize: 16, fontWeight: '600' },
-  emptyTitle: { fontWeight: '400' },
-  cue: { fontSize: 13, fontWeight: '800' },
+  plus: { width: 22, height: 22, alignItems: 'center', justifyContent: 'center' },
+  plusAcross: { position: 'absolute', width: 12, height: 2.5, borderRadius: 1.25 },
+  plusDown: { position: 'absolute', width: 2.5, height: 12, borderRadius: 1.25 },
 });
