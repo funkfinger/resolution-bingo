@@ -44,6 +44,6 @@ Stories are in `features/friends.md`. The invite-code screen is built.
 ## Technology
 - E2E tests on a simulator: Maestro (assumed) — add once there is a second screen.
 - Analytics and crash reporting for the feedback loop (Sentry? PostHog?).
-- Sign in with Apple works on a TestFlight build (first tried 2026-11-30). Not yet checked on a device: that the board made before signing in reaches the server, the Friends screen, the Account screen and signing out.
+- Sign in with Apple works on a TestFlight build (first tried 2026-11-30). The board reached the server too: goals, done times, a free square and the display name from Apple were read back from the database. Not yet checked on a device: the Friends screen (needs a second account), the Account screen and signing out.
 - Account deletion in the app (Apple requires it for apps with sign-in before App Store release; not needed for TestFlight).
 - No visible sign that a change is still waiting to be sent. Needed?
