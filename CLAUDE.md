@@ -17,6 +17,7 @@ This file is the entry point for AI context. Keep it short; put detail in `docs/
 | `docs/features/` | One file per feature: user stories, what done looks like, status | A feature is proposed, changes shape, or ships |
 | `docs/decisions.md` | Decisions made, with the reason (append-only) | Any tech or product decision is settled |
 | `docs/open-questions.md` | Undecided things blocking or shaping work | A question appears or gets answered |
+| `CHANGELOG.md` | What changed for the people using the app, by build | A change people will notice: add a line under "Not yet in a build" in the same PR |
 | `docs/release.md` | How changes reach testers; one-time EAS/Apple setup; applying database migrations | The pipeline or release steps change |
 | `docs/design/design-brief.md` | Handoff brief for the visual style | Design constraints change |
 | `docs/design/design-spec.md` | The visual style ("Vintage card"): colours, type, the card, square states, motion | Design decides or changes something |
@@ -127,10 +128,10 @@ a Friends screen (invite codes) and an Account screen, tested against fakes only
 The EAS project exists (`@funkfinger/resolution-bingo`) with updates configured
 and the Supabase variables set. A first build was made by hand and submitted
 to TestFlight; the Release to TestFlight workflow has since run once from CI
-(`EXPO_TOKEN` is set); the over-the-air job has not had a merge to publish yet. A Supabase project exists with the first two
-migrations applied and recorded in its migration history, and Apple enabled;
-new migrations go through the Supabase CLI (`docs/release.md`); the third, board titles, is written but not applied yet (URL and publishable key go in `.env`,
-never a secret key). Board sync and the access rules were checked once by
+(`EXPO_TOKEN` is set) and is how builds are made; merges to main publish over the air to builds with
+the same runtime. A Supabase project exists with all four migrations applied and recorded in its
+migration history, and Apple enabled; new migrations go through the Supabase CLI
+(`docs/release.md`) (URL and publishable key go in `.env`, never a secret key). Board sync and the access rules were checked once by
 hand against it with throwaway users; Sign in with Apple worked on the first
 TestFlight build (Jay, on his phone, 2026-11-30); the board, free square and
 display name reached the server (read back from the database). Friends,
@@ -143,16 +144,19 @@ An introduction (a splash and four screens) shows on first open, and "Reset app"
 Connect! clears the phone (never the server) and starts over; neither has been seen on a device.
 Holding a goal or a free square opens its details (`SquareDetails`: the goal in full, when it
 was done, "Mark done" / "Not done yet", "Edit", "Close"); the editor is reached from there, or by
-holding an empty square. Not seen on a device, and not designed. Its photo and its friends' likes
+holding an empty square. Seen in a simulator only, and not designed. Its photo and its friends' likes
 and comments are not started (`docs/features/square-details.md`).
 Print your board (`docs/features/print-board.md`): a printer button in the board's header opens
-the print dialog with a one-page card, daubed or clean. It adds `expo-print`, a native package, so
-it needs a new TestFlight build; it has not been seen on a device or on paper.
-iPad: tablet support is on in `app.json` and every screen keeps to a phone-wide column in the
-middle of a wide window (`src/layout.ts`); it needs a new TestFlight build and has not been seen
-on a real iPad. Landscape, multitasking and a wider layout are not designed (`docs/features/ipad.md`).
+the print dialog with a one-page card, daubed or clean. It adds `expo-print`, a native package.
+Jay approved it in a simulator (2026-12-01); it has not been seen on a device or on paper.
+The card grows to fill the screen, with squares taller than wide and goal text fitted to its
+square (`docs/features/growing-board.md`).
+iPad: tablet support is on in `app.json`; every screen keeps to a phone-wide column in the
+middle of a wide window, except the board, whose column is wider so the card reaches the bottom
+(`src/layout.ts`). Seen in an iPad simulator in portrait only, not on a real iPad. Landscape, multitasking and a wider layout are not designed (`docs/features/ipad.md`).
 "Delete my account" on Account removes the account and all its data on the server
-(`delete_my_account`, migration `20261201010000`, written and tested but not applied), then
-resets the phone; never run against the real server or seen on a device, and it does not revoke
+(`delete_my_account`, migration `20261201010000`, applied 2026-12-01), then
+resets the phone; never yet run against the real server or seen on a device, and it does not revoke
 Apple's tokens (`docs/open-questions.md`, "Account deletion").
+A build with all of the above (print and iPad need it) was started from main on 2026-12-01.
 Not started: a friend's board and cheers. See `docs/open-questions.md`.

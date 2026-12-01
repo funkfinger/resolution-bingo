@@ -6,6 +6,7 @@ import { BOARD_SIZE, isCompleted, isFree, type Square } from '@/board/board';
 import { doneLine } from '@/board/done-date';
 import { ActionButton } from '@/components/action-button';
 import { CardPiece } from '@/components/board-grid';
+import { useWideMargin } from '@/layout';
 import { fonts, usePalette } from '@/theme';
 
 type Props = {
@@ -51,6 +52,8 @@ export function SquareDetails({
   // Read from the app's own measurement: a SafeAreaView here, alone in a Modal,
   // came up with no inset and the card sat under the clock.
   const insets = useContext(SafeAreaInsetsContext);
+  // Phone-wide in the middle of an iPad, like the goal editor it opens.
+  const wide = useWideMargin();
   const free = isFree(square);
   const done = isCompleted(square);
 
@@ -60,7 +63,10 @@ export function SquareDetails({
         {/* Held at the top, where the editor opens, so Edit doesn't jump. */}
         <View
           testID="square-details-top"
-          style={[styles.top, { paddingTop: (insets?.top ?? 0) + TOP_GAP }]}>
+          style={[
+            styles.top,
+            { paddingTop: (insets?.top ?? 0) + TOP_GAP, paddingHorizontal: SIDE_GAP + wide },
+          ]}>
           <View
             accessibilityViewIsModal
             accessibilityLabel="Square details"
@@ -135,13 +141,15 @@ export function SquareDetails({
 
 /** The space between the status bar and the card, as in the editor. */
 const TOP_GAP = 24;
+/** The space either side of the card on a phone. */
+const SIDE_GAP = 24;
 
 /** How wide the picture of the square is, in points. */
 const PICTURE = 76;
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1 },
-  top: { flex: 1, paddingHorizontal: 24 },
+  top: { flex: 1 },
   card: { borderWidth: 4 },
   // The picture and which square it is, over a 4pt rule as in the editor.
   header: {

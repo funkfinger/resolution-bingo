@@ -1,0 +1,105 @@
+{
+ "squares": [
+  {
+   "title": "Try pottery",
+   "completedAt": "2027-01-10T10:00:00.000Z"
+  },
+  {
+   "title": "See a comet",
+   "completedAt": null
+  },
+  {
+   "title": "Karaoke night",
+   "completedAt": null
+  },
+  {
+   "title": "Kayak a lake",
+   "completedAt": "2027-04-13T10:00:00.000Z"
+  },
+  {
+   "title": "Bake bread",
+   "completedAt": null
+  },
+  {
+   "title": "Learn a card trick",
+   "completedAt": null
+  },
+  {
+   "title": "Nap in a hammock",
+   "completedAt": "2027-07-16T10:00:00.000Z"
+  },
+  {
+   "title": "Go ice skating",
+   "completedAt": null
+  },
+  {
+   "title": "Fly a kite",
+   "completedAt": null
+  },
+  {
+   "title": "Pick apples",
+   "completedAt": null
+  },
+  {
+   "title": "Ride a roller coaster",
+   "completedAt": "2027-02-11T10:00:00.000Z"
+  },
+  {
+   "title": "Watch a sunrise",
+   "completedAt": "2027-03-12T10:00:00.000Z"
+  },
+  {
+   "title": "",
+   "completedAt": null,
+   "free": true
+  },
+  {
+   "title": "Try an improv class",
+   "completedAt": "2027-05-14T10:00:00.000Z"
+  },
+  {
+   "title": "Swim in the sea",
+   "completedAt": null
+  },
+  {
+   "title": "Read a big novel",
+   "completedAt": null
+  },
+  {
+   "title": "Make fresh jam",
+   "completedAt": null
+  },
+  {
+   "title": "Host a game night",
+   "completedAt": null
+  },
+  {
+   "title": "Plant a tree",
+   "completedAt": "2027-01-10T10:00:00.000Z"
+  },
+  {
+   "title": "Sleep under stars",
+   "completedAt": null
+  },
+  {
+   "title": "Dance at a wedding",
+   "completedAt": null
+  },
+  {
+   "title": "Visit an aquarium",
+   "completedAt": "2027-04-13T10:00:00.000Z"
+  },
+  {
+   "title": "Paint a mural",
+   "completedAt": null
+  },
+  {
+   "title": "Learn to juggle",
+   "completedAt": null
+  },
+  {
+   "title": "Build a kite",
+   "completedAt": "2026-12-01T06:41:46.773Z"
+  }
+ ]
+}

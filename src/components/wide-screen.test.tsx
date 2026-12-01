@@ -15,6 +15,7 @@ import { ConnectScreen } from './connect-screen';
 import { FriendsScreen } from './friends-screen';
 import { IntroScreens } from './intro-screens';
 import { MenuBar } from './menu-bar';
+import { SquareDetails } from './square-details';
 import { SquareEditor } from './square-editor';
 
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
@@ -77,6 +78,20 @@ describe('the board screen', () => {
 
 describe('the other screens on an iPad', () => {
   beforeEach(() => atWidth(IPAD));
+
+  it('holds the square details to a phone-wide card', async () => {
+    await render(
+      <SquareDetails
+        square={{ title: 'Fly a kite', completedAt: null }}
+        index={0}
+        onToggleDone={jest.fn()}
+        onEdit={jest.fn()}
+        onClose={jest.fn()}
+      />,
+    );
+    const padding = sidePadding(screen.getByTestId('square-details-top'));
+    expect(IPAD - 2 * padding).toBe(PHONE_WIDTH - 2 * 24);
+  });
 
   it('holds the goal editor to a phone-wide dialog', async () => {
     await render(<SquareEditor initialTitle="" onSave={jest.fn()} onCancel={jest.fn()} />);

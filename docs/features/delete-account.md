@@ -1,9 +1,9 @@
 # Delete my account
 
-Status: built, not yet on a device. The server half needs the
-`20261201010000_delete_account` migration applied first (see
-`../release.md`, "Database migrations"); until then the button says it
-didn't work and deletes nothing.
+Status: built, not yet on a device. The server half, the
+`20261201010000_delete_account` migration, was applied on 2026-12-01 (see
+`../release.md`, "Database migrations"). Nobody has deleted an account on the
+real project yet.
 
 ## User stories
 
