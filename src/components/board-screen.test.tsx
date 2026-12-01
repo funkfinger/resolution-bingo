@@ -11,7 +11,7 @@ import {
 import { BOARD_STORAGE_KEY, loadBoard, saveBoard } from '@/board/board-storage';
 import { loadBoardView, saveBoardView } from '@/board/board-view';
 
-import { BoardScreen, bingoMessage } from './board-screen';
+import { BoardScreen, celebrationFor } from './board-screen';
 
 async function renderWith(board?: Board) {
   if (board) await saveBoard(board);
@@ -26,24 +26,52 @@ function titled(count: number): Board {
   return board;
 }
 
+// The real sign animates and then asks to be taken away; here it stays until
+// its "done" button is pressed, so the screen's part can be checked exactly.
+jest.mock('@/components/bingo-sign', () => {
+  const { createElement } = jest.requireActual<typeof import('react')>('react');
+  const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
+  return {
+    BingoSign: ({ text, onDone }: { text: string; onDone: () => void }) =>
+      createElement(Text, { onPress: onDone, testID: 'sign' }, text),
+  };
+});
+
 beforeEach(async () => {
   await AsyncStorage.clear();
 });
 
-describe('bingoMessage', () => {
-  it('says nothing without a bingo', () => {
-    expect(bingoMessage(0, false)).toBeNull();
+describe('celebrationFor', () => {
+  /** A board with the first `done` of its five titled goals done. */
+  function row(done: number): Board {
+    let board = titled(5);
+    for (let i = 0; i < done; i++) board = toggleSquare(board, i);
+    return board;
+  }
+
+  it('is nothing for an ordinary goal', () => {
+    expect(celebrationFor(row(2), 2)).toBeNull();
   });
-  it('celebrates one line', () => {
-    expect(bingoMessage(1, false)).toBe("That's a bingo!");
+
+  it('is a bingo when the tap finishes a line', () => {
+    expect(celebrationFor(row(4), 4)).toBe('BINGO!');
   });
-  it('counts several lines', () => {
-    expect(bingoMessage(3, false)).toBe('3 bingos!');
+
+  it('is nothing when the tap takes a goal back', () => {
+    expect(celebrationFor(row(5), 4)).toBeNull();
   });
-  it('celebrates a blackout over a line count', () => {
-    expect(bingoMessage(12, true)).toBe('Blackout!');
+
+  it('is a blackout when the tap finishes the last goal on the board', () => {
+    let board = createBoard();
+    for (let i = 0; i < 25; i++) {
+      board = setSquareTitle(board, i, `Goal ${i + 1}`);
+      if (i < 24) board = toggleSquare(board, i);
+    }
+    expect(celebrationFor(board, 24)).toBe('BLACKOUT!');
   });
 });
+
+const sign = (text: string) => screen.queryAllByText(text);
 
 describe('BoardScreen', () => {
   it('shows 25 empty squares on first launch', async () => {
@@ -102,10 +130,43 @@ describe('BoardScreen', () => {
     let board = titled(5);
     for (let i = 0; i < 4; i++) board = toggleSquare(board, i);
     const user = await renderWith(board);
-    expect(screen.queryByText("That's a bingo!")).not.toBeOnTheScreen();
+    expect(sign('BINGO!')).toHaveLength(0);
 
     await user.press(screen.getByLabelText('Square 5, Goal 5, to do'));
-    expect(screen.getByText("That's a bingo!")).toBeOnTheScreen();
+    expect(sign('BINGO!')).toHaveLength(1);
+    expect(screen.getByText(/5 of 25 done • 1 bingo/)).toBeOnTheScreen();
+    // Nothing is left under the board; the sign and the count say it.
+    expect(screen.queryByText("That's a bingo!")).not.toBeOnTheScreen();
+  });
+
+  it('takes the sign away when it has finished', async () => {
+    let board = titled(5);
+    for (let i = 0; i < 4; i++) board = toggleSquare(board, i);
+    const user = await renderWith(board);
+    await user.press(screen.getByLabelText('Square 5, Goal 5, to do'));
+    await user.press(screen.getByTestId('sign'));
+    expect(sign('BINGO!')).toHaveLength(0);
+    expect(screen.getByText(/1 bingo/)).toBeOnTheScreen();
+  });
+
+  it('shows the sign again for a second line', async () => {
+    let board = titled(10);
+    for (const i of [0, 1, 2, 3, 5, 6, 7, 8]) board = toggleSquare(board, i);
+    const user = await renderWith(board);
+    await user.press(screen.getByLabelText('Square 5, Goal 5, to do'));
+    await user.press(screen.getByTestId('sign'));
+    await user.press(screen.getByLabelText('Square 10, Goal 10, to do'));
+    expect(sign('BINGO!')).toHaveLength(1);
+    expect(screen.getByText(/2 bingos/)).toBeOnTheScreen();
+  });
+
+  it('shows no sign for a goal that finishes nothing, or one taken back', async () => {
+    let board = titled(5);
+    for (let i = 0; i < 4; i++) board = toggleSquare(board, i);
+    const user = await renderWith(board);
+    await user.press(screen.getByLabelText('Square 4, Goal 4, done'));
+    await user.press(screen.getByLabelText('Square 4, Goal 4, to do'));
+    expect(screen.queryByTestId('sign')).not.toBeOnTheScreen();
   });
 
   it('restores a saved board on launch', async () => {
@@ -126,8 +187,9 @@ describe('BoardScreen', () => {
 
     expect(screen.getByLabelText('Square 5, free')).toBeOnTheScreen();
     expect(screen.queryByLabelText('Goal')).not.toBeOnTheScreen();
-    expect(screen.getByText(/4 of 24 done/)).toBeOnTheScreen();
-    expect(screen.getByText("That's a bingo!")).toBeOnTheScreen();
+    expect(screen.getByText(/4 of 24 done • 1 bingo/)).toBeOnTheScreen();
+    // A line finished by a free square counts, but only a goal done gets the sign.
+    expect(sign('BINGO!')).toHaveLength(0);
     expect((await loadBoard()).squares[4].free).toBe(true);
   });
 
@@ -248,7 +310,7 @@ describe('BoardScreen', () => {
       for (let i = 0; i < 4; i++) board = toggleSquare(board, i);
       const user = await renderWith(board);
       await user.press(screen.getByTestId('row-4'));
-      expect(screen.getByText("That's a bingo!")).toBeOnTheScreen();
+      expect(sign('BINGO!')).toHaveLength(1);
     });
   });
 });

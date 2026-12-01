@@ -349,3 +349,23 @@ own name), with a test that keeps the two the same.
 trademark question, and it works as a house brand. "Resolution Bingo" is taken
 on the App Store. The name can change with any app update; the bundle
 identifier, `com.funkfinger.bingo`, does not depend on it.
+
+## 2026-12-01 — A bingo is announced by a sign, and nothing stays under the board
+**Decision:** When marking a goal done finishes a line, a striped "BINGO!"
+sign pops over the board, rocks and fades in about 2.6 seconds while confetti
+falls; finishing the last goal shows "BLACKOUT!" the same way. The message
+that used to sit under the board is gone; the count in the header still says
+how many bingos there are. With reduced motion the sign only fades and there
+is no confetti. A screen reader is told "Bingo!" or "Blackout!".
+A line finished by making a square free does not get the sign, and neither
+does taking a goal back.
+**Why:** From the updated design. A sign marks the moment; a permanent
+message did not. Only something the person did is celebrated, which is the
+rule free squares already follow.
+
+## 2026-12-01 — The sign is animated with React Native's own Animated
+**Decision:** The sign and confetti run off one `Animated` value on the native
+driver, not Reanimated.
+**Why:** It is one timeline with fixed keyframes, which `interpolate` does
+directly, and it needs no test setup. The board screen's tests swap the sign
+for a stand-in, because under jest the animation finishes at once.

@@ -4,9 +4,18 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { supabase } from '@/account/supabase';
 import { useUserId } from '@/account/use-user-id';
-import { completedCount, findBingos, goalCount, isBlackout, isFree } from '@/board/board';
+import {
+  completedCount,
+  findBingos,
+  goalCount,
+  isBlackout,
+  isFree,
+  toggleSquare,
+  type Board,
+} from '@/board/board';
 import { useBoard } from '@/board/use-board';
 import { useBoardView } from '@/board/use-board-view';
+import { BingoSign, type Celebration } from '@/components/bingo-sign';
 import { BoardBanner, progressLine } from '@/components/board-banner';
 import { BoardGrid } from '@/components/board-grid';
 import { BoardList } from '@/components/board-list';
@@ -14,10 +23,14 @@ import { SquareEditor } from '@/components/square-editor';
 import { ViewSwitch } from '@/components/view-switch';
 import { fonts, usePalette } from '@/theme';
 
-export function bingoMessage(bingoCount: number, blackout: boolean): string | null {
-  if (blackout) return 'Blackout!';
-  if (bingoCount === 0) return null;
-  return bingoCount === 1 ? "That's a bingo!" : `${bingoCount} bingos!`;
+/**
+ * What marking or unmarking a goal is worth celebrating, if anything: the last
+ * goal on the board, or a line that wasn't finished before.
+ */
+export function celebrationFor(board: Board, index: number): Celebration | null {
+  const next = toggleSquare(board, index);
+  if (isBlackout(next) && !isBlackout(board)) return 'BLACKOUT!';
+  return findBingos(next).length > findBingos(board).length ? 'BINGO!' : null;
 }
 
 export function BoardScreen() {
@@ -26,6 +39,8 @@ export function BoardScreen() {
   const { board, setTitle, toggle, setFree } = useBoard(userId);
   const { view, setView } = useBoardView();
   const [editing, setEditing] = useState<number | null>(null);
+  // `id` makes each celebration a new sign, so two in a row both play.
+  const [celebration, setCelebration] = useState<{ id: number; text: Celebration } | null>(null);
 
   if (board === null || view === null) {
     return (
@@ -36,7 +51,6 @@ export function BoardScreen() {
   }
 
   const bingos = findBingos(board);
-  const message = bingoMessage(bingos.length, isBlackout(board));
   const progress = progressLine({
     done: completedCount(board),
     goals: goalCount(board),
@@ -47,8 +61,15 @@ export function BoardScreen() {
     board,
     bingoSquares: new Set(bingos.flat()),
     // Only a goal can be marked done; an empty or free square opens the editor.
-    onPressSquare: (index: number) =>
-      board.squares[index].title === '' ? setEditing(index) : toggle(index),
+    onPressSquare: (index: number) => {
+      if (board.squares[index].title === '') {
+        setEditing(index);
+        return;
+      }
+      const text = celebrationFor(board, index);
+      if (text !== null) setCelebration({ id: (celebration?.id ?? 0) + 1, text });
+      toggle(index);
+    },
     onLongPressSquare: setEditing,
   };
 
@@ -64,14 +85,18 @@ export function BoardScreen() {
         <ViewSwitch view={view} onChange={setView} />
       </View>
 
-      {view === 'list' ? <BoardList {...squares} /> : <BoardGrid {...squares} />}
+      <View style={view === 'list' ? styles.list : styles.grid}>
+        {view === 'list' ? <BoardList {...squares} /> : <BoardGrid {...squares} />}
+        {celebration !== null && (
+          <BingoSign
+            key={celebration.id}
+            text={celebration.text}
+            onDone={() => setCelebration(null)}
+          />
+        )}
+      </View>
 
       <View style={styles.footer}>
-        {message !== null && (
-          <Text accessibilityLiveRegion="polite" style={[styles.bingo, { color: palette.accent }]}>
-            {message}
-          </Text>
-        )}
         <Text style={[styles.hint, { color: palette.textMuted }]}>
           Tap a goal to daub it done. Hold to edit.
         </Text>
@@ -116,7 +141,8 @@ const styles = StyleSheet.create({
     letterSpacing: 1.8,
     textTransform: 'uppercase',
   },
+  grid: { alignSelf: 'stretch' },
+  list: { flex: 1, alignSelf: 'stretch' },
   footer: { alignSelf: 'stretch', gap: 8, alignItems: 'center' },
-  bingo: { fontFamily: fonts.display, fontSize: 34, transform: [{ rotate: '-3deg' }] },
   hint: { fontFamily: fonts.body, fontSize: 15, textAlign: 'center' },
 });
