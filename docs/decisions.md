@@ -369,3 +369,15 @@ driver, not Reanimated.
 **Why:** It is one timeline with fixed keyframes, which `interpolate` does
 directly, and it needs no test setup. The board screen's tests swap the sign
 for a stand-in, because under jest the animation finishes at once.
+
+## 2026-12-01 — Light, dark or system is a choice on the Account screen
+**Decision:** The Account screen has an "Appearance" setting: System, Light or
+Dark. It is saved on the device (`appearance.v1`), not on the account, and
+applied at start before the first screen shows. It works by overriding the
+app's colour scheme (`Appearance.setColorScheme`), so everything that follows
+the scheme changes together: `usePalette`, the status bar, the keyboard and
+Apple's sign-in button.
+**Why:** Jay wanted to see both themes on his phone without changing the
+phone's own setting. Overriding the scheme in one place means no screen can
+be left behind in the wrong theme. It is how this phone should look, so it
+stays on the phone, like the board / list choice.

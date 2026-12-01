@@ -1,7 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { render, screen, userEvent } from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { render, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { Appearance } from 'react-native';
 
 import { useAccount } from '@/account/use-user-id';
+import { loadAppearance, saveAppearance } from '@/appearance';
 
 import { AccountScreen } from './account-screen';
 
@@ -11,9 +14,17 @@ const account = jest.mocked(useAccount);
 const signOut = jest.fn(async () => ({ error: null }));
 const client = { auth: { signOut } } as unknown as SupabaseClient;
 
-beforeEach(() => {
+let setColorScheme: jest.SpyInstance;
+
+beforeEach(async () => {
   jest.clearAllMocks();
+  await AsyncStorage.clear();
   account.mockReturnValue('me');
+  setColorScheme = jest.spyOn(Appearance, 'setColorScheme').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  setColorScheme.mockRestore();
 });
 
 describe('AccountScreen', () => {
@@ -49,5 +60,34 @@ describe('AccountScreen', () => {
     const onLeave = jest.fn();
     await render(<AccountScreen onLeave={onLeave} />);
     expect(onLeave).toHaveBeenCalled();
+  });
+
+  it('follows the phone for light or dark until told otherwise', async () => {
+    await render(<AccountScreen client={client} onLeave={jest.fn()} />);
+    expect(await screen.findByRole('radio', { name: 'Match the phone' })).toBeChecked();
+    expect(screen.getByText('Appearance')).toBeOnTheScreen();
+    expect(screen.getAllByRole('radio')).toHaveLength(3);
+  });
+
+  it('switches the app to dark or light, and remembers it', async () => {
+    await render(<AccountScreen client={client} onLeave={jest.fn()} />);
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('radio', { name: 'Always dark' }));
+    expect(screen.getByRole('radio', { name: 'Always dark' })).toBeChecked();
+    expect(setColorScheme).toHaveBeenLastCalledWith('dark');
+    await waitFor(async () => expect(await loadAppearance()).toBe('dark'));
+
+    await user.press(screen.getByRole('radio', { name: 'Always light' }));
+    expect(setColorScheme).toHaveBeenLastCalledWith('light');
+
+    await user.press(screen.getByRole('radio', { name: 'Match the phone' }));
+    expect(setColorScheme).toHaveBeenLastCalledWith('unspecified');
+    await waitFor(async () => expect(await loadAppearance()).toBe('system'));
+  });
+
+  it('shows the choice made earlier', async () => {
+    await saveAppearance('light');
+    await render(<AccountScreen client={client} onLeave={jest.fn()} />);
+    expect(await screen.findByRole('radio', { name: 'Always light' })).toBeChecked();
   });
 });
