@@ -99,7 +99,7 @@ Stories are in `features/print-board.md`. The first slice is built; nothing has 
 - No Print button on the web version.
 
 ## Account deletion
-Built without Apple token revocation (see decisions and `features/delete-account.md`).
-- Revoke Sign in with Apple tokens when an account is deleted? Apple: apps "should". Today the person is pointed to Settings instead, and until they do that, signing in again skips Apple's first-time sheet, so the app is not given their name a second time. Doing it properly needs, from Jay: a Sign in with Apple key (a `.p8` file, with its Key ID and the Team ID) made in the Apple Developer account for `com.funkfinger.bingo`; somewhere on a server to keep it as a secret, most likely a Supabase Edge Function; and that function deployed. The app would send the function Apple's authorization code at sign-in (the app receives it today and drops it) to be exchanged for a refresh token and stored, and deletion would revoke that token before deleting the user. People who signed in before that exists have no stored token and stay on the Settings route. Check Supabase's Apple docs again first in case it has started doing this itself.
+See decisions and `features/delete-account.md`.
+- Telling Apple on deletion is written but not live: it needs Jay to make a Sign in with Apple key and set it as secrets, and the `delete-account` function deployed (`release.md`, "The delete-account function"). Until then deletion works as before. Once live, try it once on a phone: after deleting, the app should be gone from Settings, your name, Sign in with Apple, and signing in again should show Apple's first-time sheet and give the name again.
+- Closing Apple's sheet cancels the deletion. Right, or should it delete anyway without telling Apple?
 - The wording on the Account screen, the confirmation, and the Settings directions ("open the Settings app, tap your name, then Sign in with Apple") are Claude's and have not been read by Jay or checked against a phone.
-- Does App Store review also want a way to ask for deletion from outside the app (a web page or an email address in the listing)? Not looked into.

@@ -51,3 +51,22 @@ export async function signInWithApple(client: SupabaseClient): Promise<'signed-i
   }
   return 'signed-in';
 }
+
+/**
+ * Asks the person to confirm with Apple before their account is deleted, and
+ * returns the one-time code that lets the server tell Apple to forget the app
+ * for them (`supabase/functions/delete-account`).
+ *
+ * Closing the sheet means "not now". Anything else that goes wrong only means
+ * there is no code: the account can still be deleted, just without Apple
+ * being told.
+ */
+export async function confirmWithApple(): Promise<{ cancelled: true } | { code: string | null }> {
+  try {
+    const credential = await AppleAuthentication.signInAsync({ requestedScopes: [] });
+    return { code: credential.authorizationCode ?? null };
+  } catch (error) {
+    if (isCancel(error)) return { cancelled: true };
+    return { code: null };
+  }
+}

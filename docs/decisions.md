@@ -627,3 +627,38 @@ display name starts blank.
 **Why:** It was an open question, since the migration had only been tested on
 plain Postgres. Jay deleted his own account from a TestFlight build and the
 tables were read back before and after.
+
+## 2026-12-01 — No deletion route outside the app is needed for the App Store
+**Decision:** Account deletion stays in the app only: no web page or email
+address for requesting it.
+**Why:** Apple's guidance for guideline 5.1.1(v), read on 2026-12-01
+(https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion),
+asks that people can start deletion inside the app, that it is easy to find,
+and that it deletes the whole account rather than deactivating it. It asks for
+a web link only when deletion has to be finished on a website, and says apps
+should not make people email or call. Ours is found in Account, deletes
+everything at once, and confirms first, which the guidance allows. The same
+page says apps using Sign in with Apple "should" revoke the person's tokens;
+that is still open (`open-questions.md`, "Account deletion"). A web deletion
+link is a Google Play requirement, so it comes back if the app goes to Android.
+
+## 2026-12-01 — Deleting an account tells Apple, by asking the person to confirm with Apple
+**Decision:** Before an account is deleted the person confirms with Apple's
+sign-in sheet. The app sends the sheet's one-time code to a Supabase Edge
+Function, `delete-account`, which exchanges it for a refresh token, revokes
+that token with Apple, and then deletes the account with the existing
+`delete_my_account` database function, called as the person. Nothing about
+Apple is stored. Closing Apple's sheet cancels the deletion. Every other
+failure on the Apple side (no code, Apple refusing, the key not set up, the
+function missing) still deletes the account, with the Settings directions as
+the fallback. The Apple key lives only in the function's secrets.
+**Why:** Apple's guidance says Sign in with Apple apps should revoke tokens on
+deletion, and Jay chose to build it before submitting. Asking at deletion,
+rather than keeping a refresh token from sign-in, means no table of tokens to
+protect, it works for people who signed in before this existed, and Apple
+explicitly allows a confirmation step. Calling `delete_my_account` as the
+person keeps the rule that nobody can delete anyone but themself, and means
+the function needs no service key. Falling back to the direct delete lets the
+app change ship before the function is deployed, and means a problem at Apple
+can never stop someone leaving. This replaces "the app sends the code at
+sign-in to be stored" in the open question it answers.
