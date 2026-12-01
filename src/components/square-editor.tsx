@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -48,6 +48,13 @@ export function SquareEditor({
   const [title, setTitle] = useState(initialTitle);
   const [free, setFree] = useState(initiallyFree);
   const [ideas, setIdeas] = useState<string[]>([]);
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
+
+  // Switching to free turns the box off, which puts the keyboard away.
+  // Switching back brings it up again, so the box is ready to type in.
+  useEffect(() => {
+    if (!free) input.current?.focus();
+  }, [free]);
 
   const suggest = () => {
     const idea = pickSampleGoal([...taken, ...ideas]);
@@ -73,7 +80,8 @@ export function SquareEditor({
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={[styles.backdrop, { backgroundColor: palette.overlay }]}>
-        <View style={styles.middle}>
+        {/* Held at the top, so it stays put when the keyboard comes and goes. */}
+        <SafeAreaView edges={['top']} style={styles.top}>
           <View
             style={[
               styles.card,
@@ -146,6 +154,7 @@ export function SquareEditor({
                   </Text>
                 </View>
                 <TextInput
+                  ref={input}
                   accessibilityLabel="Goal"
                   autoFocus
                   editable={!free}
@@ -189,7 +198,7 @@ export function SquareEditor({
               </View>
             </View>
           </View>
-        </View>
+        </SafeAreaView>
 
         {/* Sits on top of the keyboard, or at the bottom of the screen without one. */}
         <SafeAreaView
@@ -236,7 +245,7 @@ const HEADER_HEIGHT = 60;
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1 },
-  middle: { flex: 1, justifyContent: 'center', paddingHorizontal: 24, paddingTop: 48 },
+  top: { flex: 1, paddingHorizontal: 24, paddingTop: 24 },
   card: { borderWidth: 4 },
   header: {
     height: HEADER_HEIGHT,

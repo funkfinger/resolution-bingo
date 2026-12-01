@@ -29,6 +29,7 @@ The spec is `design/design-spec.md`; what was built and where it differs is in d
 - The Connect! and Account screens were written without a design: type and colours from the spec, layout and wording Claude's. They need a look.
 - The Account screen only says the board is saved and offers Sign out. It is the place for setting a display name and, before App Store release, deleting the account.
 - After signing out, what should happen to the board on the phone? Not decided, and the Account screen says nothing about it.
+- The editor's Free switch is hard to read: on and off are the same shapes with the colours swapped, so it doesn't look like it changed. Jay is redesigning the dialog with design: the whole header becomes the toggle ("Goal <> Free") and "New goal" becomes "Goal". Not built; wait for the design.
 - The editor's heading is "New goal" or "Edit goal"; the artboard shows only "Edit goal". "What sounds fun?" moved from the heading to the box's placeholder. Fine?
 - With the Free switch on and no goal typed, the count reads "No goal needed" (the artboard shows only the "Kept until you save" case). Fine?
 - The list has no dark-mode artboard; dark follows the tokens. Not looked at by design.
