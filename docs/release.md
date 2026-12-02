@@ -168,6 +168,9 @@ behind "Delete my account") were applied with the CLI on 2026-12-01. The delete
 function was first used on the real project that day, from a TestFlight build,
 and removed the account and everything under it.
 
+`20261202000000_apple_tokens` (where Apple's refresh token is kept) was
+applied with the CLI on 2026-12-02.
+
 Run from an agent, the CLI refuses to change the real project until the
 command is repeated with `--yes`. That flag is the owner's confirmation: an
 agent asks first, every time.
@@ -265,8 +268,12 @@ the function, Logs). `delete-account`: "Apple told: revocation accepted",
 `apple-token`: "Apple token kept" or "Apple token not kept: ...". The CLI
 has no command for reading these; use the dashboard.
 
-`apple-token` and the kept-token path in `delete-account` were written on
-2026-12-02 and are not yet recorded here as deployed.
+`apple-token` and the kept-token path in `delete-account` were deployed on
+2026-12-02, after the `20261202000000_apple_tokens` migration, and worked from
+Jay's phone that day ("Apple token kept", then "Apple told: revocation
+accepted"). That rollout was done by an agent following the
+`release-server-change` skill (`.claude/skills/release-server-change/`), which
+is the way to roll out any pull request that touches `supabase/`.
 
 ## After setup
 
