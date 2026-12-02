@@ -67,9 +67,11 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
   uses the board's own components: `SquareTile` / `CardPiece`, `BannerLetters`, `SignFace`,
   `ActionButton`. Don't draw copies. `src/app/` — routes only; keep logic out of it.
 - Tests sit next to the code as `*.test.ts(x)`.
-- `supabase/functions/` — Edge Functions. `delete-account` tells Apple when an account is deleted;
-  its logic is in `handler.ts` (plain TypeScript, tested by jest), `index.ts` is the Deno entry point
-  and is left out of typechecking. Secrets and deploying: `docs/release.md`.
+- `supabase/functions/` — Edge Functions. `apple-token` keeps Apple's refresh token when someone signs in;
+  `delete-account` uses it to tell Apple when the account is deleted. Each one's logic is in `handler.ts`
+  (plain TypeScript, tested by jest); `index.ts` is the Deno entry point and is left out of typechecking.
+  What they share is in `_shared/apple.ts`. Imports between these files end in `.ts`, which Deno needs.
+  Secrets and deploying: `docs/release.md`.
 - `supabase/migrations/` — database schema and row-level security. Rule: you see
   your own data and your friends' data, nothing else. `supabase/tests/` proves it
   (`*.dbtest.mjs`, Node's test runner, plain Postgres plus `shim.sql` standing in
@@ -160,9 +162,11 @@ middle of a wide window, except the board, whose column is wider so the card rea
 "Delete my account" on Account removes the account and all its data on the server
 (`delete_my_account`, migration `20261201010000`, applied 2026-12-01), then
 resets the phone; it worked on a TestFlight build against the real server (Jay, 2026-12-01). Telling Apple on deletion
-(the `delete-account` Edge Function, with the person confirming on Apple's sheet) is deployed
-with its Apple key (2026-12-01). A delete from Jay's phone went through it that day, but whether Apple
-accepted the revocation is unproven (the function's logs now say). If it fails the app falls back to the direct delete
-(`docs/open-questions.md`, "Account deletion").
+worked from Jay's phone on 2026-12-02 (Apple accepted the revocation and the app left his Sign in with Apple
+list), but through Apple's sheet shown at deletion, which read as "sign in again". That sheet is now gone:
+sign-in hands Apple's code to the `apple-token` function, which keeps a refresh token
+(`private.apple_tokens`, migration `20261202000000`), and `delete-account` revokes with it. Written and tested
+against fakes; whether the new path is applied, deployed and proven on a phone is in
+`docs/features/delete-account.md`. If any of it fails the app falls back to the direct delete.
 A build with all of the above (print and iPad need it) was started from main on 2026-12-01.
 Not started: a friend's board and cheers. See `docs/open-questions.md`.

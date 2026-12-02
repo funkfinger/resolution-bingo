@@ -208,11 +208,14 @@ verifies the `.ipa`, and can build on another Mac over ssh
 (`build.sh remote mac-ai.local`). Both this Mac and `mac-ai.local` built
 successfully with it on 2026-12-01. Use the skill rather than the bare command.
 
-## The delete-account function
+## The Apple functions
 
-`supabase/functions/delete-account/` tells Apple when an account is deleted
-(`features/delete-account.md`). It is deployed and given its secrets
-separately from the app. The app works without it: deletion falls back to the
+Two Edge Functions tell Apple when an account is deleted
+(`features/delete-account.md`): `supabase/functions/apple-token/` keeps
+Apple's refresh token at sign-in, and `supabase/functions/delete-account/`
+revokes it at deletion. They are deployed and given their secrets separately
+from the app, and share the same secrets. The app works without them:
+sign-in ignores a missing `apple-token`, and deletion falls back to the
 database function.
 
 One-time, by Jay, because it makes and handles a key:
@@ -234,8 +237,16 @@ One-time, by Jay, because it makes and handles a key:
 Deploy, after asking, as it changes the live project:
 
 ```bash
+supabase functions deploy apple-token --remote
+```
+```bash
 supabase functions deploy delete-account --remote
 ```
+
+`apple-token` needs the `20261202000000_apple_tokens` migration applied first
+("Database migrations" above). Order for a change to these: migration,
+functions, then merge the app change, so the app never calls something that
+is not there.
 
 The function checks the caller's sign-in itself. If calls from the app are
 turned away before reaching it (a 401 that never shows in the function's
@@ -244,11 +255,18 @@ Deployed on 2026-12-01 without that flag, after Jay set the three secrets in
 the Supabase dashboard (Edge Functions, Secrets) from his phone. Run from an
 agent, the deploy needs `--yes`, which is the owner's confirmation as with
 migrations. First called from a phone that day: it answered 200 and the
-account was deleted, but its logs did not say whether Apple was told.
+account was deleted, but with no code from Apple's sheet, so Apple was not
+told. It first told Apple on 2026-12-02 (Jay's phone; the app then left his
+Sign in with Apple list).
 
-Every deletion now leaves one line in the function's logs (dashboard, Edge
-Functions, delete-account, Logs): "Apple told: revocation accepted", "Apple
-not told: ..." with the reason, or "Apple revocation failed: ...".
+Each call leaves one line in the function's logs (dashboard, Edge Functions,
+the function, Logs). `delete-account`: "Apple told: revocation accepted",
+"Apple not told: ..." with the reason, or "Apple revocation failed: ...".
+`apple-token`: "Apple token kept" or "Apple token not kept: ...". The CLI
+has no command for reading these; use the dashboard.
+
+`apple-token` and the kept-token path in `delete-account` were written on
+2026-12-02 and are not yet recorded here as deployed.
 
 ## After setup
 

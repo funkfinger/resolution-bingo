@@ -11,14 +11,10 @@ When a build is made, give those lines its number and date.
 ## Not yet in a build
 
 ### Changed
-- Deleting your account now asks you to confirm with Apple first. That also
-  removes the app from your Apple Account's Sign in with Apple list, so you
-  don't have to do it in Settings.
-
-### Fixed
-- Apple's confirmation when deleting your account could close by itself
-  before you answered it. It now waits for the "Delete your account?"
-  question to go away first.
+- Deleting your account now also takes the app off your Apple Account's
+  Sign in with Apple list, so you don't have to do it in Settings. Nothing
+  extra to do: tap Delete and it's done. (If you signed in before this
+  change, sign out and in once first for that part to work.)
 
 ## 1.0.0, build 10 (2026-12-01, TestFlight): the first release
 

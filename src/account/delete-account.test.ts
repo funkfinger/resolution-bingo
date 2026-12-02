@@ -38,30 +38,13 @@ beforeEach(() => {
 });
 
 describe('deleteAccount', () => {
-  it('gives the server Apple’s code, then clears the phone', async () => {
+  it('asks the server function, then clears the phone', async () => {
     const { client, invoke, rpc } = fakeClient();
-    await deleteAccount(client, 'apple-code');
-    expect(invoke).toHaveBeenCalledWith('delete-account', {
-      body: { authorizationCode: 'apple-code' },
-    });
+    await deleteAccount(client);
+    expect(invoke).toHaveBeenCalledWith('delete-account', { body: {} });
     expect(rpc).not.toHaveBeenCalled();
     expect(reset).toHaveBeenCalledWith(client);
     expect(invoke.mock.invocationCallOrder[0]).toBeLessThan(reset.mock.invocationCallOrder[0]);
-  });
-
-  it('asks the same function without a code when there is none', async () => {
-    const { client, invoke } = fakeClient();
-    await deleteAccount(client);
-    expect(invoke).toHaveBeenCalledWith('delete-account', { body: {} });
-    expect(reset).toHaveBeenCalledWith(client);
-  });
-
-  it('tells the server why there is no code, when it knows', async () => {
-    const { client, invoke } = fakeClient();
-    await deleteAccount(client, null, 'ERR_REQUEST_UNKNOWN');
-    expect(invoke).toHaveBeenCalledWith('delete-account', {
-      body: { noCodeBecause: 'ERR_REQUEST_UNKNOWN' },
-    });
   });
 
   it.each([
@@ -71,7 +54,7 @@ describe('deleteAccount', () => {
     ['answers with nothing', { data: null, error: null }],
   ] as [string, Answer][])('deletes directly when the function %s', async (_why, viaFunction) => {
     const { client, rpc } = fakeClient({ viaFunction });
-    await deleteAccount(client, 'apple-code');
+    await deleteAccount(client);
     expect(rpc).toHaveBeenCalledWith('delete_my_account');
     expect(reset).toHaveBeenCalledWith(client);
     expect(rpc.mock.invocationCallOrder[0]).toBeLessThan(reset.mock.invocationCallOrder[0]);

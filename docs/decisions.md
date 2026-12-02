@@ -662,3 +662,23 @@ the function needs no service key. Falling back to the direct delete lets the
 app change ship before the function is deployed, and means a problem at Apple
 can never stop someone leaving. This replaces "the app sends the code at
 sign-in to be stored" in the open question it answers.
+
+## 2026-12-02 — Apple's token is kept at sign-in; deleting shows no Apple sheet
+**Decision:** Sign-in sends Apple's one-time code to a new `apple-token` Edge
+Function, which swaps it for a refresh token and keeps it in
+`private.apple_tokens`. "Delete my account" no longer shows Apple's sheet:
+the `delete-account` function reads the kept token, revokes it, and deletes
+the account. The table is reachable only through two functions that act on
+the caller's own row. This reverses the 2026-12-01 decision to ask at
+deletion.
+**Why:** Asking at deletion worked technically (Jay's phone, 2026-12-02) but
+not for a person. Apple's sheet says "Sign in with Apple"; shown straight
+after "Delete" it reads as "log in again", and Jay, who knew what was being
+built, closed it repeatedly and thought deleting was broken. A step people
+abandon at the moment they are trying to leave is worse than a table of
+tokens to protect. The costs accepted: a token per account on the server
+(useless without the Apple key, and never readable by anyone but its owner),
+and accounts from before this are not covered until they sign in again, of
+which there is one. The functions still use the caller's own sign-in rather
+than a service key, so "nobody can act on anyone but themself" still holds
+everywhere.

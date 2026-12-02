@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import * as AppleAuthentication from 'expo-apple-authentication';
 
-import { confirmWithApple, signInWithApple } from './apple-sign-in';
+import { signInWithApple } from './apple-sign-in';
 
 jest.mock('expo-apple-authentication', () => ({
   signInAsync: jest.fn(),
@@ -15,7 +15,11 @@ jest.mock('expo-crypto', () => ({
 
 const signInAsync = jest.mocked(AppleAuthentication.signInAsync);
 
-function fakeClient(signInError: Error | null = null) {
+function fakeClient(signInError: Error | null = null, keepError: Error | null = null) {
+  const invoke = jest.fn(async () => {
+    if (keepError) throw keepError;
+    return { data: { kept: true }, error: null };
+  });
   const eq = jest.fn(async () => ({ error: null }));
   const update = jest.fn(() => ({ eq }));
   const from = jest.fn(() => ({ update }));
@@ -24,8 +28,13 @@ function fakeClient(signInError: Error | null = null) {
     error: signInError,
   }));
   return {
-    client: { auth: { signInWithIdToken }, from } as unknown as SupabaseClient,
+    client: {
+      auth: { signInWithIdToken },
+      from,
+      functions: { invoke },
+    } as unknown as SupabaseClient,
     signInWithIdToken,
+    invoke,
     from,
     update,
     eq,
@@ -114,31 +123,36 @@ describe('signInWithApple', () => {
     await expect(signInWithApple(fake.client)).rejects.toThrow('bad token');
     expect(fake.from).not.toHaveBeenCalled();
   });
-});
 
-describe('confirmWithApple', () => {
-  it('shows Apple’s sheet, asking for nothing, and returns its code', async () => {
-    appleReturns({ authorizationCode: 'code-1' });
-    await expect(confirmWithApple()).resolves.toEqual({ code: 'code-1' });
-    expect(signInAsync).toHaveBeenCalledWith({ requestedScopes: [] });
-  });
-
-  it('says so when the person closes the sheet', async () => {
-    signInAsync.mockRejectedValue(
-      Object.assign(new Error('closed'), { code: 'ERR_REQUEST_CANCELED' }),
+  it('hands Apple’s code to the server once signed in, so deleting can tell Apple later', async () => {
+    appleReturns({ identityToken: 'apple-token', authorizationCode: 'code-1', fullName: null });
+    const fake = fakeClient();
+    expect(await signInWithApple(fake.client)).toBe('signed-in');
+    expect(fake.invoke).toHaveBeenCalledWith('apple-token', {
+      body: { authorizationCode: 'code-1' },
+    });
+    expect(fake.signInWithIdToken.mock.invocationCallOrder[0]).toBeLessThan(
+      fake.invoke.mock.invocationCallOrder[0],
     );
-    await expect(confirmWithApple()).resolves.toEqual({ cancelled: true });
   });
 
-  it('has no code, but is not a "no", when Apple gives none or fails', async () => {
-    appleReturns({ authorizationCode: null });
-    await expect(confirmWithApple()).resolves.toEqual({ code: null, why: 'NO_CODE_IN_ANSWER' });
-    signInAsync.mockRejectedValue(new Error('Apple is having a moment'));
-    await expect(confirmWithApple()).resolves.toEqual({ code: null, why: 'UNKNOWN_ERROR' });
+  it('asks the server for nothing when Apple gave no code', async () => {
+    appleReturns({ identityToken: 'apple-token', authorizationCode: null, fullName: null });
+    const fake = fakeClient();
+    expect(await signInWithApple(fake.client)).toBe('signed-in');
+    expect(fake.invoke).not.toHaveBeenCalled();
   });
 
-  it('passes on Apple’s own error code as the reason', async () => {
-    signInAsync.mockRejectedValue(Object.assign(new Error('?'), { code: 'ERR_REQUEST_UNKNOWN' }));
-    await expect(confirmWithApple()).resolves.toEqual({ code: null, why: 'ERR_REQUEST_UNKNOWN' });
+  it('still signs in when the server cannot keep the code', async () => {
+    appleReturns({ identityToken: 'apple-token', authorizationCode: 'code-1', fullName: null });
+    const fake = fakeClient(null, new Error('Network request failed'));
+    expect(await signInWithApple(fake.client)).toBe('signed-in');
+  });
+
+  it('does not hand over the code if the sign-in failed', async () => {
+    appleReturns({ identityToken: 'apple-token', authorizationCode: 'code-1' });
+    const fake = fakeClient(new Error('bad token'));
+    await expect(signInWithApple(fake.client)).rejects.toThrow('bad token');
+    expect(fake.invoke).not.toHaveBeenCalled();
   });
 });
