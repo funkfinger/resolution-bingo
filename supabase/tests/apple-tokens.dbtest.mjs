@@ -77,6 +77,7 @@ describe('Apple refresh tokens', () => {
   });
 
   it('is refused when signed out', async () => {
+    const before = await total('select count(*)::int as n from private.apple_tokens');
     await assert.rejects(
       db.as(null, (q) => q(`select public.save_apple_refresh_token('x')`)),
       { code: '42501' },
@@ -85,7 +86,7 @@ describe('Apple refresh tokens', () => {
       db.as(null, (q) => q('select public.my_apple_refresh_token()')),
       { code: '42501' },
     );
-    assert.equal(await total('select count(*)::int as n from private.apple_tokens'), 0);
+    assert.equal(await total('select count(*)::int as n from private.apple_tokens'), before);
   });
 
   it('refuses an empty token', async () => {
