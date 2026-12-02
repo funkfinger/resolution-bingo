@@ -30,8 +30,8 @@ script are in the `app-store-screenshots` skill (`.claude/skills/app-store-scree
 `privacy-policy.md` is the policy's words; `privacy-policy.html` is the same words as one
 self-contained page (no scripts, fonts or images from elsewhere) for hosting. Change both
 together. Drafted 2026-12-02 by Claude, not reviewed by a lawyer. The contact address is
-`info@funkfinger.com`, which cannot receive mail yet. Still to fill in: who makes the app
-(`MAKER_NAME` in the page). Not hosted yet; App Store Connect needs its public address.
+`info@funkfinger.com`, which cannot receive mail yet. Not hosted yet; App Store Connect
+needs its public address.
 Getting it, a support page and the email address live is in `../website-handoff.md`.
 
 The answers for App Store Connect's App Privacy questions, from what the app and server

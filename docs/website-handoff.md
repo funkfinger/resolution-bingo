@@ -67,9 +67,7 @@ address that works is better than three that might not.
   `docs/design/design-spec.md`.
 - Checked at phone width in light mode only. Dark mode and desktop width have
   not been looked at.
-- One blank left: `MAKER_NAME` in the HTML and `[NAME OR COMPANY]` in the
-  Markdown, the last line. It should say who makes the app: Jay's name, or a
-  trading name. Jay's to decide.
+- It says the app is made by Jay Wiggins (his choice, 2026-12-02).
 - It was drafted by Claude from what the app and server actually do. It has
   not been reviewed by a lawyer, and Jay has not said he has read it through.
 
@@ -145,8 +143,8 @@ so they deploy together, or make sure that deploy leaves `/bingo/` alone.
 - Publishing a page makes it public and it may be cached or indexed even if
   removed later. Show Jay the exact address and get his yes before the first
   upload of each page.
-- Nothing personal goes on a page beyond what Jay chooses for "made by" and
-  the contact address.
+- Nothing personal goes on a page beyond the "made by" name and the contact
+  address.
 - No analytics, trackers, embedded fonts or third-party scripts on these
   pages, unless the privacy policy is changed first to say so.
 - The email address must be receiving mail before a page that advertises it

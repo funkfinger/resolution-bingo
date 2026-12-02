@@ -93,4 +93,4 @@ the change is a big one, we'll say so in the app.
 
 Questions, or want something deleted? Write to **info@funkfinger.com**.
 
-Funkfinger Bingo is made by **[NAME OR COMPANY]**.
+Funkfinger Bingo is made by **Jay Wiggins**.
