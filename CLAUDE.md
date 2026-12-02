@@ -19,6 +19,7 @@ This file is the entry point for AI context. Keep it short; put detail in `docs/
 | `docs/open-questions.md` | Undecided things blocking or shaping work | A question appears or gets answered |
 | `CHANGELOG.md` | What changed for the people using the app, by build | A change people will notice: add a line under "Not yet in a build" in the same PR |
 | `docs/release.md` | How changes reach testers; one-time EAS/Apple setup; applying database migrations | The pipeline or release steps change |
+| `docs/website-handoff.md` | The public pages and email address the App Store submission needs, and what is known about funkfinger.com | They go live (then cut it down or delete it) |
 | `docs/design/design-brief.md` | Handoff brief for the visual style | Design constraints change |
 | `docs/design/design-spec.md` | The visual style ("Vintage card"): colours, type, the card, square states, motion | Design decides or changes something |
 
@@ -134,7 +135,7 @@ The EAS project exists (`@funkfinger/resolution-bingo`) with updates configured
 and the Supabase variables set. A first build was made by hand and submitted
 to TestFlight; the Release to TestFlight workflow has since run once from CI
 (`EXPO_TOKEN` is set) and is how builds are made; merges to main publish over the air to builds with
-the same runtime. A Supabase project exists with all four migrations applied and recorded in its
+the same runtime. A Supabase project exists with all five migrations applied and recorded in its
 migration history, and Apple enabled; new migrations go through the Supabase CLI
 (`docs/release.md`) (URL and publishable key go in `.env`, never a secret key). Board sync and the access rules were checked once by
 hand against it with throwaway users; Sign in with Apple worked on the first
@@ -165,8 +166,9 @@ resets the phone; it worked on a TestFlight build against the real server (Jay, 
 worked from Jay's phone on 2026-12-02 (Apple accepted the revocation and the app left his Sign in with Apple
 list), but through Apple's sheet shown at deletion, which read as "sign in again". That sheet is now gone:
 sign-in hands Apple's code to the `apple-token` function, which keeps a refresh token
-(`private.apple_tokens`, migration `20261202000000`), and `delete-account` revokes with it. Written and tested
-against fakes; whether the new path is applied, deployed and proven on a phone is in
-`docs/features/delete-account.md`. If any of it fails the app falls back to the direct delete.
+(`private.apple_tokens`, migration `20261202000000`), and `delete-account` revokes with it. Applied, deployed
+and proven on Jay's phone the same day: token kept at sign-in, "Delete" straight to the splash, revocation
+accepted, app gone from his Sign in with Apple list. If any of it fails the app falls back to the direct delete.
+Server changes like this are rolled out with the `release-server-change` skill.
 A build with all of the above (print and iPad need it) was started from main on 2026-12-01.
 Not started: a friend's board and cheers. See `docs/open-questions.md`.

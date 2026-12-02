@@ -82,8 +82,19 @@ being asked to log in again; he closed it several times before being told
 what it was. That proved the Apple key and the revocation call, and that the
 design was wrong (`../decisions.md`, 2026-12-02).
 
-Status of the sign-in version: written and tested against fakes on
-2026-12-02. Not yet applied, deployed or tried on a phone.
+Status of the sign-in version: applied, deployed and proven on Jay's phone
+on 2026-12-02 (build 10 with the over-the-air update). Signing in logged
+"Apple token kept" and a token was stored. "Delete" showed no Apple sheet and
+went to the splash; the function logged "Apple told: revocation accepted";
+the account and its token were gone from the server; and the app was gone
+from Settings, his name, Sign in with Apple. An account he had signed in to
+just before the update had no token: deleting it worked and logged "Apple
+not told: no token was kept for this account", as designed. Apple's sign-in
+left no email address on the server (the app asks Apple for the name only).
+
+One thing that tripped the test: an over-the-air update takes effect on the
+second launch after it is published, so a sign-in on the first launch runs
+the old code and keeps no token.
 
 ## Not done
 
