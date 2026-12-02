@@ -2,23 +2,19 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { act, render, screen, userEvent } from '@testing-library/react-native';
 import { Alert, type AlertButton } from 'react-native';
 
-import { confirmWithApple } from '@/account/apple-sign-in';
 import { deleteAccount } from '@/account/delete-account';
 
-import { ALERT_CLOSE_MS, DELETE_ACCOUNT_COPY, DeleteAccount } from './delete-account';
+import { DELETE_ACCOUNT_COPY, DeleteAccount } from './delete-account';
 
 jest.mock('@/account/delete-account', () => ({ deleteAccount: jest.fn() }));
-jest.mock('@/account/apple-sign-in', () => ({ confirmWithApple: jest.fn() }));
 
 const remove = jest.mocked(deleteAccount);
-const confirm = jest.mocked(confirmWithApple);
 const client = {} as SupabaseClient;
 let alert: jest.SpyInstance;
 
 beforeEach(() => {
   jest.clearAllMocks();
   remove.mockResolvedValue();
-  confirm.mockResolvedValue({ code: 'apple-code' });
   alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 });
 
@@ -31,7 +27,7 @@ const press = () =>
 
 async function renderDelete() {
   const onDone = jest.fn();
-  await render(<DeleteAccount client={client} onDone={onDone} alertCloseMs={0} />);
+  await render(<DeleteAccount client={client} onDone={onDone} />);
   await press();
   const [title, message, buttons] = alert.mock.calls[0] as [string, string, AlertButton[]];
   return { onDone, title, message, buttons };
@@ -70,56 +66,17 @@ describe('DeleteAccount', () => {
   it('deletes on "Delete", then says it is done', async () => {
     const { onDone, buttons } = await renderDelete();
     await act(async () => buttons[1].onPress?.());
-    expect(confirm).toHaveBeenCalledTimes(1);
-    expect(remove).toHaveBeenCalledWith(client, 'apple-code', undefined);
+    expect(remove).toHaveBeenCalledWith(client);
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
-  it('says it will ask Apple, and how to tidy up by hand if that fails', async () => {
+  it('says Apple is told too, and how to tidy up by hand if that fails', async () => {
     await render(<DeleteAccount client={client} onDone={jest.fn()} />);
-    expect(DELETE_ACCOUNT_COPY.apple).toContain('confirm with Apple');
+    expect(screen.getByText(DELETE_ACCOUNT_COPY.apple)).toBeOnTheScreen();
+    expect(DELETE_ACCOUNT_COPY.apple).toContain('Sign in with Apple list');
     expect(DELETE_ACCOUNT_COPY.apple).toContain('Settings');
-  });
-
-  it('deletes nothing if the person closes Apple’s sheet', async () => {
-    confirm.mockResolvedValueOnce({ cancelled: true });
-    const { onDone, buttons } = await renderDelete();
-    await act(async () => buttons[1].onPress?.());
-    expect(remove).not.toHaveBeenCalled();
-    expect(onDone).not.toHaveBeenCalled();
-    expect(screen.queryByText(DELETE_ACCOUNT_COPY.working)).not.toBeOnTheScreen();
-    expect(screen.queryByText(DELETE_ACCOUNT_COPY.failed)).not.toBeOnTheScreen();
-
-    // And it can be started again.
-    await press();
-    expect(alert).toHaveBeenCalledTimes(2);
-  });
-
-  it('still deletes when Apple gives no code', async () => {
-    confirm.mockResolvedValueOnce({ code: null, why: 'ERR_REQUEST_UNKNOWN' });
-    const { onDone, buttons } = await renderDelete();
-    await act(async () => buttons[1].onPress?.());
-    expect(remove).toHaveBeenCalledWith(client, null, 'ERR_REQUEST_UNKNOWN');
-    expect(onDone).toHaveBeenCalledTimes(1);
-  });
-
-  it('lets the question close before showing Apple’s sheet', async () => {
-    jest.useFakeTimers();
-    try {
-      const onDone = jest.fn();
-      await render(<DeleteAccount client={client} onDone={onDone} />);
-      await userEvent
-        .setup({ advanceTimers: jest.advanceTimersByTime })
-        .press(screen.getByRole('button', { name: 'Delete my account' }));
-      const buttons = (alert.mock.calls[0] as [string, string, AlertButton[]])[2];
-      await act(async () => buttons[1].onPress?.());
-      expect(confirm).not.toHaveBeenCalled();
-      await act(async () => jest.advanceTimersByTimeAsync(ALERT_CLOSE_MS));
-      expect(confirm).toHaveBeenCalledTimes(1);
-      expect(onDone).toHaveBeenCalledTimes(1);
-    } finally {
-      jest.useRealTimers();
-    }
+    // Nothing more is asked of the person: no second trip through Apple's sheet.
+    expect(DELETE_ACCOUNT_COPY.apple).not.toContain('confirm');
   });
 
   it('says it is working, and ignores another tap meanwhile', async () => {

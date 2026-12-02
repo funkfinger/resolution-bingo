@@ -31,36 +31,59 @@ signing in with Apple again made a fresh account with a blank name.
 - A person can only delete themself: the server function takes no argument
   and acts on whoever is signed in. Friends keep their own boards; they lose
   the friendship and the cheers that person gave them.
-- After "Delete" the person confirms with Apple's own sheet. Its one-time
-  code goes to the server, which uses it to tell Apple to forget the app for
-  that person, then deletes the account. Closing Apple's sheet cancels the
-  deletion; nothing is deleted.
-- Telling Apple never holds up deleting. If Apple's sheet gives no code, if
-  Apple refuses, or if the server function is missing or failing, the account
-  is still deleted. The screen says how to remove the app from
+- Nothing more is asked after "Delete": no Apple sheet, no second sign-in.
+  The server tells Apple to forget the app for that person, then deletes the
+  account, and the phone goes to the introduction.
+- Telling Apple never holds up deleting. If no token was kept for the
+  account, if Apple refuses, or if the server function is missing or failing,
+  the account is still deleted. The screen says how to remove the app from
   "Sign in with Apple" in the phone's Settings for that case.
 
 ## How telling Apple works
 
-- `src/account/apple-sign-in.ts`, `confirmWithApple`: shows Apple's sheet and
-  returns its authorization code (single use, good for five minutes).
-- `src/account/delete-account.ts`: sends the code to the `delete-account`
-  Edge Function; falls back to calling `delete_my_account` directly if the
-  function fails in any way.
-- `supabase/functions/delete-account/`: checks who is calling, swaps the code
-  for a refresh token at Apple, revokes it, then calls `delete_my_account` as
-  the caller. `handler.ts` holds all of it and is covered by jest;
-  `index.ts` only plugs it into the Edge runtime. It needs four secrets
-  (`../release.md`, "The delete-account function"). Without them it deletes
-  without telling Apple.
+Apple will only forget the app for someone if the server shows a token that
+came from that person's own sign-in. So the token is collected at sign-in and
+kept for later.
 
-Status of this part: written and tested against fakes on 2026-12-01. The
-function was deployed that day with its Apple key set as secrets; it answers
-and turns away calls that are not signed in. Jay deleted his account
-through it from his phone that day: the call reached it and the account was
-deleted. Whether Apple was told is not known: the function did not log it
-then (it does now), and the account made by signing in again had no name,
-which suggests Apple still knew the app.
+- `src/account/apple-sign-in.ts`: after signing in, sends the sheet's
+  one-time code (single use, good for five minutes) to the `apple-token`
+  function. A failure there never fails the sign-in.
+- `supabase/functions/apple-token/`: checks who is calling, swaps the code for
+  a refresh token at Apple, and stores it with `save_apple_refresh_token`.
+- `private.apple_tokens` (migration `20261202000000_apple_tokens`): one row
+  per account, gone when the account goes. The API does not expose it and no
+  app role can touch it; the only ways in are `save_apple_refresh_token` and
+  `my_apple_refresh_token`, which only act on the caller's own row
+  (`supabase/tests/apple-tokens.dbtest.mjs`).
+- `src/account/delete-account.ts`: calls the `delete-account` function; falls
+  back to calling `delete_my_account` directly if the function fails in any
+  way.
+- `supabase/functions/delete-account/`: checks who is calling, reads their
+  kept token, revokes it at Apple, then calls `delete_my_account` as the
+  caller. It still accepts a code in the request, for app versions from
+  before this that asked Apple at deletion.
+- Both functions leave one line in their logs per call saying what happened
+  ("Apple token kept", "Apple told: revocation accepted", "Apple not told:
+  ..." with the reason). Never a code, a token or the key. They need the
+  Apple key as secrets (`../release.md`, "The Apple functions"); without it
+  they do nothing with Apple and deletion still works.
+
+An account that signed in before this existed has no token. Deleting it works
+but does not tell Apple, until the person signs out and in again.
+
+### How we got here
+
+The first version (2026-12-01) asked Apple at deletion instead: after
+"Delete", Apple's own sheet appeared and its code went to the server. It
+worked once Jay confirmed on the sheet with Face ID (2026-12-02: "Apple told:
+revocation accepted", and the app left his Sign in with Apple list). But the
+sheet says "Sign in with Apple", and straight after "Delete" it reads as
+being asked to log in again; he closed it several times before being told
+what it was. That proved the Apple key and the revocation call, and that the
+design was wrong (`../decisions.md`, 2026-12-02).
+
+Status of the sign-in version: written and tested against fakes on
+2026-12-02. Not yet applied, deployed or tried on a phone.
 
 ## Not done
 

@@ -100,6 +100,6 @@ Stories are in `features/print-board.md`. The first slice is built; nothing has 
 
 ## Account deletion
 See decisions and `features/delete-account.md`.
-- Telling Apple on deletion is deployed (function and Apple key, 2026-12-01) but not proven. Try it once on a phone: after deleting, the app should be gone from Settings, your name, Sign in with Apple, and signing in again should show Apple's first-time sheet and give the name again.
-- Closing Apple's sheet cancels the deletion. Right, or should it delete anyway without telling Apple?
+- Keeping Apple's token at sign-in (so "Delete" shows no Apple sheet) is written but not yet proven on a phone. To check: sign in, see "Apple token kept" in the `apple-token` function's logs, delete the account, see "Apple told: revocation accepted", and see the app gone from Settings, your name, Sign in with Apple. Also not yet seen: that signing in again afterwards shows Apple's first-time sheet and gives the name again.
+- A person can read their own Apple refresh token through `my_apple_refresh_token` (it is how the function, acting as them, gets it). It is useless without the app's Apple key. Fine, or should the functions use a service key so no app role can read it at all?
 - The wording on the Account screen, the confirmation, and the Settings directions ("open the Settings app, tap your name, then Sign in with Apple") are Claude's and have not been read by Jay or checked against a phone.
