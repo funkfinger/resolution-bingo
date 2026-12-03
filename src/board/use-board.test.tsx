@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
-import { createBoard, setSquareTitle, type Board, type Square } from './board';
+import { createBoard, createStarterBoard, setSquareTitle, type Board, type Square } from './board';
 import type { RemoteBoard } from './board-remote';
 import { loadBoard, loadSyncState, saveBoard, saveSyncState } from './board-storage';
 import { useBoard } from './use-board';
@@ -50,6 +50,29 @@ const settled = (check: () => void | Promise<void>) => waitFor(check);
 
 beforeEach(async () => {
   await AsyncStorage.clear();
+});
+
+describe('a new card', () => {
+  it('starts with the middle square free', async () => {
+    const { result } = await mount(null, fakeServer().open);
+    expect(result.current.board).toEqual(createStarterBoard());
+  });
+
+  it('gives its free middle square to an account that has no card yet', async () => {
+    const server = fakeServer();
+    await mount('me', server.open);
+    await settled(() =>
+      expect(server.saved.get(12)).toEqual({ title: '', completedAt: null, free: true }),
+    );
+  });
+
+  it('leaves a card the account already has as it is', async () => {
+    const server = fakeServer([[0, goal('Pottery')]]);
+    const { result } = await mount('me', server.open);
+    await settled(() => expect(result.current.board?.squares[0].title).toBe('Pottery'));
+    expect(result.current.board?.squares[12]).toEqual({ title: '', completedAt: null });
+    expect(server.saveSquare).not.toHaveBeenCalled();
+  });
 });
 
 describe('useBoard signed out', () => {
@@ -126,6 +149,7 @@ describe('useBoard signed in', () => {
   });
 
   it('keeps a change that could not be sent and sends it next time', async () => {
+    await saveBoard(createBoard());
     const server = fakeServer();
     server.saveSquare.mockRejectedValueOnce(new Error('offline'));
     const first = await mount('me', server.open);
@@ -154,6 +178,7 @@ describe('useBoard signed in', () => {
   });
 
   it('stops sending after signing out, then catches up on signing back in', async () => {
+    await saveBoard(createBoard());
     const server = fakeServer();
     const { result, rerender } = await mount('me', server.open);
     await settled(async () => expect((await loadSyncState()).userId).toBe('me'));

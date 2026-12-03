@@ -94,14 +94,15 @@ Each is useful alone and can ship separately, in roughly this order:
 2. **A friend's board**, read-only, opened from the friends list. **Built**
    (2026-12-03): `src/components/friend-board.tsx`. Tapping a friend shows
    their card for this year, daubed in blue, with its name, count and
-   bingos; tapping a goal shows it in full. Nothing can be changed. Tested
-   against fakes only; not yet seen on a device or against the real server.
+   bingos; tapping a goal shows it in full. Nothing can be changed. Worked on
+   Jay's phone against the real server on 2026-12-03, with a throwaway friend.
 3. **Cheers** on a friend's board, and seeing cheers on my own. Emoji only
    (decided 2026-12-03): no written comments, and none on free squares.
    **Built** (2026-12-03): five emoji on a friend's goal, one per friend per
    square, changed or taken back with a tap; a count on the square; who
-   cheered, on my own square's details. Tested against fakes only; not yet
-   seen on a device or against the real server.
+   cheered, on my own square's details. Worked on Jay's phone against the
+   real server on 2026-12-03: cheers from a throwaway friend showed on his
+   board, and he sent, changed and took back cheers on theirs.
    Then a **"friends can see it" / private switch** on a board.
 4. **Tidying up:** remove a friend, get a new code, set my display name.
 5. **Invite links** that open the app with the code filled in.

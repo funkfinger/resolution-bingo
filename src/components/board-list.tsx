@@ -2,6 +2,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { isCompleted, isFree, type Board } from '@/board/board';
 import { squareHint, squareLabel } from '@/components/board-grid';
+import { CheerPill } from '@/components/cheer-pill';
 import { NauticalStar } from '@/components/nautical-star';
 import { blotRotation } from '@/components/square-text';
 import { fonts, usePalette } from '@/theme';
@@ -10,6 +11,8 @@ type Props = {
   board: Board;
   /** Indexes of squares that are part of a completed line. */
   bingoSquares: ReadonlySet<number>;
+  /** How many cheers each square has, by index. Squares left out have none. */
+  cheerCounts?: ReadonlyMap<number, number>;
   onPressSquare: (index: number) => void;
   onLongPressSquare: (index: number) => void;
 };
@@ -21,7 +24,13 @@ type Props = {
  * a row in a completed line turns mustard with heavier text. Deliberately no
  * checkboxes or strike-through; this is a board, not a to-do list.
  */
-export function BoardList({ board, bingoSquares, onPressSquare, onLongPressSquare }: Props) {
+export function BoardList({
+  board,
+  bingoSquares,
+  cheerCounts,
+  onPressSquare,
+  onLongPressSquare,
+}: Props) {
   const palette = usePalette();
 
   return (
@@ -41,7 +50,7 @@ export function BoardList({ board, bingoSquares, onPressSquare, onLongPressSquar
               key={index}
               testID={`row-${index}`}
               accessibilityRole="button"
-              accessibilityLabel={squareLabel(index, square)}
+              accessibilityLabel={squareLabel(index, square, cheerCounts?.get(index))}
               accessibilityHint={squareHint(square)}
               onPress={() => onPressSquare(index)}
               onLongPress={() => onLongPressSquare(index)}
@@ -85,6 +94,9 @@ export function BoardList({ board, bingoSquares, onPressSquare, onLongPressSquar
                     <Text style={[styles.title, heavy && styles.heavy, { color: ink }]}>
                       {square.title}
                     </Text>
+                    {(cheerCounts?.get(index) ?? 0) > 0 && (
+                      <CheerPill count={cheerCounts?.get(index) ?? 0} />
+                    )}
                     {done && <Text style={[styles.cue, { color: ink }]}>Done</Text>}
                   </>
                 )}

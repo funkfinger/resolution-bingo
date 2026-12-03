@@ -19,6 +19,16 @@ When a build is made, give those lines its number and date.
   have cheered it. Hold the goal to see who.
 
 ### Changed
+- A new card starts with its middle square free, like a bingo card. You can
+  still give that square a goal, or make other squares free. Cards you
+  already have stay as they are.
+- Tapping a goal now shows its details and no longer marks it done, so a
+  stray touch can't daub a goal. To daub it, hold the goal, or tap it and
+  choose "Mark done". Holding a done goal takes the daub back.
+- The Board / List switch and the print button are now under the card, and
+  the count ("7 of 24 done") is bigger, on its own line under the board's name.
+- Your friends are at the top of the Friends screen, above your invite code.
+- The list view shows the heart and number on goals friends have cheered.
 - Deleting your account now also takes the app off your Apple Account's
   Sign in with Apple list, so you don't have to do it in Settings. Nothing
   extra to do: tap Delete and it's done. (If you signed in before this

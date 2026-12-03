@@ -78,14 +78,9 @@ export function BoardScreen() {
   const squares = {
     board,
     bingoSquares: new Set(bingos.flat()),
-    // Only a goal can be marked done; an empty or free square opens the editor.
+    // A tap never changes anything: a goal or a free square opens its
+    // details (where "Mark done" is), an empty square opens the editor.
     onPressSquare: (index: number) => {
-      if (board.squares[index].title === '') setEditing(index);
-      else toggleGoal(index);
-    },
-    // A goal or a free square has details to show; an empty square has
-    // nothing yet, so holding it adds a goal, like a tap.
-    onLongPressSquare: (index: number) => {
       const square = board.squares[index];
       if (square.title === '' && !isFree(square)) setEditing(index);
       else {
@@ -93,6 +88,14 @@ export function BoardScreen() {
         // A friend may have cheered since the board was opened.
         friendsCheers.refresh();
       }
+    },
+    // Holding a goal daubs it, or takes the daub back: deliberate, so a
+    // stray touch can't mark a goal done. Other squares do what a tap does.
+    onLongPressSquare: (index: number) => {
+      const square = board.squares[index];
+      if (isFree(square)) setShowing(index);
+      else if (square.title === '') setEditing(index);
+      else toggleGoal(index);
     },
   };
   const counts = cheerCounts(friendsCheers.cheers, board);
@@ -112,8 +115,9 @@ export function BoardScreen() {
         { backgroundColor: palette.backgroundDeep, paddingHorizontal: SIDE + wide },
       ]}>
       <BoardBanner />
-      <BoardTitle title={board.title ?? ''} fallback={defaultBoardTitle()} onChange={rename} />
-      <View style={styles.bar}>
+      {/* The name and the count read as one heading, so they sit close. */}
+      <View style={styles.heading}>
+        <BoardTitle title={board.title ?? ''} fallback={defaultBoardTitle()} onChange={rename} />
         <Text
           accessibilityLabel={progress.replace(' • ', ', ')}
           numberOfLines={1}
@@ -122,14 +126,12 @@ export function BoardScreen() {
           style={[styles.progress, { color: palette.squareText }]}>
           {progress}
         </Text>
-        <ViewSwitch view={view} onChange={setView} />
-        <PrintButton board={board} title={board.title ?? defaultBoardTitle()} />
       </View>
 
       {/* The grid grows into the room it has; the sign goes over the card itself. */}
       {view === 'list' ? (
         <View style={styles.list}>
-          <BoardList {...squares} />
+          <BoardList {...squares} cheerCounts={counts} />
           {sign}
         </View>
       ) : (
@@ -140,8 +142,13 @@ export function BoardScreen() {
 
       <View style={styles.footer}>
         <Text style={[styles.hint, { color: palette.textMuted }]}>
-          Tap a goal to daub it done. Hold for details.
+          Tap a goal for details. Hold to daub it done.
         </Text>
+        {/* Under the card and its hint: these change how the card is seen, not the card. */}
+        <View testID="board-controls" style={styles.controls}>
+          <ViewSwitch view={view} onChange={setView} />
+          <PrintButton board={board} title={board.title ?? defaultBoardTitle()} />
+        </View>
       </View>
 
       {showing !== null && (
@@ -200,15 +207,17 @@ const styles = StyleSheet.create({
     gap: 10,
     alignItems: 'center',
   },
-  // The count and the switch share one line; a long count shrinks to fit.
-  bar: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 12 },
+  heading: { alignSelf: 'stretch' },
+  // Its own line under the name; a long count shrinks to fit.
   progress: {
-    flex: 1,
     fontFamily: fonts.bold,
-    fontSize: 15,
+    fontSize: 20,
+    lineHeight: 24,
+    marginTop: -2,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
   },
+  controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 },
   list: { flex: 1, alignSelf: 'stretch' },
   footer: { alignSelf: 'stretch', gap: 8, alignItems: 'center' },
   hint: { fontFamily: fonts.body, fontSize: 15, textAlign: 'center' },

@@ -26,6 +26,10 @@ Stories are in `features/new-board-onboarding.md`.
 - Does a new year's board get the same walkthrough, or a shorter one? Today it gets none: the introduction is once per device.
 - Still to design: the Friends screen and first launch.
 
+## Tapping a square
+- Decided 2026-12-03: a tap shows details, a hold daubs (see decisions). Not yet seen on a device: is the hold easy to find, and is 500ms (the system's default) the right length?
+- The App Store description, screenshots' captions and the support page may still say a tap marks a goal done. Check them before the next submission.
+
 ## Notifications
 Not started. Notes are in `features/friends.md`, "After cheers: notifications". Order set by Jay on 2026-12-03: cheers, then notifications, then photos.
 - Which events send one: a cheer on my square, a friend's bingo, a new friend? Never a reminder to do a goal.
@@ -84,12 +88,12 @@ Stories are in `features/ipad.md`. The first slice (a phone-wide column in portr
 
 ## Friends
 Stories are in `features/friends.md`. The invite-code screen and a read-only friend's card are built.
-- A friend's card was built without a design: the header ("‹ Friends", whose card it is), the wording and the empty and failed states are Claude's. Not seen on a device or against the real server.
+- A friend's card was built without a design: the header ("‹ Friends", whose card it is), the wording and the empty and failed states are Claude's.
 - A friend's card has no list view and does not refresh while open. Needed?
 - A friend's untitled board is called "Ada's Goals 2027", and "Your friend's Goals 2027" when Apple shared no name. Fine?
 - Cheers are built with the five emoji in the database (🎉 👏 ❤️ 🔥 💪), one per friend per square. Right set? Changing it is a migration.
 - Cheers were built without a design: the picker, the wording ("Tap one to cheer Ada on.") and the list of who cheered are Claude's. The count on a square is the provisional heart pill at 70% size; it can sit over the end of a long goal.
-- My own cheers are not live: they are read when the board opens, when the app comes to the front and when a square's details open. The list view shows no counts. Enough until notifications?
+- My own cheers are not live: they are read when the board opens, when the app comes to the front and when a square's details open. Enough until notifications?
 - A friend's card shows how many cheered, not who. Show names of people who are my friends too?
 - The database still accepts a cheer on a free or empty square; the app never offers one. Add a rule, or leave it?
 - Display names will often be empty: Apple shares a name only on the first sign-in, and only if the person allows it. Friends can't tell unnamed friends apart, and the app has no way to set a name. Probably the next thing to build.
@@ -101,7 +105,7 @@ Stories are in `features/friends.md`. The invite-code screen and a read-only fri
 ## Technology
 - E2E tests on a simulator: Maestro (assumed) — add once there is a second screen.
 - Analytics and crash reporting for the feedback loop (Sentry? PostHog?).
-- Sign in with Apple works on a TestFlight build (first tried 2026-11-30). The board reached the server too: goals, done times, a free square and the display name from Apple were read back from the database. The Friends screen was checked on Jay's phone on 2026-12-03 against two throwaway accounts made in the database (entering a code, a repeat, his own code, a wrong code, sharing). Not yet checked on a device: two real people trading codes, and signing out.
+- Sign in with Apple works on a TestFlight build (first tried 2026-11-30). The board reached the server too: goals, done times, a free square and the display name from Apple were read back from the database. The Friends screen was checked on Jay's phone on 2026-12-03 against two throwaway accounts made in the database (entering a code, a repeat, his own code, a wrong code, sharing). A friend's card and cheers were checked the same day, both ways, against a throwaway friend with a board ("Pat Pretend (test)", kept on the server for more testing; see `CLAUDE.md`). Not yet checked on a device: two real people trading codes, and signing out.
 - No visible sign that a change is still waiting to be sent. Needed?
 
 ## Print your board

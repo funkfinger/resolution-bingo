@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { SQUARE_COUNT, createBoard, type Board, type Square } from './board';
+import { SQUARE_COUNT, createStarterBoard, type Board, type Square } from './board';
 import { INITIAL_SYNC_STATE, type SyncState } from './board-sync';
 
 /** On-device persistence. The device copy is what the app shows; the server is synced to it. */
@@ -28,15 +28,15 @@ function isBoard(value: unknown): value is Board {
   );
 }
 
-/** Returns the saved board, or a fresh one if nothing usable is stored. */
+/** Returns the saved board, or a new one (middle square free) if nothing usable is stored. */
 export async function loadBoard(): Promise<Board> {
   const raw = await AsyncStorage.getItem(BOARD_STORAGE_KEY);
-  if (raw === null) return createBoard();
+  if (raw === null) return createStarterBoard();
   try {
     const parsed: unknown = JSON.parse(raw);
-    return isBoard(parsed) ? parsed : createBoard();
+    return isBoard(parsed) ? parsed : createStarterBoard();
   } catch {
-    return createBoard();
+    return createStarterBoard();
   }
 }
 

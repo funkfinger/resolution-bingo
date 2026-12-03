@@ -130,6 +130,16 @@ describe('FriendsScreen', () => {
     expect(await screen.findByText(/No card here yet/)).toBeOnTheScreen();
   });
 
+  it('lists my friends first, above my code and the box for theirs', async () => {
+    load.mockResolvedValue(withAda);
+    await renderReady();
+    const texts = screen
+      .getAllByText(/^(Your friends|Your invite code|Got a friend's code\?)$/)
+      .map((element) => element.props.children);
+    expect(texts[0]).toBe('Your friends');
+    expect(texts).toHaveLength(3);
+  });
+
   it('shares my code', async () => {
     const user = await renderReady();
     await user.press(screen.getByRole('button', { name: 'Share my code' }));

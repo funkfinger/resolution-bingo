@@ -3,7 +3,10 @@ import {
   BOARD_TITLE_MAX,
   boardYear,
   completedCount,
+  CENTER_SQUARE,
   createBoard,
+  createStarterBoard,
+  isUntouchedStarter,
   defaultBoardTitle,
   findBingos,
   goalCount,
@@ -271,5 +274,34 @@ describe('board title', () => {
     expect(setBoardTitle(fresh, '', 2027)).toBe(fresh);
     const named = setBoardTitle(fresh, 'Mine', 2027);
     expect(setBoardTitle(named, ' Mine ', 2027)).toBe(named);
+  });
+});
+
+describe('the card a person starts with', () => {
+  it('is empty but for a free middle square', () => {
+    const board = createStarterBoard();
+    expect(CENTER_SQUARE).toBe(12);
+    board.squares.forEach((square, index) => {
+      expect(isFree(square)).toBe(index === 12);
+      expect(square.title).toBe('');
+    });
+    expect(goalCount(board)).toBe(24);
+    expect(findBingos(board)).toEqual([]);
+  });
+
+  it('lets the middle square be given a goal like any other', () => {
+    const board = setSquareTitle(createStarterBoard(), CENTER_SQUARE, 'Learn to juggle');
+    expect(isFree(board.squares[CENTER_SQUARE])).toBe(false);
+    expect(goalCount(board)).toBe(25);
+  });
+
+  it('is untouched until anything about it changes', () => {
+    const starter = createStarterBoard();
+    expect(isUntouchedStarter(starter)).toBe(true);
+    expect(isUntouchedStarter(createBoard())).toBe(false);
+    expect(isUntouchedStarter(setSquareTitle(starter, 0, 'Nap'))).toBe(false);
+    expect(isUntouchedStarter(setSquareFree(starter, 3, true))).toBe(false);
+    expect(isUntouchedStarter(setSquareFree(starter, CENTER_SQUARE, false))).toBe(false);
+    expect(isUntouchedStarter(setBoardTitle(starter, 'Mine'))).toBe(false);
   });
 });

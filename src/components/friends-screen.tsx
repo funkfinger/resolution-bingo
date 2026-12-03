@@ -173,6 +173,44 @@ export function FriendsScreen({ client = supabase }: Props) {
       contentContainerStyle={styles.body}
       keyboardShouldPersistTaps="handled"
     >
+      <View style={styles.section}>
+        <Text accessibilityRole="header" style={[styles.subheading, { color: palette.text }]}>
+          Your friends
+        </Text>
+        {friends.length === 0 ? (
+          <Text style={[styles.note, { color: palette.textMuted }]}>
+            Nobody here yet. Swap codes with someone you&apos;d like cheering you on.
+          </Text>
+        ) : (
+          friends.map((friend) => (
+            <Pressable
+              key={friend.id}
+              accessibilityRole="button"
+              accessibilityLabel={friend.name || UNNAMED_FRIEND}
+              accessibilityHint="Opens their card"
+              onPress={() => setViewing(friend)}
+              style={({ pressed }) => [
+                styles.friendRow,
+                { borderColor: palette.squareBorder },
+                pressed && styles.pressed,
+              ]}
+            >
+              <Text
+                numberOfLines={1}
+                style={[
+                  styles.friend,
+                  {
+                    color: friend.name === '' ? palette.textMuted : palette.text,
+                  },
+                ]}
+              >
+                {friend.name || UNNAMED_FRIEND}
+              </Text>
+              <Text style={[styles.see, { color: palette.accent }]}>See card ›</Text>
+            </Pressable>
+          ))
+        )}
+      </View>
       <View
         style={[
           styles.card,
@@ -250,44 +288,6 @@ export function FriendsScreen({ client = supabase }: Props) {
         )}
       </View>
 
-      <View style={styles.section}>
-        <Text accessibilityRole="header" style={[styles.subheading, { color: palette.text }]}>
-          Your friends
-        </Text>
-        {friends.length === 0 ? (
-          <Text style={[styles.note, { color: palette.textMuted }]}>
-            Nobody here yet. Swap codes with someone you&apos;d like cheering you on.
-          </Text>
-        ) : (
-          friends.map((friend) => (
-            <Pressable
-              key={friend.id}
-              accessibilityRole="button"
-              accessibilityLabel={friend.name || UNNAMED_FRIEND}
-              accessibilityHint="Opens their card"
-              onPress={() => setViewing(friend)}
-              style={({ pressed }) => [
-                styles.friendRow,
-                { borderColor: palette.squareBorder },
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text
-                numberOfLines={1}
-                style={[
-                  styles.friend,
-                  {
-                    color: friend.name === '' ? palette.textMuted : palette.text,
-                  },
-                ]}
-              >
-                {friend.name || UNNAMED_FRIEND}
-              </Text>
-              <Text style={[styles.see, { color: palette.accent }]}>See card ›</Text>
-            </Pressable>
-          ))
-        )}
-      </View>
     </ScrollView>,
   );
 }

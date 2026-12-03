@@ -45,6 +45,29 @@ export function createBoard(): Board {
   };
 }
 
+/** The middle square of the card. */
+export const CENTER_SQUARE = Math.floor(SQUARE_COUNT / 2);
+
+/**
+ * The board a person starts with: empty, with the middle square free, as on
+ * a bingo card. It is an ordinary free square, so they can give it a goal.
+ */
+export function createStarterBoard(): Board {
+  return setSquareFree(createBoard(), CENTER_SQUARE, true);
+}
+
+/** Whether nothing has been done to the board since it was started. */
+export function isUntouchedStarter(board: Board): boolean {
+  return (
+    (board.title ?? '') === '' &&
+    board.squares.every((square, index) =>
+      index === CENTER_SQUARE
+        ? isFree(square)
+        : square.title === '' && !isFree(square) && square.completedAt === null,
+    )
+  );
+}
+
 /** What a board is called until its owner names it. */
 export function defaultBoardTitle(year: number = boardYear()): string {
   return `My Goals ${year}`;
