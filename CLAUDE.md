@@ -189,7 +189,7 @@ phone against the real server on 2026-12-03, with a throwaway friend. That frien
 Jay's request, for testing until a real friend joins: "Pat Pretend (test)", account
 `aaaaaaaa-0000-4000-8000-000000000001`, marked `throwaway` in its app metadata, with a 2027 board and
 two cheers on Jay's board. It cannot sign in. Delete it (one row in `auth.users`) only with Jay's yes. A friend's card has "Remove friend" and "Report" under it (`src/components/friend-safety.tsx`,
-`remove_friend` / `report_friend`, migration `20261203020000`, not applied); removing gives a new invite code. Built because
+`remove_friend` / `report_friend`, migration `20261203020000`, applied 2026-12-03, not yet tried from a phone); removing gives a new invite code. Built because
 Apple sent 1.0 back on 2026-12-03 asking for information, a recording, and reporting and blocking; the plan is a new build.
 Agreed order after this: push notifications for cheers, then a photo on a done goal
 (`docs/features/friends.md`, `docs/features/square-details.md`). See `docs/open-questions.md`.
