@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { setBoardTitle, setSquareFree, setSquareTitle, toggleSquare, type Board } from './board';
+import {
+  findBingos,
+  isCompleted,
+  setBoardTitle,
+  setSquareFree,
+  setSquareTitle,
+  toggleSquare,
+  type Board,
+} from './board';
 import { openMyBoard, type RemoteBoard } from './board-remote';
 import { loadBoard, loadSyncState, saveBoard, saveSyncState } from './board-storage';
 import { INITIAL_SYNC_STATE, planSync, type SyncState } from './board-sync';
@@ -66,6 +74,15 @@ export function useBoard(
         pending: sync.current.pending.filter((p) => p !== position),
       };
       await saveSyncState(sync.current);
+      // A goal just done, the whole card now on the server, and a line finished:
+      // friends may hear of it. The server works out whether any line is news.
+      if (
+        isCompleted(square) &&
+        sync.current.pending.length === 0 &&
+        findBingos(current).length > 0
+      ) {
+        void target.announceBingo();
+      }
     });
   }, []);
 

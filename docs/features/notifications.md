@@ -2,7 +2,9 @@
 
 Status: **server half written and tested** (2026-12-03): migration
 `20261203040000_notifications.sql` and the `notify` Edge Function. Neither is
-applied or deployed. The app half is not started and nothing has reached a phone.
+applied or deployed. The **app half is built** (same day) and tested against
+fakes only; it has not run on a phone or a simulator. It adds
+`expo-notifications`, a native package: it needs build 11.
 
 ## Why
 
@@ -91,9 +93,31 @@ change before this ships** (`docs/website-handoff.md`,
    push key in EAS (Jay, `eas credentials`), the card on Friends, the switch
    on Account, handing the token over and taking it back, calling `notify`
    after a cheer, a new friend and a bingo, and opening the right place on a
-   tap.
+   tap. *Built; not run on a device. The Apple push key is still to do.*
 3. **Rolling out.** Apply the migration and deploy the function (Jay's yes,
    `release-server-change`), update the privacy policy, make the build.
+
+### In the app
+
+- `src/notifications/push.ts` is the only file that touches
+  `expo-notifications`. `notifications.ts` holds the choice kept on the phone
+  (`notifications.v1`: on, off, or "not now", and the token last handed over).
+- The card (`NotificationsCard`) shows on Friends to someone with a friend who
+  has never answered it. "Yes, tell me" shows Apple's question; "Not now" is
+  remembered, and the switch on Account (`NotificationsSetting`) is then the
+  way in. If the phone's own settings say no, Account says so and links to
+  Settings.
+- The token is handed over again each time the app opens signed in with
+  notifications on, and taken back on "off", sign out and "Reset app".
+  Deleting the account removes it on the server.
+- A cheer is announced once it is saved (not when it is taken back); a new
+  friend when a code makes a new friendship; a bingo when a goal that was
+  just done has reached the server, every change is in, and the card has a
+  line. The server decides whether any of it is news.
+- A tap goes to the board with that goal's details open, or to Friends with
+  that friend's card open (`opened.ts`). While the app is open a
+  notification shows as a quiet banner: no sound, no badge.
+- In a browser there is nothing to turn on, and nothing is shown.
 
 ## Not in this
 
@@ -111,6 +135,6 @@ change before this ships** (`docs/website-handoff.md`,
 - The exact words. Drafted above and in `notify`'s `wordsFor`; Design has not seen them.
 - Whether the Edge runtime sets `SUPABASE_SERVICE_ROLE_KEY` for this project
   (it is on the new publishable keys). `notify` needs it; checked at deploy.
-- Should a cheer notification show while the app is open, or only refresh
-  the counts?
+- While the app is open a notification shows as a quiet banner. Should a
+  cheer also refresh the counts on the board at once?
 - Does a person with several friends want every friend's every bingo?

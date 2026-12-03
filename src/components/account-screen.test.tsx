@@ -66,7 +66,9 @@ describe('AccountScreen', () => {
     await render(<AccountScreen client={client} onLeave={jest.fn()} />);
     expect(await screen.findByRole('radio', { name: 'Match the phone' })).toBeChecked();
     expect(screen.getByText('Appearance')).toBeOnTheScreen();
-    expect(screen.getAllByRole('radio')).toHaveLength(3);
+    // Three for how it looks, two for notifications.
+    expect(screen.getAllByRole('radio')).toHaveLength(5);
+    expect(screen.getByRole('radio', { name: 'Notifications off' })).toBeChecked();
   });
 
   it('switches the app to dark or light, and remembers it', async () => {

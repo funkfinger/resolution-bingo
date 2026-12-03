@@ -12,6 +12,9 @@ import {
   type MyFriends,
 } from '@/friends/friends-remote';
 
+import { announce } from '@/notifications/notifications';
+import { clearDestination, openDestination } from '@/notifications/opened';
+
 import {
   FriendsScreen,
   UNNAMED_FRIEND,
@@ -28,6 +31,12 @@ jest.mock('@/friends/friends-remote', () => ({
   removeFriend: jest.fn(),
 }));
 
+jest.mock('@/notifications/notifications', () => ({
+  ...jest.requireActual<typeof import('@/notifications/notifications')>(
+    '@/notifications/notifications',
+  ),
+  announce: jest.fn(async () => {}),
+}));
 jest.mock('@/friends/friend-board', () => ({ loadFriendBoard: jest.fn() }));
 jest.mock('@/friends/cheers-remote', () => ({
   ...jest.requireActual<typeof import('@/friends/cheers-remote')>('@/friends/cheers-remote'),
@@ -50,6 +59,7 @@ let share: jest.SpyInstance;
 
 beforeEach(() => {
   jest.clearAllMocks();
+  clearDestination();
   account.mockReturnValue('me');
   load.mockResolvedValue(alone);
   share = jest
@@ -208,6 +218,8 @@ describe('FriendsScreen', () => {
     expect(accept).toHaveBeenCalledWith(client, 'zz99y x88ww');
     expect(screen.getByText('Ada')).toBeOnTheScreen();
     expect(screen.getByLabelText("Friend's invite code")).toHaveProp('value', '');
+    // Ada's phone hears she has a new friend.
+    expect(announce).toHaveBeenCalledWith(client, { kind: 'friend', other: 'ada' });
   });
 
   it('sends the code from the keyboard too', async () => {
@@ -226,6 +238,36 @@ describe('FriendsScreen', () => {
     const user = await renderReady();
     await enterCode(user, 'ZZ99YX88WW');
     expect(await screen.findByText(/You and Ada are already friends/)).toBeOnTheScreen();
+    expect(announce).not.toHaveBeenCalled();
+  });
+
+  it('asks about notifications once I have a friend, and not before', async () => {
+    await renderReady();
+    expect(screen.queryByText('Hear the cheers?')).not.toBeOnTheScreen();
+  });
+
+  it('asks about notifications under my friends', async () => {
+    load.mockResolvedValue(withAda);
+    await renderReady();
+    expect(await screen.findByText('Hear the cheers?')).toBeOnTheScreen();
+  });
+
+  it("opens a friend's card straight from a tapped notification, then lets go of it", async () => {
+    load.mockResolvedValue(withAda);
+    loadBoard.mockResolvedValue({ id: 'b1', board: setSquareTitle(createBoard(), 0, 'Fly a kite') });
+    openDestination({ screen: 'friends', friend: 'ada' });
+    await render(<FriendsScreen client={client} />);
+    expect(await screen.findByText('Fly a kite')).toBeOnTheScreen();
+
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Back to friends' }));
+    expect(screen.getByText('AB12C D34EF')).toBeOnTheScreen();
+  });
+
+  it('shows the list for a notification about someone who is no longer a friend', async () => {
+    load.mockResolvedValue(withAda);
+    openDestination({ screen: 'friends', friend: 'someone-else' });
+    await renderReady();
+    expect(screen.getByRole('button', { name: 'Ada' })).toBeOnTheScreen();
   });
 
   it('still celebrates when the list cannot be refreshed afterwards', async () => {

@@ -29,6 +29,7 @@ import {
 import { loadFriendBoard } from '@/friends/friend-board';
 import type { Friend } from '@/friends/friends-remote';
 import { useBoardMargin } from '@/layout';
+import { announce } from '@/notifications/notifications';
 import { fonts, usePalette } from '@/theme';
 
 /** "Ada's", or "Your friend's" for a friend with no name yet. */
@@ -194,10 +195,16 @@ export function FriendBoard({ client, userId, friend, onBack, onRemoved }: Props
       emoji === null
         ? removeCheer(client, id, position, userId)
         : sendCheer(client, id, position, userId, emoji);
-    sent.catch(() => {
-      setCheers(before);
-      setCheerFailed(true);
-    });
+    sent.then(
+      () => {
+        // Their phone hears about it. The server says each cheer once, so a changed emoji is quiet.
+        if (emoji !== null) void announce(client, { kind: 'cheer', board: id, square: position });
+      },
+      () => {
+        setCheers(before);
+        setCheerFailed(true);
+      },
+    );
   };
 
   return frame(

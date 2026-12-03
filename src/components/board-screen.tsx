@@ -29,6 +29,7 @@ import { ViewSwitch } from '@/components/view-switch';
 import { cheerCounts, cheersAt } from '@/friends/cheers-remote';
 import { useMyCheers } from '@/friends/use-my-cheers';
 import { useBoardMargin } from '@/layout';
+import { clearDestination, useDestination } from '@/notifications/opened';
 import { fonts, usePalette } from '@/theme';
 
 /**
@@ -50,7 +51,14 @@ export function BoardScreen() {
   // What friends have left on my squares. Empty unless signed in and reachable.
   const friendsCheers = useMyCheers(supabase, userId);
   const [editing, setEditing] = useState<number | null>(null);
-  const [showing, setShowing] = useState<number | null>(null);
+  const [picked, setPicked] = useState<number | null>(null);
+  // A tapped notification about a cheer opens that goal's details.
+  const destination = useDestination();
+  const showing = picked ?? (destination?.screen === 'board' ? destination.square : null);
+  const setShowing = (index: number | null) => {
+    setPicked(index);
+    if (index === null && destination?.screen === 'board') clearDestination();
+  };
   // `id` makes each celebration a new sign, so two in a row both play.
   const [celebration, setCelebration] = useState<{ id: number; text: Celebration } | null>(null);
 

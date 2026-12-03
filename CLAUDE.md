@@ -61,6 +61,10 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
 - `src/reset.ts` — "Reset app": the list of everything kept on the device (`DEVICE_KEYS`; add new
   storage keys to it) and the restart.
 - `src/intro/` — the first-open introduction: its words and whether this device has seen it.
+- `src/notifications/` — push notifications about friends. `push.ts` is the only file that talks to
+  `expo-notifications` (everything else takes a `Push`, so tests pass a fake); `notifications.ts` is the
+  choice kept on the phone, handing the token over and taking it back, `announce` (asks the `notify`
+  function) and where a tapped one leads; `opened.ts` holds that place until its screen has shown it.
 - `src/board/board-print.ts` — the board as one printed page of HTML, for the print dialog
   (`src/components/print-button.tsx`). The one place the card is drawn outside the shared
   components; a change to the card's look has to be made there too.
@@ -202,4 +206,7 @@ build 10 fails on Friends until the over-the-air code arrives; build 11 has the 
 (`docs/open-questions.md`, "Invite-code privacy").
 Notifications (`docs/features/notifications.md`): the server half is written and tested (migration
 `20261203040000`, the `notify` function), not applied or deployed. The app half (`expo-notifications`, a
-native package, so build 11) is not started.
+native package, so build 11) is built and tested against fakes only: the card on Friends, the switch on
+Account, announcing a cheer, a new friend and a bingo, and opening the right place on a tap. Nothing has
+run on a phone or a simulator, and the Apple push key is not in EAS yet. Merging it changes the runtime
+fingerprint: build 10 gets no more over-the-air updates after that.
