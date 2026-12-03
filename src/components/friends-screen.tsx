@@ -44,6 +44,11 @@ export function friendsMessage(friend: Friend | undefined, alreadyFriends: boole
     : `You and ${name} are friends now! 🎉`;
 }
 
+/** What to say once a friend has been removed. */
+export function removedMessage(friend: Friend): string {
+  return `${friend.name || 'They'} won’t see your card any more. Your invite code is new.`;
+}
+
 type Props = {
   /** null when no backend is configured. Tests pass a fake. */
   client?: SupabaseClient | null;
@@ -131,6 +136,18 @@ export function FriendsScreen({ client = supabase }: Props) {
         userId={userId}
         friend={viewing}
         onBack={() => setViewing(null)}
+        onRemoved={(newCode) => {
+          const gone = viewing;
+          setViewing(null);
+          setLoaded({
+            status: 'ready',
+            mine: {
+              code: newCode,
+              friends: loaded.mine.friends.filter((friend) => friend.id !== gone.id),
+            },
+          });
+          setNotice(removedMessage(gone));
+        }}
       />
     );
   }

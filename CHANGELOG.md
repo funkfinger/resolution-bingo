@@ -16,7 +16,9 @@ When a build is made, give those lines its number and date.
 - Cheer a friend on: tap a goal on their card and pick one of five emoji.
   Tap another to change it, or the same one to take it back.
 - See who cheered you: a small heart and a number on a goal means friends
-  have cheered it. Hold the goal to see who.
+  have cheered it. Tap the goal to see who.
+- Remove a friend, or report one, from under their card. Removing someone
+  ends it for both of you and gives you a new invite code.
 
 ### Changed
 - A new card starts with its middle square free, like a bingo card. You can

@@ -14,6 +14,7 @@ import {
 import { BoardBanner, progressLine } from '@/components/board-banner';
 import { BoardGrid } from '@/components/board-grid';
 import { CheerPicker } from '@/components/cheers';
+import { FriendSafety } from '@/components/friend-safety';
 import { SquareDetails } from '@/components/square-details';
 import {
   cheerCounts,
@@ -48,6 +49,8 @@ type Props = {
   friend: Friend;
   /** Back to the list of friends. */
   onBack: () => void;
+  /** The friendship is over; called with my new invite code. */
+  onRemoved: (newCode: string) => void;
 };
 
 type Loaded =
@@ -60,9 +63,10 @@ type Loaded =
  * A friend's card, to look at: their goals, what they've done, their free
  * squares and their bingos. It is their card as they see it, but daubed in
  * blue. Nothing on it can be changed. Tapping a goal shows it in full, with
- * the five cheers to leave one on it.
+ * the five cheers to leave one on it. Under it, always: remove this friend,
+ * or report them.
  */
-export function FriendBoard({ client, userId, friend, onBack }: Props) {
+export function FriendBoard({ client, userId, friend, onBack, onRemoved }: Props) {
   const palette = usePalette();
   const wide = useBoardMargin();
   const [loaded, setLoaded] = useState<Loaded>({ status: 'loading' });
@@ -122,6 +126,8 @@ export function FriendBoard({ client, userId, friend, onBack }: Props) {
         </Text>
       </View>
       {body}
+      {/* Always in reach, card or no card. */}
+      <FriendSafety client={client} friend={friend} onRemoved={onRemoved} />
     </SafeAreaView>
   );
 
