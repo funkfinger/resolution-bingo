@@ -30,6 +30,13 @@ Stories are in `features/new-board-onboarding.md`.
 - Decided 2026-12-03: a tap shows details, a hold daubs (see decisions). Not yet seen on a device: is the hold easy to find, and is 500ms (the system's default) the right length?
 - The App Store description, screenshots' captions and the support page may still say a tap marks a goal done. Check them before the next submission.
 
+## Invite-code privacy (pull request 42)
+Plan agreed with Jay on 2026-12-03; nothing is applied or merged. It closes two gaps: friends can read each other's invite code, and nothing limits guessing codes.
+- As written, its migration removes what build 10's built-in code calls (`accept_invite`, and reading `friend_code` from `profiles`). A first launch runs the built-in code, so Friends would fail for Apple's reviewer and for every new install until its second launch. So it waits until 1.0 is approved, and goes in before many people use the app.
+- It rides with the next build, which notifications force anyway (a native package). In order: (1) apply only the additive half of the migration, `my_friend_code` and `enter_invite_code`, removing nothing; (2) merge the app code that calls them, before the build is made, so it is built in; (3) once that build is the one in the store, apply the half that removes `accept_invite` and the `friend_code` read.
+- Until step 3 a friend can still read your code. Accepted while there is one real user.
+- It conflicts with main in `CLAUDE.md`, `docs/decisions.md` and `CHANGELOG.md` (docs only) and needs the split above. The privacy policy needs a line: the times of wrong codes are kept for an hour.
+
 ## Notifications
 Not started. Notes are in `features/friends.md`, "After cheers: notifications". Order set by Jay on 2026-12-03: cheers, then notifications, then photos.
 - Which events send one: a cheer on my square, a friend's bingo, a new friend? Never a reminder to do a goal.
