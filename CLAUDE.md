@@ -193,3 +193,7 @@ two cheers on Jay's board. It cannot sign in. Delete it (one row in `auth.users`
 Apple sent 1.0 back on 2026-12-03 asking for information, a recording, and reporting and blocking; the plan is a new build.
 Agreed order after this: push notifications for cheers, then a photo on a done goal
 (`docs/features/friends.md`, `docs/features/square-details.md`). See `docs/open-questions.md`.
+Invite codes are private to their owner and wrong codes are limited to ten an hour
+(`my_friend_code`, `enter_invite_code`, migration `20261203030000`; `docs/decisions.md`). The
+migration is not applied yet. It removes what build 10's built-in code calls, so it goes in whole
+with build 11 (`docs/open-questions.md`, "Invite-code privacy").

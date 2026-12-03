@@ -31,11 +31,11 @@ Stories are in `features/new-board-onboarding.md`.
 - The App Store description, screenshots' captions and the support page may still say a tap marks a goal done. Check them before the next submission.
 
 ## Invite-code privacy (pull request 42)
-Plan agreed with Jay on 2026-12-03; nothing is applied or merged. It closes two gaps: friends can read each other's invite code, and nothing limits guessing codes.
-- As written, its migration removes what build 10's built-in code calls (`accept_invite`, and reading `friend_code` from `profiles`). A first launch runs the built-in code, so Friends would fail for Apple's reviewer and for every new install until its second launch. So it waits until 1.0 is approved, and goes in before many people use the app.
-- It rides with the next build, which notifications force anyway (a native package). In order: (1) apply only the additive half of the migration, `my_friend_code` and `enter_invite_code`, removing nothing; (2) merge the app code that calls them, before the build is made, so it is built in; (3) once that build is the one in the store, apply the half that removes `accept_invite` and the `friend_code` read.
-- Until step 3 a friend can still read your code. Accepted while there is one real user.
-- It conflicts with main in `CLAUDE.md`, `docs/decisions.md` and `CHANGELOG.md` (docs only) and needs the split above. The privacy policy needs a line: the times of wrong codes are kept for an hour.
+Brought up to date with main on 2026-12-03; its migration is not applied. It closes two gaps: friends could read each other's invite code, and nothing limited guessing codes.
+- Its migration removes what build 10's built-in code calls (`accept_invite`, and reading `friend_code` from `profiles`). A first launch runs a build's built-in code, so it must not be applied while build 10 is the build people get.
+- Apple sent 1.0 back on 2026-12-03 and the answer is a new build, so build 10 will never be the store's build. The plan (Jay, 2026-12-03): merge this before build 11 is made, so its code is built in, and apply the migration whole. Between applying it and a phone picking up the new code, Friends fails on that phone; today that is Jay's phone only.
+- The migration was renumbered to `20261203030000` so it follows `20261203020000` (remove and report), which is already applied.
+- The privacy policy needs a line: the times of wrong codes are kept for an hour.
 
 ## Notifications
 Not started. Notes are in `features/friends.md`, "After cheers: notifications". Order set by Jay on 2026-12-03: cheers, then notifications, then photos.
@@ -105,8 +105,6 @@ Stories are in `features/friends.md`. The invite-code screen and a read-only fri
 - A friend's card shows how many cheered, not who. Show names of people who are my friends too?
 - The database still accepts a cheer on a free or empty square; the app never offers one. Add a rule, or leave it?
 - Display names will often be empty: Apple shares a name only on the first sign-in, and only if the person allows it. Friends can't tell unnamed friends apart, and the app has no way to set a name. Probably the next thing to build.
-- A friend can read my invite code: `profiles` grants select on the whole row, so friends can see each other's `friend_code` and pass it on. The app doesn't show it. Fine, or hide the code from friends (a schema change)?
-- Nothing limits guessing codes. Codes are 40 bits, so guessing is impractical, but `accept_invite` has no rate limit.
 - The friends list doesn't refresh by itself: if a friend enters my code while I'm on the screen, I see them only after leaving and coming back. Pull to refresh, or realtime?
 - The share text carries no link to get the app.
 

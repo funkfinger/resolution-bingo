@@ -17,11 +17,12 @@ export type InviteResult =
   /** Nobody has that code. */
   | { kind: 'unknown-code' }
   /** It is the person's own code. */
-  | { kind: 'own-code' };
+  | { kind: 'own-code' }
+  /** Too many wrong codes in the last hour; the server looks nothing up until it has passed. */
+  | { kind: 'too-many' };
 
-/** Error codes raised by `accept_invite` in the accounts-and-sharing migration. */
-const UNKNOWN_CODE = 'P0002';
-const OWN_CODE = '22023';
+/** What `enter_invite_code` answers with (the invite-code-privacy migration). */
+type InviteAnswer = { result?: unknown; friend_id?: unknown } | null;
 
 /** What a person typed, as the server stores codes: no spaces or dashes, upper case. */
 export function normalizeInviteCode(typed: string): string {
@@ -41,9 +42,11 @@ function byName(a: Friend, b: Friend): number {
 
 /** Loads the signed-in user's invite code and their friends. */
 export async function loadMyFriends(client: SupabaseClient, userId: string): Promise<MyFriends> {
-  const mine = await client.from('profiles').select('friend_code').eq('id', userId).maybeSingle();
+  // A code can't be read from `profiles`, not even your own: the server hands
+  // each person theirs and nobody else's.
+  const mine = await client.rpc('my_friend_code');
   if (mine.error) throw mine.error;
-  if (!mine.data) throw new Error('No profile for this account');
+  if (typeof mine.data !== 'string') throw new Error('No profile for this account');
 
   // The database only shows a person their own profile and their friends',
   // so every other profile that comes back is a friend.
@@ -53,7 +56,7 @@ export async function loadMyFriends(client: SupabaseClient, userId: string): Pro
   const friends = (others.data as { id: string; display_name: string }[])
     .map((row) => ({ id: row.id, name: row.display_name.trim() }))
     .sort(byName);
-  return { code: (mine.data as { friend_code: string }).friend_code, friends };
+  return { code: mine.data, friends };
 }
 
 /**
@@ -62,15 +65,18 @@ export async function loadMyFriends(client: SupabaseClient, userId: string): Pro
  * be reached or fails for any other reason.
  */
 export async function acceptInvite(client: SupabaseClient, typed: string): Promise<InviteResult> {
-  const { data, error } = await client.rpc('accept_invite', {
+  const { data, error } = await client.rpc('enter_invite_code', {
     code: normalizeInviteCode(typed),
   });
-  if (error) {
-    if (error.code === UNKNOWN_CODE) return { kind: 'unknown-code' };
-    if (error.code === OWN_CODE) return { kind: 'own-code' };
-    throw error;
+  if (error) throw error;
+  const answer = data as InviteAnswer;
+  if (answer?.result === 'unknown-code') return { kind: 'unknown-code' };
+  if (answer?.result === 'own-code') return { kind: 'own-code' };
+  if (answer?.result === 'too-many') return { kind: 'too-many' };
+  if (answer?.result === 'friends' && typeof answer.friend_id === 'string') {
+    return { kind: 'friends', friendId: answer.friend_id };
   }
-  return { kind: 'friends', friendId: data as string };
+  throw new Error('The server gave an answer this version does not know');
 }
 
 /** Why a friend is being reported: what is on their card, their name, or something else. */

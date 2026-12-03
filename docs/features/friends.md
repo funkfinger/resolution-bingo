@@ -27,6 +27,10 @@ itself still works without one.
   without spaces or dashes.
 - If the code doesn't match anyone, it's my own, or the app can't reach the
   server, I'm told kindly what happened and can try again. It's never my fault.
+- My code is mine to give out. Nobody can read it from the server, not even a
+  friend, and nobody can find it by guessing: after ten wrong codes in an hour
+  the server stops looking codes up for that person until the hour has passed,
+  and the app suggests a breather.
 - I can see who my friends are, by name.
 
 ### See a friend's board
@@ -46,6 +50,8 @@ itself still works without one.
   a way to talk to each other.
 - Nobody sees a board, a name or a cheer belonging to someone who isn't their
   friend. (The database already enforces this; `supabase/tests/` proves it.)
+- Nobody sees an invite code but its owner, and codes can't be guessed in bulk
+  (migration `20261203030000_invite_code_privacy.sql`, same tests).
 - Nothing about friends nags, ranks or compares.
 - Someone who never signs in never sees any of it and loses nothing.
 

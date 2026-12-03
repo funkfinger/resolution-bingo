@@ -76,14 +76,12 @@ describe('deleting your account', () => {
   });
 
   it('frees nothing of theirs for reuse: the old invite code stops working', async () => {
-    const { rows } = await db.as(leaver, (q) =>
-      q('select friend_code from public.profiles where id = $1', [leaver]),
-    );
+    const { rows } = await db.as(leaver, (q) => q('select public.my_friend_code() as code'));
     await deleteMyAccount(leaver);
-    await assert.rejects(
-      db.as(stranger, (q) => q('select public.accept_invite($1)', [rows[0].friend_code])),
-      { code: 'P0002' },
+    const entered = await db.as(stranger, (q) =>
+      q('select public.enter_invite_code($1) as answer', [rows[0].code]),
     );
+    assert.deepEqual(entered.rows[0].answer, { result: 'unknown-code' });
   });
 
   it('takes no argument, so there is nobody else to name', async () => {

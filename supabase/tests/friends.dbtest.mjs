@@ -11,24 +11,23 @@ before(async () => {
 });
 
 const codeOf = async (user) =>
-  (await db.as(user, (q) => q('select friend_code from public.profiles where id = $1', [user]))).rows[0]
-    .friend_code;
+  (await db.as(user, (q) => q('select public.my_friend_code() as code'))).rows[0].code;
+const enter = async (user, code) =>
+  (await db.as(user, (q) => q('select public.enter_invite_code($1) as answer', [code]))).rows[0].answer;
 const friendCount = async (user) =>
   (await db.as(user, (q) => q('select 1 from public.friendships'))).rowCount;
 
 describe('invites', () => {
   it('make both people friends at once', async () => {
     const [a, b] = [await db.createUser('A'), await db.createUser('B')];
-    const { rows } = await db.as(b, async (q) => q('select public.accept_invite($1) as friend', [await codeOf(a)]));
-    assert.equal(rows[0].friend, a);
+    assert.deepEqual(await enter(b, await codeOf(a)), { result: 'friends', friend_id: a });
     assert.equal(await friendCount(a), 1);
     assert.equal(await friendCount(b), 1);
   });
 
   it('ignore case and surrounding spaces', async () => {
     const [a, b] = [await db.createUser('A'), await db.createUser('B')];
-    const code = `  ${(await codeOf(a)).toLowerCase()} `;
-    await db.as(b, (q) => q('select public.accept_invite($1)', [code]));
+    await enter(b, `  ${(await codeOf(a)).toLowerCase()} `);
     assert.equal(await friendCount(a), 1);
   });
 
@@ -40,20 +39,16 @@ describe('invites', () => {
     assert.equal(await friendCount(a), 1);
   });
 
-  it('reject an unknown code', async () => {
+  it('say so when nobody has the code', async () => {
     const a = await db.createUser('A');
-    await assert.rejects(
-      db.as(a, (q) => q(`select public.accept_invite('ZZZZZZZZZZ')`)),
-      { code: 'P0002', message: 'No one has that invite code' },
-    );
+    assert.deepEqual(await enter(a, 'ZZZZZZZZZZ'), { result: 'unknown-code' });
+    assert.equal(await friendCount(a), 0);
   });
 
-  it('reject your own code', async () => {
+  it('say so when the code is your own', async () => {
     const a = await db.createUser('A');
-    const code = await codeOf(a);
-    await assert.rejects(db.as(a, (q) => q('select public.accept_invite($1)', [code])), {
-      code: '22023',
-    });
+    assert.deepEqual(await enter(a, await codeOf(a)), { result: 'own-code' });
+    assert.equal(await friendCount(a), 0);
   });
 
   it('stop working once the code is regenerated', async () => {
@@ -62,7 +57,83 @@ describe('invites', () => {
     const { rows } = await db.as(a, (q) => q('select public.regenerate_friend_code() as code'));
     assert.notEqual(rows[0].code, old);
     assert.equal(await codeOf(a), rows[0].code);
-    await assert.rejects(db.as(b, (q) => q('select public.accept_invite($1)', [old])), { code: 'P0002' });
+    assert.deepEqual(await enter(b, old), { result: 'unknown-code' });
+  });
+
+  it('can only be entered through the function with the limit', async () => {
+    const a = await db.createUser('A');
+    await assert.rejects(db.as(a, (q) => q(`select public.accept_invite('ZZZZZZZZZZ')`)), {
+      code: '42883',
+    });
+  });
+});
+
+describe('guessing invite codes', () => {
+  const guessWrong = async (user, times) => {
+    for (let guess = 0; guess < times; guess += 1) {
+      assert.deepEqual(await enter(user, 'ZZZZZZZZZZ'), { result: 'unknown-code' });
+    }
+  };
+
+  it('stops after ten wrong codes in an hour, even for a right one', async () => {
+    const [a, guesser] = [await db.createUser('A'), await db.createUser('Guesser')];
+    await guessWrong(guesser, 10);
+    assert.deepEqual(await enter(guesser, 'ZZZZZZZZZZ'), { result: 'too-many' });
+    assert.deepEqual(await enter(guesser, await codeOf(a)), { result: 'too-many' });
+    assert.equal(await friendCount(a), 0);
+  });
+
+  it('starts again once the hour has passed', async () => {
+    const [a, guesser] = [await db.createUser('A'), await db.createUser('Guesser')];
+    await guessWrong(guesser, 10);
+    await db.pool.query(
+      `update private.invite_attempts set attempted_at = now() - interval '61 minutes' where user_id = $1`,
+      [guesser],
+    );
+    assert.deepEqual(await enter(guesser, await codeOf(a)), { result: 'friends', friend_id: a });
+    // Old guesses are thrown away, not kept.
+    const { rowCount } = await db.pool.query(
+      'select 1 from private.invite_attempts where user_id = $1',
+      [guesser],
+    );
+    assert.equal(rowCount, 0);
+  });
+
+  it('does not count right codes or your own', async () => {
+    const [a, b] = [await db.createUser('A'), await db.createUser('B')];
+    await guessWrong(b, 9);
+    for (let turn = 0; turn < 3; turn += 1) {
+      assert.deepEqual(await enter(b, await codeOf(b)), { result: 'own-code' });
+      assert.deepEqual(await enter(b, await codeOf(a)), { result: 'friends', friend_id: a });
+    }
+  });
+
+  it('counts each person on their own', async () => {
+    const [a, guesser, c] = [
+      await db.createUser('A'),
+      await db.createUser('Guesser'),
+      await db.createUser('C'),
+    ];
+    await guessWrong(guesser, 10);
+    assert.deepEqual(await enter(c, await codeOf(a)), { result: 'friends', friend_id: a });
+  });
+
+  it('keeps who guessed and when out of reach', async () => {
+    const a = await db.createUser('A');
+    await assert.rejects(db.as(a, (q) => q('select 1 from private.invite_attempts')), {
+      code: '42501',
+    });
+  });
+
+  it('forgets the guesses with the account', async () => {
+    const guesser = await db.createUser('Guesser');
+    await guessWrong(guesser, 2);
+    await db.as(guesser, (q) => q('select public.delete_my_account()'));
+    const { rowCount } = await db.pool.query(
+      'select 1 from private.invite_attempts where user_id = $1',
+      [guesser],
+    );
+    assert.equal(rowCount, 0);
   });
 });
 

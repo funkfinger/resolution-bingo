@@ -248,6 +248,13 @@ describe('FriendsScreen', () => {
     expect(screen.queryByText(/doesn't match anyone yet/)).not.toBeOnTheScreen();
   });
 
+  it('suggests a breather after too many wrong codes', async () => {
+    accept.mockResolvedValue({ kind: 'too-many' });
+    const user = await renderReady();
+    await enterCode(user, 'ZZ99YX88WW');
+    expect(await screen.findByText(/try again in an hour/)).toBeOnTheScreen();
+  });
+
   it('is playful about my own code', async () => {
     accept.mockResolvedValue({ kind: 'own-code' });
     const user = await renderReady();

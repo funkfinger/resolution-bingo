@@ -27,10 +27,13 @@ const denied = (promise) => assert.rejects(promise, { code: '42501' });
 
 describe('signing up', () => {
   it('creates a profile with the name and an invite code', async () => {
-    const { rows } = await db.as(alice, (q) => q('select * from public.profiles'));
-    const mine = rows.find((r) => r.id === alice);
-    assert.equal(mine.display_name, 'Alice');
-    assert.match(mine.friend_code, /^[0-9A-F]{10}$/);
+    const { rows } = await db.as(alice, (q) =>
+      q('select display_name, public.my_friend_code() as code from public.profiles where id = $1', [
+        alice,
+      ]),
+    );
+    assert.equal(rows[0].display_name, 'Alice');
+    assert.match(rows[0].code, /^[0-9A-F]{10}$/);
   });
 
   it('copes with a missing name and trims a long one', async () => {
@@ -46,11 +49,14 @@ describe('signing up', () => {
 
 describe('signed-out visitors', () => {
   for (const table of ['profiles', 'boards', 'squares', 'friendships', 'cheers']) {
-    it(`cannot read ${table}`, () => denied(db.as(null, (q) => q(`select * from public.${table}`))));
+    it(`cannot read ${table}`, () => denied(db.as(null, (q) => q(`select 1 from public.${table}`))));
   }
 
-  it('cannot accept an invite', () =>
-    denied(db.as(null, (q) => q(`select public.accept_invite('ABCDEF0123')`))));
+  it('cannot enter an invite code', () =>
+    denied(db.as(null, (q) => q(`select public.enter_invite_code('ABCDEF0123')`))));
+
+  it('have no invite code to ask for', () =>
+    denied(db.as(null, (q) => q('select public.my_friend_code()'))));
 });
 
 describe('profiles', () => {
@@ -70,6 +76,21 @@ describe('profiles', () => {
       await count(alice, `update public.profiles set display_name = 'Hacked' where id = $1`, [bob]),
       0,
     );
+  });
+
+  // A friend who could read your code could pass it on, or keep it and come
+  // back after you removed them.
+  it('never hands over an invite code, a friend\'s or your own', async () => {
+    await denied(db.as(bob, (q) => q('select friend_code from public.profiles where id = $1', [alice])));
+    await denied(db.as(alice, (q) => q('select friend_code from public.profiles where id = $1', [alice])));
+    await denied(db.as(bob, (q) => q('select * from public.profiles')));
+  });
+
+  it('gives you your own invite code when you ask for it', async () => {
+    const code = async (user) =>
+      (await db.as(user, (q) => q('select public.my_friend_code() as code'))).rows[0].code;
+    assert.match(await code(alice), /^[0-9A-F]{10}$/);
+    assert.notEqual(await code(alice), await code(bob));
   });
 
   it('does not let you set your own invite code or id', async () => {

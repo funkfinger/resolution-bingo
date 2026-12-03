@@ -72,7 +72,10 @@ describe('removing a friend', () => {
     const fresh = await removeFriend(ana, ben);
     assert.notEqual(fresh, old);
     assert.equal(await codeOf(ana), fresh);
-    await assert.rejects(db.as(ben, (q) => q('select public.accept_invite($1)', [old])));
+    const { rows: answer } = await db.as(ben, (q) =>
+      q('select public.enter_invite_code($1) as answer', [old]),
+    );
+    assert.equal(answer[0].answer.result, 'unknown-code');
     assert.equal(await areFriends(ana, ben), false);
   });
 

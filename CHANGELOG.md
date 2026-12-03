@@ -33,6 +33,8 @@ When a build is made, give those lines its number and date.
   the count ("7 of 24 done") is bigger, on its own line under the board's name.
 - Your friends are at the top of the Friends screen, above your invite code.
 - The list view shows the heart and number on goals friends have cheered.
+- Your invite code is better protected: only you can see it, and the app
+  takes a short break if someone types a lot of wrong codes in a row.
 - Deleting your account now also takes the app off your Apple Account's
   Sign in with Apple list, so you don't have to do it in Settings. Nothing
   extra to do: tap Delete and it's done. (If you signed in before this

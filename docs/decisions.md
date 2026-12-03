@@ -758,6 +758,28 @@ because a friend can do nothing else with a square and small text needs a
 way to be read. No schema change: the database already shows friends each
 other's boards and squares, and `supabase/tests/access.dbtest.mjs` proves it.
 
+## 2026-12-03 — Invite codes are private to their owner, and wrong codes are limited
+**Decision:** The app's database role can no longer read `profiles.friend_code`,
+only a profile's id, name and creation date. A person gets their own code from
+`my_friend_code()`. `accept_invite` is replaced by `enter_invite_code`, which
+answers with a result (`friends`, `unknown-code`, `own-code`, `too-many`)
+instead of raising an error, and stops looking codes up for a person after ten
+wrong ones in an hour. Each wrong code leaves a row saying who and when (never
+the code typed) in `private.invite_attempts`; rows are removed once an hour
+old and go with the account. Migration `20261203030000_invite_code_privacy.sql`.
+**Why:** A security review of the open-source code (2026-12-03) found two gaps.
+A friend's profile row is visible, and the whole row was readable, so every
+friend could read your code: they could pass it on, and someone removed could
+use it to come back. And nothing limited guessing: codes are 40 bits, which
+is only safe while guesses are slow. The function answers instead of raising
+because a wrong guess has to be recorded, and an error undoes the write. The
+limit is per account, so it is only as strong as accounts are hard to make:
+the Email sign-in provider, which the app never uses, should be off in the
+Supabase project (it was on when reviewed).
+**Rolling out:** apply the migration, then merge straight away. Between the
+two, a phone still on the old JavaScript cannot load the Friends screen or
+enter a code, because what it calls is gone.
+
 ## 2026-12-03 — Cheers: five emoji on a friend's goal, counted on the square
 **Decision:** On a friend's card, a goal's details page offers the five
 emoji the database allows (🎉 👏 ❤️ 🔥 💪). Tapping one sends it, tapping
