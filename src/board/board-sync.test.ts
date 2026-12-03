@@ -1,4 +1,4 @@
-import { createBoard, setSquareFree, setSquareTitle, type Board, type Square } from './board';
+import { CENTER_SQUARE, createBoard, createStarterBoard, setSquareFree, setSquareTitle, type Board, type Square } from './board';
 import { planSync } from './board-sync';
 
 const EMPTY: Square = { title: '', completedAt: null };
@@ -185,5 +185,41 @@ describe('planSync and the board title', () => {
     const plan = planSync(named('Theirs'), theirs, 'me', new Map(), 'Mine');
     expect(plan.board.title).toBe('Mine');
     expect(plan.state).toEqual({ userId: 'me', pending: [] });
+  });
+});
+
+describe('planSync and the card a person starts with', () => {
+  const fresh = { userId: null, pending: [] };
+
+  it('sends the free middle square to an account with no card yet', () => {
+    const plan = planSync(createStarterBoard(), fresh, 'me', new Map());
+    expect(plan.board).toEqual(createStarterBoard());
+    expect(plan.state.pending).toEqual([CENTER_SQUARE]);
+  });
+
+  it('does not put it on a card the account already has', () => {
+    const remote = new Map([[0, { title: 'Pottery', completedAt: null }]]);
+    const plan = planSync(createStarterBoard(), fresh, 'me', remote);
+    expect(plan.board.squares[CENTER_SQUARE]).toEqual({ title: '', completedAt: null });
+    expect(plan.state.pending).toEqual([]);
+  });
+
+  it('counts a card with only a name as a card the account has', () => {
+    const plan = planSync(createStarterBoard(), fresh, 'me', new Map(), 'Mine');
+    expect(plan.board.squares[CENTER_SQUARE]).toEqual({ title: '', completedAt: null });
+    expect(plan.state.pending).toEqual([]);
+  });
+
+  it('keeps the free middle square once the person has added a goal', () => {
+    const remote = new Map([[0, { title: 'Pottery', completedAt: null }]]);
+    const local = setSquareTitle(createStarterBoard(), 1, 'Karaoke');
+    expect(planSync(local, fresh, 'me', remote).state.pending).toEqual([1, CENTER_SQUARE]);
+  });
+
+  it("starts a new account's card on a phone that held someone else's", () => {
+    const theirs = setSquareTitle(createBoard(), 0, 'Not mine');
+    const plan = planSync(theirs, { userId: 'them', pending: [] }, 'me', new Map());
+    expect(plan.board).toEqual(createStarterBoard());
+    expect(plan.state.pending).toEqual([CENTER_SQUARE]);
   });
 });

@@ -46,7 +46,7 @@ describe('cheers on my own board', () => {
 
   it("says who cheered in the square's details, and looks for new ones when they open", async () => {
     const user = await renderBoard();
-    await user.longPress(screen.getByLabelText('Square 1, Fly a kite, to do, 2 cheers'));
+    await user.press(screen.getByLabelText('Square 1, Fly a kite, to do, 2 cheers'));
     expect(refresh).toHaveBeenCalledTimes(1);
     expect(screen.getByText('2 cheers')).toBeOnTheScreen();
     expect(screen.getByLabelText('Ada: Party popper')).toBeOnTheScreen();
@@ -57,10 +57,10 @@ describe('cheers on my own board', () => {
 
   it('shows nothing about cheers on a goal without any, or on a free square', async () => {
     const user = await renderBoard();
-    await user.longPress(screen.getByLabelText('Square 2, Go bowling, to do'));
+    await user.press(screen.getByLabelText('Square 2, Go bowling, to do'));
     expect(screen.queryByTestId('square-details-more')).not.toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Close' }));
-    await user.longPress(screen.getByLabelText('Square 3, free'));
+    await user.press(screen.getByLabelText('Square 3, free'));
     expect(screen.queryByTestId('square-details-more')).not.toBeOnTheScreen();
   });
 });

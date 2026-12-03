@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { createBoard, setSquareFree, setSquareTitle, toggleSquare } from './board';
+import { createBoard, createStarterBoard, setSquareFree, setSquareTitle, toggleSquare } from './board';
 import {
   BOARD_STORAGE_KEY,
   SYNC_STORAGE_KEY,
@@ -16,7 +16,7 @@ beforeEach(async () => {
 
 describe('board storage', () => {
   it('returns a fresh board when nothing is saved', async () => {
-    expect(await loadBoard()).toEqual(createBoard());
+    expect(await loadBoard()).toEqual(createStarterBoard());
   });
 
   it('round-trips a board', async () => {
@@ -38,7 +38,7 @@ describe('board storage', () => {
     ],
   ])('falls back to a fresh board for %s', async (_name, raw) => {
     await AsyncStorage.setItem(BOARD_STORAGE_KEY, raw);
-    expect(await loadBoard()).toEqual(createBoard());
+    expect(await loadBoard()).toEqual(createStarterBoard());
   });
 });
 
@@ -86,7 +86,7 @@ describe('free squares in storage', () => {
     const board = createBoard();
     const broken = { squares: board.squares.map((s, i) => (i === 0 ? { ...s, free: 'yes' } : s)) };
     await AsyncStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(broken));
-    expect(await loadBoard()).toEqual(createBoard());
+    expect(await loadBoard()).toEqual(createStarterBoard());
   });
 });
 
@@ -98,7 +98,7 @@ describe('the board title in storage', () => {
 
   it('rejects a board whose title is not text', async () => {
     await AsyncStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify({ ...createBoard(), title: 7 }));
-    expect(await loadBoard()).toEqual(createBoard());
+    expect(await loadBoard()).toEqual(createStarterBoard());
   });
 
   it('remembers an unsent rename, and rejects a flag it does not understand', async () => {

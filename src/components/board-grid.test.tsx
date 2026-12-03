@@ -42,9 +42,9 @@ async function renderGrid(bingoSquares: number[] = []) {
 describe('squareLabel and squareHint', () => {
   const board = sample();
   it.each([
-    [0, 'Square 1, Fly a kite, to do', 'Tap to mark done, hold for details'],
-    [2, 'Square 3, Go bowling, done', 'Tap to mark done, hold for details'],
-    [3, 'Square 4, free', 'Tap to change, hold for details'],
+    [0, 'Square 1, Fly a kite, to do', 'Tap for details, hold to mark done'],
+    [2, 'Square 3, Go bowling, done', 'Tap for details, hold to mark not done'],
+    [3, 'Square 4, free', 'Tap for details'],
     [4, 'Square 5, empty', 'Tap to add a goal'],
   ])('describe square %i', (index, label, hint) => {
     expect(squareLabel(index, board.squares[index])).toBe(label);

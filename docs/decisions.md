@@ -777,3 +777,49 @@ My own cheers are read when the board opens, when the app comes back to the
 front and when a square's details open (`src/friends/use-my-cheers.ts`); not
 live, and not in the list view. Code: `src/friends/cheers-remote.ts`,
 `src/components/cheers.tsx`.
+
+## 2026-12-03 — The switch and print button sit under the card; friends come first on Friends
+**Decision:** On the board screen the Board / List switch and the print
+button move from the count's line to a row under the card and its hint. The
+count gets its own line directly under the board's name, at 20pt (was 15pt
+and shrunk to fit beside the buttons). A friend's card has the same heading.
+On the Friends screen "Your friends" is first, above the invite code and the
+box for a friend's code. The list view shows a goal's cheer count, as the
+card does.
+**Why:** Jay marked these up on screenshots from his phone: with a long
+count ("17 OF 17 DONE • 11 BINGOS") the count had shrunk to a few points
+beside the buttons, and on Friends the list of friends, the thing you come
+for once you have one, was at the bottom under the code. This replaces "The
+count and the Board / List switch stay on one line" (2026-12-01) and the
+header placement of the print button.
+
+## 2026-12-03 — A tap shows a square's details; holding daubs it
+**Decision:** On my own board a tap never changes anything. Tapping a goal
+or a free square opens its details, where "Mark done" / "Not done yet" and
+"Edit" are; tapping an empty square opens the editor to add a goal. Holding
+a goal daubs it, or takes the daub back, with the celebration as before.
+Holding a free square opens its details and holding an empty one opens the
+editor. The hint reads "Tap a goal for details. Hold to daub it done." and
+the introduction says "Hold a square when you've done it."
+**Why:** Jay found goals were being marked done by accident and proposed
+that every action be a long press. Claude suggested keeping the tap for
+details, because a tap that does nothing looks broken to someone new and is
+awkward with a screen reader; Jay agreed. It also makes my board answer a
+tap the way a friend's card does. The cost is one more step, or a hold, to
+mark a goal done. This reverses "Holding a square shows its details"
+(2026-12-01), where tap daubed and hold showed details.
+
+## 2026-12-03 — A new card starts with the middle square free
+**Decision:** The card a person starts with has its middle square (square
+13) free, as a bingo card does: 24 squares for goals. It is an ordinary free
+square, so "Edit" on it can give it a goal, and any other square can still
+be made free. Only new cards get it: a first open, "Reset app", and an
+account's first card. Cards people already have are not changed. On signing
+in, a card nobody has touched gives the account nothing, so its free middle
+square never lands on a card the account already has; once the person has
+added anything, the usual rule applies (what is on the phone fills the
+account's empty squares, the free middle one included).
+**Why:** Jay asked for it. It is what a bingo card looks like, it shows what
+a free square is before anyone has to find it in the editor, and it makes a
+first line one goal shorter. This narrows "Free squares are the person's
+choice" (2026-11-30): still their choice, but one is offered to begin with.

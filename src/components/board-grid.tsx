@@ -30,9 +30,11 @@ export function squareLabel(index: number, square: Square, cheers = 0): string {
 }
 
 export function squareHint(square: Square): string {
-  if (isFree(square)) return 'Tap to change, hold for details';
+  if (isFree(square)) return 'Tap for details';
   if (square.title === '') return 'Tap to add a goal';
-  return 'Tap to mark done, hold for details';
+  return isCompleted(square)
+    ? 'Tap for details, hold to mark not done'
+    : 'Tap for details, hold to mark done';
 }
 
 /** On a friend's card nothing changes; a goal or a free square opens its details. */

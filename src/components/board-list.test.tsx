@@ -41,8 +41,9 @@ function tile(index: number): unknown {
 describe('squareHint', () => {
   it('says what a tap does for each kind of square', () => {
     const board = sampleBoard();
-    expect(squareHint(board.squares[0])).toBe('Tap to mark done, hold for details');
-    expect(squareHint(board.squares[2])).toBe('Tap to change, hold for details');
+    expect(squareHint(board.squares[0])).toBe('Tap for details, hold to mark done');
+    expect(squareHint(board.squares[1])).toBe('Tap for details, hold to mark not done');
+    expect(squareHint(board.squares[2])).toBe('Tap for details');
     expect(squareHint(board.squares[3])).toBe('Tap to add a goal');
   });
 });
@@ -68,6 +69,21 @@ describe('BoardList', () => {
     expect(screen.getByLabelText('Square 3, free')).toHaveTextContent('3Free square');
     expect(screen.getByLabelText('Square 4, empty')).toHaveTextContent('4Add a goal');
     expect(screen.getAllByText('Done')).toHaveLength(1);
+  });
+
+  it('shows how many cheers a goal has, and says so', async () => {
+    await render(
+      <BoardList
+        board={sampleBoard()}
+        bingoSquares={new Set()}
+        cheerCounts={new Map([[1, 2]])}
+        onPressSquare={jest.fn()}
+        onLongPressSquare={jest.fn()}
+      />,
+    );
+    expect(screen.getAllByTestId('cheer-pill')).toHaveLength(1);
+    expect(screen.getByLabelText('Square 2, See a comet, done, 2 cheers')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Square 1, Try pottery, to do')).toBeOnTheScreen();
   });
 
   it('daubs the number of a done goal, and only a done goal', async () => {

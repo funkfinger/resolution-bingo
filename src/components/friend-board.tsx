@@ -197,23 +197,23 @@ export function FriendBoard({ client, userId, friend, onBack }: Props) {
   return frame(
     <>
       <BoardBanner />
-      <Text
-        accessibilityRole="header"
-        numberOfLines={1}
-        ellipsizeMode="tail"
-        style={[styles.title, { color: palette.squareText }]}
-      >
-        {board.title ?? friendBoardTitle(friend.name)}
-      </Text>
-      <Text
-        accessibilityLabel={progress.replace(' • ', ', ')}
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.7}
-        style={[styles.progress, { color: palette.squareText }]}
-      >
-        {progress}
-      </Text>
+      <View style={styles.heading}>
+        <Text
+          accessibilityRole="header"
+          numberOfLines={1}
+          ellipsizeMode="tail"
+          style={[styles.title, { color: palette.squareText }]}>
+          {board.title ?? friendBoardTitle(friend.name)}
+        </Text>
+        <Text
+          accessibilityLabel={progress.replace(' • ', ', ')}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.7}
+          style={[styles.progress, { color: palette.squareText }]}>
+          {progress}
+        </Text>
+      </View>
 
       <BoardGrid
         friend
@@ -302,10 +302,12 @@ const styles = StyleSheet.create({
     fontSize: 30,
     lineHeight: 44,
   },
+  heading: { alignSelf: 'stretch' },
   progress: {
-    alignSelf: 'stretch',
     fontFamily: fonts.bold,
-    fontSize: 15,
+    fontSize: 20,
+    lineHeight: 24,
+    marginTop: -2,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
   },
