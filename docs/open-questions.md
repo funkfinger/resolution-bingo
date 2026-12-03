@@ -81,7 +81,7 @@ Stories are in `features/friends.md`. The invite-code screen is built.
 ## Technology
 - E2E tests on a simulator: Maestro (assumed) — add once there is a second screen.
 - Analytics and crash reporting for the feedback loop (Sentry? PostHog?).
-- Sign in with Apple works on a TestFlight build (first tried 2026-11-30). The board reached the server too: goals, done times, a free square and the display name from Apple were read back from the database. Not yet checked on a device: the Friends screen (needs a second account), the Account screen and signing out.
+- Sign in with Apple works on a TestFlight build (first tried 2026-11-30). The board reached the server too: goals, done times, a free square and the display name from Apple were read back from the database. The Friends screen was checked on Jay's phone on 2026-12-03 against two throwaway accounts made in the database (entering a code, a repeat, his own code, a wrong code, sharing). Not yet checked on a device: two real people trading codes, and signing out.
 - No visible sign that a change is still waiting to be sent. Needed?
 
 ## Print your board
