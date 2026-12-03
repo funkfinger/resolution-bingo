@@ -87,7 +87,10 @@ describe('removing a friend', () => {
     const old = await codeOf(ana);
     assert.equal(await removeFriend(ana, stranger), old);
     assert.equal(await areFriends(ana, ben), true);
-    assert.equal((await rows('select 1 from public.cheers')).length, 3);
+    assert.equal(
+      (await rows('select 1 from public.cheers where board_id in ($1, $2)', [anaBoard, benBoard])).length,
+      3,
+    );
   });
 
   it('cannot end a friendship between two other people', async () => {
@@ -102,6 +105,9 @@ describe('removing a friend', () => {
 
 describe('reporting a friend', () => {
   let ana, ben, stranger;
+  // The database is shared by every test in this file, so look only at Ana's reports.
+  const reportsBy = (reporter) =>
+    rows('select * from private.reports where reporter = $1', [reporter]);
 
   beforeEach(async () => {
     ana = await db.createUser('Ana');
@@ -113,7 +119,7 @@ describe('reporting a friend', () => {
 
   it('keeps who, whom, why, and what their name and card said', async () => {
     await report(ana, ben, 'card');
-    const [kept] = await rows('select * from private.reports');
+    const [kept] = await reportsBy(ana);
     assert.equal(kept.reporter, ana);
     assert.equal(kept.reported, ben);
     assert.equal(kept.reason, 'card');
@@ -124,15 +130,15 @@ describe('reporting a friend', () => {
   it('keeps what was there even after they change it', async () => {
     await report(ana, ben, 'card');
     await db.as(ben, (q) => q(`update public.squares set title = 'Nothing to see'`));
-    const [kept] = await rows('select snapshot from private.reports');
+    assert.equal((await rows(`select 1 from public.squares where title = 'Nothing to see'`)).length, 1);
+    const [kept] = await reportsBy(ana);
     assert.deepEqual(kept.snapshot.boards[0].goals, ['Try pottery']);
   });
 
   it('replaces an earlier report of the same person', async () => {
     await report(ana, ben, 'card');
     await report(ana, ben, 'name');
-    const kept = await rows('select reason from private.reports');
-    assert.deepEqual(kept, [{ reason: 'name' }]);
+    assert.deepEqual((await reportsBy(ana)).map((kept) => kept.reason), ['name']);
   });
 
   it('takes only the reasons it knows', async () => {
@@ -142,7 +148,7 @@ describe('reporting a friend', () => {
   it('is only for friends, whose cards are the only ones you can see', async () => {
     await assert.rejects(report(ana, stranger, 'card'), /Not one of your friends/);
     await assert.rejects(report(ana, ana, 'card'), /Not one of your friends/);
-    assert.deepEqual(await rows('select 1 from private.reports'), []);
+    assert.deepEqual(await reportsBy(ana), []);
   });
 
   it('cannot be read by anyone the app signs in, the reporter included', async () => {
@@ -156,9 +162,9 @@ describe('reporting a friend', () => {
     await report(ana, ben, 'card');
     await db.as(ana, (q) => q('select public.remove_friend($1)', [ben]));
     await db.as(ben, (q) => q('select public.delete_my_account()'));
-    assert.equal((await rows('select 1 from private.reports')).length, 1);
+    assert.equal((await reportsBy(ana)).length, 1);
     await db.as(ana, (q) => q('select public.delete_my_account()'));
-    assert.equal((await rows('select 1 from private.reports')).length, 0);
+    assert.equal((await reportsBy(ana)).length, 0);
   });
 
   it('is refused for someone signed out', async () => {
