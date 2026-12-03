@@ -140,8 +140,11 @@ migration history, and Apple enabled; new migrations go through the Supabase CLI
 (`docs/release.md`) (URL and publishable key go in `.env`, never a secret key). Board sync and the access rules were checked once by
 hand against it with throwaway users; Sign in with Apple worked on the first
 TestFlight build (Jay, on his phone, 2026-11-30); the board, free square and
-display name reached the server (read back from the database). Friends,
-Account and signing out have not been checked on a device.
+display name reached the server (read back from the database). The Friends
+screen worked on Jay's phone against the real server on 2026-12-03, with two
+throwaway accounts standing in for friends: his code, entering a code, the
+same code twice, his own code, a wrong code and the share sheet. Two real
+people trading codes, and signing out, have not been checked on a device.
 The visual style is built for the board (grid and list), the goal editor,
 the bottom menu and the Connect! and Account screens; the Friends screen
 still has the old type. Of the celebrations, only the BINGO! / BLACKOUT! sign
