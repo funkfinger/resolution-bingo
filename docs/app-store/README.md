@@ -52,7 +52,7 @@ added here 2026-12-02); it needs this version uploaded. That line is navigation,
 so it is in the `.html` only. So is the footer: the copyright line and a link to this
 repository (the GitHub mark is drawn in the page, not loaded). The footer calls the app
 open source; the licence is Apache 2.0 (`LICENSE` and `NOTICE` at the top of the repository,
-`docs/decisions.md`, 2026-12-02). What was found out about the site is in `../website-handoff.md`.
+`docs/decisions.md`, 2026-12-02). How the site is hosted, and how to publish a change to it, is in `../website-handoff.md`.
 
 The answers for App Store Connect's App Privacy questions, from what the app and server
 hold (checked 2026-12-02):
