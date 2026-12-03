@@ -5,9 +5,39 @@ close to its first App Store submission, and the submission needs a few public
 web addresses and one working email address. None exist yet. This says what is
 needed, what is ready, and what was found out about the domain.
 
-Written 2026-12-02. Nothing here has been published. Update this file as
-things go live, and when the addresses are final, follow "When it's live" at
-the end.
+Written 2026-12-02. **Done the same day:** the pages are live at
+`https://www.funkfinger.com/bingo/` (home), `/bingo/privacy/` and
+`/bingo/support/`, the domain has a mail record, and the two addresses are
+entered in App Store Connect (`docs/app-store/README.md`, "Privacy"). The rest
+of this file is kept as a record of what was asked for and what was known
+about the site beforehand; where it says something does not exist yet, that
+is no longer true. Still open: a test message to `info@funkfinger.com`.
+
+## How it is hosted now
+
+Set up 2026-12-02; this replaces "What is known about funkfinger.com" below.
+
+- The pages are their own site, in the private repository
+  `funkfinger/funkfinger-site` (on Jay's Mac at `~/Git/funkfinger-site`): plain
+  HTML, one stylesheet, no build step. Its README has the rules.
+- It is served by its own AWS Amplify app, `funkfinger-site`, at
+  `funkfinger.com` and `www.funkfinger.com`. Pushing to GitHub publishes
+  nothing; `./deploy.sh` in that repository uploads the pages.
+- The App Store listing points at the `www` addresses, so `www.funkfinger.com`
+  has to keep working for good. It is a second name for the same pages, not a
+  redirect.
+- The Christmas cards moved to `https://xmas.funkfinger.com/`. They are a
+  separate Amplify app (`xmas-cards`, built from `funkfinger/xmas-cards`), so
+  a card update cannot touch `/bingo/`. That settles "The thing most likely to
+  go wrong" below. Old links to `funkfinger.com/...` inside the card site now
+  answer 404.
+- Both apps share the domain in Amplify, which keeps the Route 53 records for
+  the three names itself. Mail is Google's (MX, SPF and a DKIM record).
+- The `aws-cli` user on Jay's Mac can now manage Route 53 and Amplify; Jay
+  granted that the same day, so "Access from Jay's Mac" below is out of date.
+- To change the privacy policy: change it here first
+  (`docs/app-store/privacy-policy.html`), copy it to `bingo/privacy/index.html`
+  in the site's repository, and run `./deploy.sh`.
 
 ## What is needed
 

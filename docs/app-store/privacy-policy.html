@@ -76,6 +76,34 @@
       li {
         margin-bottom: 0.45rem;
       }
+      .crumb {
+        font-family: Rockwell, 'Rockwell Nova', 'Roboto Slab', 'DejaVu Serif', Georgia, serif;
+        margin: 0 0 1.5rem;
+        font-size: 0.95rem;
+      }
+      .crumb a {
+        text-decoration: none;
+      }
+      .crumb a:hover {
+        text-decoration: underline;
+      }
+      footer {
+        margin-top: 2.5rem;
+        padding-top: 1.25rem;
+        border-top: 2px solid var(--red);
+        color: var(--ink-soft);
+        font-size: 0.95rem;
+      }
+      footer p {
+        margin-bottom: 0.4rem;
+      }
+      footer svg {
+        width: 1.05em;
+        height: 1.05em;
+        vertical-align: -0.15em;
+        margin-right: 0.3em;
+        fill: currentColor;
+      }
       .updated {
         color: var(--ink-soft);
         font-size: 0.95rem;
@@ -109,6 +137,10 @@
   </head>
   <body>
     <main>
+      <!-- The same way back as the support page has. These addresses are the
+           site's (funkfinger.com), so this line only works when hosted there. -->
+      <p class="crumb"><a href="/">Funkfinger</a> / <a href="/bingo/">Bingo</a></p>
+
       <h1>Funkfinger Bingo privacy policy</h1>
       <p class="updated">Last updated: December 2, 2026</p>
 
@@ -230,6 +262,12 @@
         If this policy changes, we&rsquo;ll update this page and the date at the top. If the
         change is a big one, we&rsquo;ll say so in the app.
       </p>
+      <!-- Every change to this policy gets a line here, newest first: the date,
+           then what changed, in plain words. Change the date at the top too. -->
+      <p>What has changed so far:</p>
+      <ul>
+        <li><strong>December 2, 2026:</strong> first version.</li>
+      </ul>
 
       <h2>Contact</h2>
       <p>
@@ -237,6 +275,22 @@
         <a href="mailto:info@funkfinger.com">info@funkfinger.com</a>.
       </p>
       <p>Funkfinger Bingo is made by Jay Wiggins.</p>
+
+      <!-- Not policy, so not in privacy-policy.md. The mark is drawn here, not
+           loaded from GitHub, so the page still calls nobody. The licence is
+           Apache 2.0 (LICENSE in the repository). -->
+      <footer>
+        <p>
+          <a href="https://github.com/funkfinger/resolution-bingo"
+            ><svg viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
+              /></svg
+            >Funkfinger Bingo is open source</a
+          >, under the Apache 2.0 licence. Read the code and check this page against it.
+        </p>
+        <p>&copy; 2026 Jay Wiggins</p>
+      </footer>
     </main>
   </body>
 </html>

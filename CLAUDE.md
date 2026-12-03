@@ -19,7 +19,7 @@ This file is the entry point for AI context. Keep it short; put detail in `docs/
 | `docs/open-questions.md` | Undecided things blocking or shaping work | A question appears or gets answered |
 | `CHANGELOG.md` | What changed for the people using the app, by build | A change people will notice: add a line under "Not yet in a build" in the same PR |
 | `docs/release.md` | How changes reach testers; one-time EAS/Apple setup; applying database migrations | The pipeline or release steps change |
-| `docs/website-handoff.md` | The public pages and email address the App Store submission needs, and what is known about funkfinger.com | They go live (then cut it down or delete it) |
+| `docs/website-handoff.md` | The public pages and email address the App Store submission needs, and how funkfinger.com is hosted and published | The hosting or the addresses change |
 | `docs/design/design-brief.md` | Handoff brief for the visual style | Design constraints change |
 | `docs/design/design-spec.md` | The visual style ("Vintage card"): colours, type, the card, square states, motion | Design decides or changes something |
 
