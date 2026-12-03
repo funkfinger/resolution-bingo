@@ -49,7 +49,10 @@ Every change to the policy gets a dated line in its "Changes" section (newest fi
 new "Last updated" date, in both files and on the hosted page. The hosted page does not have
 that list yet, nor the "Funkfinger / Bingo" line at the top that the support page has (both
 added here 2026-12-02); it needs this version uploaded. That line is navigation, not policy,
-so it is in the `.html` only. What was found out about the site is in `../website-handoff.md`.
+so it is in the `.html` only. So is the footer: the copyright line and a link to this
+repository (the GitHub mark is drawn in the page, not loaded). The footer says the code is
+"public", not "open source", because the repository has no licence; change the words when
+one is added. What was found out about the site is in `../website-handoff.md`.
 
 The answers for App Store Connect's App Privacy questions, from what the app and server
 hold (checked 2026-12-02):
