@@ -682,3 +682,16 @@ and accounts from before this are not covered until they sign in again, of
 which there is one. The functions still use the caller's own sign-in rather
 than a service key, so "nobody can act on anyone but themself" still holds
 everywhere.
+
+## 2026-12-02 — The code is open source, under Apache 2.0
+**Decision:** The repository carries the Apache License 2.0 (`LICENSE`, with
+the copyright line in `NOTICE`). The privacy policy page's footer links to
+the repository and calls it open source.
+**Why:** Jay asked for the app to be labelled open source with a common
+permissive licence, and suggested Apache. The repository was already public,
+but public without a licence is not open source: nobody may reuse the code.
+Apache 2.0 over MIT because it says outright that it grants no right to the
+name or icon, which matters for an app on the App Store, and it includes a
+patent grant. It also lets a privacy policy say "read the code and check".
+The cost accepted: anyone may ship their own version of the app under
+another name.
