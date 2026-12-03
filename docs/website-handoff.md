@@ -10,6 +10,7 @@ history.
 | Home | `https://www.funkfinger.com/bingo/` | App Store "Marketing URL" (entered without `www`) |
 | Privacy policy | `https://www.funkfinger.com/bingo/privacy/` | App Store "Privacy Policy URL" |
 | Support | `https://www.funkfinger.com/bingo/support/` | App Store "Support URL" |
+| Terms | `https://www.funkfinger.com/bingo/terms/` | The app's Connect! screen |
 
 These addresses sit on the App Store listing. They must keep working for
 good; changing one means editing the listing.
@@ -66,42 +67,11 @@ changed in the same piece of work:
 - Publishing is public and may be cached or indexed. A new page, or a change
   to what the policy promises, gets Jay's yes first.
 
-## Terms page: to add (drafted 2026-12-03, not published)
+## Terms page
 
-The Connect! screen links to `https://www.funkfinger.com/bingo/terms/`
-(`src/links.ts`). The page does not exist yet and **must be live before a
-build with that link goes to Apple**. It goes in the site's repository as
-`bingo/terms/index.html`, in the same plain style as the other pages (no
-trackers, outside fonts or scripts). Drafted by Claude; not reviewed by a
-lawyer. Suggested words:
-
-> **Funkfinger Bingo: terms**
->
-> Funkfinger Bingo is free. You can use it without an account, and then
-> nothing you write leaves your phone.
->
-> If you sign in, the friends you add can see your name, your card's name,
-> your goals and which ones you've done. So:
->
-> - **Keep it kind.** Nothing hateful, harassing, threatening, sexually
->   explicit or illegal, in your name, your card's name or your goals.
-> - **Your card is yours.** Don't use someone else's name or pretend to be
->   them.
-> - **Add only people you know.** Your invite code is how friends find you;
->   share it with care.
->
-> If a friend's card or name isn't okay, open their card and tap **Report**.
-> We look at every report within a day. **Remove friend** ends it at once:
-> they can no longer see your card, and you get a new invite code.
->
-> We may remove content or close an account that breaks these terms.
->
-> You can delete your account, and everything in it, at any time from the
-> Account screen. What we keep and why is in the
-> [privacy policy](/bingo/privacy/).
->
-> The app is provided as it is, with no guarantee that it will always be
-> available or free of mistakes.
->
-> Questions: info@funkfinger.com
-
+`https://www.funkfinger.com/bingo/terms/` is what people agree to by signing
+in; the app's Connect! screen links to it (`src/links.ts`), so it must never
+move. It is `bingo/terms/index.html` in the site's repository, published on
+2026-12-03 and linked from the footers of the other Bingo pages. Drafted by
+Claude; not reviewed by a lawyer. It says reports are looked at within a
+day, so it has to stay true (see "Reports" in `open-questions.md`).

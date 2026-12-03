@@ -95,7 +95,6 @@ Stories are in `features/ipad.md`. The first slice (a phone-wide column in portr
 
 ## Friends
 - Reports (`private.reports`): Jay will hear of one by email through Amazon SES (see decisions); not built. Until then it takes a query, and Apple expects reports acted on within a day. How long are they kept? The privacy policy needs a line for them.
-- The terms page the Connect! screen links to (`/bingo/terms/`) does not exist yet. Its draft is in `website-handoff.md`. The link must work before the build goes to Apple.
 Stories are in `features/friends.md`. The invite-code screen and a read-only friend's card are built.
 - A friend's card was built without a design: the header ("‹ Friends", whose card it is), the wording and the empty and failed states are Claude's.
 - A friend's card has no list view and does not refresh while open. Needed?

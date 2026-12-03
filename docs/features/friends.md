@@ -68,7 +68,7 @@ done goal comes after that. What is known:
 - To decide: which events notify, whether several cheers are bundled into
   one, a switch to turn them off (Account screen), and what a tap opens.
 
-## Remove and report (built 2026-12-03, not applied, not seen on a phone)
+## Remove and report (built and applied 2026-12-03, not seen on a phone)
 
 Under a friend's card: "Remove friend" and "Report"
 (`src/components/friend-safety.tsx`, migration `20261203020000`). Both ask
