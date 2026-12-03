@@ -695,3 +695,17 @@ name or icon, which matters for an app on the App Store, and it includes a
 patent grant. It also lets a privacy policy say "read the code and check".
 The cost accepted: anyone may ship their own version of the app under
 another name.
+
+## 2026-12-03 — The privacy policy has one copy, in the site's repository
+**Decision:** `bingo/privacy/index.html` in `funkfinger/funkfinger-site` is
+the privacy policy. The two copies in this repository
+(`docs/app-store/privacy-policy.html` and `.md`) are removed.
+`docs/website-handoff.md` says when the policy has to change and how.
+**Why:** Jay asked for a single source and chose the site. Within a day of
+publishing there were three copies (two here, one served) and they had
+already drifted: the site's page was being edited directly. The page that
+people read is the one that has to be right, so it is the source. The cost
+accepted: the policy no longer sits next to the code it describes, and the
+site's repository is private, so a change to what the app keeps will not
+show the policy in the same pull request. The pointer in `CLAUDE.md` and the
+steps in the website file are there to make up for that.
