@@ -50,3 +50,19 @@ hold (checked 2026-12-02):
 
 If the app starts collecting anything else (a photo on a square, notifications, analytics),
 update the policy and these answers in the same pull request.
+
+## Submission
+
+Version 1.0 (build 10) was submitted to App Review on 2026-12-03, from App Store Connect
+in the browser. What was entered that day:
+
+- Content Rights: no third-party content.
+- App Privacy: the answers above, published.
+- Price: free. Available in 174 of 175 countries and regions; China mainland is left out
+  because it asks new apps for a security assessment and other filings.
+- Release: manual. Approval does not put the app on the store; someone has to release it.
+
+Known going in: build 10's built-in code is from before the Apple token change
+(`docs/features/delete-account.md`), so on a first launch "Delete my account" removes the
+account without telling Apple. From the second launch the over-the-air update is running
+and it does. Jay chose to submit build 10 rather than wait for a new build.
