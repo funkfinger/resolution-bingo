@@ -181,4 +181,7 @@ A friend's board, read-only, opens from the Friends list (`src/components/friend
 `docs/features/friends.md`); tested against fakes only, not seen on a device. Decided 2026-12-03, not
 built: one active board with older ones archived, emoji cheers and no written comments, and a
 "friends can see it" / private switch per board (`docs/decisions.md`).
+Invite codes are private to their owner and wrong codes are limited to ten an hour
+(`my_friend_code`, `enter_invite_code`, migration `20261203000000`; `docs/decisions.md`). The
+migration is not applied yet: apply it, then merge, with the `release-server-change` skill.
 Not started: cheers. See `docs/open-questions.md`.

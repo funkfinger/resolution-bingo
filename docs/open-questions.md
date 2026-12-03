@@ -79,8 +79,6 @@ Stories are in `features/friends.md`. The invite-code screen and a read-only fri
 - A friend's untitled board is called "Ada's Goals 2027", and "Your friend's Goals 2027" when Apple shared no name. Fine?
 - Cheers: are the five emoji in the database (🎉 👏 ❤️ 🔥 💪) the right standard set? One per friend per square, as built in the database, or several?
 - Display names will often be empty: Apple shares a name only on the first sign-in, and only if the person allows it. Friends can't tell unnamed friends apart, and the app has no way to set a name. Probably the next thing to build.
-- A friend can read my invite code: `profiles` grants select on the whole row, so friends can see each other's `friend_code` and pass it on. The app doesn't show it. Fine, or hide the code from friends (a schema change)?
-- Nothing limits guessing codes. Codes are 40 bits, so guessing is impractical, but `accept_invite` has no rate limit.
 - The friends list doesn't refresh by itself: if a friend enters my code while I'm on the screen, I see them only after leaving and coming back. Pull to refresh, or realtime?
 - The share text carries no link to get the app.
 

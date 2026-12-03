@@ -88,8 +88,8 @@ export async function createTestDb() {
 
   /** Makes two users friends through the real invite flow. */
   async function befriend(a, b) {
-    const { rows } = await as(a, (q) => q('select friend_code from public.profiles where id = $1', [a]));
-    await as(b, (q) => q('select public.accept_invite($1)', [rows[0].friend_code]));
+    const { rows } = await as(a, (q) => q('select public.my_friend_code() as code'));
+    await as(b, (q) => q('select public.enter_invite_code($1)', [rows[0].code]));
   }
 
   /** Creates a board with one titled square at position 0 and returns the board id. */

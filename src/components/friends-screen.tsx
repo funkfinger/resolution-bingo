@@ -140,6 +140,8 @@ export function FriendsScreen({ client = supabase }: Props) {
         setNotice("That code doesn't match anyone yet. Worth checking it with your friend?");
       } else if (result.kind === 'own-code') {
         setNotice("That's your own code! Send it to a friend, and type theirs in here.");
+      } else if (result.kind === 'too-many') {
+        setNotice("That's a lot of codes! Take a breather and try again in an hour.");
       } else {
         const alreadyFriends = friends.some((friend) => friend.id === result.friendId);
         // The friendship is made; a failed refresh only means the list is behind.

@@ -15,6 +15,8 @@ When a build is made, give those lines its number and date.
   goals, what they've done and their bingos. Tap a goal to read it in full.
 
 ### Changed
+- Your invite code is better protected: only you can see it, and the app
+  takes a short break if someone types a lot of wrong codes in a row.
 - Deleting your account now also takes the app off your Apple Account's
   Sign in with Apple list, so you don't have to do it in Settings. Nothing
   extra to do: tap Delete and it's done. (If you signed in before this

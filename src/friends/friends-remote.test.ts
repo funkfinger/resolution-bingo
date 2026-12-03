@@ -7,7 +7,7 @@ import {
   normalizeInviteCode,
 } from './friends-remote';
 
-type Profile = { id: string; display_name: string; friend_code: string };
+type Profile = { id: string; display_name: string };
 type RpcAnswer = {
   data: unknown;
   error: { code: string; message: string } | null;
@@ -16,25 +16,25 @@ type RpcAnswer = {
 /**
  * Just enough of the Supabase client for what friends-remote uses. `profiles`
  * holds what row-level security would let the caller see: themselves and
- * their friends.
+ * their friends. `code` is what `my_friend_code` answers; `rpc` is what
+ * `enter_invite_code` answers.
  */
-function fakeClient(profiles: Profile[], options: { failOn?: string; rpc?: RpcAnswer } = {}) {
+function fakeClient(
+  profiles: Profile[],
+  options: { failOn?: string; rpc?: RpcAnswer; code?: string | null } = {},
+) {
   const rpcCalls: [string, unknown][] = [];
   const from = () => {
     const filters: ((row: Profile) => boolean)[] = [];
-    let op = 'select friends';
     const run = (single: boolean) => {
-      if (options.failOn === op) return { data: null, error: new Error(`${op} failed`) };
+      if (options.failOn === 'select friends') {
+        return { data: null, error: new Error('select friends failed') };
+      }
       const result = profiles.filter((row) => filters.every((matches) => matches(row)));
       return { data: single ? (result[0] ?? null) : result, error: null };
     };
     const builder = {
       select: () => builder,
-      eq: (key: keyof Profile, value: unknown) => (
-        (op = 'select me'),
-        filters.push((row) => row[key] === value),
-        builder
-      ),
       neq: (key: keyof Profile, value: unknown) => (
         filters.push((row) => row[key] !== value),
         builder
@@ -47,12 +47,16 @@ function fakeClient(profiles: Profile[], options: { failOn?: string; rpc?: RpcAn
   };
   const rpc = async (name: string, args: unknown) => {
     rpcCalls.push([name, args]);
+    if (name === 'my_friend_code') {
+      if (options.failOn === 'my code') return { data: null, error: new Error('my code failed') };
+      return { data: options.code === undefined ? 'AB12CD34EF' : options.code, error: null };
+    }
     return options.rpc ?? { data: null, error: null };
   };
   return { client: { from, rpc } as unknown as SupabaseClient, rpcCalls };
 }
 
-const me: Profile = { id: 'me', display_name: 'Me', friend_code: 'AB12CD34EF' };
+const me: Profile = { id: 'me', display_name: 'Me' };
 
 describe('normalizeInviteCode', () => {
   it('accepts a code however it was written down', () => {
@@ -80,11 +84,11 @@ describe('loadMyFriends', () => {
 
   it('lists friends by name, with unnamed friends last, and never me', async () => {
     const { client } = fakeClient([
-      { id: 'z', display_name: 'zoe', friend_code: 'Z' },
-      { id: 'n', display_name: '  ', friend_code: 'N' },
+      { id: 'z', display_name: 'zoe' },
+      { id: 'n', display_name: '  ' },
       me,
-      { id: 'a', display_name: 'Ada Lovelace', friend_code: 'A' },
-      { id: 'n2', display_name: '', friend_code: 'N2' },
+      { id: 'a', display_name: 'Ada Lovelace' },
+      { id: 'n2', display_name: '' },
     ]);
     const { friends } = await loadMyFriends(client, 'me');
     expect(friends).toEqual([
@@ -96,11 +100,17 @@ describe('loadMyFriends', () => {
   });
 
   it('fails when the account has no profile', async () => {
-    const { client } = fakeClient([]);
+    const { client } = fakeClient([], { code: null });
     await expect(loadMyFriends(client, 'me')).rejects.toThrow('No profile for this account');
   });
 
-  it.each(['select me', 'select friends'])('fails when "%s" fails', async (failOn) => {
+  it('asks the server for my code, which cannot be read from profiles', async () => {
+    const { client, rpcCalls } = fakeClient([me]);
+    await loadMyFriends(client, 'me');
+    expect(rpcCalls).toEqual([['my_friend_code', undefined]]);
+  });
+
+  it.each(['my code', 'select friends'])('fails when "%s" fails', async (failOn) => {
     const { client } = fakeClient([me], { failOn });
     await expect(loadMyFriends(client, 'me')).rejects.toThrow(`${failOn} failed`);
   });
@@ -109,38 +119,37 @@ describe('loadMyFriends', () => {
 describe('acceptInvite', () => {
   it('sends the tidied code and returns the new friend', async () => {
     const { client, rpcCalls } = fakeClient([me], {
-      rpc: { data: 'friend-id', error: null },
+      rpc: { data: { result: 'friends', friend_id: 'friend-id' }, error: null },
     });
     expect(await acceptInvite(client, ' zz99y-x88ww ')).toEqual({
       kind: 'friends',
       friendId: 'friend-id',
     });
-    expect(rpcCalls).toEqual([['accept_invite', { code: 'ZZ99YX88WW' }]]);
+    expect(rpcCalls).toEqual([['enter_invite_code', { code: 'ZZ99YX88WW' }]]);
   });
 
   it('says so when nobody has the code', async () => {
-    const { client } = fakeClient([me], {
-      rpc: {
-        data: null,
-        error: { code: 'P0002', message: 'No one has that invite code' },
-      },
-    });
-    expect(await acceptInvite(client, 'NOPE')).toEqual({
-      kind: 'unknown-code',
-    });
+    const { client } = fakeClient([me], { rpc: { data: { result: 'unknown-code' }, error: null } });
+    expect(await acceptInvite(client, 'NOPE')).toEqual({ kind: 'unknown-code' });
   });
 
   it('says so when the code is my own', async () => {
-    const { client } = fakeClient([me], {
-      rpc: {
-        data: null,
-        error: { code: '22023', message: 'That is your own invite code' },
-      },
-    });
-    expect(await acceptInvite(client, 'AB12CD34EF')).toEqual({
-      kind: 'own-code',
-    });
+    const { client } = fakeClient([me], { rpc: { data: { result: 'own-code' }, error: null } });
+    expect(await acceptInvite(client, 'AB12CD34EF')).toEqual({ kind: 'own-code' });
   });
+
+  it('says so when there were too many wrong codes', async () => {
+    const { client } = fakeClient([me], { rpc: { data: { result: 'too-many' }, error: null } });
+    expect(await acceptInvite(client, 'AB12CD34EF')).toEqual({ kind: 'too-many' });
+  });
+
+  it.each([null, {}, { result: 'friends' }, { result: 'something new' }])(
+    'throws on an answer it does not know: %j',
+    async (data) => {
+      const { client } = fakeClient([me], { rpc: { data, error: null } });
+      await expect(acceptInvite(client, 'AB12CD34EF')).rejects.toThrow('does not know');
+    },
+  );
 
   it('throws anything else, such as being offline or signed out', async () => {
     const error = { code: '', message: 'TypeError: Network request failed' };
