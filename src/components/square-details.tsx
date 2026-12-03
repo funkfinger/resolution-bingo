@@ -16,10 +16,15 @@ type Props = {
   index: number;
   /** Part of a completed line. */
   inBingo?: boolean;
-  /** Marks the goal done, or not done if it was. Not offered for a free square. */
-  onToggleDone: () => void;
-  onEdit: () => void;
+  /**
+   * Marks the goal done, or not done if it was. Not offered for a free square.
+   * Left out, with `onEdit`, for a square that is only to be looked at.
+   */
+  onToggleDone?: () => void;
+  onEdit?: () => void;
   onClose: () => void;
+  /** A friend's square: the picture is in the friend's ink. */
+  friend?: boolean;
   /**
    * What else belongs to this square, drawn between its status and the
    * actions. This is where a photo and friends' likes and comments go when
@@ -46,6 +51,7 @@ export function SquareDetails({
   onToggleDone,
   onEdit,
   onClose,
+  friend = false,
   children,
 }: Props) {
   const palette = usePalette();
@@ -76,7 +82,13 @@ export function SquareDetails({
             ]}>
             <View style={[styles.header, { borderBottomColor: palette.squareBorder }]}>
               {/* The square as it is on the card, drawn by the card's own parts. */}
-              <CardPiece squares={[square]} columns={1} width={PICTURE} bingo={inBingo} />
+              <CardPiece
+                squares={[square]}
+                columns={1}
+                width={PICTURE}
+                bingo={inBingo}
+                friend={friend}
+              />
               <View style={styles.which}>
                 <Text
                   accessibilityRole="header"
@@ -114,7 +126,7 @@ export function SquareDetails({
               )}
 
               <View style={styles.actions}>
-                {!free && (
+                {!free && onToggleDone !== undefined && (
                   <ActionButton
                     label={done ? 'Not done yet' : 'Mark done'}
                     kind={done ? 'outlined' : 'filled'}
@@ -122,7 +134,14 @@ export function SquareDetails({
                   />
                 )}
                 <View style={styles.pair}>
-                  <ActionButton label="Edit" kind="outlined" onPress={onEdit} style={styles.half} />
+                  {onEdit !== undefined && (
+                    <ActionButton
+                      label="Edit"
+                      kind="outlined"
+                      onPress={onEdit}
+                      style={styles.half}
+                    />
+                  )}
                   <ActionButton
                     label="Close"
                     kind="outlined"

@@ -3,6 +3,8 @@ import { render, screen, userEvent } from '@testing-library/react-native';
 import { Share } from 'react-native';
 
 import { useAccount } from '@/account/use-user-id';
+import { createBoard, setSquareTitle } from '@/board/board';
+import { loadFriendBoard } from '@/friends/friend-board';
 import { acceptInvite, loadMyFriends, type MyFriends } from '@/friends/friends-remote';
 
 import { FriendsScreen, UNNAMED_FRIEND, friendsMessage, shareMessage } from './friends-screen';
@@ -14,7 +16,10 @@ jest.mock('@/friends/friends-remote', () => ({
   acceptInvite: jest.fn(),
 }));
 
+jest.mock('@/friends/friend-board', () => ({ loadFriendBoard: jest.fn() }));
+
 const account = jest.mocked(useAccount);
+const loadBoard = jest.mocked(loadFriendBoard);
 const load = jest.mocked(loadMyFriends);
 const accept = jest.mocked(acceptInvite);
 const client = {} as SupabaseClient;
@@ -31,7 +36,9 @@ beforeEach(() => {
   jest.clearAllMocks();
   account.mockReturnValue('me');
   load.mockResolvedValue(alone);
-  share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction', activityType: undefined });
+  share = jest
+    .spyOn(Share, 'share')
+    .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
 });
 
 async function renderReady() {
@@ -94,6 +101,29 @@ describe('FriendsScreen', () => {
     expect(load).toHaveBeenCalledWith(client, 'me');
     expect(screen.getByLabelText('Your invite code: A B 1 2 C D 3 4 E F')).toBeOnTheScreen();
     expect(screen.getByText(/Nobody here yet/)).toBeOnTheScreen();
+  });
+
+  it("opens a friend's card from the list, and comes back", async () => {
+    load.mockResolvedValue(withAda);
+    loadBoard.mockResolvedValue(setSquareTitle(createBoard(), 0, 'Fly a kite'));
+    const user = await renderReady();
+    await user.press(screen.getByRole('button', { name: 'Ada' }));
+    expect(loadBoard).toHaveBeenCalledWith(client, 'ada', expect.any(Number));
+    expect(await screen.findByText('Fly a kite')).toBeOnTheScreen();
+    expect(screen.queryByText('AB12C D34EF')).not.toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Back to friends' }));
+    expect(screen.getByText('AB12C D34EF')).toBeOnTheScreen();
+  });
+
+  it('opens the card of a friend with no name yet', async () => {
+    load.mockResolvedValue({
+      code: 'AB12CD34EF',
+      friends: [{ id: 'x', name: '' }],
+    });
+    loadBoard.mockResolvedValue(null);
+    const user = await renderReady();
+    await user.press(screen.getByRole('button', { name: UNNAMED_FRIEND }));
+    expect(await screen.findByText(/No card here yet/)).toBeOnTheScreen();
   });
 
   it('shares my code', async () => {

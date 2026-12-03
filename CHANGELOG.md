@@ -10,6 +10,10 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+### New
+- See a friend's card: tap a friend on the Friends screen to look at their
+  goals, what they've done and their bingos. Tap a goal to read it in full.
+
 ### Changed
 - Deleting your account now also takes the app off your Apple Account's
   Sign in with Apple list, so you don't have to do it in Settings. Nothing

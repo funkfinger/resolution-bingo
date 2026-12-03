@@ -24,7 +24,7 @@ type Props = {
   index: number;
   /** Part of a completed line. */
   inBingo?: boolean;
-  /** A friend's square: the blot is in the friend's ink. */
+  /** A friend's square: the blot is blue. Nothing else differs. */
   friend?: boolean;
   /** Just the paper and the blot, for cards too small to read. */
   bare?: boolean;
@@ -97,7 +97,8 @@ export function SquareTile({
 
   const face = bare ? (
     done && <View style={blot} />
-  ) : empty ? (
+  ) : empty && friend ? null : empty ? (
+    // The plus invites a goal; on a friend's card there is nothing to add.
     <View style={styles.plus}>
       <View style={[styles.plusAcross, { backgroundColor: palette.squareEmptyText }]} />
       <View style={[styles.plusDown, { backgroundColor: palette.squareEmptyText }]} />
@@ -125,7 +126,7 @@ export function SquareTile({
               styles.blotText,
               { top: -blotY, bottom: -blotY, transform: [{ rotate: `${-turn}deg` }] },
             ]}>
-            <Text {...goalText} style={[titleStyle, { color: palette.doneText }]}>
+            <Text {...goalText} style={[titleStyle, { color: friend ? palette.friendDoneText : palette.doneText }]}>
               {square.title}
             </Text>
           </View>

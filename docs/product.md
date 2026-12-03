@@ -45,8 +45,8 @@ Stories for each feature are in `features/`.
 - [New-board onboarding](features/new-board-onboarding.md): an introduction,
   grid and list views, free squares, and sample goals for ideas. Status: built.
 - [Friends](features/friends.md): become friends by invite code, see a
-  friend's board, cheer their squares. Status: building (invite-code screen
-  done).
+  friend's board, cheer their squares. Status: building (invite codes and a
+  read-only friend's board done).
 - [Board title](features/board-title.md): name your board. Status: built.
 - [Reset app](features/reset-app.md): clear this phone and start over. Status:
   built.

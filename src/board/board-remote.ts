@@ -14,12 +14,21 @@ export type RemoteBoard = {
   saveTitle: (title: string) => Promise<void>;
 };
 
-type SquareRow = {
+export type SquareRow = {
   position: number;
   title: string;
   completed_at: string | null;
   is_free: boolean;
 };
+
+/** A square as the app holds it, from its row on the server. */
+export function squareFromRow(row: SquareRow): Square {
+  if (row.is_free) return { title: '', completedAt: null, free: true };
+  return {
+    title: row.title,
+    completedAt: row.completed_at === null ? null : new Date(row.completed_at).toISOString(),
+  };
+}
 
 /** Finds the user's board for the year, creating it on first use, and loads its squares. */
 export async function openRemoteBoard(
@@ -56,16 +65,7 @@ export async function openRemoteBoard(
 
   const squares = new Map<number, Square>();
   for (const row of rows.data as SquareRow[]) {
-    squares.set(
-      row.position,
-      row.is_free
-        ? { title: '', completedAt: null, free: true }
-        : {
-            title: row.title,
-            completedAt:
-              row.completed_at === null ? null : new Date(row.completed_at).toISOString(),
-          },
-    );
+    squares.set(row.position, squareFromRow(row));
   }
 
   return {

@@ -177,4 +177,8 @@ A build with all of the above (print and iPad need it) was started from main on 
 Version 1.0 (build 10) was submitted to App Review on 2026-12-03: free, every country but China
 mainland, manual release (`docs/app-store/README.md`, "Submission"). The public pages it points at are on
 funkfinger.com, kept in another repository (`docs/website-handoff.md`).
-Not started: a friend's board and cheers. See `docs/open-questions.md`.
+A friend's board, read-only, opens from the Friends list (`src/components/friend-board.tsx`,
+`docs/features/friends.md`); tested against fakes only, not seen on a device. Decided 2026-12-03, not
+built: one active board with older ones archived, emoji cheers and no written comments, and a
+"friends can see it" / private switch per board (`docs/decisions.md`).
+Not started: cheers. See `docs/open-questions.md`.

@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { supabase } from '@/account/supabase';
 import { useAccount } from '@/account/use-user-id';
+import { FriendBoard } from '@/components/friend-board';
 import {
   acceptInvite,
   formatInviteCode,
@@ -60,6 +61,8 @@ export function FriendsScreen({ client = supabase }: Props) {
   const [typed, setTyped] = useState('');
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  // The friend whose card is open, in place of this screen.
+  const [viewing, setViewing] = useState<Friend | null>(null);
 
   useEffect(() => {
     if (client === null || !userId) return;
@@ -80,10 +83,8 @@ export function FriendsScreen({ client = supabase }: Props) {
   const frame = (body: React.ReactNode) => (
     <SafeAreaView
       edges={['top']}
-      style={[
-        styles.screen,
-        { backgroundColor: palette.background, paddingHorizontal: 16 + wide },
-      ]}>
+      style={[styles.screen, { backgroundColor: palette.background, paddingHorizontal: 16 + wide }]}
+    >
       <View style={styles.header}>
         <Text accessibilityRole="header" style={[styles.heading, { color: palette.text }]}>
           Friends
@@ -121,6 +122,10 @@ export function FriendsScreen({ client = supabase }: Props) {
         </Pressable>
       </>,
     );
+  }
+
+  if (viewing !== null) {
+    return <FriendBoard client={client} friend={viewing} onBack={() => setViewing(null)} />;
   }
 
   const { code, friends } = loaded.mine;
@@ -248,18 +253,31 @@ export function FriendsScreen({ client = supabase }: Props) {
           </Text>
         ) : (
           friends.map((friend) => (
-            <Text
+            <Pressable
               key={friend.id}
-              style={[
-                styles.friend,
-                {
-                  color: friend.name === '' ? palette.textMuted : palette.text,
-                },
+              accessibilityRole="button"
+              accessibilityLabel={friend.name || UNNAMED_FRIEND}
+              accessibilityHint="Opens their card"
+              onPress={() => setViewing(friend)}
+              style={({ pressed }) => [
+                styles.friendRow,
                 { borderColor: palette.squareBorder },
+                pressed && styles.pressed,
               ]}
             >
-              {friend.name || UNNAMED_FRIEND}
-            </Text>
+              <Text
+                numberOfLines={1}
+                style={[
+                  styles.friend,
+                  {
+                    color: friend.name === '' ? palette.textMuted : palette.text,
+                  },
+                ]}
+              >
+                {friend.name || UNNAMED_FRIEND}
+              </Text>
+              <Text style={[styles.see, { color: palette.accent }]}>See card ›</Text>
+            </Pressable>
           ))
         )}
       </View>
@@ -313,9 +331,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   buttonText: { fontSize: 16, fontWeight: '700' },
-  friend: {
-    fontSize: 17,
+  friendRow: {
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
     paddingVertical: 10,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
+  pressed: { opacity: 0.6 },
+  friend: { flex: 1, fontSize: 17 },
+  see: { fontSize: 15, fontWeight: '600' },
 });

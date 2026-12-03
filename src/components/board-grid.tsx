@@ -12,6 +12,8 @@ type Props = {
   bingoSquares: ReadonlySet<number>;
   onPressSquare: (index: number) => void;
   onLongPressSquare: (index: number) => void;
+  /** A friend's card: daubed in blue, to look at and not to change. */
+  friend?: boolean;
   /** Drawn over the card and no bigger than it: the BINGO! sign. */
   children?: ReactNode;
 };
@@ -27,6 +29,11 @@ export function squareHint(square: Square): string {
   if (isFree(square)) return 'Tap to change, hold for details';
   if (square.title === '') return 'Tap to add a goal';
   return 'Tap to mark done, hold for details';
+}
+
+/** On a friend's card nothing changes; a goal or a free square opens its details. */
+export function friendSquareHint(square: Square): string | undefined {
+  return square.title === '' && !isFree(square) ? undefined : 'Tap for details';
 }
 
 /** Cuts a list of squares into rows of `columns`. */
@@ -49,6 +56,7 @@ export function BoardGrid({
   bingoSquares,
   onPressSquare,
   onLongPressSquare,
+  friend = false,
   children,
 }: Props) {
   const palette = usePalette();
@@ -84,8 +92,9 @@ export function BoardGrid({
                     size={square}
                     index={index}
                     inBingo={bingoSquares.has(index)}
+                    friend={friend}
                     accessibilityLabel={squareLabel(index, item)}
-                    accessibilityHint={squareHint(item)}
+                    accessibilityHint={friend ? friendSquareHint(item) : squareHint(item)}
                     onPress={() => onPressSquare(index)}
                     onLongPress={() => onLongPressSquare(index)}
                   />
@@ -107,7 +116,7 @@ type PieceProps = {
   width: number;
   /** Every square is part of a completed line. */
   bingo?: boolean;
-  /** A friend's card: rules and blots in the friend's ink. */
+  /** A friend's card: the blots are blue. */
   friend?: boolean;
   /** No goals, plus signs or stars: only paper and blots. */
   bare?: boolean;
@@ -131,7 +140,7 @@ export function CardPiece({ squares, columns, width, bingo, friend, bare }: Piec
         styles.card,
         {
           ...card,
-          backgroundColor: friend ? palette.friendInk : palette.squareBorder,
+          backgroundColor: palette.squareBorder,
         },
       ]}>
       {rows.map((row, r) => (

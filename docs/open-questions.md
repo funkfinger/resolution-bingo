@@ -5,7 +5,9 @@ Move each to `decisions.md` when answered.
 ## Product
 - The app is named "Funkfinger Bingo" (see decisions). Still carrying the old name: the slug and EAS project (`resolution-bingo`), the URL scheme (`resolutionbingo`), and the repo. (The App Store Connect listing has been renamed.) Rename which, and when? The first TestFlight build shows "Resolution Bingo" on the home screen; the new name appears from the next build.
 - Can squares be edited after the board starts? Any limit?
-- Board visibility: private by default, friends-only, or public link?
+- Board visibility: a "friends can see it" / private switch per board is decided, not built. Which way does a new board start? Assumed: friends can see it.
+- Archiving a board (decided, not built): what starts it (a button, the new year)? Can an archived board be brought back or looked at again by its owner? What happens to the cheers on it?
+- A second active board: what is it for? Parked until there is an answer; a board filled in together is one idea.
 - A board in use during November moves to next year's board on the server (see decisions). What should the person see then: a fresh board, or last year's carried over?
 - Should unfriending remove the cheers that person left?
 - Completion on the honour system, or optional photo/note?
@@ -13,7 +15,7 @@ Move each to `decisions.md` when answered.
 ## New-board onboarding
 Stories are in `features/new-board-onboarding.md`.
 - Free squares were built with first answers to these (see decisions); say if any should change: any square, no limit on how many, the total shrinks ("4 of 24 done").
-- Can friends cheer a free square? Nothing stops it in the database today, and no screen shows a friend's board yet.
+- Can friends cheer a free square? Jay: probably not. Nothing stops it in the database today; the cheers screen should not offer it.
 - List view: for setup only, or a permanent second way to see the board all year? It was built as always available (see decisions); if it should be setup-only, the switch needs a rule for when to hide.
 - The splash reads "Funkfinger's Resolution" over "BINGO"; the app's name is "Funkfinger Bingo". Should they match?
 - Someone who already has a board sees the introduction once after updating, like a new person. Fine, or skip it for a board that already has goals?
@@ -71,7 +73,11 @@ Stories are in `features/ipad.md`. The first slice (a phone-wide column in portr
 - Account's Appearance choice says "Match the phone", and Connect! says "this phone", on an iPad too. Change the wording per device?
 
 ## Friends
-Stories are in `features/friends.md`. The invite-code screen is built.
+Stories are in `features/friends.md`. The invite-code screen and a read-only friend's card are built.
+- A friend's card was built without a design: the header ("‹ Friends", whose card it is), the wording and the empty and failed states are Claude's. Not seen on a device or against the real server.
+- A friend's card has no list view and does not refresh while open. Needed?
+- A friend's untitled board is called "Ada's Goals 2027", and "Your friend's Goals 2027" when Apple shared no name. Fine?
+- Cheers: are the five emoji in the database (🎉 👏 ❤️ 🔥 💪) the right standard set? One per friend per square, as built in the database, or several?
 - Display names will often be empty: Apple shares a name only on the first sign-in, and only if the person allows it. Friends can't tell unnamed friends apart, and the app has no way to set a name. Probably the next thing to build.
 - A friend can read my invite code: `profiles` grants select on the whole row, so friends can see each other's `friend_code` and pass it on. The app doesn't show it. Fine, or hide the code from friends (a schema change)?
 - Nothing limits guessing codes. Codes are 40 bits, so guessing is impractical, but `accept_invite` has no rate limit.

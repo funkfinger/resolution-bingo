@@ -709,3 +709,51 @@ accepted: the policy no longer sits next to the code it describes, and the
 site's repository is private, so a change to what the app keeps will not
 show the policy in the same pull request. The pointer in `CLAUDE.md` and the
 steps in the website file are there to make up for that.
+
+## 2026-12-03 — One active board at a time; older boards get archived
+**Decision:** A person has one active board. Later they can archive it and
+start another; an archived board is put away and friends no longer see it.
+Several active boards at once are not being built.
+**Why:** Jay pictured one or more active boards and some archived ones, but
+had no good answer to what a second active board is for, so it waits. A
+board people fill in together may come one day and would be a reason for
+two at a time. Nothing is built for archiving yet; it is recorded so the
+friends work does not assume a board lasts for ever.
+
+## 2026-12-03 — Friends react with emoji; written comments stay out
+**Decision:** Friends react to a square with one of a few standard emoji
+(the cheers already in the database). Comments on boards and squares, asked
+for the same day, are dropped for now. Free squares probably take no reaction.
+**Why:** Jay agreed the simpler reactions are enough. Anything people write
+to each other needs reporting, blocking and someone to act on reports before
+Apple will accept it, and a change to the privacy policy. A fixed set of
+emoji needs none of that.
+
+## 2026-12-03 — A board will have a "friends can see it" / private switch
+**Decision:** Each board gets a switch: friends can see it, or it is private.
+Not built. Until it is, every friend can see a friend's board, which is what
+the Friends screen has said since invite codes were built.
+**Why:** Jay's answer to "do friends see every board". The default (visible
+to friends) is Claude's reading of it and is in the open questions.
+
+## 2026-12-03 — A friend's card opens inside the Friends screen, to look at
+**Decision:** Tapping a friend in the list shows their card for the current
+board year in place of the list, with "‹ Friends" to go back
+(`src/components/friend-board.tsx`, loaded by `src/friends/friend-board.ts`).
+It is the board's own grid and details page with a `friend` switch: no plus
+on empty squares, and a tap or a hold on a goal shows it in full with only
+"Close". Grid only, no list view. The only colour that differs from your own
+card is the daub: blue (`friendDone`, `#1F4E79` in both themes) with cream
+words on it (`friendDoneText`). Rules and goals keep the card's own colours.
+Jay chose this on 2026-12-03 after seeing the spec's version (rules and
+goals in blue too, a lighter blue in dark) and the dark card with dark blue
+rules, which were faint. It replaces the spec's `friendInk`, which is gone;
+the introduction's small friend card follows. The browser build also
+stopped failing at start (`applyAppearance` now does nothing where the colour
+scheme cannot be set), which was needed to look at any of this.
+**Why:** The smallest slice of "see a friend's board". No new route, so the
+bottom menu and the route types are untouched and it reaches phones over the
+air. Reusing the grid keeps one drawing of the card. Tap opens details
+because a friend can do nothing else with a square and small text needs a
+way to be read. No schema change: the database already shows friends each
+other's boards and squares, and `supabase/tests/access.dbtest.mjs` proves it.

@@ -55,4 +55,15 @@ describe('applyAppearance', () => {
     applyAppearance(choice);
     expect(set).toHaveBeenCalledWith(scheme);
   });
+
+  it('does nothing where the scheme cannot be set, as in a browser', () => {
+    const real = Appearance.setColorScheme;
+    // @ts-expect-error the browser build leaves this out
+    Appearance.setColorScheme = undefined;
+    try {
+      expect(() => applyAppearance('dark')).not.toThrow();
+    } finally {
+      Appearance.setColorScheme = real;
+    }
+  });
 });
