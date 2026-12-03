@@ -5,9 +5,14 @@ close to its first App Store submission, and the submission needs a few public
 web addresses and one working email address. None exist yet. This says what is
 needed, what is ready, and what was found out about the domain.
 
-Written 2026-12-02. Nothing here has been published. Update this file as
-things go live, and when the addresses are final, follow "When it's live" at
-the end.
+Written 2026-12-02. **Done the same day:** the pages are live at
+`https://www.funkfinger.com/bingo/` (home), `/bingo/privacy/` and
+`/bingo/support/`, the domain has a mail record, and the two addresses are
+entered in App Store Connect (`docs/app-store/README.md`, "Privacy"). The rest
+of this file is kept as a record of what was asked for and what was known
+about the site beforehand; where it says something does not exist yet, that
+is no longer true. Still open: a test message to `info@funkfinger.com`, and
+whether the card site's deploy leaves `/bingo/` alone.
 
 ## What is needed
 
