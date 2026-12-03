@@ -17,48 +17,39 @@
  *
  * `index.ts` is the three lines that plug this into the Edge runtime.
  */
-import {
-  type Env,
-  type Fetch,
-  json,
-  reason,
-  rpc,
-  signedInCaller,
-} from "../_shared/apple.ts";
+import { type Env, type Fetch, json, reason, rpc, signedInCaller } from '../_shared/apple.ts';
 
-export const EXPO_PUSH = "https://exp.host/--/api/v2/push/send";
+export const EXPO_PUSH = 'https://exp.host/--/api/v2/push/send';
 /** The most messages Expo takes in one request. */
 const BATCH = 100;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const uuid = (value: unknown) =>
-  typeof value === "string" && UUID.test(value) ? value : null;
+const uuid = (value: unknown) => (typeof value === 'string' && UUID.test(value) ? value : null);
 
 type Asked =
-  | { kind: "cheer"; board: string; square: number }
-  | { kind: "friend"; other: string }
-  | { kind: "bingo"; board: string };
+  | { kind: 'cheer'; board: string; square: number }
+  | { kind: 'friend'; other: string }
+  | { kind: 'bingo'; board: string };
 
 /** What the app is saying happened, or null if it makes no sense. */
 export function readAsked(body: unknown): Asked | null {
   const said = (body ?? {}) as Record<string, unknown>;
   const board = uuid(said.board);
   const other = uuid(said.other);
-  if (said.kind === "cheer") {
+  if (said.kind === 'cheer') {
     const square = said.square;
-    if (!board || typeof square !== "number" || !Number.isInteger(square))
-      return null;
+    if (!board || typeof square !== 'number' || !Number.isInteger(square)) return null;
     if (square < 0 || square > 24) return null;
-    return { kind: "cheer", board, square };
+    return { kind: 'cheer', board, square };
   }
-  if (said.kind === "friend") return other ? { kind: "friend", other } : null;
-  if (said.kind === "bingo") return board ? { kind: "bingo", board } : null;
+  if (said.kind === 'friend') return other ? { kind: 'friend', other } : null;
+  if (said.kind === 'bingo') return board ? { kind: 'bingo', board } : null;
   return null;
 }
 
 /** What `claim_notice` answers when there is something to say. */
 export type Notice = {
-  kind: "cheer" | "friend" | "bingo" | "blackout";
+  kind: 'cheer' | 'friend' | 'bingo' | 'blackout';
   name: string;
   tokens: string[];
   goal?: string;
@@ -78,31 +69,31 @@ export type Words = {
  * when it is tapped. Celebrating, never nagging.
  */
 export function wordsFor(notice: Notice): Words {
-  const name = notice.name.trim() === "" ? "A friend" : notice.name.trim();
+  const name = notice.name.trim() === '' ? 'A friend' : notice.name.trim();
   switch (notice.kind) {
-    case "cheer":
+    case 'cheer':
       return {
-        title: `${name} cheered you on ${notice.emoji ?? "🎉"}`,
-        body: notice.goal ?? "",
-        data: { kind: "cheer", position: notice.position },
+        title: `${name} cheered you on ${notice.emoji ?? '🎉'}`,
+        body: notice.goal ?? '',
+        data: { kind: 'cheer', position: notice.position },
       };
-    case "friend":
+    case 'friend':
       return {
         title: `${name} is now your friend`,
-        body: "Have a look at their card.",
-        data: { kind: "friend", friend: notice.friend },
+        body: 'Have a look at their card.',
+        data: { kind: 'friend', friend: notice.friend },
       };
-    case "blackout":
+    case 'blackout':
       return {
         title: `${name} filled the whole card. BLACKOUT!`,
-        body: "Go and cheer them on.",
-        data: { kind: "bingo", friend: notice.friend },
+        body: 'Go and cheer them on.',
+        data: { kind: 'bingo', friend: notice.friend },
       };
-    case "bingo":
+    case 'bingo':
       return {
         title: `${name} got a BINGO!`,
-        body: "Go and cheer them on.",
-        data: { kind: "bingo", friend: notice.friend },
+        body: 'Go and cheer them on.',
+        data: { kind: 'bingo', friend: notice.friend },
       };
   }
 }
@@ -119,42 +110,35 @@ async function send(tokens: string[], words: Words, fetcher: Fetch) {
   for (let at = 0; at < tokens.length; at += BATCH) {
     const batch = tokens.slice(at, at + BATCH);
     const sent = await fetcher(EXPO_PUSH, {
-      method: "POST",
+      method: 'POST',
       headers: {
-        "content-type": "application/json",
-        accept: "application/json",
+        'content-type': 'application/json',
+        accept: 'application/json',
       },
-      body: JSON.stringify(
-        batch.map((to) => ({ to, sound: "default", ...words })),
-      ),
+      body: JSON.stringify(batch.map((to) => ({ to, sound: 'default', ...words }))),
     });
     if (!sent.ok) throw new Error(`The push service refused (${sent.status})`);
     const { data } = (await sent.json()) as { data?: Ticket[] };
     (data ?? []).forEach((ticket, index) => {
-      if (ticket.status === "ok") taken += 1;
-      else if (ticket.details?.error === "DeviceNotRegistered")
-        gone.push(batch[index]);
+      if (ticket.status === 'ok') taken += 1;
+      else if (ticket.details?.error === 'DeviceNotRegistered') gone.push(batch[index]);
     });
   }
   return { taken, gone };
 }
 
-export async function handle(
-  request: Request,
-  env: Env,
-  fetcher: Fetch,
-): Promise<Response> {
+export async function handle(request: Request, env: Env, fetcher: Fetch): Promise<Response> {
   const caller = await signedInCaller(request, env, fetcher);
   if (caller instanceof Response) return caller;
 
   const asked = readAsked(await request.json().catch(() => null));
-  if (!asked) return json(400, { error: "not_understood" });
+  if (!asked) return json(400, { error: 'not_understood' });
 
   // The server's own key: the Edge runtime sets it. It never leaves here.
-  const key = env("SUPABASE_SERVICE_ROLE_KEY");
+  const key = env('SUPABASE_SERVICE_ROLE_KEY');
   if (!key) {
-    console.error("Nobody told: the server key is not set");
-    return json(500, { error: "not_configured" });
+    console.error('Nobody told: the server key is not set');
+    return json(500, { error: 'not_configured' });
   }
   const server = {
     url: caller.url,
@@ -165,18 +149,17 @@ export async function handle(
   try {
     const claimed = await rpc(
       server,
-      "claim_notice",
+      'claim_notice',
       {
         sender: caller.id,
         kind: asked.kind,
-        board: "board" in asked ? asked.board : null,
-        square: asked.kind === "cheer" ? asked.square : null,
-        other: asked.kind === "friend" ? asked.other : null,
+        board: 'board' in asked ? asked.board : null,
+        square: asked.kind === 'cheer' ? asked.square : null,
+        other: asked.kind === 'friend' ? asked.other : null,
       },
       fetcher,
     );
-    if (!claimed.ok)
-      throw new Error(`Could not ask the database (${claimed.status})`);
+    if (!claimed.ok) throw new Error(`Could not ask the database (${claimed.status})`);
     const notice = (await claimed.json()) as Notice | null;
     if (!notice) {
       console.log(`Nothing to say: ${asked.kind}`);
@@ -187,19 +170,13 @@ export async function handle(
       return json(200, { told: 0 });
     }
 
-    const { taken, gone } = await send(
-      notice.tokens,
-      wordsFor(notice),
-      fetcher,
-    );
+    const { taken, gone } = await send(notice.tokens, wordsFor(notice), fetcher);
     for (const token of gone) {
-      await rpc(server, "forget_push_token", { token }, fetcher).catch(
-        () => {},
-      );
+      await rpc(server, 'forget_push_token', { token }, fetcher).catch(() => {});
     }
     console.log(
       `Told: ${notice.kind} to ${taken} of ${notice.tokens.length} phones` +
-        (gone.length > 0 ? `, ${gone.length} forgotten` : ""),
+        (gone.length > 0 ? `, ${gone.length} forgotten` : ''),
     );
     return json(200, { told: taken });
   } catch (error) {
