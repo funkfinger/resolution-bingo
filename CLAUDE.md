@@ -195,5 +195,7 @@ Agreed order after this: push notifications for cheers, then a photo on a done g
 (`docs/features/friends.md`, `docs/features/square-details.md`). See `docs/open-questions.md`.
 Invite codes are private to their owner and wrong codes are limited to ten an hour
 (`my_friend_code`, `enter_invite_code`, migration `20261203030000`; `docs/decisions.md`). The
-migration is not applied yet. It removes what build 10's built-in code calls, so it goes in whole
-with build 11 (`docs/open-questions.md`, "Invite-code privacy").
+migration was applied on 2026-12-03 and the code merged straight after; read back from the database,
+not yet tried from a phone. It removed what build 10's built-in code calls, so a first launch of
+build 10 fails on Friends until the over-the-air code arrives; build 11 has the new code built in
+(`docs/open-questions.md`, "Invite-code privacy").
