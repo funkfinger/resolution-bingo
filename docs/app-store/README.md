@@ -43,7 +43,13 @@ policy's words match `privacy-policy.html`):
 
 funkfinger.com now has a mail record (Google). That a message to the address reaches Jay
 has not been checked from here. If the hosted policy changes, bring both files here back in
-step. What was found out about the site is in `../website-handoff.md`.
+step.
+
+Every change to the policy gets a dated line in its "Changes" section (newest first) and a
+new "Last updated" date, in both files and on the hosted page. The hosted page does not have
+that list yet, nor the "Funkfinger / Bingo" line at the top that the support page has (both
+added here 2026-12-02); it needs this version uploaded. That line is navigation, not policy,
+so it is in the `.html` only. What was found out about the site is in `../website-handoff.md`.
 
 The answers for App Store Connect's App Privacy questions, from what the app and server
 hold (checked 2026-12-02):

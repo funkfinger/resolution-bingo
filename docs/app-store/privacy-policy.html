@@ -76,6 +76,17 @@
       li {
         margin-bottom: 0.45rem;
       }
+      .crumb {
+        font-family: Rockwell, 'Rockwell Nova', 'Roboto Slab', 'DejaVu Serif', Georgia, serif;
+        margin: 0 0 1.5rem;
+        font-size: 0.95rem;
+      }
+      .crumb a {
+        text-decoration: none;
+      }
+      .crumb a:hover {
+        text-decoration: underline;
+      }
       .updated {
         color: var(--ink-soft);
         font-size: 0.95rem;
@@ -109,6 +120,10 @@
   </head>
   <body>
     <main>
+      <!-- The same way back as the support page has. These addresses are the
+           site's (funkfinger.com), so this line only works when hosted there. -->
+      <p class="crumb"><a href="/">Funkfinger</a> / <a href="/bingo/">Bingo</a></p>
+
       <h1>Funkfinger Bingo privacy policy</h1>
       <p class="updated">Last updated: December 2, 2026</p>
 
@@ -230,6 +245,12 @@
         If this policy changes, we&rsquo;ll update this page and the date at the top. If the
         change is a big one, we&rsquo;ll say so in the app.
       </p>
+      <!-- Every change to this policy gets a line here, newest first: the date,
+           then what changed, in plain words. Change the date at the top too. -->
+      <p>What has changed so far:</p>
+      <ul>
+        <li><strong>December 2, 2026:</strong> first version.</li>
+      </ul>
 
       <h2>Contact</h2>
       <p>

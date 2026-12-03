@@ -89,6 +89,10 @@ we'll delete it.
 If this policy changes, we'll update this page and the date at the top. If
 the change is a big one, we'll say so in the app.
 
+What has changed so far:
+
+- **December 2, 2026:** first version.
+
 ## Contact
 
 Questions, or want something deleted? Write to **info@funkfinger.com**.
