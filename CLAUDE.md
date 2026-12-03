@@ -69,7 +69,8 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
   `ActionButton`. Don't draw copies. `src/app/` — routes only; keep logic out of it.
 - Tests sit next to the code as `*.test.ts(x)`.
 - `supabase/functions/` — Edge Functions. `apple-token` keeps Apple's refresh token when someone signs in;
-  `delete-account` uses it to tell Apple when the account is deleted. Each one's logic is in `handler.ts`
+  `delete-account` uses it to tell Apple when the account is deleted; `notify` tells friends' phones about a
+  cheer, a new friend or a bingo, and is the only one that uses the server's own role. Each one's logic is in `handler.ts`
   (plain TypeScript, tested by jest); `index.ts` is the Deno entry point and is left out of typechecking.
   What they share is in `_shared/apple.ts`. Imports between these files end in `.ts`, which Deno needs.
   Secrets and deploying: `docs/release.md`.
@@ -199,3 +200,6 @@ migration was applied on 2026-12-03 and the code merged straight after; read bac
 not yet tried from a phone. It removed what build 10's built-in code calls, so a first launch of
 build 10 fails on Friends until the over-the-air code arrives; build 11 has the new code built in
 (`docs/open-questions.md`, "Invite-code privacy").
+Notifications (`docs/features/notifications.md`): the server half is written and tested (migration
+`20261203040000`, the `notify` function), not applied or deployed. The app half (`expo-notifications`, a
+native package, so build 11) is not started.

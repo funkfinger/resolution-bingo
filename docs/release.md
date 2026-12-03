@@ -275,6 +275,17 @@ accepted"). That rollout was done by an agent following the
 `release-server-change` skill (`.claude/skills/release-server-change/`), which
 is the way to roll out any pull request that touches `supabase/`.
 
+### The notify function
+
+`supabase/functions/notify/` sends push notifications through Expo's push
+service (`features/notifications.md`). It needs the `20261203040000_notifications`
+migration applied first, and no secret of ours: it uses the server's own key,
+which the Edge runtime sets as `SUPABASE_SERVICE_ROLE_KEY`. Not yet deployed.
+Its log lines: "Told: cheer to 1 of 1 phones", "Nothing to say: ...",
+"Nobody to tell: ...", "Nobody told ...". It shares `_shared/apple.ts` with the
+Apple functions; that file's change for it (the caller's id) does not alter
+what they do, so they need no redeploy for it.
+
 ## After setup
 
 - Merge to `main`: checks run, then the JS is published to the `production`

@@ -115,6 +115,7 @@ describe('signedInCaller', () => {
     await expect(signedInCaller(request(), env(), network.fetcher)).resolves.toEqual({
       url: SUPABASE,
       headers: { authorization: 'Bearer user-jwt', apikey: 'publishable' },
+      id: 'user-1',
     });
     expect(network.calls).toEqual([
       {
