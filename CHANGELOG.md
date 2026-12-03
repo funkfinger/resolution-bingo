@@ -17,6 +17,8 @@ When a build is made, give those lines its number and date.
   Tap another to change it, or the same one to take it back.
 - See who cheered you: a small heart and a number on a goal means friends
   have cheered it. Tap the goal to see who.
+- The Connect! screen now says what signing in agrees to: keep your name
+  and your card kind. The terms are a tap away.
 - Remove a friend, or report one, from under their card. Removing someone
   ends it for both of you and gives you a new invite code.
 

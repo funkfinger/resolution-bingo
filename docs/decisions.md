@@ -844,3 +844,30 @@ is reported. A new invite code on removal costs anyone holding the old code
 their way in; that is the point.
 **Not decided:** how Jay hears of a report (today: a query on
 `private.reports`), and how long reports are kept.
+
+## 2026-12-03 — Words to agree to before connecting
+**Decision:** Above the Sign in with Apple button the Connect! screen says:
+"Friends see your name and your card, so keep it kind: nothing hurtful,
+hateful or explicit. Signing in means you agree to the terms." "terms" opens
+`https://www.funkfinger.com/bingo/terms/` (`src/links.ts`). There is no box
+to tick: signing in is the agreement.
+**Why:** Apple asks apps where people see what others wrote to have them
+accept terms that rule out objectionable content, alongside reporting and
+blocking. Jay agreed on 2026-12-03. It sits on Connect! because nothing is
+shared until someone signs in, so nobody using the app alone is asked.
+The page itself is in the site's repository (`docs/website-handoff.md`).
+
+## 2026-12-03 — Jay hears of a report by email, sent through Amazon SES; later
+**Decision:** When a friend is reported, a server function will email Jay:
+who reported whom, why, the reported person's name and goals as they were,
+and the one step to take. It will send through Amazon SES. Not built, and
+not part of the resubmission.
+**Why:** Jay wants as little to look after as possible. SES is in the AWS
+account that already holds the site and its DNS, so there is no other
+company's account to keep alive; Resend and a Telegram message were the
+alternatives. It waits because Apple cannot see how a report reaches the
+developer, only that the app can report and remove, and because it is
+server-side only and needs no build. Until it exists, reports are found by a
+query on `private.reports`; Apple expects them acted on within a day.
+It needs funkfinger.com verified for sending in SES and an access key that
+can only send email, set as a Supabase secret (both Jay's to do).

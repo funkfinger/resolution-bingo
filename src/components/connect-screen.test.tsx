@@ -1,11 +1,14 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { render, screen, userEvent, waitFor } from '@testing-library/react-native';
 import * as AppleAuthentication from 'expo-apple-authentication';
+import { Linking } from 'react-native';
 
 import { signInWithApple } from '@/account/apple-sign-in';
 import { useAccount } from '@/account/use-user-id';
 
-import { CONNECT_GAINS, CONNECT_STEPS, ConnectScreen } from './connect-screen';
+import { TERMS_URL } from '@/links';
+
+import { CONNECT_AGREEMENT, CONNECT_GAINS, CONNECT_STEPS, ConnectScreen } from './connect-screen';
 
 jest.mock('expo-apple-authentication', () => {
   const { createElement } = jest.requireActual<typeof import('react')>('react');
@@ -46,6 +49,31 @@ describe('ConnectScreen', () => {
     CONNECT_STEPS.forEach((step, index) => {
       expect(screen.getByText(`${index + 1}. ${step}`)).toBeOnTheScreen();
     });
+  });
+
+  it('says what signing in agrees to, with the terms a tap away', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await render(<ConnectScreen client={client} onDone={jest.fn()} />);
+    await screen.findByLabelText('Sign in with Apple');
+    expect(screen.getByText(new RegExp(CONNECT_AGREEMENT))).toBeOnTheScreen();
+    expect(CONNECT_AGREEMENT).toMatch(/keep it kind/);
+
+    await userEvent.setup().press(screen.getByRole('link', { name: 'terms' }));
+    expect(open).toHaveBeenCalledWith(TERMS_URL);
+    expect(TERMS_URL).toBe('https://www.funkfinger.com/bingo/terms/');
+  });
+
+  it('carries on if the terms cannot be opened', async () => {
+    jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('no browser'));
+    await render(<ConnectScreen client={client} onDone={jest.fn()} />);
+    await userEvent.setup().press(await screen.findByRole('link', { name: 'terms' }));
+    expect(screen.getByLabelText('Sign in with Apple')).toBeOnTheScreen();
+  });
+
+  it('has nothing to agree to where there is no way to sign in', async () => {
+    await render(<ConnectScreen client={null} onDone={jest.fn()} />);
+    await screen.findByText(/isn’t available on this device/);
+    expect(screen.queryByRole('link', { name: 'terms' })).not.toBeOnTheScreen();
   });
 
   it('never pushes: it says nothing changes if you do not connect', async () => {
