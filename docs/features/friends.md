@@ -51,7 +51,8 @@ itself still works without one.
 - Nobody sees a board, a name or a cheer belonging to someone who isn't their
   friend. (The database already enforces this; `supabase/tests/` proves it.)
 - Nobody sees an invite code but its owner, and codes can't be guessed in bulk
-  (migration `20261203030000_invite_code_privacy.sql`, same tests).
+  (migration `20261203030000_invite_code_privacy.sql`, same tests; applied 2026-12-03,
+  not yet tried from a phone).
 - Nothing about friends nags, ranks or compares.
 - Someone who never signs in never sees any of it and loses nothing.
 

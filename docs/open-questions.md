@@ -31,10 +31,9 @@ Stories are in `features/new-board-onboarding.md`.
 - The App Store description, screenshots' captions and the support page may still say a tap marks a goal done. Check them before the next submission.
 
 ## Invite-code privacy (pull request 42)
-Brought up to date with main on 2026-12-03; its migration is not applied. It closes two gaps: friends could read each other's invite code, and nothing limited guessing codes.
-- Its migration removes what build 10's built-in code calls (`accept_invite`, and reading `friend_code` from `profiles`). A first launch runs a build's built-in code, so it must not be applied while build 10 is the build people get.
-- Apple sent 1.0 back on 2026-12-03 and the answer is a new build, so build 10 will never be the store's build. The plan (Jay, 2026-12-03): merge this before build 11 is made, so its code is built in, and apply the migration whole. Between applying it and a phone picking up the new code, Friends fails on that phone; today that is Jay's phone only.
-- The migration was renumbered to `20261203030000` so it follows `20261203020000` (remove and report), which is already applied.
+Merged, and its migration (`20261203030000`) applied, on 2026-12-03. It closes two gaps: friends could read each other's invite code, and nothing limited guessing codes. Read back from the database afterwards: the app can call `my_friend_code` and `enter_invite_code`, someone not signed in cannot, the app can no longer read `friend_code` from `profiles`, and `accept_invite` is gone.
+- Not yet tried from a phone: my code showing on Friends, entering a code, and the "too many tries" message.
+- The migration removed what build 10's built-in code calls (`accept_invite`, and reading `friend_code` from `profiles`). A first launch runs a build's built-in code, so Friends fails on a fresh install of build 10 until the over-the-air code arrives (the second launch). Build 10 will never be the store's build (Apple sent 1.0 back on 2026-12-03); build 11 has the new code built in.
 - The privacy policy needs a line: the times of wrong codes are kept for an hour.
 
 ## Notifications
