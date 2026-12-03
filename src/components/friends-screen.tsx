@@ -125,7 +125,14 @@ export function FriendsScreen({ client = supabase }: Props) {
   }
 
   if (viewing !== null) {
-    return <FriendBoard client={client} friend={viewing} onBack={() => setViewing(null)} />;
+    return (
+      <FriendBoard
+        client={client}
+        userId={userId}
+        friend={viewing}
+        onBack={() => setViewing(null)}
+      />
+    );
   }
 
   const { code, friends } = loaded.mine;

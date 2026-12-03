@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
+import { fireEvent, render, screen, userEvent, within } from '@testing-library/react-native';
 import { StyleSheet, Text, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
 import {
@@ -168,6 +168,32 @@ describe('BoardGrid', () => {
     await user.longPress(screen.getByLabelText('Square 1, Fly a kite, to do'));
     expect(onPressSquare).toHaveBeenCalledWith(4);
     expect(onLongPressSquare).toHaveBeenCalledWith(0);
+  });
+});
+
+describe('cheers on a card', () => {
+  it('says how many cheers a goal has, and nothing when it has none', () => {
+    const board = sample();
+    expect(squareLabel(0, board.squares[0], 1)).toBe('Square 1, Fly a kite, to do, 1 cheer');
+    expect(squareLabel(2, board.squares[2], 3)).toBe('Square 3, Go bowling, done, 3 cheers');
+    expect(squareLabel(0, board.squares[0], 0)).toBe('Square 1, Fly a kite, to do');
+    // Free and empty squares are not cheered.
+    expect(squareLabel(3, board.squares[3], 2)).toBe('Square 4, free');
+  });
+
+  it('puts a count in the corner of the squares that have cheers', async () => {
+    await render(
+      <BoardGrid
+        board={sample()}
+        bingoSquares={new Set()}
+        cheerCounts={new Map([[2, 3]])}
+        onPressSquare={jest.fn()}
+        onLongPressSquare={jest.fn()}
+      />,
+    );
+    expect(screen.getAllByTestId('cheer-pill')).toHaveLength(1);
+    expect(within(screen.getByTestId('square-2')).getByText('3')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Square 3, Go bowling, done, 3 cheers')).toBeOnTheScreen();
   });
 });
 

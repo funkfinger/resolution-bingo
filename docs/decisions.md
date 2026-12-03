@@ -757,3 +757,23 @@ air. Reusing the grid keeps one drawing of the card. Tap opens details
 because a friend can do nothing else with a square and small text needs a
 way to be read. No schema change: the database already shows friends each
 other's boards and squares, and `supabase/tests/access.dbtest.mjs` proves it.
+
+## 2026-12-03 — Cheers: five emoji on a friend's goal, counted on the square
+**Decision:** On a friend's card, a goal's details page offers the five
+emoji the database allows (🎉 👏 ❤️ 🔥 💪). Tapping one sends it, tapping
+another changes it, tapping mine again takes it back; under each is how many
+friends chose it. One per friend per square, on goals done or not, never on
+a free or empty square (the app does not offer it; the database would still
+take it). A square with cheers shows the count in the heart pill at its
+bottom-left corner, on a friend's card and on my own. On my own board the
+details page lists who cheered and with what.
+**Why:** Jay chose emoji over comments and asked for "multiple standard
+options"; the five were already in the schema, so there is no migration and
+it reaches phones over the air. The cheer shows at once and goes back if the
+server refuses, so it feels like a tap, not a form. A friend's card shows
+counts and not names because the database lets me see cheers from people who
+are that friend's friends but not mine, and I may not know them.
+My own cheers are read when the board opens, when the app comes back to the
+front and when a square's details open (`src/friends/use-my-cheers.ts`); not
+live, and not in the list view. Code: `src/friends/cheers-remote.ts`,
+`src/components/cheers.tsx`.

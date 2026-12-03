@@ -5,6 +5,10 @@ yet on a device. The photo and the friends' part are not designed or started.
 
 Asked for by Jay on 2026-12-01.
 
+**Order, set by Jay on 2026-12-03:** emoji cheers first (`friends.md`), then
+push notifications, which cheers bring in, then the photo. Written comments
+are dropped (see decisions), so "comment" below no longer applies.
+
 ## User stories
 
 - **A details page for each square.** When I press and hold a square I see
@@ -15,12 +19,49 @@ Asked for by Jay on 2026-12-01.
 - **Friends on the details page.** My friends can like a square and leave a
   comment there. I can see who said what.
 
+## The photo: what is known (2026-12-03)
+
+A photo is evidence that a goal was done: added on the square's details page
+once the goal is marked done. Nobody has to add one. The details page already
+has the place for it (`SquareDetails` draws its `children` between the status
+and the buttons; cheers use the same place).
+
+What it costs, so the slices can be chosen with open eyes:
+
+- **A new build.** The camera or the photo picker is a native package
+  (`expo-image-picker` or `expo-camera`; check the SDK 58 docs), so nothing
+  reaches testers over the air. `app.json` also needs the permission wording
+  Apple shows ("... would like to access the camera").
+- **Phone only is cheap.** A photo kept in the app's own folder on the phone
+  needs no server, no rules and no policy change. It is lost with the phone
+  or with "Reset app" (add its storage to `DEVICE_KEYS` in `src/reset.ts`, and
+  delete the files).
+- **In the account is the expensive part.** Supabase Storage, access rules
+  ("you and your friends", with database tests that fail without them), a
+  size limit and resizing before upload, and deleting the files when the
+  account is deleted (`delete_my_account` removes rows, not stored files).
+- **The privacy policy and App Privacy answers change** as soon as a photo
+  leaves the phone: photos are a new kind of data kept about a person
+  (`docs/website-handoff.md` has the steps; "Photos or Videos" in App Store
+  Connect).
+- **A photo friends can see is content people show each other.** Apple
+  expects a way to report it and to block the person, and someone to act on
+  reports. This is the burden avoided by choosing emoji over comments; a
+  phone-only photo does not have it.
+
 ## Not decided
 
 Also in `../open-questions.md`, under "Square details".
 
 - The photo: taken there and then, picked from the library, or either.
-- Where photos are stored and who sees them.
+- Where photos are stored and who sees them: phone only first, or straight to
+  the account so friends see it?
+- One photo per square or several; whether it can be replaced or removed.
+- What happens to the photo when the goal is marked not done, or reworded.
+- Marking done from the details page goes back to the board today. With a
+  photo it should probably stay, so the photo can go on next; then where does
+  the BINGO! sign show?
+- Do friends see the photo at all, and how is one reported?
 - Whether likes are the existing cheers (one of five emoji per friend per
   square) or something new.
 - Comments need a way to be removed and reported before App Store release.
@@ -35,8 +76,8 @@ Also in `../open-questions.md`, under "Square details".
    native package, so testers need a new build.
 3. **Photos in the account, visible to friends.** Needs storage on the
    server and rules for who can see a photo.
-4. **Likes and comments.** Needs a friend's board first: today a friend has
-   no way to reach a square.
+4. **Likes and comments.** Likes are the emoji cheers, built in the Friends
+   feature (`friends.md`); comments are dropped.
 
 ## Slice 1: what done looks like
 

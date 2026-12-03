@@ -181,4 +181,7 @@ A friend's board, read-only, opens from the Friends list (`src/components/friend
 `docs/features/friends.md`); tested against fakes only, not seen on a device. Decided 2026-12-03, not
 built: one active board with older ones archived, emoji cheers and no written comments, and a
 "friends can see it" / private switch per board (`docs/decisions.md`).
-Not started: cheers. See `docs/open-questions.md`.
+Emoji cheers are built (`src/friends/cheers-remote.ts`, `src/components/cheers.tsx`): five emoji on a
+friend's goal, a count on the square, and who cheered on my own square's details; fakes only, not on a
+device. Agreed order after this: push notifications for cheers, then a photo on a done goal
+(`docs/features/friends.md`, `docs/features/square-details.md`). See `docs/open-questions.md`.
