@@ -9,7 +9,7 @@ import {
   type Board,
 } from '@/board/board';
 
-import { BoardGrid, CardPiece, squareHint, squareLabel } from './board-grid';
+import { BoardGrid, CardPiece, friendSquareHint, squareHint, squareLabel } from './board-grid';
 
 const LONG = 'Cook through five recipes from the book on the shelf';
 
@@ -31,7 +31,8 @@ async function renderGrid(bingoSquares: number[] = []) {
       board={sample()}
       bingoSquares={new Set(bingoSquares)}
       onPressSquare={onPressSquare}
-      onLongPressSquare={onLongPressSquare}>
+      onLongPressSquare={onLongPressSquare}
+    >
       <Text>over the card</Text>
     </BoardGrid>,
   );
@@ -72,7 +73,10 @@ describe('BoardGrid', () => {
   it('fills the room it is given, so squares can be taller than wide', async () => {
     await renderGrid();
     await giveRoom(360, 479);
-    expect(flat(screen.getByTestId('board-card'))).toMatchObject({ width: 360, height: 479 });
+    expect(flat(screen.getByTestId('board-card'))).toMatchObject({
+      width: 360,
+      height: 479,
+    });
   });
 
   it('stops growing in a very tall room', async () => {
@@ -120,7 +124,9 @@ describe('BoardGrid', () => {
 
   it('daubs a done goal, and only a done goal', async () => {
     await renderGrid();
-    expect(screen.getByTestId('blot-2')).toHaveStyle({ transform: [{ rotate: '12deg' }] });
+    expect(screen.getByTestId('blot-2')).toHaveStyle({
+      transform: [{ rotate: '12deg' }],
+    });
     expect(screen.queryByTestId('blot-0')).not.toBeOnTheScreen();
     expect(screen.queryByTestId('blot-3')).not.toBeOnTheScreen();
     expect(screen.queryByTestId('blot-4')).not.toBeOnTheScreen();
@@ -146,7 +152,9 @@ describe('BoardGrid', () => {
     const notInLine = screen.getByText('Fly a kite');
     expect(inLine.props.style).not.toEqual(notInLine.props.style);
     expect(inLine).toHaveStyle({ fontFamily: 'BarlowCondensed_700Bold' });
-    expect(notInLine).toHaveStyle({ fontFamily: 'BarlowCondensed_600SemiBold' });
+    expect(notInLine).toHaveStyle({
+      fontFamily: 'BarlowCondensed_600SemiBold',
+    });
     expect(screen.getByTestId('square-2')).not.toHaveStyle(
       screen.getByTestId('square-0').props.style,
     );
@@ -160,6 +168,34 @@ describe('BoardGrid', () => {
     await user.longPress(screen.getByLabelText('Square 1, Fly a kite, to do'));
     expect(onPressSquare).toHaveBeenCalledWith(4);
     expect(onLongPressSquare).toHaveBeenCalledWith(0);
+  });
+});
+
+describe("a friend's card", () => {
+  it('says a goal or a free square opens details, and nothing for an empty one', () => {
+    const board = sample();
+    expect(friendSquareHint(board.squares[0])).toBe('Tap for details');
+    expect(friendSquareHint(board.squares[3])).toBe('Tap for details');
+    expect(friendSquareHint(board.squares[4])).toBeUndefined();
+  });
+
+  const props = () => ({
+    board: sample(),
+    bingoSquares: new Set<number>(),
+    onPressSquare: jest.fn(),
+    onLongPressSquare: jest.fn(),
+  });
+
+  it('has a plus on an empty square of my own card', async () => {
+    await render(<BoardGrid {...props()} />);
+    expect(screen.getByTestId('square-4').children).not.toHaveLength(0);
+  });
+
+  it('has no plus on an empty square: there is nothing to add', async () => {
+    await render(<BoardGrid friend {...props()} />);
+    expect(screen.getByTestId('square-4').children).toHaveLength(0);
+    expect(screen.getByTestId('square-4').props.accessibilityHint).toBeUndefined();
+    expect(screen.getByTestId('square-0').props.accessibilityHint).toBe('Tap for details');
   });
 });
 
@@ -198,9 +234,9 @@ describe('CardPiece', () => {
     });
   });
 
-  it("draws a friend's card in the friend's ink", async () => {
+  it("keeps a friend's card's rules and daubs it in blue", async () => {
     await render(<CardPiece squares={squares} columns={2} width={200} friend />);
-    expect(look(screen.getByTestId('card-piece', hidden)).backgroundColor).toBe('#1F4E79');
+    expect(look(screen.getByTestId('card-piece', hidden)).backgroundColor).toBe('#B3261E');
   });
 
   it('can leave the words out for a card too small to read', async () => {

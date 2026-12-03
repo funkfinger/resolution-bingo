@@ -61,7 +61,7 @@ Notes:
 - `done` is the dauber blot colour, not a square fill. `doneText` is the goal text sitting on the blot.
 - `bingo` is the square background behind the blot on a completed line. `bingoText` is only used on free squares in a completed line (they have no blot).
 - Dark `done` (tomato) is the current default, not final. Hot pink `#FF6FA3` and turquoise `#3FD9C4` are the alternatives under consideration; all three take `doneText` `#0B241E`.
-- On a friend's board the rules use `friendInk`; goal text uses `friendInk` in light and `squareText` in dark; the blot uses `friendDone` with `doneText`.
+- On a friend's board only the blot differs: `friendDone` (`#1F4E79` in both themes) with `friendDoneText` (`#F3E9D2`). Rules and goal text are the card's own. Changed by Jay on 2026-12-03 (see decisions); `friendInk` below is no longer in the app.
 
 ## Typography
 
@@ -114,7 +114,7 @@ Dynamic Type recommendation (not yet reviewed with Jay): square text stays fitte
 | Free | "FREE" over a 32pt nautical star, in `squareText`; no blot |
 | Free, in a bingo line | Background `bingo`, label and star in `bingoText` |
 | Pressed | Scale 0.93, fill `squarePressed` |
-| Friend's square | As above in the friend ink; read-only |
+| Friend's square | As above with a blue blot; read-only |
 
 Dauber blot: inset 2pt from the square's sides, corner radii 46% / 42% / 47% / 41%, rotated per square by index mod 4 through -8°, 5°, 12°, -4°. On a tall square it is centred and at most 1.25 times as tall as it is wide, so it stays a blot and does not become a stripe; on a square square that is the old 2pt inset all round. The plus of an empty square and the free square's label and star keep their sizes and sit in the middle.
 

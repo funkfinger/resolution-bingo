@@ -1,0 +1,147 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { render, screen, userEvent, within } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
+
+import {
+  boardYear,
+  createBoard,
+  setSquareFree,
+  setSquareTitle,
+  toggleSquare,
+  type Board,
+} from '@/board/board';
+import { loadFriendBoard } from '@/friends/friend-board';
+import { lightPalette } from '@/theme';
+
+import { FriendBoard, friendBoardTitle, possessive } from './friend-board';
+
+jest.mock('@/friends/friend-board', () => ({ loadFriendBoard: jest.fn() }));
+
+const load = jest.mocked(loadFriendBoard);
+const client = {} as SupabaseClient;
+const ada = { id: 'ada', name: 'Ada' };
+
+/** A top row of four done goals and a free square: one bingo. */
+function adasBoard(): Board {
+  let board = createBoard();
+  ['Fly a kite', 'Go bowling', 'Bake bread', 'See the sea'].forEach((goal, index) => {
+    board = toggleSquare(setSquareTitle(board, index, goal), index);
+  });
+  board = setSquareFree(board, 4, true);
+  return setSquareTitle(board, 7, 'Learn three chords on the ukulele');
+}
+
+async function renderBoard(board: Board | null = adasBoard(), friend = ada) {
+  load.mockResolvedValue(board);
+  const onBack = jest.fn();
+  await render(<FriendBoard client={client} friend={friend} onBack={onBack} />);
+  await screen.findByText(`${possessive(friend.name)} card`);
+  return { user: userEvent.setup(), onBack };
+}
+
+beforeEach(() => jest.clearAllMocks());
+
+describe('possessive and friendBoardTitle', () => {
+  it('copes with names ending in s and with no name', () => {
+    expect(possessive('Ada')).toBe("Ada's");
+    expect(possessive('Chris')).toBe("Chris'");
+    expect(possessive('')).toBe("Your friend's");
+    expect(friendBoardTitle('Ada', 2027)).toBe("Ada's Goals 2027");
+  });
+});
+
+describe('FriendBoard', () => {
+  it("asks for this year's board of that friend", async () => {
+    await renderBoard();
+    await screen.findByTestId('board-card');
+    expect(load).toHaveBeenCalledWith(client, 'ada', boardYear());
+  });
+
+  it('shows whose card it is, its name, the count and the bingo', async () => {
+    await renderBoard({ ...adasBoard(), title: 'Year of Yes' });
+    expect(await screen.findByRole('header', { name: 'Year of Yes' })).toBeOnTheScreen();
+    expect(screen.getByText("Ada's card")).toBeOnTheScreen();
+    expect(screen.getByText('4 of 24 done • 1 bingo')).toBeOnTheScreen();
+    expect(screen.getAllByTestId(/^square-\d+$/)).toHaveLength(25);
+  });
+
+  it('calls an unnamed board after the friend', async () => {
+    await renderBoard();
+    expect(await screen.findByRole('header', { name: friendBoardTitle('Ada') })).toBeOnTheScreen();
+  });
+
+  it('is the card as its owner sees it, but daubed in blue', async () => {
+    await renderBoard();
+    const card = await screen.findByTestId('board-card');
+    expect(StyleSheet.flatten(card.props.style).backgroundColor).toBe(lightPalette.squareBorder);
+    expect(screen.getByText('Learn three chords on the ukulele')).toHaveStyle({
+      color: lightPalette.squareText,
+    });
+    const blot = screen.getByTestId('blot-0');
+    expect(StyleSheet.flatten(blot.props.style).backgroundColor).toBe(lightPalette.friendDone);
+    expect(within(blot).getByText('Fly a kite')).toHaveStyle({
+      color: lightPalette.friendDoneText,
+    });
+  });
+
+  it('shows a goal in full when tapped, with nothing to change', async () => {
+    const { user } = await renderBoard();
+    await user.press(await screen.findByTestId('square-7'));
+    expect(screen.getByTestId('square-details-goal')).toHaveTextContent(
+      'Learn three chords on the ukulele',
+    );
+    expect(screen.getByTestId('square-details-status')).toHaveTextContent('Not done yet');
+    expect(screen.queryByRole('button', { name: 'Mark done' })).not.toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByTestId('square-details-goal')).not.toBeOnTheScreen();
+  });
+
+  it('leaves a done goal done when tapped or held', async () => {
+    const { user } = await renderBoard();
+    await user.press(await screen.findByTestId('square-0'));
+    await user.press(screen.getByRole('button', { name: 'Close' }));
+    await user.longPress(screen.getByTestId('square-0'));
+    expect(screen.queryByRole('button', { name: 'Not done yet' })).not.toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.getByTestId('blot-0')).toBeOnTheScreen();
+    expect(screen.getByText('4 of 24 done • 1 bingo')).toBeOnTheScreen();
+  });
+
+  it('explains a free square and does nothing for an empty one', async () => {
+    const { user } = await renderBoard();
+    await user.press(await screen.findByTestId('square-20'));
+    expect(screen.queryByTestId('square-details-goal')).not.toBeOnTheScreen();
+    await user.press(screen.getByTestId('square-4'));
+    expect(screen.getByTestId('square-details-goal')).toHaveTextContent(/No goal needed/);
+  });
+
+  it('says so kindly when the friend has no card yet', async () => {
+    await renderBoard(null);
+    expect(await screen.findByText(/No card here yet/)).toBeOnTheScreen();
+    expect(screen.queryByTestId('board-card')).not.toBeOnTheScreen();
+  });
+
+  it('stands in for a name the friend has not got yet', async () => {
+    await renderBoard(adasBoard(), { id: 'x', name: '' });
+    expect(screen.getByText("Your friend's card")).toBeOnTheScreen();
+    expect(await screen.findByRole('header', { name: friendBoardTitle('') })).toBeOnTheScreen();
+  });
+
+  it('goes back to the friends list', async () => {
+    const { user, onBack } = await renderBoard();
+    await user.press(screen.getByRole('button', { name: 'Back to friends' }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers another go when the server cannot be reached, and loads on the second try', async () => {
+    load.mockRejectedValueOnce(new Error('offline'));
+    const onBack = jest.fn();
+    await render(<FriendBoard client={client} friend={ada} onBack={onBack} />);
+    expect(await screen.findByText(/couldn't reach the server/)).toBeOnTheScreen();
+    load.mockResolvedValue(adasBoard());
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByTestId('board-card')).toBeOnTheScreen();
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+});

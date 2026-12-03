@@ -1,7 +1,7 @@
 # Friends
 
-**Status:** building. The invite-code screen is built; a friend's board and
-cheers are not started. The database side of all three exists already
+**Status:** building. The invite-code screen and a friend's board (read-only)
+are built; cheers are not started. The database side of all three exists already
 (`supabase/migrations/20261130000000_accounts_and_sharing.sql`).
 
 ## Who and why
@@ -72,7 +72,13 @@ Each is useful alone and can ship separately, in roughly this order:
    name. No schema change. **Built:** `src/friends/friends-remote.ts` talks to
    the server and `src/components/friends-screen.tsx` is the screen. Tested
    against fakes only; it has not run against the real backend or on a device.
-2. **A friend's board**, read-only, opened from the friends list.
-3. **Cheers** on a friend's board, and seeing cheers on my own.
+2. **A friend's board**, read-only, opened from the friends list. **Built**
+   (2026-12-03): `src/components/friend-board.tsx`. Tapping a friend shows
+   their card for this year, daubed in blue, with its name, count and
+   bingos; tapping a goal shows it in full. Nothing can be changed. Tested
+   against fakes only; not yet seen on a device or against the real server.
+3. **Cheers** on a friend's board, and seeing cheers on my own. Emoji only
+   (decided 2026-12-03): no written comments, and probably none on free squares.
+   Then a **"friends can see it" / private switch** on a board.
 4. **Tidying up:** remove a friend, get a new code, set my display name.
 5. **Invite links** that open the app with the code filled in.

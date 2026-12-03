@@ -27,5 +27,7 @@ export async function saveAppearance(choice: AppearanceChoice): Promise<void> {
  * bar, the keyboard and Apple's sign-in button.
  */
 export function applyAppearance(choice: AppearanceChoice): void {
+  // The browser build has no way to set this; there the app follows the browser.
+  if (typeof Appearance.setColorScheme !== 'function') return;
   Appearance.setColorScheme(choice === 'system' ? 'unspecified' : choice);
 }

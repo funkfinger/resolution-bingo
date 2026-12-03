@@ -22,8 +22,10 @@ const palettes = {
     bingoText: '#2A1A14',
     accent: '#B3261E',
     accentText: '#F3E9D2',
-    friendInk: '#1F4E79',
+    /** A friend's dauber blot. It is the only thing that differs on a friend's card. */
     friendDone: '#1F4E79',
+    /** A done goal's words on a friend's blot. */
+    friendDoneText: '#F3E9D2',
     overlay: 'rgba(42, 26, 20, 0.5)',
   },
   dark: {
@@ -43,8 +45,8 @@ const palettes = {
     bingoText: '#2A1A14',
     accent: '#FF6A4D',
     accentText: '#0B241E',
-    friendInk: '#6FA8DC',
-    friendDone: '#6FA8DC',
+    friendDone: '#1F4E79',
+    friendDoneText: '#F3E9D2',
     overlay: 'rgba(0, 0, 0, 0.6)',
   },
 } as const;

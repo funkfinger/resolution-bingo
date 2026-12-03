@@ -78,6 +78,15 @@ describe('SquareDetails', () => {
     expect(onToggleDone).not.toHaveBeenCalled();
   });
 
+  it('is only to look at when it is given nothing to change', async () => {
+    await render(<SquareDetails friend square={doneNow()} index={6} onClose={jest.fn()} />);
+    expect(screen.getByTestId('square-details-goal')).toHaveTextContent('Go bowling');
+    expect(screen.getByTestId('square-details-status')).toHaveTextContent('Done today');
+    expect(screen.queryByRole('button', { name: 'Not done yet' })).not.toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Close' })).toBeOnTheScreen();
+  });
+
   it('explains a free square, which cannot be marked done', async () => {
     await renderDetails({ square: free });
     expect(screen.getByText('Free square')).toBeOnTheScreen();
