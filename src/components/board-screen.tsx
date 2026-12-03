@@ -21,10 +21,13 @@ import { BoardBanner, progressLine } from '@/components/board-banner';
 import { BoardGrid } from '@/components/board-grid';
 import { BoardList } from '@/components/board-list';
 import { BoardTitle } from '@/components/board-title';
+import { CheerList } from '@/components/cheers';
 import { PrintButton } from '@/components/print-button';
 import { SquareDetails } from '@/components/square-details';
 import { SquareEditor } from '@/components/square-editor';
 import { ViewSwitch } from '@/components/view-switch';
+import { cheerCounts, cheersAt } from '@/friends/cheers-remote';
+import { useMyCheers } from '@/friends/use-my-cheers';
 import { useBoardMargin } from '@/layout';
 import { fonts, usePalette } from '@/theme';
 
@@ -44,6 +47,8 @@ export function BoardScreen() {
   const userId = useUserId(supabase);
   const { board, setTitle, toggle, setFree, rename } = useBoard(userId);
   const { view, setView } = useBoardView();
+  // What friends have left on my squares. Empty unless signed in and reachable.
+  const friendsCheers = useMyCheers(supabase, userId);
   const [editing, setEditing] = useState<number | null>(null);
   const [showing, setShowing] = useState<number | null>(null);
   // `id` makes each celebration a new sign, so two in a row both play.
@@ -83,9 +88,14 @@ export function BoardScreen() {
     onLongPressSquare: (index: number) => {
       const square = board.squares[index];
       if (square.title === '' && !isFree(square)) setEditing(index);
-      else setShowing(index);
+      else {
+        setShowing(index);
+        // A friend may have cheered since the board was opened.
+        friendsCheers.refresh();
+      }
     },
   };
+  const counts = cheerCounts(friendsCheers.cheers, board);
 
   const sign = celebration !== null && (
     <BingoSign key={celebration.id} text={celebration.text} onDone={() => setCelebration(null)} />
@@ -123,7 +133,9 @@ export function BoardScreen() {
           {sign}
         </View>
       ) : (
-        <BoardGrid {...squares}>{sign}</BoardGrid>
+        <BoardGrid {...squares} cheerCounts={counts}>
+          {sign}
+        </BoardGrid>
       )}
 
       <View style={styles.footer}>
@@ -146,8 +158,14 @@ export function BoardScreen() {
             setEditing(showing);
             setShowing(null);
           }}
-          onClose={() => setShowing(null)}
-        />
+          onClose={() => setShowing(null)}>
+          {counts.has(showing) ? (
+            <CheerList
+              cheers={cheersAt(friendsCheers.cheers, showing)}
+              names={friendsCheers.names}
+            />
+          ) : undefined}
+        </SquareDetails>
       )}
 
       {editing !== null && (

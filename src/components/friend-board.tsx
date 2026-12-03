@@ -13,7 +13,18 @@ import {
 } from '@/board/board';
 import { BoardBanner, progressLine } from '@/components/board-banner';
 import { BoardGrid } from '@/components/board-grid';
+import { CheerPicker } from '@/components/cheers';
 import { SquareDetails } from '@/components/square-details';
+import {
+  cheerCounts,
+  cheersAt,
+  loadCheers,
+  removeCheer,
+  sendCheer,
+  withCheer,
+  type Cheer,
+  type CheerEmoji,
+} from '@/friends/cheers-remote';
 import { loadFriendBoard } from '@/friends/friend-board';
 import type { Friend } from '@/friends/friends-remote';
 import { useBoardMargin } from '@/layout';
@@ -32,31 +43,48 @@ export function friendBoardTitle(name: string, year: number = boardYear()): stri
 
 type Props = {
   client: SupabaseClient;
+  /** Me: the cheers I leave are mine to change or take back. */
+  userId: string;
   friend: Friend;
   /** Back to the list of friends. */
   onBack: () => void;
 };
 
 type Loaded =
-  { status: 'loading' } | { status: 'failed' } | { status: 'ready'; board: Board | null };
+  | { status: 'loading' }
+  | { status: 'failed' }
+  | { status: 'none' }
+  | { status: 'ready'; id: string; board: Board };
 
 /**
  * A friend's card, to look at: their goals, what they've done, their free
- * squares and their bingos. It is their card as they see it, but daubed in blue. Nothing on it can be changed.
- * Tapping a goal shows it in full.
+ * squares and their bingos. It is their card as they see it, but daubed in
+ * blue. Nothing on it can be changed. Tapping a goal shows it in full, with
+ * the five cheers to leave one on it.
  */
-export function FriendBoard({ client, friend, onBack }: Props) {
+export function FriendBoard({ client, userId, friend, onBack }: Props) {
   const palette = usePalette();
   const wide = useBoardMargin();
   const [loaded, setLoaded] = useState<Loaded>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [showing, setShowing] = useState<number | null>(null);
+  const [cheers, setCheers] = useState<Cheer[]>([]);
+  const [cheerFailed, setCheerFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     loadFriendBoard(client, friend.id, boardYear()).then(
-      (board) => {
-        if (!cancelled) setLoaded({ status: 'ready', board });
+      (found) => {
+        if (cancelled) return;
+        setLoaded(found === null ? { status: 'none' } : { status: 'ready', ...found });
+        if (found === null) return;
+        // The card is worth showing without its cheers, so they follow it.
+        loadCheers(client, found.id).then(
+          (loadedCheers) => {
+            if (!cancelled) setCheers(loadedCheers);
+          },
+          () => {},
+        );
       },
       () => {
         if (!cancelled) setLoaded({ status: 'failed' });
@@ -125,8 +153,7 @@ export function FriendBoard({ client, friend, onBack }: Props) {
     );
   }
 
-  const { board } = loaded;
-  if (board === null) {
+  if (loaded.status === 'none') {
     return frame(
       <View style={styles.middle}>
         <Text style={[styles.note, { color: palette.textMuted }]}>
@@ -136,6 +163,7 @@ export function FriendBoard({ client, friend, onBack }: Props) {
     );
   }
 
+  const { board, id } = loaded;
   const bingos = findBingos(board);
   const bingoSquares = new Set(bingos.flat());
   const progress = progressLine({
@@ -146,7 +174,24 @@ export function FriendBoard({ client, friend, onBack }: Props) {
   // A goal or a free square has something to read; an empty square has nothing.
   const show = (index: number) => {
     const square = board.squares[index];
-    if (square.title !== '' || isFree(square)) setShowing(index);
+    if (square.title !== '' || isFree(square)) {
+      setCheerFailed(false);
+      setShowing(index);
+    }
+  };
+  /** Shows my cheer at once, then tells the server; if that fails, puts it back as it was. */
+  const cheer = (position: number, emoji: CheerEmoji | null) => {
+    const before = cheers;
+    setCheerFailed(false);
+    setCheers(withCheer(cheers, position, userId, emoji));
+    const sent =
+      emoji === null
+        ? removeCheer(client, id, position, userId)
+        : sendCheer(client, id, position, userId, emoji);
+    sent.catch(() => {
+      setCheers(before);
+      setCheerFailed(true);
+    });
   };
 
   return frame(
@@ -174,12 +219,13 @@ export function FriendBoard({ client, friend, onBack }: Props) {
         friend
         board={board}
         bingoSquares={bingoSquares}
+        cheerCounts={cheerCounts(cheers, board)}
         onPressSquare={show}
         onLongPressSquare={show}
       />
 
       <Text style={[styles.hint, { color: palette.textMuted }]}>
-        Tap a goal to read it in full.
+        Tap a goal to read it and cheer.
       </Text>
 
       {showing !== null && (
@@ -189,7 +235,27 @@ export function FriendBoard({ client, friend, onBack }: Props) {
           index={showing}
           inBingo={bingoSquares.has(showing)}
           onClose={() => setShowing(null)}
-        />
+        >
+          {/* A goal can be cheered, done or not. A free square has nothing to cheer. */}
+          {isFree(board.squares[showing]) ? undefined : (
+            <>
+              <CheerPicker
+                cheers={cheersAt(cheers, showing)}
+                mine={cheersAt(cheers, showing).find((item) => item.from === userId)?.emoji ?? null}
+                name={friend.name}
+                onPick={(emoji) => cheer(showing, emoji)}
+              />
+              {cheerFailed && (
+                <Text
+                  accessibilityLiveRegion="polite"
+                  style={[styles.note, styles.failed, { color: palette.text }]}
+                >
+                  That cheer didn&apos;t get through. Give it another go in a moment.
+                </Text>
+              )}
+            </>
+          )}
+        </SquareDetails>
       )}
     </>,
   );
@@ -244,6 +310,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   note: { fontFamily: fonts.body, fontSize: 17, textAlign: 'center' },
+  failed: { textAlign: 'left', fontSize: 15 },
   link: { fontFamily: fonts.bold, fontSize: 17 },
   hint: { fontFamily: fonts.body, fontSize: 15, textAlign: 'center' },
 });

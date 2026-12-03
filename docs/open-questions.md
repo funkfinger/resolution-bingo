@@ -26,6 +26,14 @@ Stories are in `features/new-board-onboarding.md`.
 - Does a new year's board get the same walkthrough, or a shorter one? Today it gets none: the introduction is once per device.
 - Still to design: the Friends screen and first launch.
 
+## Notifications
+Not started. Notes are in `features/friends.md`, "After cheers: notifications". Order set by Jay on 2026-12-03: cheers, then notifications, then photos.
+- Which events send one: a cheer on my square, a friend's bingo, a new friend? Never a reminder to do a goal.
+- Are several cheers close together bundled into one notification?
+- When is permission asked? Suggested: after the first friend is made, not on first open.
+- Where is the switch to turn them off, and what does tapping a notification open?
+- It needs a new build, a push token kept per device (privacy policy change) and a server function that sends.
+
 ## Square details
 Stories and slices are in `features/square-details.md`. The details page (hold a square) is built; the photo and friends' likes and comments are not.
 - The details page was built without a design: layout and wording are Claude's, on the goal editor's ruled card. It needs a look, in both themes.
@@ -33,7 +41,9 @@ Stories and slices are in `features/square-details.md`. The details page (hold a
 - The date follows the phone's language and region ("December 3" or "3 December"), with no time of day. Fine?
 - Should tapping outside the page close it? Today only "Close" does (and the back button on Android).
 - When a photo can be added, marking done from the details should probably stay on the page so the photo can go on next. Then where does the BINGO! sign show?
+- The photo comes after cheers and notifications (Jay, 2026-12-03). What it costs is written up in `features/square-details.md`, "The photo: what is known".
 - Photo: taken there and then with the camera, picked from the library, or either? Either way it is a native package, so a new TestFlight build.
+- A photo friends can see needs a way to report it and block the person (Apple), like comments would have. Phone-only photos don't. Which first?
 - Where are photos stored and who sees them? On the phone only is the smallest step; in the account means Supabase Storage, access rules ("you and your friends") with tests, a size limit, and deleting them with the account.
 - One photo per square, or several? Can it be replaced or removed? What happens to it when the goal is marked not done or reworded?
 - Are likes the existing cheers (one of five emoji per friend per square, already in the database) or something new?
@@ -77,7 +87,11 @@ Stories are in `features/friends.md`. The invite-code screen and a read-only fri
 - A friend's card was built without a design: the header ("‹ Friends", whose card it is), the wording and the empty and failed states are Claude's. Not seen on a device or against the real server.
 - A friend's card has no list view and does not refresh while open. Needed?
 - A friend's untitled board is called "Ada's Goals 2027", and "Your friend's Goals 2027" when Apple shared no name. Fine?
-- Cheers: are the five emoji in the database (🎉 👏 ❤️ 🔥 💪) the right standard set? One per friend per square, as built in the database, or several?
+- Cheers are built with the five emoji in the database (🎉 👏 ❤️ 🔥 💪), one per friend per square. Right set? Changing it is a migration.
+- Cheers were built without a design: the picker, the wording ("Tap one to cheer Ada on.") and the list of who cheered are Claude's. The count on a square is the provisional heart pill at 70% size; it can sit over the end of a long goal.
+- My own cheers are not live: they are read when the board opens, when the app comes to the front and when a square's details open. The list view shows no counts. Enough until notifications?
+- A friend's card shows how many cheered, not who. Show names of people who are my friends too?
+- The database still accepts a cheer on a free or empty square; the app never offers one. Add a rule, or leave it?
 - Display names will often be empty: Apple shares a name only on the first sign-in, and only if the person allows it. Friends can't tell unnamed friends apart, and the app has no way to set a name. Probably the next thing to build.
 - A friend can read my invite code: `profiles` grants select on the whole row, so friends can see each other's `friend_code` and pass it on. The app doesn't show it. Fine, or hide the code from friends (a schema change)?
 - Nothing limits guessing codes. Codes are 40 bits, so guessing is impractical, but `accept_invite` has no rate limit.

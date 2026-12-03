@@ -46,7 +46,7 @@ Stories for each feature are in `features/`.
   grid and list views, free squares, and sample goals for ideas. Status: built.
 - [Friends](features/friends.md): become friends by invite code, see a
   friend's board, cheer their squares. Status: building (invite codes and a
-  read-only friend's board done).
+  read-only friend's board and emoji cheers done).
 - [Board title](features/board-title.md): name your board. Status: built.
 - [Reset app](features/reset-app.md): clear this phone and start over. Status:
   built.
@@ -65,8 +65,10 @@ Stories for each feature are in `features/`.
 
 Proposed, not designed or started. In no agreed order.
 
-- [Square details](features/square-details.md), the rest: a camera photo as
-  proof of a done goal; friends' likes and comments on the details page.
+- Order set on 2026-12-03: emoji cheers, then push notifications for them
+  ([Friends](features/friends.md)), then the photo.
+- [Square details](features/square-details.md), the rest: a photo as proof of
+  a done goal. (Friends' likes are the emoji cheers; comments are dropped.)
 - [iPad](features/ipad.md): run as a real iPad app, with the card kept a
   comfortable size. First slice built (portrait; a phone-wide column, wider for the board);
   landscape, multitasking and a wide-screen layout are not designed.

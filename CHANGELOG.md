@@ -13,6 +13,10 @@ When a build is made, give those lines its number and date.
 ### New
 - See a friend's card: tap a friend on the Friends screen to look at their
   goals, what they've done and their bingos. Tap a goal to read it in full.
+- Cheer a friend on: tap a goal on their card and pick one of five emoji.
+  Tap another to change it, or the same one to take it back.
+- See who cheered you: a small heart and a number on a goal means friends
+  have cheered it. Hold the goal to see who.
 
 ### Changed
 - Deleting your account now also takes the app off your Apple Account's

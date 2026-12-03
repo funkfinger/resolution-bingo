@@ -17,6 +17,10 @@ jest.mock('@/friends/friends-remote', () => ({
 }));
 
 jest.mock('@/friends/friend-board', () => ({ loadFriendBoard: jest.fn() }));
+jest.mock('@/friends/cheers-remote', () => ({
+  ...jest.requireActual<typeof import('@/friends/cheers-remote')>('@/friends/cheers-remote'),
+  loadCheers: jest.fn().mockResolvedValue([]),
+}));
 
 const account = jest.mocked(useAccount);
 const loadBoard = jest.mocked(loadFriendBoard);
@@ -105,7 +109,7 @@ describe('FriendsScreen', () => {
 
   it("opens a friend's card from the list, and comes back", async () => {
     load.mockResolvedValue(withAda);
-    loadBoard.mockResolvedValue(setSquareTitle(createBoard(), 0, 'Fly a kite'));
+    loadBoard.mockResolvedValue({ id: 'b1', board: setSquareTitle(createBoard(), 0, 'Fly a kite') });
     const user = await renderReady();
     await user.press(screen.getByRole('button', { name: 'Ada' }));
     expect(loadBoard).toHaveBeenCalledWith(client, 'ada', expect.any(Number));
