@@ -171,4 +171,7 @@ and proven on Jay's phone the same day: token kept at sign-in, "Delete" straight
 accepted, app gone from his Sign in with Apple list. If any of it fails the app falls back to the direct delete.
 Server changes like this are rolled out with the `release-server-change` skill.
 A build with all of the above (print and iPad need it) was started from main on 2026-12-01.
+Version 1.0 (build 10) was submitted to App Review on 2026-12-03: free, every country but China
+mainland, manual release (`docs/app-store/README.md`, "Submission"). The public pages it points at are on
+funkfinger.com, kept in another repository (`docs/website-handoff.md`).
 Not started: a friend's board and cheers. See `docs/open-questions.md`.
