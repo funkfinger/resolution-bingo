@@ -13,8 +13,26 @@ When a build is made, give those lines its number and date.
 ### New
 - See a friend's card: tap a friend on the Friends screen to look at their
   goals, what they've done and their bingos. Tap a goal to read it in full.
+- Cheer a friend on: tap a goal on their card and pick one of five emoji.
+  Tap another to change it, or the same one to take it back.
+- See who cheered you: a small heart and a number on a goal means friends
+  have cheered it. Tap the goal to see who.
+- The Connect! screen now says what signing in agrees to: keep your name
+  and your card kind. The terms are a tap away.
+- Remove a friend, or report one, from under their card. Removing someone
+  ends it for both of you and gives you a new invite code.
 
 ### Changed
+- A new card starts with its middle square free, like a bingo card. You can
+  still give that square a goal, or make other squares free. Cards you
+  already have stay as they are.
+- Tapping a goal now shows its details and no longer marks it done, so a
+  stray touch can't daub a goal. To daub it, hold the goal, or tap it and
+  choose "Mark done". Holding a done goal takes the daub back.
+- The Board / List switch and the print button are now under the card, and
+  the count ("7 of 24 done") is bigger, on its own line under the board's name.
+- Your friends are at the top of the Friends screen, above your invite code.
+- The list view shows the heart and number on goals friends have cheered.
 - Your invite code is better protected: only you can see it, and the app
   takes a short break if someone types a lot of wrong codes in a row.
 - Deleting your account now also takes the app off your Apple Account's

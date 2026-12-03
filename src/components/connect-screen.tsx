@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { Linking, ScrollView, StyleSheet, Text, View, useColorScheme } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { signInWithApple } from '@/account/apple-sign-in';
@@ -9,6 +9,7 @@ import { supabase } from '@/account/supabase';
 import { useAccount } from '@/account/use-user-id';
 import { ResetApp } from '@/components/reset-app';
 import { useWideMargin } from '@/layout';
+import { TERMS_URL } from '@/links';
 import { fonts, usePalette } from '@/theme';
 
 export const CONNECT_GAINS = [
@@ -21,6 +22,13 @@ export const CONNECT_STEPS = [
   'Apple asks whether to share your name, so friends know who you are. That is all we ask for.',
   'Done! The board you have already made comes with you.',
 ] as const;
+
+/**
+ * What a person agrees to by signing in. Friends see each other's names and
+ * cards, and Apple asks that people accept words like these first.
+ */
+export const CONNECT_AGREEMENT =
+  'Friends see your name and your card, so keep it kind: nothing hurtful, hateful or explicit. Signing in means you agree to the';
 
 type Props = {
   /** Defaults to the app's client; tests pass their own. */
@@ -100,6 +108,20 @@ export function ConnectScreen({ client = supabase, onDone }: Props) {
                 That didn’t work. Want to try again?
               </Text>
             )}
+            <Text style={[styles.note, styles.agreement, { color: palette.textMuted }]}>
+              {CONNECT_AGREEMENT}{' '}
+              <Text
+                accessibilityRole="link"
+                onPress={() => {
+                  // Nothing to say if it can't be opened: the words above stand without it.
+                  Linking.openURL(TERMS_URL).catch(() => {});
+                }}
+                style={[styles.termsLink, { color: palette.accent }]}
+              >
+                terms
+              </Text>
+              .
+            </Text>
             <AppleAuthentication.AppleAuthenticationButton
               buttonType={AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
               buttonStyle={
@@ -145,6 +167,8 @@ const styles = StyleSheet.create({
   list: { gap: 8 },
   action: { gap: 12, alignItems: 'center', paddingTop: 8 },
   apple: { alignSelf: 'stretch', height: 48 },
+  agreement: { alignSelf: 'stretch' },
+  termsLink: { fontFamily: fonts.bold, textDecorationLine: 'underline' },
   reset: { paddingTop: 16 },
   note: { fontFamily: fonts.body, fontSize: 16, lineHeight: 20, textAlign: 'center' },
 });

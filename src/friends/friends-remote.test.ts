@@ -5,6 +5,8 @@ import {
   formatInviteCode,
   loadMyFriends,
   normalizeInviteCode,
+  removeFriend,
+  reportFriend,
 } from './friends-remote';
 
 type Profile = { id: string; display_name: string };
@@ -155,5 +157,35 @@ describe('acceptInvite', () => {
     const error = { code: '', message: 'TypeError: Network request failed' };
     const { client } = fakeClient([me], { rpc: { data: null, error } });
     await expect(acceptInvite(client, 'AB12CD34EF')).rejects.toBe(error);
+  });
+});
+
+describe('removeFriend', () => {
+  it('asks the server to end the friendship and answers with my new code', async () => {
+    const { client, rpcCalls } = fakeClient([], { rpc: { data: 'NEWCODE123', error: null } });
+    await expect(removeFriend(client, 'ada')).resolves.toBe('NEWCODE123');
+    expect(rpcCalls).toEqual([['remove_friend', { other: 'ada' }]]);
+  });
+
+  it('fails when the server does, or sends no code', async () => {
+    const error = { code: 'XX000', message: 'down' };
+    await expect(
+      removeFriend(fakeClient([], { rpc: { data: null, error } }).client, 'ada'),
+    ).rejects.toBe(error);
+    await expect(removeFriend(fakeClient([]).client, 'ada')).rejects.toThrow('no invite code');
+  });
+});
+
+describe('reportFriend', () => {
+  it('tells the server who and why', async () => {
+    const { client, rpcCalls } = fakeClient([]);
+    await reportFriend(client, 'ada', 'name');
+    expect(rpcCalls).toEqual([['report_friend', { other: 'ada', reason: 'name' }]]);
+  });
+
+  it('fails when the server does', async () => {
+    const error = { code: '42501', message: 'Not one of your friends' };
+    const { client } = fakeClient([], { rpc: { data: null, error } });
+    await expect(reportFriend(client, 'ada', 'card')).rejects.toBe(error);
   });
 });

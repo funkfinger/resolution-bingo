@@ -26,6 +26,25 @@ Stories are in `features/new-board-onboarding.md`.
 - Does a new year's board get the same walkthrough, or a shorter one? Today it gets none: the introduction is once per device.
 - Still to design: the Friends screen and first launch.
 
+## Tapping a square
+- Decided 2026-12-03: a tap shows details, a hold daubs (see decisions). Not yet seen on a device: is the hold easy to find, and is 500ms (the system's default) the right length?
+- The App Store description, screenshots' captions and the support page may still say a tap marks a goal done. Check them before the next submission.
+
+## Invite-code privacy (pull request 42)
+Brought up to date with main on 2026-12-03; its migration is not applied. It closes two gaps: friends could read each other's invite code, and nothing limited guessing codes.
+- Its migration removes what build 10's built-in code calls (`accept_invite`, and reading `friend_code` from `profiles`). A first launch runs a build's built-in code, so it must not be applied while build 10 is the build people get.
+- Apple sent 1.0 back on 2026-12-03 and the answer is a new build, so build 10 will never be the store's build. The plan (Jay, 2026-12-03): merge this before build 11 is made, so its code is built in, and apply the migration whole. Between applying it and a phone picking up the new code, Friends fails on that phone; today that is Jay's phone only.
+- The migration was renumbered to `20261203030000` so it follows `20261203020000` (remove and report), which is already applied.
+- The privacy policy needs a line: the times of wrong codes are kept for an hour.
+
+## Notifications
+Not started. Notes are in `features/friends.md`, "After cheers: notifications". Order set by Jay on 2026-12-03: cheers, then notifications, then photos.
+- Which events send one: a cheer on my square, a friend's bingo, a new friend? Never a reminder to do a goal.
+- Are several cheers close together bundled into one notification?
+- When is permission asked? Suggested: after the first friend is made, not on first open.
+- Where is the switch to turn them off, and what does tapping a notification open?
+- It needs a new build, a push token kept per device (privacy policy change) and a server function that sends.
+
 ## Square details
 Stories and slices are in `features/square-details.md`. The details page (hold a square) is built; the photo and friends' likes and comments are not.
 - The details page was built without a design: layout and wording are Claude's, on the goal editor's ruled card. It needs a look, in both themes.
@@ -33,7 +52,9 @@ Stories and slices are in `features/square-details.md`. The details page (hold a
 - The date follows the phone's language and region ("December 3" or "3 December"), with no time of day. Fine?
 - Should tapping outside the page close it? Today only "Close" does (and the back button on Android).
 - When a photo can be added, marking done from the details should probably stay on the page so the photo can go on next. Then where does the BINGO! sign show?
+- The photo comes after cheers and notifications (Jay, 2026-12-03). What it costs is written up in `features/square-details.md`, "The photo: what is known".
 - Photo: taken there and then with the camera, picked from the library, or either? Either way it is a native package, so a new TestFlight build.
+- A photo friends can see needs a way to report it and block the person (Apple), like comments would have. Phone-only photos don't. Which first?
 - Where are photos stored and who sees them? On the phone only is the smallest step; in the account means Supabase Storage, access rules ("you and your friends") with tests, a size limit, and deleting them with the account.
 - One photo per square, or several? Can it be replaced or removed? What happens to it when the goal is marked not done or reworded?
 - Are likes the existing cheers (one of five emoji per friend per square, already in the database) or something new?
@@ -73,11 +94,16 @@ Stories are in `features/ipad.md`. The first slice (a phone-wide column in portr
 - Account's Appearance choice says "Match the phone", and Connect! says "this phone", on an iPad too. Change the wording per device?
 
 ## Friends
+- Reports (`private.reports`): Jay will hear of one by email through Amazon SES (see decisions); not built. Until then it takes a query, and Apple expects reports acted on within a day. How long are they kept? The privacy policy needs a line for them.
 Stories are in `features/friends.md`. The invite-code screen and a read-only friend's card are built.
-- A friend's card was built without a design: the header ("‹ Friends", whose card it is), the wording and the empty and failed states are Claude's. Not seen on a device or against the real server.
+- A friend's card was built without a design: the header ("‹ Friends", whose card it is), the wording and the empty and failed states are Claude's.
 - A friend's card has no list view and does not refresh while open. Needed?
 - A friend's untitled board is called "Ada's Goals 2027", and "Your friend's Goals 2027" when Apple shared no name. Fine?
-- Cheers: are the five emoji in the database (🎉 👏 ❤️ 🔥 💪) the right standard set? One per friend per square, as built in the database, or several?
+- Cheers are built with the five emoji in the database (🎉 👏 ❤️ 🔥 💪), one per friend per square. Right set? Changing it is a migration.
+- Cheers were built without a design: the picker, the wording ("Tap one to cheer Ada on.") and the list of who cheered are Claude's. The count on a square is the provisional heart pill at 70% size; it can sit over the end of a long goal.
+- My own cheers are not live: they are read when the board opens, when the app comes to the front and when a square's details open. Enough until notifications?
+- A friend's card shows how many cheered, not who. Show names of people who are my friends too?
+- The database still accepts a cheer on a free or empty square; the app never offers one. Add a rule, or leave it?
 - Display names will often be empty: Apple shares a name only on the first sign-in, and only if the person allows it. Friends can't tell unnamed friends apart, and the app has no way to set a name. Probably the next thing to build.
 - The friends list doesn't refresh by itself: if a friend enters my code while I'm on the screen, I see them only after leaving and coming back. Pull to refresh, or realtime?
 - The share text carries no link to get the app.
@@ -85,7 +111,7 @@ Stories are in `features/friends.md`. The invite-code screen and a read-only fri
 ## Technology
 - E2E tests on a simulator: Maestro (assumed) — add once there is a second screen.
 - Analytics and crash reporting for the feedback loop (Sentry? PostHog?).
-- Sign in with Apple works on a TestFlight build (first tried 2026-11-30). The board reached the server too: goals, done times, a free square and the display name from Apple were read back from the database. The Friends screen was checked on Jay's phone on 2026-12-03 against two throwaway accounts made in the database (entering a code, a repeat, his own code, a wrong code, sharing). Not yet checked on a device: two real people trading codes, and signing out.
+- Sign in with Apple works on a TestFlight build (first tried 2026-11-30). The board reached the server too: goals, done times, a free square and the display name from Apple were read back from the database. The Friends screen was checked on Jay's phone on 2026-12-03 against two throwaway accounts made in the database (entering a code, a repeat, his own code, a wrong code, sharing). A friend's card and cheers were checked the same day, both ways, against a throwaway friend with a board ("Pat Pretend (test)", kept on the server for more testing; see `CLAUDE.md`). Not yet checked on a device: two real people trading codes, and signing out.
 - No visible sign that a change is still waiting to be sent. Needed?
 
 ## Print your board

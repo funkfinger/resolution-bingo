@@ -14,21 +14,27 @@ type Props = {
   onLongPressSquare: (index: number) => void;
   /** A friend's card: daubed in blue, to look at and not to change. */
   friend?: boolean;
+  /** How many cheers each square has, by index. Squares left out have none. */
+  cheerCounts?: ReadonlyMap<number, number>;
   /** Drawn over the card and no bigger than it: the BINGO! sign. */
   children?: ReactNode;
 };
 
-export function squareLabel(index: number, square: Square): string {
+export function squareLabel(index: number, square: Square, cheers = 0): string {
   const position = `Square ${index + 1}`;
   if (isFree(square)) return `${position}, free`;
   if (square.title === '') return `${position}, empty`;
-  return `${position}, ${square.title}, ${isCompleted(square) ? 'done' : 'to do'}`;
+  const label = `${position}, ${square.title}, ${isCompleted(square) ? 'done' : 'to do'}`;
+  if (cheers === 0) return label;
+  return `${label}, ${cheers === 1 ? '1 cheer' : `${cheers} cheers`}`;
 }
 
 export function squareHint(square: Square): string {
-  if (isFree(square)) return 'Tap to change, hold for details';
+  if (isFree(square)) return 'Tap for details';
   if (square.title === '') return 'Tap to add a goal';
-  return 'Tap to mark done, hold for details';
+  return isCompleted(square)
+    ? 'Tap for details, hold to mark not done'
+    : 'Tap for details, hold to mark done';
 }
 
 /** On a friend's card nothing changes; a goal or a free square opens its details. */
@@ -57,6 +63,7 @@ export function BoardGrid({
   onPressSquare,
   onLongPressSquare,
   friend = false,
+  cheerCounts,
   children,
 }: Props) {
   const palette = usePalette();
@@ -93,7 +100,8 @@ export function BoardGrid({
                     index={index}
                     inBingo={bingoSquares.has(index)}
                     friend={friend}
-                    accessibilityLabel={squareLabel(index, item)}
+                    cheers={cheerCounts?.get(index)}
+                    accessibilityLabel={squareLabel(index, item, cheerCounts?.get(index))}
                     accessibilityHint={friend ? friendSquareHint(item) : squareHint(item)}
                     onPress={() => onPressSquare(index)}
                     onLongPress={() => onLongPressSquare(index)}

@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { isCompleted, isFree, type Square } from '@/board/board';
+import { CheerPill } from '@/components/cheer-pill';
 import { NauticalStar } from '@/components/nautical-star';
 import type { Size } from '@/components/card-layout';
 import {
@@ -28,6 +29,8 @@ type Props = {
   friend?: boolean;
   /** Just the paper and the blot, for cards too small to read. */
   bare?: boolean;
+  /** How many friends have cheered this square; a small count in its corner. */
+  cheers?: number;
   /** Given on the real board; left out, the square is only a picture. */
   onPress?: () => void;
   onLongPress?: () => void;
@@ -53,6 +56,7 @@ export function SquareTile({
   inBingo = false,
   friend = false,
   bare = false,
+  cheers = 0,
   onPress,
   onLongPress,
   accessibilityLabel,
@@ -135,8 +139,19 @@ export function SquareTile({
     </>
   );
 
+  const pill = cheers > 0 && (
+    <View pointerEvents="none" style={styles.cheers}>
+      <CheerPill count={cheers} />
+    </View>
+  );
+
   if (onPress === undefined) {
-    return <View style={[styles.square, { backgroundColor: rest }]}>{face}</View>;
+    return (
+      <View style={[styles.square, { backgroundColor: rest }]}>
+        {face}
+        {pill}
+      </View>
+    );
   }
   return (
     <Pressable
@@ -152,6 +167,7 @@ export function SquareTile({
         pressed && styles.pressed,
       ]}>
       {face}
+      {pill}
     </Pressable>
   );
 }
@@ -159,6 +175,13 @@ export function SquareTile({
 const styles = StyleSheet.create({
   square: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: SQUARE_PADDING },
   pressed: { transform: [{ scale: 0.93 }] },
+  // Bottom-left, as on the design canvas, and small enough to leave the goal readable.
+  cheers: {
+    position: 'absolute',
+    left: -3,
+    bottom: -2,
+    transform: [{ scale: 0.7 }],
+  },
   blot: {
     position: 'absolute',
     right: BLOT_INSET,

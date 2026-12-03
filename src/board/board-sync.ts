@@ -1,4 +1,12 @@
-import { createBoard, isFree, type Board, type Square } from './board';
+import {
+  CENTER_SQUARE,
+  createBoard,
+  createStarterBoard,
+  isFree,
+  isUntouchedStarter,
+  type Board,
+  type Square,
+} from './board';
 
 /** What this device knows about the server copy of the board. */
 export type SyncState = {
@@ -28,9 +36,13 @@ const isFilled = (square: Square | undefined) =>
  * - Same account as last time: the server wins, except for unsent changes.
  * - First sign-in on this device: goals and free squares set before signing
  *   in are kept wherever the account's square is still empty, so nobody's
- *   board is lost.
+ *   board is lost. A card nobody has touched gives the account nothing: its
+ *   free middle square is how every card starts, not a choice, so it does not
+ *   land on a board the account already has.
  * - A different account: the board on the device belongs to someone else, so
  *   it is replaced by this account's board.
+ *
+ * An account with no board yet gets the starting card, middle square free.
  *
  * The board's title follows the same three rules; an empty title means
  * "not named yet".
@@ -43,6 +55,8 @@ export function planSync(
   remoteTitle = '',
 ): { board: Board; state: SyncState } {
   const localTitle = local.title ?? '';
+  // No squares and no name: this account has not had a card before.
+  const firstCard = remote.size === 0 && remoteTitle === '';
   let base = local;
   let pending: number[];
   let titlePending = false;
@@ -51,9 +65,15 @@ export function planSync(
     titlePending = state.titlePending === true;
   } else if (state.userId === null) {
     titlePending = localTitle !== '' && remoteTitle === '';
-    pending = local.squares.flatMap((square, position) =>
-      isFilled(square) && !isFilled(remote.get(position)) ? [position] : [],
-    );
+    pending =
+      isUntouchedStarter(local) && !firstCard
+        ? []
+        : local.squares.flatMap((square, position) =>
+            isFilled(square) && !isFilled(remote.get(position)) ? [position] : [],
+          );
+  } else if (firstCard) {
+    base = createStarterBoard();
+    pending = [CENTER_SQUARE];
   } else {
     base = createBoard();
     pending = [];

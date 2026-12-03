@@ -78,3 +78,28 @@ export async function acceptInvite(client: SupabaseClient, typed: string): Promi
   }
   throw new Error('The server gave an answer this version does not know');
 }
+
+/** Why a friend is being reported: what is on their card, their name, or something else. */
+export type ReportReason = 'card' | 'name' | 'other';
+
+/**
+ * Ends the friendship for good: neither sees the other's card any more, the
+ * cheers between them go, and the person gets a new invite code so the old
+ * one can't be used to come back. Answers with the new code.
+ */
+export async function removeFriend(client: SupabaseClient, friendId: string): Promise<string> {
+  const { data, error } = await client.rpc('remove_friend', { other: friendId });
+  if (error) throw error;
+  if (typeof data !== 'string') throw new Error('The server sent no invite code');
+  return data;
+}
+
+/** Tells us a friend's card or name is not okay. The friend is not told. */
+export async function reportFriend(
+  client: SupabaseClient,
+  friendId: string,
+  reason: ReportReason,
+): Promise<void> {
+  const { error } = await client.rpc('report_friend', { other: friendId, reason });
+  if (error) throw error;
+}

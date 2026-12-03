@@ -151,9 +151,11 @@ still has the old type. Of the celebrations, only the BINGO! / BLACKOUT! sign
 with confetti is built; the dauber drop, the mustard sweep and haptics are not.
 An introduction (a splash and four screens) shows on first open, and "Reset app" on Account and
 Connect! clears the phone (never the server) and starts over; neither has been seen on a device.
-Holding a goal or a free square opens its details (`SquareDetails`: the goal in full, when it
+Tapping a goal or a free square opens its details (`SquareDetails`: the goal in full, when it
 was done, "Mark done" / "Not done yet", "Edit", "Close"); the editor is reached from there, or by
-holding an empty square. Seen in a simulator only, and not designed. Its photo and its friends' likes
+tapping an empty square. Holding a goal daubs it done or takes the daub back; a tap never changes
+anything (decided 2026-12-03, replacing tap-to-daub). A new card starts with its middle square free
+(`createStarterBoard`; `createBoard` is the blank one for filling from the server). Seen in a simulator only, and not designed. Its photo and its friends' likes
 and comments are not started (`docs/features/square-details.md`).
 Print your board (`docs/features/print-board.md`): a printer button in the board's header opens
 the print dialog with a one-page card, daubed or clean. It adds `expo-print`, a native package.
@@ -178,10 +180,20 @@ Version 1.0 (build 10) was submitted to App Review on 2026-12-03: free, every co
 mainland, manual release (`docs/app-store/README.md`, "Submission"). The public pages it points at are on
 funkfinger.com, kept in another repository (`docs/website-handoff.md`).
 A friend's board, read-only, opens from the Friends list (`src/components/friend-board.tsx`,
-`docs/features/friends.md`); tested against fakes only, not seen on a device. Decided 2026-12-03, not
+`docs/features/friends.md`). Decided 2026-12-03, not
 built: one active board with older ones archived, emoji cheers and no written comments, and a
 "friends can see it" / private switch per board (`docs/decisions.md`).
+Emoji cheers are built (`src/friends/cheers-remote.ts`, `src/components/cheers.tsx`): five emoji on a
+friend's goal, a count on the square, and who cheered on my own square's details. Both worked on Jay's
+phone against the real server on 2026-12-03, with a throwaway friend. That friend is still there at
+Jay's request, for testing until a real friend joins: "Pat Pretend (test)", account
+`aaaaaaaa-0000-4000-8000-000000000001`, marked `throwaway` in its app metadata, with a 2027 board and
+two cheers on Jay's board. It cannot sign in. Delete it (one row in `auth.users`) only with Jay's yes. A friend's card has "Remove friend" and "Report" under it (`src/components/friend-safety.tsx`,
+`remove_friend` / `report_friend`, migration `20261203020000`, applied 2026-12-03, not yet tried from a phone); removing gives a new invite code. Built because
+Apple sent 1.0 back on 2026-12-03 asking for information, a recording, and reporting and blocking; the plan is a new build.
+Agreed order after this: push notifications for cheers, then a photo on a done goal
+(`docs/features/friends.md`, `docs/features/square-details.md`). See `docs/open-questions.md`.
 Invite codes are private to their owner and wrong codes are limited to ten an hour
-(`my_friend_code`, `enter_invite_code`, migration `20261203000000`; `docs/decisions.md`). The
-migration is not applied yet: apply it, then merge, with the `release-server-change` skill.
-Not started: cheers. See `docs/open-questions.md`.
+(`my_friend_code`, `enter_invite_code`, migration `20261203030000`; `docs/decisions.md`). The
+migration is not applied yet. It removes what build 10's built-in code calls, so it goes in whole
+with build 11 (`docs/open-questions.md`, "Invite-code privacy").

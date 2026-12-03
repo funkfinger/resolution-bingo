@@ -4,7 +4,7 @@ import { act, renderHook } from '@testing-library/react-native';
 import { Appearance } from 'react-native';
 
 import { loadAppearance, saveAppearance } from '@/appearance';
-import { createBoard, setSquareTitle } from '@/board/board';
+import { createBoard, createStarterBoard, setSquareTitle } from '@/board/board';
 import { loadBoard, loadSyncState, saveBoard, saveSyncState } from '@/board/board-storage';
 import { loadBoardView, saveBoardView } from '@/board/board-view';
 import { loadIntroSeen, saveIntroSeen } from '@/intro/intro';
@@ -39,7 +39,7 @@ describe('resetApp', () => {
     await useTheApp();
     await resetApp(null);
 
-    expect(await loadBoard()).toEqual(createBoard());
+    expect(await loadBoard()).toEqual(createStarterBoard());
     expect(await loadSyncState()).toEqual({ userId: null, pending: [] });
     expect(await loadBoardView()).toBe('grid');
     expect(await loadAppearance()).toBe('system');
@@ -68,7 +68,7 @@ describe('resetApp', () => {
     await useTheApp();
     signOut.mockRejectedValueOnce(new Error('offline'));
     await resetApp(client);
-    expect(await loadBoard()).toEqual(createBoard());
+    expect(await loadBoard()).toEqual(createStarterBoard());
   });
 
   it('tells the app to start again', async () => {

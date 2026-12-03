@@ -1,7 +1,7 @@
 # Friends
 
-**Status:** building. The invite-code screen and a friend's board (read-only)
-are built; cheers are not started. The database side of all three exists already
+**Status:** building. Invite codes, a friend's board (read-only) and emoji
+cheers are built. Next: notifications, then the friends-can-see switch. The database side of all three exists already
 (`supabase/migrations/20261130000000_accounts_and_sharing.sql`).
 
 ## Who and why
@@ -51,13 +51,47 @@ itself still works without one.
 - Nobody sees a board, a name or a cheer belonging to someone who isn't their
   friend. (The database already enforces this; `supabase/tests/` proves it.)
 - Nobody sees an invite code but its owner, and codes can't be guessed in bulk
-  (migration `20261203000000_invite_code_privacy.sql`, same tests).
+  (migration `20261203030000_invite_code_privacy.sql`, same tests).
 - Nothing about friends nags, ranks or compares.
 - Someone who never signs in never sees any of it and loses nothing.
 
+## After cheers: notifications (not designed, not started)
+
+Jay, 2026-12-03: reactions bring in push notifications, and the photo on a
+done goal comes after that. What is known:
+
+- The point: I find out a friend cheered my square without opening the app.
+  Probably also when a friend gets a bingo. It must celebrate, never nag: no
+  reminders to do goals, no streaks.
+- It needs `expo-notifications` (a native package, so a new build), Apple's
+  push key set up in EAS, asking the person's permission at a moment that
+  makes sense (after their first friend, not on first open), a table of
+  device push tokens, and something on the server that sends when a cheer is
+  inserted (an Edge Function called by a database webhook or trigger).
+- A push token is kept about a person, so the privacy policy and the App
+  Privacy answers change (`docs/website-handoff.md`). Tokens go when the
+  account is deleted and when the person signs out.
+- To decide: which events notify, whether several cheers are bundled into
+  one, a switch to turn them off (Account screen), and what a tap opens.
+
+## Remove and report (built and applied 2026-12-03, not seen on a phone)
+
+Under a friend's card: "Remove friend" and "Report"
+(`src/components/friend-safety.tsx`, migration `20261203020000`). Both ask
+first. Apple asks for both wherever people see what others wrote.
+
+- **Remove** ends the friendship for both, takes away the cheers between the
+  two, and gives me a new invite code so the old one can't be used to come
+  back. The Friends list comes back without them and says the code is new.
+- **Report** asks what is wrong (their card, their name, something else),
+  keeps it on the server with a copy of their name and goals as they were
+  (`private.reports`, readable by nobody the app signs in), thanks me, and
+  offers to remove them. They are not told.
+- Open: how Jay hears of a report (a query, today), how long reports are
+  kept, and the privacy policy line for reports.
+
 ## Out for now
 
-- Removing a friend. The database allows it; there is no button yet.
 - Getting a new invite code (`regenerate_friend_code` exists; no button yet).
 - Invite links that open the app with the code filled in.
 - Choosing or changing your display name.
@@ -81,10 +115,15 @@ Each is useful alone and can ship separately, in roughly this order:
 2. **A friend's board**, read-only, opened from the friends list. **Built**
    (2026-12-03): `src/components/friend-board.tsx`. Tapping a friend shows
    their card for this year, daubed in blue, with its name, count and
-   bingos; tapping a goal shows it in full. Nothing can be changed. Tested
-   against fakes only; not yet seen on a device or against the real server.
+   bingos; tapping a goal shows it in full. Nothing can be changed. Worked on
+   Jay's phone against the real server on 2026-12-03, with a throwaway friend.
 3. **Cheers** on a friend's board, and seeing cheers on my own. Emoji only
-   (decided 2026-12-03): no written comments, and probably none on free squares.
+   (decided 2026-12-03): no written comments, and none on free squares.
+   **Built** (2026-12-03): five emoji on a friend's goal, one per friend per
+   square, changed or taken back with a tap; a count on the square; who
+   cheered, on my own square's details. Worked on Jay's phone against the
+   real server on 2026-12-03: cheers from a throwaway friend showed on his
+   board, and he sent, changed and took back cheers on theirs.
    Then a **"friends can see it" / private switch** on a board.
 4. **Tidying up:** remove a friend, get a new code, set my display name.
 5. **Invite links** that open the app with the code filled in.

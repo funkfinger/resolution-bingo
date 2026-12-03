@@ -10,14 +10,24 @@ import {
   toggleSquare,
   type Board,
 } from '@/board/board';
+import { loadCheers, removeCheer, sendCheer, type Cheer } from '@/friends/cheers-remote';
 import { loadFriendBoard } from '@/friends/friend-board';
 import { lightPalette } from '@/theme';
 
 import { FriendBoard, friendBoardTitle, possessive } from './friend-board';
 
 jest.mock('@/friends/friend-board', () => ({ loadFriendBoard: jest.fn() }));
+jest.mock('@/friends/cheers-remote', () => ({
+  ...jest.requireActual<typeof import('@/friends/cheers-remote')>('@/friends/cheers-remote'),
+  loadCheers: jest.fn(),
+  sendCheer: jest.fn(),
+  removeCheer: jest.fn(),
+}));
 
 const load = jest.mocked(loadFriendBoard);
+const loadTheCheers = jest.mocked(loadCheers);
+const send = jest.mocked(sendCheer);
+const remove = jest.mocked(removeCheer);
 const client = {} as SupabaseClient;
 const ada = { id: 'ada', name: 'Ada' };
 
@@ -32,14 +42,25 @@ function adasBoard(): Board {
 }
 
 async function renderBoard(board: Board | null = adasBoard(), friend = ada) {
-  load.mockResolvedValue(board);
+  load.mockResolvedValue(board === null ? null : { id: 'b1', board });
   const onBack = jest.fn();
-  await render(<FriendBoard client={client} friend={friend} onBack={onBack} />);
+  await render(<FriendBoard
+      client={client}
+      userId="me"
+      friend={friend}
+      onBack={onBack}
+      onRemoved={jest.fn()}
+    />);
   await screen.findByText(`${possessive(friend.name)} card`);
   return { user: userEvent.setup(), onBack };
 }
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  loadTheCheers.mockResolvedValue([]);
+  send.mockResolvedValue();
+  remove.mockResolvedValue();
+});
 
 describe('possessive and friendBoardTitle', () => {
   it('copes with names ending in s and with no name', () => {
@@ -137,11 +158,113 @@ describe('FriendBoard', () => {
   it('offers another go when the server cannot be reached, and loads on the second try', async () => {
     load.mockRejectedValueOnce(new Error('offline'));
     const onBack = jest.fn();
-    await render(<FriendBoard client={client} friend={ada} onBack={onBack} />);
+    await render(
+      <FriendBoard client={client} userId="me" friend={ada} onBack={onBack} onRemoved={jest.fn()} />,
+    );
     expect(await screen.findByText(/couldn't reach the server/)).toBeOnTheScreen();
-    load.mockResolvedValue(adasBoard());
+    load.mockResolvedValue({ id: 'b1', board: adasBoard() });
     await userEvent.setup().press(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByTestId('board-card')).toBeOnTheScreen();
     expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  describe('cheers', () => {
+    const others: Cheer[] = [
+      { position: 7, from: 'bob', emoji: '🎉' },
+      { position: 7, from: 'cy', emoji: '🎉' },
+      { position: 0, from: 'bob', emoji: '❤️' },
+    ];
+
+    async function openGoal(cheers: Cheer[] = others) {
+      loadTheCheers.mockResolvedValue(cheers);
+      const { user } = await renderBoard();
+      await screen.findByLabelText(/Learn three chords on the ukulele, to do/);
+      await user.press(screen.getByTestId('square-7'));
+      return user;
+    }
+
+    it("asks for the board's cheers once the board is there", async () => {
+      await renderBoard();
+      await screen.findByTestId('board-card');
+      expect(loadTheCheers).toHaveBeenCalledWith(client, 'b1');
+    });
+
+    it('says how many cheers a square has', async () => {
+      loadTheCheers.mockResolvedValue(others);
+      await renderBoard();
+      expect(
+        await screen.findByLabelText(
+          'Square 8, Learn three chords on the ukulele, to do, 2 cheers',
+        ),
+      ).toBeOnTheScreen();
+      expect(screen.getByLabelText('Square 1, Fly a kite, done, 1 cheer')).toBeOnTheScreen();
+      expect(screen.getAllByTestId('cheer-pill')).toHaveLength(2);
+    });
+
+    it('offers the five cheers on a goal, done or not, and none on a free square', async () => {
+      const user = await openGoal();
+      expect(screen.getByText('Tap one to cheer Ada on.')).toBeOnTheScreen();
+      expect(screen.getByTestId('cheer-count-🎉')).toHaveTextContent('2');
+      await user.press(screen.getByRole('button', { name: 'Close' }));
+      await user.press(screen.getByTestId('square-0'));
+      expect(screen.getByRole('button', { name: 'Heart' })).toBeOnTheScreen();
+      await user.press(screen.getByRole('button', { name: 'Close' }));
+      await user.press(screen.getByTestId('square-4'));
+      expect(screen.queryByRole('button', { name: 'Heart' })).not.toBeOnTheScreen();
+    });
+
+    it('sends my cheer, shows it at once and counts it on the card', async () => {
+      const user = await openGoal();
+      await user.press(screen.getByRole('button', { name: 'Fire' }));
+      expect(send).toHaveBeenCalledWith(client, 'b1', 7, 'me', '🔥');
+      expect(screen.getByRole('button', { name: 'Fire' })).toBeSelected();
+      expect(screen.getByText('You sent 🔥. Tap it again to take it back.')).toBeOnTheScreen();
+      await user.press(screen.getByRole('button', { name: 'Close' }));
+      expect(screen.getByLabelText(/ukulele, to do, 3 cheers/)).toBeOnTheScreen();
+    });
+
+    it('changes my cheer and takes it back', async () => {
+      const user = await openGoal([...others, { position: 7, from: 'me', emoji: '🔥' }]);
+      await screen.findByText('You sent 🔥. Tap it again to take it back.');
+      await user.press(screen.getByRole('button', { name: 'Clapping' }));
+      expect(send).toHaveBeenCalledWith(client, 'b1', 7, 'me', '👏');
+      expect(screen.getByRole('button', { name: 'Fire' })).not.toBeSelected();
+      await user.press(screen.getByRole('button', { name: 'Clapping' }));
+      expect(remove).toHaveBeenCalledWith(client, 'b1', 7, 'me');
+      expect(screen.getByText('Tap one to cheer Ada on.')).toBeOnTheScreen();
+    });
+
+    it('puts things back and says so kindly when a cheer does not get through', async () => {
+      send.mockRejectedValue(new Error('offline'));
+      const user = await openGoal();
+      await user.press(screen.getByRole('button', { name: 'Fire' }));
+      expect(await screen.findByText(/That cheer didn't get through/)).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Fire' })).not.toBeSelected();
+      // The next try clears the message.
+      send.mockResolvedValue();
+      await user.press(screen.getByRole('button', { name: 'Fire' }));
+      expect(screen.queryByText(/That cheer didn't get through/)).not.toBeOnTheScreen();
+    });
+
+    it('still shows the card when its cheers cannot be loaded', async () => {
+      loadTheCheers.mockRejectedValue(new Error('offline'));
+      await renderBoard();
+      expect(await screen.findByTestId('board-card')).toBeOnTheScreen();
+      expect(screen.queryByTestId('cheer-pill')).not.toBeOnTheScreen();
+    });
+  });
+});
+
+describe('remove and report', () => {
+  it('are in reach under the card, and when there is no card', async () => {
+    await renderBoard();
+    expect(screen.getByRole('button', { name: 'Remove friend' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Report' })).toBeOnTheScreen();
+  });
+
+  it('are in reach when the friend has no card', async () => {
+    await renderBoard(null);
+    expect(screen.getByRole('button', { name: 'Remove friend' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Report' })).toBeOnTheScreen();
   });
 });

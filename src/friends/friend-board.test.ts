@@ -80,23 +80,22 @@ const tables = (): Tables => ({
 
 describe('loadFriendBoard', () => {
   it("loads the friend's board for the year: goals, done times, free squares and its name", async () => {
-    const board = await loadFriendBoard(fakeClient(tables()).client, 'ada', 2027);
-    expect(board?.title).toBe('Year of Yes');
-    expect(board?.squares).toHaveLength(25);
-    expect(board?.squares[3]).toEqual({ title: 'Pottery', completedAt: null });
-    expect(board?.squares[4]).toEqual({
-      title: 'Nap',
-      completedAt: '2027-02-03T04:05:06.000Z',
-    });
-    expect(isFree(board!.squares[12])).toBe(true);
+    const found = await loadFriendBoard(fakeClient(tables()).client, 'ada', 2027);
+    expect(found?.id).toBe('adas');
+    const board = found!.board;
+    expect(board.title).toBe('Year of Yes');
+    expect(board.squares).toHaveLength(25);
+    expect(board.squares[3]).toEqual({ title: 'Pottery', completedAt: null });
+    expect(board.squares[4]).toEqual({ title: 'Nap', completedAt: '2027-02-03T04:05:06.000Z' });
+    expect(isFree(board.squares[12])).toBe(true);
     // Untouched squares have no row and stay empty; nothing leaks in from another board.
-    expect(board?.squares[0]).toEqual({ title: '', completedAt: null });
+    expect(board.squares[0]).toEqual({ title: '', completedAt: null });
   });
 
   it('leaves the title out when the friend has not named the board', async () => {
-    const board = await loadFriendBoard(fakeClient(tables()).client, 'bob', 2027);
-    expect(board).not.toBeNull();
-    expect(board).not.toHaveProperty('title');
+    const found = await loadFriendBoard(fakeClient(tables()).client, 'bob', 2027);
+    expect(found?.id).toBe('bobs');
+    expect(found?.board).not.toHaveProperty('title');
   });
 
   it('says there is none when the friend has no board this year, without asking for squares', async () => {

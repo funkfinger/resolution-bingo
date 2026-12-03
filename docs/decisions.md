@@ -766,7 +766,7 @@ answers with a result (`friends`, `unknown-code`, `own-code`, `too-many`)
 instead of raising an error, and stops looking codes up for a person after ten
 wrong ones in an hour. Each wrong code leaves a row saying who and when (never
 the code typed) in `private.invite_attempts`; rows are removed once an hour
-old and go with the account. Migration `20261203000000_invite_code_privacy.sql`.
+old and go with the account. Migration `20261203030000_invite_code_privacy.sql`.
 **Why:** A security review of the open-source code (2026-12-03) found two gaps.
 A friend's profile row is visible, and the whole row was readable, so every
 friend could read your code: they could pass it on, and someone removed could
@@ -779,3 +779,117 @@ Supabase project (it was on when reviewed).
 **Rolling out:** apply the migration, then merge straight away. Between the
 two, a phone still on the old JavaScript cannot load the Friends screen or
 enter a code, because what it calls is gone.
+
+## 2026-12-03 — Cheers: five emoji on a friend's goal, counted on the square
+**Decision:** On a friend's card, a goal's details page offers the five
+emoji the database allows (🎉 👏 ❤️ 🔥 💪). Tapping one sends it, tapping
+another changes it, tapping mine again takes it back; under each is how many
+friends chose it. One per friend per square, on goals done or not, never on
+a free or empty square (the app does not offer it; the database would still
+take it). A square with cheers shows the count in the heart pill at its
+bottom-left corner, on a friend's card and on my own. On my own board the
+details page lists who cheered and with what.
+**Why:** Jay chose emoji over comments and asked for "multiple standard
+options"; the five were already in the schema, so there is no migration and
+it reaches phones over the air. The cheer shows at once and goes back if the
+server refuses, so it feels like a tap, not a form. A friend's card shows
+counts and not names because the database lets me see cheers from people who
+are that friend's friends but not mine, and I may not know them.
+My own cheers are read when the board opens, when the app comes back to the
+front and when a square's details open (`src/friends/use-my-cheers.ts`); not
+live, and not in the list view. Code: `src/friends/cheers-remote.ts`,
+`src/components/cheers.tsx`.
+
+## 2026-12-03 — The switch and print button sit under the card; friends come first on Friends
+**Decision:** On the board screen the Board / List switch and the print
+button move from the count's line to a row under the card and its hint. The
+count gets its own line directly under the board's name, at 20pt (was 15pt
+and shrunk to fit beside the buttons). A friend's card has the same heading.
+On the Friends screen "Your friends" is first, above the invite code and the
+box for a friend's code. The list view shows a goal's cheer count, as the
+card does.
+**Why:** Jay marked these up on screenshots from his phone: with a long
+count ("17 OF 17 DONE • 11 BINGOS") the count had shrunk to a few points
+beside the buttons, and on Friends the list of friends, the thing you come
+for once you have one, was at the bottom under the code. This replaces "The
+count and the Board / List switch stay on one line" (2026-12-01) and the
+header placement of the print button.
+
+## 2026-12-03 — A tap shows a square's details; holding daubs it
+**Decision:** On my own board a tap never changes anything. Tapping a goal
+or a free square opens its details, where "Mark done" / "Not done yet" and
+"Edit" are; tapping an empty square opens the editor to add a goal. Holding
+a goal daubs it, or takes the daub back, with the celebration as before.
+Holding a free square opens its details and holding an empty one opens the
+editor. The hint reads "Tap a goal for details. Hold to daub it done." and
+the introduction says "Hold a square when you've done it."
+**Why:** Jay found goals were being marked done by accident and proposed
+that every action be a long press. Claude suggested keeping the tap for
+details, because a tap that does nothing looks broken to someone new and is
+awkward with a screen reader; Jay agreed. It also makes my board answer a
+tap the way a friend's card does. The cost is one more step, or a hold, to
+mark a goal done. This reverses "Holding a square shows its details"
+(2026-12-01), where tap daubed and hold showed details.
+
+## 2026-12-03 — A new card starts with the middle square free
+**Decision:** The card a person starts with has its middle square (square
+13) free, as a bingo card does: 24 squares for goals. It is an ordinary free
+square, so "Edit" on it can give it a goal, and any other square can still
+be made free. Only new cards get it: a first open, "Reset app", and an
+account's first card. Cards people already have are not changed. On signing
+in, a card nobody has touched gives the account nothing, so its free middle
+square never lands on a card the account already has; once the person has
+added anything, the usual rule applies (what is on the phone fills the
+account's empty squares, the free middle one included).
+**Why:** Jay asked for it. It is what a bingo card looks like, it shows what
+a free square is before anyone has to find it in the editor, and it makes a
+first line one goal shorter. This narrows "Free squares are the person's
+choice" (2026-11-30): still their choice, but one is offered to begin with.
+
+## 2026-12-03 — Remove a friend and report a friend, before the App Store
+**Decision:** A friend's card has two quiet links under it, "Remove friend"
+and "Report". Both ask first.
+- Removing ends the friendship for both, takes away the cheers the two left
+  each other, and gives the person a new invite code, so the old one can't be
+  used to come back. That makes removing a friend the app's "block".
+- Reporting asks what is wrong (their card, their name, something else),
+  keeps the report with a copy of the reported person's name and goals as
+  they were, and then offers to remove them. The reported person is not told.
+  Nobody the app signs in can read a report.
+**Why:** Apple sent 1.0 back on 2026-12-03 asking, among other things, for a
+recording that shows "user-generated content, including the required content
+reporting and blocking mechanisms". Friends see each other's goals, card name
+and display name, and the app had neither. A report is kept on the server
+and not sent by email because a reviewer's phone, and many people's, has no
+mail account set up. The copy is kept because a card can be changed after it
+is reported. A new invite code on removal costs anyone holding the old code
+their way in; that is the point.
+**Not decided:** how Jay hears of a report (today: a query on
+`private.reports`), and how long reports are kept.
+
+## 2026-12-03 — Words to agree to before connecting
+**Decision:** Above the Sign in with Apple button the Connect! screen says:
+"Friends see your name and your card, so keep it kind: nothing hurtful,
+hateful or explicit. Signing in means you agree to the terms." "terms" opens
+`https://www.funkfinger.com/bingo/terms/` (`src/links.ts`). There is no box
+to tick: signing in is the agreement.
+**Why:** Apple asks apps where people see what others wrote to have them
+accept terms that rule out objectionable content, alongside reporting and
+blocking. Jay agreed on 2026-12-03. It sits on Connect! because nothing is
+shared until someone signs in, so nobody using the app alone is asked.
+The page itself is in the site's repository (`docs/website-handoff.md`).
+
+## 2026-12-03 — Jay hears of a report by email, sent through Amazon SES; later
+**Decision:** When a friend is reported, a server function will email Jay:
+who reported whom, why, the reported person's name and goals as they were,
+and the one step to take. It will send through Amazon SES. Not built, and
+not part of the resubmission.
+**Why:** Jay wants as little to look after as possible. SES is in the AWS
+account that already holds the site and its DNS, so there is no other
+company's account to keep alive; Resend and a Telegram message were the
+alternatives. It waits because Apple cannot see how a report reaches the
+developer, only that the app can report and remove, and because it is
+server-side only and needs no build. Until it exists, reports are found by a
+query on `private.reports`; Apple expects them acted on within a day.
+It needs funkfinger.com verified for sending in SES and an access key that
+can only send email, set as a Supabase secret (both Jay's to do).

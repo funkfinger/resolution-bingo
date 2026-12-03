@@ -10,6 +10,7 @@ history.
 | Home | `https://www.funkfinger.com/bingo/` | App Store "Marketing URL" (entered without `www`) |
 | Privacy policy | `https://www.funkfinger.com/bingo/privacy/` | App Store "Privacy Policy URL" |
 | Support | `https://www.funkfinger.com/bingo/support/` | App Store "Support URL" |
+| Terms | `https://www.funkfinger.com/bingo/terms/` | The app's Connect! screen |
 
 These addresses sit on the App Store listing. They must keep working for
 good; changing one means editing the listing.
@@ -65,3 +66,12 @@ changed in the same piece of work:
 - Nothing personal beyond the maker's name and the contact address.
 - Publishing is public and may be cached or indexed. A new page, or a change
   to what the policy promises, gets Jay's yes first.
+
+## Terms page
+
+`https://www.funkfinger.com/bingo/terms/` is what people agree to by signing
+in; the app's Connect! screen links to it (`src/links.ts`), so it must never
+move. It is `bingo/terms/index.html` in the site's repository, published on
+2026-12-03 and linked from the footers of the other Bingo pages. Drafted by
+Claude; not reviewed by a lawyer. It says reports are looked at within a
+day, so it has to stay true (see "Reports" in `open-questions.md`).

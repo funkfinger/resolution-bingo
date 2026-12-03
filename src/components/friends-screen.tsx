@@ -44,6 +44,11 @@ export function friendsMessage(friend: Friend | undefined, alreadyFriends: boole
     : `You and ${name} are friends now! 🎉`;
 }
 
+/** What to say once a friend has been removed. */
+export function removedMessage(friend: Friend): string {
+  return `${friend.name || 'They'} won’t see your card any more. Your invite code is new.`;
+}
+
 type Props = {
   /** null when no backend is configured. Tests pass a fake. */
   client?: SupabaseClient | null;
@@ -125,7 +130,26 @@ export function FriendsScreen({ client = supabase }: Props) {
   }
 
   if (viewing !== null) {
-    return <FriendBoard client={client} friend={viewing} onBack={() => setViewing(null)} />;
+    return (
+      <FriendBoard
+        client={client}
+        userId={userId}
+        friend={viewing}
+        onBack={() => setViewing(null)}
+        onRemoved={(newCode) => {
+          const gone = viewing;
+          setViewing(null);
+          setLoaded({
+            status: 'ready',
+            mine: {
+              code: newCode,
+              friends: loaded.mine.friends.filter((friend) => friend.id !== gone.id),
+            },
+          });
+          setNotice(removedMessage(gone));
+        }}
+      />
+    );
   }
 
   const { code, friends } = loaded.mine;
@@ -168,6 +192,44 @@ export function FriendsScreen({ client = supabase }: Props) {
       contentContainerStyle={styles.body}
       keyboardShouldPersistTaps="handled"
     >
+      <View style={styles.section}>
+        <Text accessibilityRole="header" style={[styles.subheading, { color: palette.text }]}>
+          Your friends
+        </Text>
+        {friends.length === 0 ? (
+          <Text style={[styles.note, { color: palette.textMuted }]}>
+            Nobody here yet. Swap codes with someone you&apos;d like cheering you on.
+          </Text>
+        ) : (
+          friends.map((friend) => (
+            <Pressable
+              key={friend.id}
+              accessibilityRole="button"
+              accessibilityLabel={friend.name || UNNAMED_FRIEND}
+              accessibilityHint="Opens their card"
+              onPress={() => setViewing(friend)}
+              style={({ pressed }) => [
+                styles.friendRow,
+                { borderColor: palette.squareBorder },
+                pressed && styles.pressed,
+              ]}
+            >
+              <Text
+                numberOfLines={1}
+                style={[
+                  styles.friend,
+                  {
+                    color: friend.name === '' ? palette.textMuted : palette.text,
+                  },
+                ]}
+              >
+                {friend.name || UNNAMED_FRIEND}
+              </Text>
+              <Text style={[styles.see, { color: palette.accent }]}>See card ›</Text>
+            </Pressable>
+          ))
+        )}
+      </View>
       <View
         style={[
           styles.card,
@@ -245,44 +307,6 @@ export function FriendsScreen({ client = supabase }: Props) {
         )}
       </View>
 
-      <View style={styles.section}>
-        <Text accessibilityRole="header" style={[styles.subheading, { color: palette.text }]}>
-          Your friends
-        </Text>
-        {friends.length === 0 ? (
-          <Text style={[styles.note, { color: palette.textMuted }]}>
-            Nobody here yet. Swap codes with someone you&apos;d like cheering you on.
-          </Text>
-        ) : (
-          friends.map((friend) => (
-            <Pressable
-              key={friend.id}
-              accessibilityRole="button"
-              accessibilityLabel={friend.name || UNNAMED_FRIEND}
-              accessibilityHint="Opens their card"
-              onPress={() => setViewing(friend)}
-              style={({ pressed }) => [
-                styles.friendRow,
-                { borderColor: palette.squareBorder },
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text
-                numberOfLines={1}
-                style={[
-                  styles.friend,
-                  {
-                    color: friend.name === '' ? palette.textMuted : palette.text,
-                  },
-                ]}
-              >
-                {friend.name || UNNAMED_FRIEND}
-              </Text>
-              <Text style={[styles.see, { color: palette.accent }]}>See card ›</Text>
-            </Pressable>
-          ))
-        )}
-      </View>
     </ScrollView>,
   );
 }
