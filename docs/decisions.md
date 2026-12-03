@@ -823,3 +823,24 @@ account's empty squares, the free middle one included).
 a free square is before anyone has to find it in the editor, and it makes a
 first line one goal shorter. This narrows "Free squares are the person's
 choice" (2026-11-30): still their choice, but one is offered to begin with.
+
+## 2026-12-03 — Remove a friend and report a friend, before the App Store
+**Decision:** A friend's card has two quiet links under it, "Remove friend"
+and "Report". Both ask first.
+- Removing ends the friendship for both, takes away the cheers the two left
+  each other, and gives the person a new invite code, so the old one can't be
+  used to come back. That makes removing a friend the app's "block".
+- Reporting asks what is wrong (their card, their name, something else),
+  keeps the report with a copy of the reported person's name and goals as
+  they were, and then offers to remove them. The reported person is not told.
+  Nobody the app signs in can read a report.
+**Why:** Apple sent 1.0 back on 2026-12-03 asking, among other things, for a
+recording that shows "user-generated content, including the required content
+reporting and blocking mechanisms". Friends see each other's goals, card name
+and display name, and the app had neither. A report is kept on the server
+and not sent by email because a reviewer's phone, and many people's, has no
+mail account set up. The copy is kept because a card can be changed after it
+is reported. A new invite code on removal costs anyone holding the old code
+their way in; that is the point.
+**Not decided:** how Jay hears of a report (today: a query on
+`private.reports`), and how long reports are kept.

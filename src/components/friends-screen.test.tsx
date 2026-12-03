@@ -1,19 +1,31 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { render, screen, userEvent } from '@testing-library/react-native';
-import { Share } from 'react-native';
+import { act, render, screen, userEvent } from '@testing-library/react-native';
+import { Alert, Share, type AlertButton } from 'react-native';
 
 import { useAccount } from '@/account/use-user-id';
 import { createBoard, setSquareTitle } from '@/board/board';
 import { loadFriendBoard } from '@/friends/friend-board';
-import { acceptInvite, loadMyFriends, type MyFriends } from '@/friends/friends-remote';
+import {
+  acceptInvite,
+  loadMyFriends,
+  removeFriend,
+  type MyFriends,
+} from '@/friends/friends-remote';
 
-import { FriendsScreen, UNNAMED_FRIEND, friendsMessage, shareMessage } from './friends-screen';
+import {
+  FriendsScreen,
+  UNNAMED_FRIEND,
+  friendsMessage,
+  removedMessage,
+  shareMessage,
+} from './friends-screen';
 
 jest.mock('@/account/use-user-id', () => ({ useAccount: jest.fn() }));
 jest.mock('@/friends/friends-remote', () => ({
   ...jest.requireActual<typeof import('@/friends/friends-remote')>('@/friends/friends-remote'),
   loadMyFriends: jest.fn(),
   acceptInvite: jest.fn(),
+  removeFriend: jest.fn(),
 }));
 
 jest.mock('@/friends/friend-board', () => ({ loadFriendBoard: jest.fn() }));
@@ -253,5 +265,31 @@ describe('FriendsScreen', () => {
     load.mockResolvedValue(withAda);
     await user.press(screen.getByRole('button', { name: 'Add friend' }));
     expect(await screen.findByText('You and Ada are friends now! 🎉')).toBeOnTheScreen();
+  });
+});
+
+describe('removing a friend from their card', () => {
+  it('goes back to the list without them, with my new invite code', async () => {
+    load.mockResolvedValue(withAda);
+    loadBoard.mockResolvedValue(null);
+    jest.mocked(removeFriend).mockResolvedValue('ZZ99YX88WW');
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const user = await renderReady();
+
+    await user.press(screen.getByRole('button', { name: /Ada/ }));
+    await user.press(await screen.findByRole('button', { name: 'Remove friend' }));
+    const buttons = alert.mock.calls[0][2] as AlertButton[];
+    await act(async () => buttons.find((button) => button.text === 'Remove')?.onPress?.());
+
+    expect(removeFriend).toHaveBeenCalledWith(client, 'ada');
+    expect(await screen.findByText('ZZ99Y X88WW')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /Ada/ })).not.toBeOnTheScreen();
+    expect(screen.getByText(removedMessage({ id: 'ada', name: 'Ada' }))).toBeOnTheScreen();
+  });
+
+  it('has words for a friend with no name', () => {
+    expect(removedMessage({ id: 'x', name: '' })).toBe(
+      'They won’t see your card any more. Your invite code is new.',
+    );
   });
 });

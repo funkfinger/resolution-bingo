@@ -68,9 +68,24 @@ done goal comes after that. What is known:
 - To decide: which events notify, whether several cheers are bundled into
   one, a switch to turn them off (Account screen), and what a tap opens.
 
+## Remove and report (built 2026-12-03, not applied, not seen on a phone)
+
+Under a friend's card: "Remove friend" and "Report"
+(`src/components/friend-safety.tsx`, migration `20261203020000`). Both ask
+first. Apple asks for both wherever people see what others wrote.
+
+- **Remove** ends the friendship for both, takes away the cheers between the
+  two, and gives me a new invite code so the old one can't be used to come
+  back. The Friends list comes back without them and says the code is new.
+- **Report** asks what is wrong (their card, their name, something else),
+  keeps it on the server with a copy of their name and goals as they were
+  (`private.reports`, readable by nobody the app signs in), thanks me, and
+  offers to remove them. They are not told.
+- Open: how Jay hears of a report (a query, today), how long reports are
+  kept, and the privacy policy line for reports.
+
 ## Out for now
 
-- Removing a friend. The database allows it; there is no button yet.
 - Getting a new invite code (`regenerate_friend_code` exists; no button yet).
 - Invite links that open the app with the code filled in.
 - Choosing or changing your display name.

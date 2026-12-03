@@ -94,6 +94,8 @@ Stories are in `features/ipad.md`. The first slice (a phone-wide column in portr
 - Account's Appearance choice says "Match the phone", and Connect! says "this phone", on an iPad too. Change the wording per device?
 
 ## Friends
+- Reports (`private.reports`): how does Jay hear of one? Apple expects them acted on within a day. Today it takes a query. An email from a server function is the likely answer. How long are they kept? The privacy policy needs a line for them.
+- Apple often asks apps where people see each other's writing for words to agree to before connecting (be kind, nothing offensive), linked to terms. Not built; suggested for the Connect! screen with a short page on the site.
 Stories are in `features/friends.md`. The invite-code screen and a read-only friend's card are built.
 - A friend's card was built without a design: the header ("‹ Friends", whose card it is), the wording and the empty and failed states are Claude's.
 - A friend's card has no list view and does not refresh while open. Needed?

@@ -44,7 +44,13 @@ function adasBoard(): Board {
 async function renderBoard(board: Board | null = adasBoard(), friend = ada) {
   load.mockResolvedValue(board === null ? null : { id: 'b1', board });
   const onBack = jest.fn();
-  await render(<FriendBoard client={client} userId="me" friend={friend} onBack={onBack} />);
+  await render(<FriendBoard
+      client={client}
+      userId="me"
+      friend={friend}
+      onBack={onBack}
+      onRemoved={jest.fn()}
+    />);
   await screen.findByText(`${possessive(friend.name)} card`);
   return { user: userEvent.setup(), onBack };
 }
@@ -152,7 +158,9 @@ describe('FriendBoard', () => {
   it('offers another go when the server cannot be reached, and loads on the second try', async () => {
     load.mockRejectedValueOnce(new Error('offline'));
     const onBack = jest.fn();
-    await render(<FriendBoard client={client} userId="me" friend={ada} onBack={onBack} />);
+    await render(
+      <FriendBoard client={client} userId="me" friend={ada} onBack={onBack} onRemoved={jest.fn()} />,
+    );
     expect(await screen.findByText(/couldn't reach the server/)).toBeOnTheScreen();
     load.mockResolvedValue({ id: 'b1', board: adasBoard() });
     await userEvent.setup().press(screen.getByRole('button', { name: 'Try again' }));
@@ -244,5 +252,19 @@ describe('FriendBoard', () => {
       expect(await screen.findByTestId('board-card')).toBeOnTheScreen();
       expect(screen.queryByTestId('cheer-pill')).not.toBeOnTheScreen();
     });
+  });
+});
+
+describe('remove and report', () => {
+  it('are in reach under the card, and when there is no card', async () => {
+    await renderBoard();
+    expect(screen.getByRole('button', { name: 'Remove friend' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Report' })).toBeOnTheScreen();
+  });
+
+  it('are in reach when the friend has no card', async () => {
+    await renderBoard(null);
+    expect(screen.getByRole('button', { name: 'Remove friend' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Report' })).toBeOnTheScreen();
   });
 });
