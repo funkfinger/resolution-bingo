@@ -212,7 +212,8 @@ Friends, the switch on Account, announcing a cheer, a new friend and a bingo, an
 on a tap. On Jay's phone with build 13 (2026-12-03): allowing push handed a token to the server, his cheer
 and bingos reached `notify` (which claimed them, so the server's key is there), and a notification arrived
 for a cheer added by hand as Pat (inserted in the database and sent through Expo by a script, since Pat
-cannot sign in). Not shown: `notify` itself sending to a phone, a tap opening the goal, a bingo or
+cannot sign in); tapping it opened that goal's details. Not shown: `notify` itself sending to a phone, a tap
+opening a friend's card, a bingo or
 new-friend notification, and turning them off. Jay put the Apple push key in EAS on 2026-12-03 and
 regenerated the provisioning profile with Push Notifications. Build 13 (1.0.0), with all of the above, was
 built on `mac-ai.local` and uploaded to TestFlight on 2026-12-03; build 10 gets no more over-the-air updates

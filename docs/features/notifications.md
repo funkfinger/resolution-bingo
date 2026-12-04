@@ -9,8 +9,9 @@ On Jay's phone with build 13 (2026-12-03): allowing push handed a token to
 the server; his own cheer and seven bingo lines reached `notify`, which
 claimed them (nobody had a phone to tell); and a notification arrived for a
 cheer added by hand as Pat, sent through Expo by a script because Pat cannot
-sign in. Not shown yet: `notify` sending to a phone, a tap opening the right
-place, a bingo or new-friend notification, and turning them off.
+sign in; tapping it opened that goal's details. Not shown yet: `notify`
+sending to a phone, a tap opening a friend's card, a bingo or new-friend
+notification, and turning them off.
 
 ## Why
 
