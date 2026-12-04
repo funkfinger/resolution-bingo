@@ -60,8 +60,7 @@ Uploading puts a build in front of testers, so do it only when the person asked 
 to go to TestFlight.
 
 - If an App Store Connect API key is set up on the Mac: `build.sh upload <ipa>`. It uses
-  `xcrun altool`, Apple's command line uploader. This path is written but had not been run
-  when the skill was created (2026-12-01); check the output the first time.
+  `xcrun altool`, Apple's command line uploader. Look for `UPLOAD SUCCEEDED` in its output.
 - Otherwise the person drags the `.ipa` into Apple's Transporter app and presses Deliver. Tell
   them the full path.
 
@@ -92,8 +91,10 @@ Apple processes an upload for a few minutes before it shows in TestFlight. Do no
   to `~/.appstoreconnect/resolution-bingo`: `ASC_API_KEY_ID=<id>` and
   `ASC_API_ISSUER_ID=<issuer id>`. Never read, print or copy the `.p8` file.
 
-Set up so far (2026-12-01): this Mac (built build 10) and `mac-ai.local` (built build 11
-through `remote`), both without an upload key.
+Set up so far: this Mac (built build 10) and `mac-ai.local` (built builds 11 and 13 through
+`remote`). This Mac has an upload key: `build.sh upload` sent build 13 on 2026-12-03. Its
+output has one harmless `ERROR ... CDUploaderStateInfoResumeFilePath` line before
+`UPLOAD SUCCEEDED`.
 
 ## When it fails
 
@@ -102,6 +103,7 @@ through `remote`), both without an upload key.
 | `Distribution certificate ... hasn't been imported successfully` | Apple's intermediate certificate is missing or expired | Install it (above) |
 | `exportArchive Copy failed` | Homebrew's `rsync` is ahead of Apple's on the path | Use the script; it puts `/usr/bin` first |
 | `The checks failed; not building.` | `npm run check` failed | Fix the code; never skip the checks |
+| `Provisioning profile ... doesn't include the Push Notifications capability` (or another capability) | The app gained a capability after the profile was made | The person runs `npx eas-cli credentials` in the project folder: iOS, production, Build Credentials, "All: Set up all the required credentials", and answers **n** to reusing the old profile |
 | An Expo login or credentials error | Not logged in, or credentials changed | The person runs `npx eas-cli login` |
 
 For anything else, read `dist/local-build.log` from the first `error`. Report what you found
