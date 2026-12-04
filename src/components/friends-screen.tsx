@@ -205,9 +205,14 @@ export function FriendsScreen({ client = supabase }: Props) {
 
   return frame(
     <ScrollView
+      testID="friends-scroll"
       style={styles.scroll}
       contentContainerStyle={styles.body}
       keyboardShouldPersistTaps="handled"
+      // The box for a friend's code is at the bottom, where the keyboard comes up: iOS makes
+      // room for the keyboard and scrolls the box into view above it.
+      automaticallyAdjustKeyboardInsets
+      keyboardDismissMode="interactive"
     >
       <View style={styles.section}>
         <Text accessibilityRole="header" style={[styles.subheading, { color: palette.text }]}>
