@@ -222,6 +222,16 @@ describe('FriendsScreen', () => {
     expect(announce).toHaveBeenCalledWith(client, { kind: 'friend', other: 'ada' });
   });
 
+  it("keeps the box for a friend's code above the keyboard", async () => {
+    load.mockResolvedValue(alone);
+    await render(<FriendsScreen client={client} />);
+    const list = await screen.findByTestId('friends-scroll');
+    // The box is at the bottom of the list, right where the keyboard comes up.
+    expect(list).toHaveProp('automaticallyAdjustKeyboardInsets', true);
+    expect(list).toHaveProp('keyboardShouldPersistTaps', 'handled');
+    expect(list).toContainElement(screen.getByLabelText("Friend's invite code"));
+  });
+
   it('sends the code from the keyboard too', async () => {
     accept.mockResolvedValue({ kind: 'friends', friendId: 'ada' });
     const user = await renderReady();
