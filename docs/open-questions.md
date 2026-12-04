@@ -33,14 +33,14 @@ Stories are in `features/new-board-onboarding.md`.
 ## Invite-code privacy (pull request 42)
 Merged, and its migration (`20261203030000`) applied, on 2026-12-03. It closes two gaps: friends could read each other's invite code, and nothing limited guessing codes. Read back from the database afterwards: the app can call `my_friend_code` and `enter_invite_code`, someone not signed in cannot, the app can no longer read `friend_code` from `profiles`, and `accept_invite` is gone.
 - Not yet tried from a phone: my code showing on Friends, entering a code, and the "too many tries" message.
-- The migration removed what build 10's built-in code calls (`accept_invite`, and reading `friend_code` from `profiles`). A first launch runs a build's built-in code, so Friends fails on a fresh install of build 10 until the over-the-air code arrives (the second launch). Build 10 will never be the store's build (Apple sent 1.0 back on 2026-12-03); build 11 has the new code built in.
+- The migration removed what build 10's built-in code calls (`accept_invite`, and reading `friend_code` from `profiles`). A first launch runs a build's built-in code, so Friends fails on a fresh install of build 10 until the over-the-air code arrives (the second launch). Build 10 will never be the store's build (Apple sent 1.0 back on 2026-12-03); build 13 has the new code built in.
 - The privacy policy needs a line: the times of wrong codes are kept for an hour.
 
 ## Notifications
 Decided 2026-12-03 (see decisions); detail in `features/notifications.md`. The server half (migration `20261203040000`, the `notify` function) was applied and deployed on 2026-12-03; it has sent nothing yet. The app half is built and tested against fakes; it has not run on a phone.
 - Does the Edge runtime still set `SUPABASE_SERVICE_ROLE_KEY` for a project on the new publishable keys? `notify` needs it. Deploying did not answer it; the first signed-in call will. Without it the function logs "Nobody told: the server key is not set".
 - The words are drafted in `supabase/functions/notify/handler.ts` (`wordsFor`); Design has not seen them.
-- The Apple push key has to be given to EAS before build 11 (`eas credentials`, Jay), or tokens cannot be had.
+- The Apple push key is in EAS and build 13 is signed for push (2026-12-03). Not yet shown: a phone getting a token and a notification arriving.
 - Not seen on a device: the card on Friends, Apple's question, the switch on Account, a notification arriving, and a tap opening the right place.
 - While the app is open a notification shows as a quiet banner. Should a cheer also refresh the counts at once?
 - Does a person with several friends want every friend's every bingo?

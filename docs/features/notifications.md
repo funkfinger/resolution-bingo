@@ -4,8 +4,8 @@ Status: **server half applied and deployed** (2026-12-03): migration
 `20261203040000_notifications.sql` and the `notify` Edge Function. Read back
 from the database; the function has sent nothing yet. The **app half is
 built** (same day) and tested against fakes only; it has not run on a phone
-or a simulator. It adds `expo-notifications`, a native package: it needs
-build 11.
+or a simulator. It adds `expo-notifications`, a native package, and is in
+build 13 (TestFlight, 2026-12-03).
 
 ## Why
 

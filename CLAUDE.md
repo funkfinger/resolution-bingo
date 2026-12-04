@@ -209,5 +209,7 @@ Notifications (`docs/features/notifications.md`): the server half (migration `20
 turns away someone not signed in; it has never sent anything, since no build calls it yet. The app half
 (`expo-notifications`, a native package, so build 11) is built and tested against fakes only: the card on
 Friends, the switch on Account, announcing a cheer, a new friend and a bingo, and opening the right place
-on a tap. Nothing has run on a phone or a simulator, and the Apple push key is not in EAS yet. Merging it
-changes the runtime fingerprint: build 10 gets no more over-the-air updates after that.
+on a tap. Nothing has run on a phone or a simulator yet. Jay put the Apple push key in EAS on 2026-12-03 and
+regenerated the provisioning profile with Push Notifications. Build 13 (1.0.0), with all of the above, was
+built on `mac-ai.local` and uploaded to TestFlight on 2026-12-03; build 10 gets no more over-the-air updates
+(the runtime fingerprint changed), and merges to main now reach build 13.
