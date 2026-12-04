@@ -11,6 +11,8 @@ When a build is made, give those lines its number and date.
 ## Not yet in a build
 
 ### Fixed
+- The introduction no longer cuts off its words when your phone's text size
+  is set larger. The picture gets smaller to make room.
 - In the list, the daub on a done goal now sits behind its number even when
   a long goal makes the row tall.
 

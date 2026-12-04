@@ -28,6 +28,15 @@ const FLOAT = 12;
 const FLOAT_MS = 1400;
 const FLOAT_STAGGER_MS = 180;
 
+/**
+ * The picture's panel gives way to the words: it is `PANEL` tall when there is room and
+ * shrinks towards `PANEL_MIN` when the words need more (a short phone, larger text). The
+ * tallest picture needs `PICTURE_ROOM`; in a panel shorter than that the picture scales down.
+ */
+const PANEL = 300;
+const PANEL_MIN = 120;
+const PICTURE_ROOM = 210;
+
 const goal = (title: string): Square => ({ title, completedAt: null });
 const done = (title: string): Square => ({ title, completedAt: '2027-01-01T00:00:00.000Z' });
 const EMPTY = goal('');
@@ -220,6 +229,8 @@ export function IntroScreens({ offerConnect, onDone, onConnect }: Props) {
   const wide = useWideMargin();
   // 0 is the splash; the pages follow.
   const [step, setStep] = useState(0);
+  // How tall the panel came out, once it has been laid out.
+  const [panelShown, setPanelShown] = useState<number | null>(null);
   const pages = introPages(offerConnect);
 
   if (step === 0) return <Splash onNext={() => setStep(1)} />;
@@ -228,7 +239,8 @@ export function IntroScreens({ offerConnect, onDone, onConnect }: Props) {
   const number = Math.min(step, pages.length);
   const page = pages[number - 1];
   const last = number === pages.length;
-  const panelHeight = Math.min(300, Math.round(height * 0.36));
+  const panelHeight = Math.min(PANEL, Math.round(height * 0.36));
+  const pictureScale = Math.min(1, (panelShown ?? panelHeight) / PICTURE_ROOM);
 
   return (
     <SafeAreaView
@@ -249,12 +261,19 @@ export function IntroScreens({ offerConnect, onDone, onConnect }: Props) {
         testID={`intro-picture-${page.picture}`}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
+        onLayout={(event) => setPanelShown(event.nativeEvent.layout.height)}
         style={[styles.panel, { height: panelHeight, backgroundColor: palette.background }]}>
         <Stripes color={palette.squareBorder} height={panelHeight} />
-        <Picture picture={page.picture} />
+        <View testID="intro-picture-scale" style={{ transform: [{ scale: pictureScale }] }}>
+          <Picture picture={page.picture} />
+        </View>
       </View>
 
-      <ScrollView style={styles.words} contentContainerStyle={styles.wordsContent}>
+      {/* As tall as the words are; it scrolls only when even the smallest panel leaves too little. */}
+      <ScrollView
+        testID="intro-words"
+        style={styles.words}
+        contentContainerStyle={styles.wordsContent}>
         <Text accessibilityRole="header" style={[styles.headline, { color: palette.accent }]}>
           {page.headline}
         </Text>
@@ -317,7 +336,14 @@ const styles = StyleSheet.create({
     letterSpacing: 1.6,
     textTransform: 'uppercase',
   },
-  panel: { overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  // Shrinks long before the words do (see `words`), down to PANEL_MIN.
+  panel: {
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 1000,
+    minHeight: PANEL_MIN,
+  },
   centred: { alignItems: 'center', justifyContent: 'center' },
   // The sign is 300pt wide on the board; here it is the same sign, smaller.
   sign: { position: 'absolute', width: 300, transform: [{ rotate: '-6deg' }, { scale: 0.73 }] },
@@ -325,7 +351,7 @@ const styles = StyleSheet.create({
   mine: { transform: [{ rotate: '-5deg' }] },
   theirs: { transform: [{ rotate: '4deg' }] },
   cheer: { position: 'absolute', top: -12, right: -10 },
-  words: { flex: 1 },
+  words: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto' },
   wordsContent: { gap: 12, paddingTop: 8 },
   headline: { fontFamily: fonts.display, fontSize: 34, lineHeight: 38 },
   body: { fontFamily: fonts.body, fontSize: 21, lineHeight: 27 },
