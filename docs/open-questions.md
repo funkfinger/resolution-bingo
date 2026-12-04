@@ -37,8 +37,8 @@ Merged, and its migration (`20261203030000`) applied, on 2026-12-03. It closes t
 - The privacy policy needs a line: the times of wrong codes are kept for an hour.
 
 ## Notifications
-Decided 2026-12-03 (see decisions); detail in `features/notifications.md`. The server half is written (migration `20261203040000`, the `notify` function) and tested, but not applied or deployed. The app half is not started.
-- Does the Edge runtime still set `SUPABASE_SERVICE_ROLE_KEY` for a project on the new publishable keys? `notify` needs it. Find out when it is deployed: without it the function logs "Nobody told: the server key is not set".
+Decided 2026-12-03 (see decisions); detail in `features/notifications.md`. The server half (migration `20261203040000`, the `notify` function) was applied and deployed on 2026-12-03; it has sent nothing yet. The app half is not started.
+- Does the Edge runtime still set `SUPABASE_SERVICE_ROLE_KEY` for a project on the new publishable keys? `notify` needs it. Deploying did not answer it; the first signed-in call will. Without it the function logs "Nobody told: the server key is not set".
 - The words are drafted in `supabase/functions/notify/handler.ts` (`wordsFor`); Design has not seen them.
 - Should a cheer notification show while the app is open, or only refresh the counts?
 - Does a person with several friends want every friend's every bingo?
