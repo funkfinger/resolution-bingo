@@ -99,11 +99,6 @@ export function FriendsScreen({ client = supabase }: Props) {
     };
   }, [client, userId, attempt]);
 
-  useEffect(() => {
-    // The news, and the question under it, are at the very bottom of the list.
-    if (justAdded) list.current?.scrollToEnd({ animated: true });
-  }, [justAdded]);
-
   const frame = (body: React.ReactNode) => (
     <SafeAreaView
       edges={['top']}
@@ -225,6 +220,11 @@ export function FriendsScreen({ client = supabase }: Props) {
     <ScrollView
       ref={list}
       testID="friends-scroll"
+      // The news of a new friend, and the question under it, are at the very bottom: follow
+      // them down as they arrive (the question shows a moment after the news).
+      onContentSizeChange={() => {
+        if (justAdded) list.current?.scrollToEnd({ animated: true });
+      }}
       style={styles.scroll}
       contentContainerStyle={styles.body}
       keyboardShouldPersistTaps="handled"
