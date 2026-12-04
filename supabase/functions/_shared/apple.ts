@@ -129,8 +129,12 @@ export const json = (status: number, body: unknown) =>
     headers: { 'content-type': 'application/json' },
   });
 
-/** The project's address and the headers that make a request as the caller. */
-export type Caller = { url: string; headers: { authorization: string; apikey: string } };
+/** The project's address, the headers that make a request as the caller, and who they are. */
+export type Caller = {
+  url: string;
+  headers: { authorization: string; apikey: string };
+  id: string;
+};
 
 /**
  * Who is calling: a signed-in person, checked with Supabase, or the answer
@@ -154,11 +158,18 @@ export async function signedInCaller(
   const headers = { authorization, apikey };
   const who = await fetcher(`${url}/auth/v1/user`, { headers });
   if (!who.ok) return json(401, { error: 'not_signed_in' });
-  return { url, headers };
+  const { id } = (await who.json().catch(() => ({}))) as { id?: unknown };
+  if (typeof id !== 'string' || id === '') return json(401, { error: 'not_signed_in' });
+  return { url, headers, id };
 }
 
-/** Calls one of the database's functions as the caller. */
-export const rpc = (caller: Caller, name: string, args: unknown, fetcher: Fetch) =>
+/** Calls one of the database's functions as the caller (or as the server: see `notify`). */
+export const rpc = (
+  caller: Pick<Caller, 'url' | 'headers'>,
+  name: string,
+  args: unknown,
+  fetcher: Fetch,
+) =>
   fetcher(`${caller.url}/rest/v1/rpc/${name}`, {
     method: 'POST',
     headers: { ...caller.headers, 'content-type': 'application/json' },

@@ -893,3 +893,25 @@ server-side only and needs no build. Until it exists, reports are found by a
 query on `private.reports`; Apple expects them acted on within a day.
 It needs funkfinger.com verified for sending in SES and an access key that
 can only send email, set as a Supabase secret (both Jay's to do).
+
+## 2026-12-03 — Notifications: three events, asked from Friends, checked by the server
+A phone is told about three things: a friend cheered one of my goals, a
+friend got a bingo (or a blackout), and someone became my friend. One
+notification per cheer, never bundled, and changing a cheer's emoji sends
+nothing. Permission is asked from a card on the Friends screen once I have a
+friend, never on first open. Tapping a cheer opens that goal's details.
+There are no reminders to do a goal, ever.
+
+The phone that did the thing asks the `notify` Edge Function to say so. The
+function checks who is calling and asks the database (`claim_notice`), which
+decides whether it is true and whether it has been said before, and hands
+back the push tokens to send to. Each event is said once, for good.
+**Why:** Jay chose the events and the asking (question card, 2026-12-03).
+The phone asks, and not a database trigger, because a trigger would have to
+call out over HTTP with a secret kept in the database; this way adds no
+moving part and the server still decides what is true. The cost is that an
+old or offline app sends nothing, which is acceptable for something that
+only celebrates. Push tokens sit in the private schema and only the
+server's own role can read them, because a token is all it takes to send to
+a phone; `notify` is the one function that uses that role. Detail:
+`docs/features/notifications.md`.

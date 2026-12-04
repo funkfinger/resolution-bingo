@@ -86,6 +86,23 @@ export async function createTestDb() {
     }
   }
 
+  /** Runs queries as an Edge Function does with the server's own role. */
+  async function asServer(fn) {
+    const client = await pool.connect();
+    try {
+      await client.query('begin');
+      await client.query('set local role service_role');
+      const result = await fn((text, params) => client.query(text, params));
+      await client.query('commit');
+      return result;
+    } catch (error) {
+      await client.query('rollback');
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
   /** Makes two users friends through the real invite flow. */
   async function befriend(a, b) {
     const { rows } = await as(a, (q) => q('select public.my_friend_code() as code'));
@@ -104,5 +121,5 @@ export async function createTestDb() {
     });
   }
 
-  return { pool, createUser, as, befriend, createBoard, close };
+  return { pool, createUser, as, asServer, befriend, createBoard, close };
 }

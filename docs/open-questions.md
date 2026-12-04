@@ -37,12 +37,12 @@ Merged, and its migration (`20261203030000`) applied, on 2026-12-03. It closes t
 - The privacy policy needs a line: the times of wrong codes are kept for an hour.
 
 ## Notifications
-Not started. Notes are in `features/friends.md`, "After cheers: notifications". Order set by Jay on 2026-12-03: cheers, then notifications, then photos.
-- Which events send one: a cheer on my square, a friend's bingo, a new friend? Never a reminder to do a goal.
-- Are several cheers close together bundled into one notification?
-- When is permission asked? Suggested: after the first friend is made, not on first open.
-- Where is the switch to turn them off, and what does tapping a notification open?
-- It needs a new build, a push token kept per device (privacy policy change) and a server function that sends.
+Decided 2026-12-03 (see decisions); detail in `features/notifications.md`. The server half is written (migration `20261203040000`, the `notify` function) and tested, but not applied or deployed. The app half is not started.
+- Does the Edge runtime still set `SUPABASE_SERVICE_ROLE_KEY` for a project on the new publishable keys? `notify` needs it. Find out when it is deployed: without it the function logs "Nobody told: the server key is not set".
+- The words are drafted in `supabase/functions/notify/handler.ts` (`wordsFor`); Design has not seen them.
+- Should a cheer notification show while the app is open, or only refresh the counts?
+- Does a person with several friends want every friend's every bingo?
+- The privacy policy and the App Privacy answers must say a push token is kept per phone, before the build ships.
 
 ## Square details
 Stories and slices are in `features/square-details.md`. The details page (hold a square) is built; the photo and friends' likes and comments are not.

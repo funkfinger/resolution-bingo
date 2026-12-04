@@ -10,6 +10,10 @@ begin
   if not exists (select from pg_roles where rolname = 'authenticated') then
     create role authenticated nologin;
   end if;
+  -- The server's own role: Edge Functions use it for what no person may do.
+  if not exists (select from pg_roles where rolname = 'service_role') then
+    create role service_role nologin;
+  end if;
 end
 $$;
 
@@ -26,7 +30,7 @@ as $$
   select (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid;
 $$;
 
-grant usage on schema public, auth to anon, authenticated;
+grant usage on schema public, auth to anon, authenticated, service_role;
 
 -- Supabase grants everything on new public tables to the API roles by default
 -- and relies on RLS. Reproduce that, so the tests prove the migrations lock it down.
