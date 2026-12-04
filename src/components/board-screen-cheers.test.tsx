@@ -3,6 +3,7 @@ import { render, screen, userEvent } from '@testing-library/react-native';
 import { createBoard, setSquareFree, setSquareTitle } from '@/board/board';
 import { saveBoard } from '@/board/board-storage';
 import { useMyCheers } from '@/friends/use-my-cheers';
+import { clearDestination, openDestination } from '@/notifications/opened';
 
 import { BoardScreen } from './board-screen';
 
@@ -24,6 +25,7 @@ async function renderBoard() {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  clearDestination();
   mine.mockReturnValue({
     cheers: [
       { position: 0, from: 'ada', emoji: '🎉' },
@@ -37,6 +39,15 @@ beforeEach(() => {
 });
 
 describe('cheers on my own board', () => {
+  it("opens a goal's details from a tapped notification, and lets go of it on closing", async () => {
+    openDestination({ screen: 'board', square: 0 });
+    const user = await renderBoard();
+    expect(screen.getByLabelText('Ada: Party popper')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByLabelText('Ada: Party popper')).not.toBeOnTheScreen();
+  });
+
   it('counts them on the squares that have a goal', async () => {
     await renderBoard();
     expect(screen.getByLabelText('Square 1, Fly a kite, to do, 2 cheers')).toBeOnTheScreen();

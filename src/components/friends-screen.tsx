@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { supabase } from '@/account/supabase';
 import { useAccount } from '@/account/use-user-id';
 import { FriendBoard } from '@/components/friend-board';
+import { NotificationsCard } from '@/components/notifications-card';
 import {
   acceptInvite,
   formatInviteCode,
@@ -25,6 +26,8 @@ import {
 } from '@/friends/friends-remote';
 import { APP_NAME } from '@/app-name';
 import { useWideMargin } from '@/layout';
+import { announce } from '@/notifications/notifications';
+import { clearDestination, useDestination } from '@/notifications/opened';
 import { usePalette } from '@/theme';
 
 /** Shown in place of a name for a friend whose profile has none yet. */
@@ -68,6 +71,8 @@ export function FriendsScreen({ client = supabase }: Props) {
   const [notice, setNotice] = useState<string | null>(null);
   // The friend whose card is open, in place of this screen.
   const [viewing, setViewing] = useState<Friend | null>(null);
+  // A tapped notification about a friend opens their card.
+  const destination = useDestination();
 
   useEffect(() => {
     if (client === null || !userId) return;
@@ -129,16 +134,26 @@ export function FriendsScreen({ client = supabase }: Props) {
     );
   }
 
-  if (viewing !== null) {
+  const named =
+    destination?.screen === 'friends'
+      ? loaded.mine.friends.find((friend) => friend.id === destination.friend)
+      : undefined;
+  const open = viewing ?? named ?? null;
+  const close = () => {
+    setViewing(null);
+    if (destination?.screen === 'friends') clearDestination();
+  };
+
+  if (open !== null) {
     return (
       <FriendBoard
         client={client}
         userId={userId}
-        friend={viewing}
-        onBack={() => setViewing(null)}
+        friend={open}
+        onBack={close}
         onRemoved={(newCode) => {
-          const gone = viewing;
-          setViewing(null);
+          const gone = open;
+          close();
           setLoaded({
             status: 'ready',
             mine: {
@@ -168,6 +183,8 @@ export function FriendsScreen({ client = supabase }: Props) {
         setNotice("That's a lot of codes! Take a breather and try again in an hour.");
       } else {
         const alreadyFriends = friends.some((friend) => friend.id === result.friendId);
+        // They hear they have a new friend. The server says it once per pair.
+        if (!alreadyFriends) void announce(client, { kind: 'friend', other: result.friendId });
         // The friendship is made; a failed refresh only means the list is behind.
         const mine = await loadMyFriends(client, userId).catch(() => loaded.mine);
         setLoaded({ status: 'ready', mine });
@@ -230,6 +247,7 @@ export function FriendsScreen({ client = supabase }: Props) {
           ))
         )}
       </View>
+      {friends.length > 0 && <NotificationsCard client={client} />}
       <View
         style={[
           styles.card,

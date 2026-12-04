@@ -11,6 +11,10 @@ When a build is made, give those lines its number and date.
 ## Not yet in a build
 
 ### New
+- Hear the cheers: your phone can tell you when a friend cheers one of your
+  goals, gets a bingo or becomes your friend. Friends asks once you have a
+  friend, and Account has a switch. Never a reminder to do a goal. Needs the
+  next build.
 - See a friend's card: tap a friend on the Friends screen to look at their
   goals, what they've done and their bingos. Tap a goal to read it in full.
 - Cheer a friend on: tap a goal on their card and pick one of five emoji.

@@ -13,6 +13,7 @@ import { useEffect } from 'react';
 import { IntroGate } from '@/components/intro-gate';
 import { AppMenu, type MenuRoute } from '@/components/menu-bar';
 import { useIntro } from '@/intro/use-intro';
+import { useNotificationsAtStart } from '@/notifications/use-at-start';
 import { useResetEpoch } from '@/reset';
 import { useAppearance } from '@/use-appearance';
 
@@ -41,6 +42,8 @@ function App({ fontsReady, restarted }: { fontsReady: boolean; restarted: boolea
   const intro = useIntro();
   const router = useRouter();
   const ready = fontsReady && choice !== null && intro.seen !== null;
+  // A tapped notification opens the board or Friends, at the thing it was about.
+  useNotificationsAtStart((screen) => router.navigate(screen === 'board' ? '/' : '/friends'));
 
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();

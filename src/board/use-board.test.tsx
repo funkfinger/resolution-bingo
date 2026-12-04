@@ -29,13 +29,15 @@ function fakeServer(initial: [number, Square][] = []) {
   const saveTitle = jest.fn(async (title: string) => {
     name.title = title;
   });
+  const announceBingo = jest.fn(async () => {});
   const open = jest.fn(async (): Promise<RemoteBoard> => ({
     squares: new Map(saved),
     title: name.title,
     saveSquare,
     saveTitle,
+    announceBingo,
   }));
-  return { saved, name, saveSquare, saveTitle, open };
+  return { saved, name, saveSquare, saveTitle, announceBingo, open };
 }
 
 async function mount(userId: string | null, open: (userId: string) => Promise<RemoteBoard>) {
@@ -309,5 +311,50 @@ describe('useBoard and the board title', () => {
 
     await settled(() => expect(server.name.title).toBe('Second'));
     await settled(async () => expect((await loadSyncState()).titlePending).toBeUndefined());
+  });
+});
+
+describe('telling friends about a bingo', () => {
+  const done = { title: 'Goal', completedAt: '2027-01-02T00:00:00.000Z' };
+
+  it('asks once the goal that finished a line has reached the server', async () => {
+    const server = fakeServer([0, 1, 2, 3].map((position) => [position, done]));
+    const { result } = await mount('me', server.open);
+    await settled(() => expect(result.current.board?.squares[3].completedAt).not.toBeNull());
+    await act(async () => result.current.setTitle(4, 'Nap'));
+    await settled(() => expect(server.saved.get(4)?.title).toBe('Nap'));
+    expect(server.announceBingo).not.toHaveBeenCalled();
+
+    await act(async () => result.current.toggle(4));
+    await settled(() => expect(server.announceBingo).toHaveBeenCalledTimes(1));
+  });
+
+  it('says nothing for a daub that finishes no line, or for taking one back', async () => {
+    const server = fakeServer([0, 1, 2, 3, 4].map((position) => [position, done]));
+    const { result } = await mount('me', server.open);
+    await settled(() => expect(result.current.board?.squares[4].completedAt).not.toBeNull());
+
+    // Taking a daub back: nothing new to say.
+    await act(async () => result.current.toggle(4));
+    await settled(() => expect(server.saved.get(4)?.completedAt).toBeNull());
+    // A goal done elsewhere, with no line finished.
+    await act(async () => result.current.setTitle(9, 'Swim'));
+    await act(async () => result.current.toggle(9));
+    await settled(() => expect(server.saved.get(9)?.completedAt).not.toBeNull());
+    await settled(async () => expect((await loadSyncState()).pending).toEqual([]));
+    expect(server.announceBingo).not.toHaveBeenCalled();
+  });
+
+  it('says nothing when the goal could not be sent', async () => {
+    const server = fakeServer([0, 1, 2, 3].map((position) => [position, done]));
+    const { result } = await mount('me', server.open);
+    await settled(() => expect(result.current.board?.squares[3].completedAt).not.toBeNull());
+    await act(async () => result.current.setTitle(4, 'Nap'));
+    await settled(() => expect(server.saved.get(4)?.title).toBe('Nap'));
+
+    server.saveSquare.mockRejectedValueOnce(new Error('offline'));
+    await act(async () => result.current.toggle(4));
+    await settled(() => expect(server.saveSquare).toHaveBeenCalledTimes(2));
+    expect(server.announceBingo).not.toHaveBeenCalled();
   });
 });

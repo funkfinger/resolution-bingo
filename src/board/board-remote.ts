@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { supabase } from '@/account/supabase';
+import { announce } from '@/notifications/notifications';
 
 import { boardYear, isFree, type Square } from './board';
 import type { RemoteSquares } from './board-sync';
@@ -12,6 +13,8 @@ export type RemoteBoard = {
   title: string;
   saveSquare: (position: number, square: Square) => Promise<void>;
   saveTitle: (title: string) => Promise<void>;
+  /** Tells friends about a finished line. The server decides whether there is news. Never throws. */
+  announceBingo: () => Promise<void>;
 };
 
 export type SquareRow = {
@@ -97,6 +100,7 @@ export async function openRemoteBoard(
         .insert({ board_id: boardId, position, ...values });
       if (inserted.error) throw inserted.error;
     },
+    announceBingo: () => announce(client, { kind: 'bingo', board: boardId }),
   };
 }
 

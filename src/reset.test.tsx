@@ -8,6 +8,7 @@ import { createBoard, createStarterBoard, setSquareTitle } from '@/board/board';
 import { loadBoard, loadSyncState, saveBoard, saveSyncState } from '@/board/board-storage';
 import { loadBoardView, saveBoardView } from '@/board/board-view';
 import { loadIntroSeen, saveIntroSeen } from '@/intro/intro';
+import { loadChoice, notNow, turnOn } from '@/notifications/notifications';
 
 import { DEVICE_KEYS, resetApp, useResetEpoch } from './reset';
 
@@ -32,6 +33,7 @@ async function useTheApp() {
   await saveBoardView('list');
   await saveAppearance('dark');
   await saveIntroSeen();
+  await notNow();
 }
 
 describe('resetApp', () => {
@@ -62,6 +64,34 @@ describe('resetApp', () => {
   it('signs this phone out, and only this phone', async () => {
     await resetApp(client);
     expect(signOut).toHaveBeenCalledWith({ scope: 'local' });
+  });
+
+  it('has the account stop telling this phone, before signing out', async () => {
+    const order: string[] = [];
+    const rpc = jest.fn(async (name: string) => {
+      order.push(name);
+      return { error: null };
+    });
+    const withServer = {
+      rpc,
+      auth: {
+        signOut: jest.fn(async () => {
+          order.push('signOut');
+          return { error: null };
+        }),
+      },
+    } as unknown as SupabaseClient;
+    await turnOn(withServer, {
+      supported: true,
+      permission: async () => 'granted',
+      ask: async () => 'granted',
+      token: async () => 'token-1',
+    });
+
+    await resetApp(withServer);
+    expect(order).toEqual(['save_push_token', 'remove_push_token', 'signOut']);
+    expect(rpc).toHaveBeenLastCalledWith('remove_push_token', { token: 'token-1' });
+    expect(await loadChoice()).toBeNull();
   });
 
   it('still clears the device when signing out fails', async () => {

@@ -7,9 +7,11 @@ import { supabase } from '@/account/supabase';
 import { useAccount } from '@/account/use-user-id';
 import { ActionButton } from '@/components/action-button';
 import { DeleteAccount } from '@/components/delete-account';
+import { NotificationsSetting } from '@/components/notifications-setting';
 import { ResetApp } from '@/components/reset-app';
 import { Segments } from '@/components/segments';
 import { useWideMargin } from '@/layout';
+import { signOut } from '@/notifications/notifications';
 import { fonts, usePalette } from '@/theme';
 import { useAppearance } from '@/use-appearance';
 
@@ -69,10 +71,11 @@ export function AccountScreen({ client = supabase, onLeave }: Props) {
               />
             </View>
           )}
+          <NotificationsSetting client={client} />
           <ActionButton
             label="Sign out"
             kind="outlined"
-            onPress={() => void client.auth.signOut()}
+            onPress={() => void signOut(client)}
           />
           {/* Leaving is automatic: resetting signs out, which sends this screen away. */}
           <ResetApp client={client} signedIn onDone={onLeave} />

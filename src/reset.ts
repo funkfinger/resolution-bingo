@@ -6,6 +6,7 @@ import { APPEARANCE_STORAGE_KEY, DEFAULT_APPEARANCE, applyAppearance } from '@/a
 import { BOARD_STORAGE_KEY, SYNC_STORAGE_KEY } from '@/board/board-storage';
 import { BOARD_VIEW_STORAGE_KEY } from '@/board/board-view';
 import { INTRO_STORAGE_KEY } from '@/intro/intro';
+import { NOTIFICATIONS_STORAGE_KEY, forgetThisPhone } from '@/notifications/notifications';
 
 /**
  * Everything the app keeps on the device. A new stored thing goes on this
@@ -17,6 +18,7 @@ export const DEVICE_KEYS = [
   BOARD_VIEW_STORAGE_KEY,
   APPEARANCE_STORAGE_KEY,
   INTRO_STORAGE_KEY,
+  NOTIFICATIONS_STORAGE_KEY,
 ] as const;
 
 let epoch = 0;
@@ -48,6 +50,8 @@ export function useResetEpoch(): number {
  */
 export async function resetApp(client: SupabaseClient | null): Promise<void> {
   if (client !== null) {
+    // The account stops sending notifications to this phone. Never throws.
+    await forgetThisPhone(client);
     // Local only: this phone forgets the account; other devices stay signed in.
     // If even that fails the device is still cleared below.
     await client.auth.signOut({ scope: 'local' }).catch(() => {});

@@ -11,11 +11,13 @@ import {
   type Board,
 } from '@/board/board';
 import { loadCheers, removeCheer, sendCheer, type Cheer } from '@/friends/cheers-remote';
+import { announce } from '@/notifications/notifications';
 import { loadFriendBoard } from '@/friends/friend-board';
 import { lightPalette } from '@/theme';
 
 import { FriendBoard, friendBoardTitle, possessive } from './friend-board';
 
+jest.mock('@/notifications/notifications', () => ({ announce: jest.fn(async () => {}) }));
 jest.mock('@/friends/friend-board', () => ({ loadFriendBoard: jest.fn() }));
 jest.mock('@/friends/cheers-remote', () => ({
   ...jest.requireActual<typeof import('@/friends/cheers-remote')>('@/friends/cheers-remote'),
@@ -221,6 +223,8 @@ describe('FriendBoard', () => {
       expect(screen.getByText('You sent 🔥. Tap it again to take it back.')).toBeOnTheScreen();
       await user.press(screen.getByRole('button', { name: 'Close' }));
       expect(screen.getByLabelText(/ukulele, to do, 3 cheers/)).toBeOnTheScreen();
+      // Their phone hears about it, once the cheer is in.
+      expect(announce).toHaveBeenCalledWith(client, { kind: 'cheer', board: 'b1', square: 7 });
     });
 
     it('changes my cheer and takes it back', async () => {
@@ -231,6 +235,8 @@ describe('FriendBoard', () => {
       expect(screen.getByRole('button', { name: 'Fire' })).not.toBeSelected();
       await user.press(screen.getByRole('button', { name: 'Clapping' }));
       expect(remove).toHaveBeenCalledWith(client, 'b1', 7, 'me');
+      // Taking a cheer back is not news.
+      expect(announce).toHaveBeenCalledTimes(1);
       expect(screen.getByText('Tap one to cheer Ada on.')).toBeOnTheScreen();
     });
 

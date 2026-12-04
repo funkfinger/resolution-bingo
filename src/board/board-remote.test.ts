@@ -185,3 +185,20 @@ describe('the board title on the server', () => {
     await expect(board.saveTitle('Mine')).rejects.toThrow('update boards failed');
   });
 });
+
+describe('announceBingo', () => {
+  it('asks the notify function about this board, and never throws', async () => {
+    const { client } = fakeClient({ boards: [], squares: [] });
+    const invoke = jest.fn(async () => ({ data: { told: 1 }, error: null }));
+    Object.assign(client, { functions: { invoke } });
+    const board = await openRemoteBoard(client, 'me', 2027);
+
+    await board.announceBingo();
+    expect(invoke).toHaveBeenCalledWith('notify', {
+      body: { kind: 'bingo', board: expect.any(String) },
+    });
+
+    invoke.mockRejectedValueOnce(new Error('offline'));
+    await expect(board.announceBingo()).resolves.toBeUndefined();
+  });
+});

@@ -915,3 +915,18 @@ only celebrates. Push tokens sit in the private schema and only the
 server's own role can read them, because a token is all it takes to send to
 a phone; `notify` is the one function that uses that role. Detail:
 `docs/features/notifications.md`.
+
+## 2026-12-03 — Notifications in the app: asked once, a bingo announced when it reaches the server
+The card on Friends is answered once: "Yes, tell me" or "Not now", and
+after either the switch on Account is the only way to change it. A token is
+taken back from the server on "off", sign out and "Reset app", and handed
+over again when the app opens signed in with notifications on. A bingo is
+announced when the goal that finished it has been saved to the server and
+nothing else is waiting to be sent. While the app is open a notification is
+a quiet banner, with no sound and no badge.
+**Why:** asking twice would be nagging, which this app never does. The
+token follows the sign-in so a phone handed to someone else, or signed out,
+stops hearing about the old account. The bingo waits for the server because
+the server works the lines out from what it holds; asking earlier would
+find no line. A banner while open, and not silence, because a cheer is good
+news whenever it comes; sound and a badge would be more than it needs.
