@@ -89,6 +89,12 @@ describe('BoardList', () => {
   it('daubs the number of a done goal, and only a done goal', async () => {
     await renderList(sampleBoard());
     expect(screen.getByTestId('row-blot-1')).toBeOnTheScreen();
+    // The blot sits on the number, in the middle of the row, however tall a long goal makes it.
+    expect(StyleSheet.flatten(screen.getByTestId('row-blot-1').props.style)).toMatchObject({
+      top: '50%',
+      height: 40,
+      marginTop: -20,
+    });
     expect(screen.queryByTestId('row-blot-0')).not.toBeOnTheScreen();
     expect(screen.queryByTestId('row-blot-2')).not.toBeOnTheScreen();
     expect(screen.queryByTestId('row-blot-3')).not.toBeOnTheScreen();

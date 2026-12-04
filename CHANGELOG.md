@@ -10,7 +10,9 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
-Nothing yet.
+### Fixed
+- In the list, the daub on a done goal now sits behind its number even when
+  a long goal makes the row tall.
 
 ## 1.0.0, build 13 (2026-12-03, TestFlight)
 

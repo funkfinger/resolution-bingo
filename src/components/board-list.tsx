@@ -117,12 +117,14 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.7 },
   number: { width: 48, alignItems: 'center', justifyContent: 'center' },
   numberText: { fontFamily: fonts.display, fontSize: 20 },
+  // Centred on the number however tall a long goal makes the row.
   blot: {
     position: 'absolute',
-    top: 4,
+    top: '50%',
     left: 4,
     width: 40,
     height: 40,
+    marginTop: -20,
     borderTopLeftRadius: '46%',
     borderTopRightRadius: '42%',
     borderBottomRightRadius: '47%',
