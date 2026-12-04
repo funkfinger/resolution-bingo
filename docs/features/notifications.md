@@ -1,10 +1,11 @@
 # Notifications
 
-Status: **server half written and tested** (2026-12-03): migration
-`20261203040000_notifications.sql` and the `notify` Edge Function. Neither is
-applied or deployed. The **app half is built** (same day) and tested against
-fakes only; it has not run on a phone or a simulator. It adds
-`expo-notifications`, a native package: it needs build 11.
+Status: **server half applied and deployed** (2026-12-03): migration
+`20261203040000_notifications.sql` and the `notify` Edge Function. Read back
+from the database; the function has sent nothing yet. The **app half is
+built** (same day) and tested against fakes only; it has not run on a phone
+or a simulator. It adds `expo-notifications`, a native package: it needs
+build 11.
 
 ## Why
 
@@ -88,7 +89,7 @@ change before this ships** (`docs/website-handoff.md`,
 
 1. **Server.** Migration (tokens, the list of announced events, the
    functions), the `notify` Edge Function, tests for both. No app change;
-   nothing calls it yet. *Written; not applied or deployed.*
+   nothing calls it yet. *Applied and deployed 2026-12-03.*
 2. **App.** `expo-notifications` (a native package: **a new build**), Apple's
    push key in EAS (Jay, `eas credentials`), the card on Friends, the switch
    on Account, handing the token over and taking it back, calling `notify`
@@ -134,7 +135,8 @@ change before this ships** (`docs/website-handoff.md`,
 
 - The exact words. Drafted above and in `notify`'s `wordsFor`; Design has not seen them.
 - Whether the Edge runtime sets `SUPABASE_SERVICE_ROLE_KEY` for this project
-  (it is on the new publishable keys). `notify` needs it; checked at deploy.
+  (it is on the new publishable keys). `notify` needs it; the first
+  signed-in call will show.
 - While the app is open a notification shows as a quiet banner. Should a
   cheer also refresh the counts on the board at once?
 - Does a person with several friends want every friend's every bingo?

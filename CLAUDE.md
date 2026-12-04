@@ -204,9 +204,10 @@ migration was applied on 2026-12-03 and the code merged straight after; read bac
 not yet tried from a phone. It removed what build 10's built-in code calls, so a first launch of
 build 10 fails on Friends until the over-the-air code arrives; build 11 has the new code built in
 (`docs/open-questions.md`, "Invite-code privacy").
-Notifications (`docs/features/notifications.md`): the server half is written and tested (migration
-`20261203040000`, the `notify` function), not applied or deployed. The app half (`expo-notifications`, a
-native package, so build 11) is built and tested against fakes only: the card on Friends, the switch on
-Account, announcing a cheer, a new friend and a bingo, and opening the right place on a tap. Nothing has
-run on a phone or a simulator, and the Apple push key is not in EAS yet. Merging it changes the runtime
-fingerprint: build 10 gets no more over-the-air updates after that.
+Notifications (`docs/features/notifications.md`): the server half (migration `20261203040000`, the
+`notify` function) was applied and deployed on 2026-12-03. Read back from the database, and the function
+turns away someone not signed in; it has never sent anything, since no build calls it yet. The app half
+(`expo-notifications`, a native package, so build 11) is built and tested against fakes only: the card on
+Friends, the switch on Account, announcing a cheer, a new friend and a bingo, and opening the right place
+on a tap. Nothing has run on a phone or a simulator, and the Apple push key is not in EAS yet. Merging it
+changes the runtime fingerprint: build 10 gets no more over-the-air updates after that.
