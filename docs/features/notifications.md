@@ -2,10 +2,15 @@
 
 Status: **server half applied and deployed** (2026-12-03): migration
 `20261203040000_notifications.sql` and the `notify` Edge Function. Read back
-from the database; the function has sent nothing yet. The **app half is
-built** (same day) and tested against fakes only; it has not run on a phone
-or a simulator. It adds `expo-notifications`, a native package, and is in
-build 13 (TestFlight, 2026-12-03).
+from the database. The **app half is built** and is in build 13 (TestFlight,
+2026-12-03); it adds `expo-notifications`, a native package.
+
+On Jay's phone with build 13 (2026-12-03): allowing push handed a token to
+the server; his own cheer and seven bingo lines reached `notify`, which
+claimed them (nobody had a phone to tell); and a notification arrived for a
+cheer added by hand as Pat, sent through Expo by a script because Pat cannot
+sign in. Not shown yet: `notify` sending to a phone, a tap opening the right
+place, a bingo or new-friend notification, and turning them off.
 
 ## Why
 
@@ -134,9 +139,6 @@ change before this ships** (`docs/website-handoff.md`,
 ## Open
 
 - The exact words. Drafted above and in `notify`'s `wordsFor`; Design has not seen them.
-- Whether the Edge runtime sets `SUPABASE_SERVICE_ROLE_KEY` for this project
-  (it is on the new publishable keys). `notify` needs it; the first
-  signed-in call will show.
 - While the app is open a notification shows as a quiet banner. Should a
   cheer also refresh the counts on the board at once?
 - Does a person with several friends want every friend's every bingo?
