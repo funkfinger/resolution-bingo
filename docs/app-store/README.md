@@ -31,7 +31,8 @@ The privacy policy is not kept in this repository. Its one copy is
 `bingo/privacy/index.html` in `funkfinger/funkfinger-site`, live at
 `https://www.funkfinger.com/bingo/privacy/` (decided 2026-12-03; until then a copy lived
 here, and it is in git history). It was drafted 2026-12-02 by Claude from what the app and
-server do, and has not been reviewed by a lawyer.
+server do, and has not been reviewed by a lawyer. Notifications, reports and wrong invite
+codes were added and published on 2026-12-04.
 
 When a change here alters what the app or server keeps about a person, the policy has to
 change with it. The steps, the three public addresses and how the site is published are in
