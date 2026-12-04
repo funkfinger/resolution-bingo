@@ -43,7 +43,7 @@ Decided 2026-12-03 (see decisions); detail in `features/notifications.md`. The s
 - Not shown yet: `notify` itself sending to a phone (it needs a second real person), a tap opening a friend's card, a bingo and a new-friend notification, and the switch on Account turning them off.
 - While the app is open a notification shows as a quiet banner. Should a cheer also refresh the counts at once?
 - Does a person with several friends want every friend's every bingo?
-- The privacy policy and the App Privacy answers must say a push token is kept per phone, before the build ships.
+- The privacy policy says a push token is kept per phone (published 2026-12-04). The App Privacy answers in App Store Connect still need the Device ID line (`app-store/README.md`).
 
 ## Square details
 Stories and slices are in `features/square-details.md`. The details page (hold a square) is built; the photo and friends' likes and comments are not.
@@ -94,7 +94,7 @@ Stories are in `features/ipad.md`. The first slice (a phone-wide column in portr
 - Account's Appearance choice says "Match the phone", and Connect! says "this phone", on an iPad too. Change the wording per device?
 
 ## Friends
-- Reports (`private.reports`): Jay will hear of one by email through Amazon SES (see decisions); not built. Until then it takes a query, and Apple expects reports acted on within a day. How long are they kept? The privacy policy needs a line for them.
+- Reports (`private.reports`): Jay will hear of one by email through Amazon SES (see decisions); not built. Until then it takes a query, and Apple expects reports acted on within a day. How long are they kept? The privacy policy (2026-12-04) says a report's copy of someone's name and goals is kept "until we have dealt with it", so a handled report has to be deleted, by hand for now.
 Stories are in `features/friends.md`. The invite-code screen and a read-only friend's card are built.
 - A friend's card was built without a design: the header ("‹ Friends", whose card it is), the wording and the empty and failed states are Claude's.
 - A friend's card has no list view and does not refresh while open. Needed?
