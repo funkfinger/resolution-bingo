@@ -38,17 +38,25 @@ change with it. The steps, the three public addresses and how the site is publis
 `../website-handoff.md`.
 
 The answers for App Store Connect's App Privacy questions, from what the app and server
-hold (checked 2026-12-02):
+hold (checked 2026-12-04; the Device ID line and reports are new with build 13 and are
+not yet entered in App Store Connect):
 
 - Data is collected: yes (only when someone signs in).
 - Contact Info, Name: the display name Apple shares.
 - User Content, Other User Content: goals, board title, done dates, cheers.
 - Identifiers, User ID: the account id and invite code.
+- Identifiers, Device ID: the push token, one per phone, kept only while notifications
+  are on.
+- User Content, Other User Content also covers a report: the reason, and a copy of the
+  reported friend's name and goals.
 - For each: used for App Functionality, linked to the person, not used for tracking.
 - Not collected: email address (the app asks Apple for the name only, and none is stored),
   location, contacts, photos, usage data, diagnostics. No analytics, ads or crash reporting.
 
-If the app starts collecting anything else (a photo on a square, notifications, analytics),
+The times of wrong invite codes are kept for an hour to limit guessing; they fit no
+App Privacy category and are in the policy only.
+
+If the app starts collecting anything else (a photo on a square, analytics),
 update the policy and these answers in the same pull request.
 
 ## Submission
@@ -61,6 +69,9 @@ in the browser. What was entered that day:
 - Price: free. Available in 174 of 175 countries and regions; China mainland is left out
   because it asks new apps for a security assessment and other filings.
 - Release: manual. Approval does not put the app on the store; someone has to release it.
+
+Apple sent it back the same day asking for information and a recording. The draft
+answer, the recording's steps and the checklist are in `review-notes.md`.
 
 Known going in: build 10's built-in code is from before the Apple token change
 (`docs/features/delete-account.md`), so on a first launch "Delete my account" removes the
