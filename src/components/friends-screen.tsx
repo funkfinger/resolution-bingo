@@ -35,8 +35,12 @@ export const UNNAMED_FRIEND = 'A friend (no name yet)';
 
 const COULD_NOT_REACH = "We couldn't reach the server just now. Give it another go in a moment.";
 
+/**
+ * The message a friend gets. The code goes in one piece, with no space, so a double tap picks
+ * up all of it for copying. (On screen it stays in two groups, easier to read out.)
+ */
 export function shareMessage(code: string): string {
-  return `Be my friend on ${APP_NAME}! My invite code is ${formatInviteCode(code)}`;
+  return `Be my friend on ${APP_NAME}! My invite code is ${code}`;
 }
 
 /** What to say after a friend's code went through. */
