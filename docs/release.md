@@ -282,8 +282,8 @@ service (`features/notifications.md`). It needs the `20261203040000_notification
 migration applied first, and no secret of ours: it uses the server's own key,
 which the Edge runtime sets as `SUPABASE_SERVICE_ROLE_KEY`. Deployed on
 2026-12-03, after its migration; it answers `not_signed_in` to someone not
-signed in. Whether the runtime really sets that key on this project is not
-known until a signed-in phone calls it.
+signed in. The runtime does set that key on this project: build 13 called it
+on 2026-12-03 and its events were claimed.
 Its log lines: "Told: cheer to 1 of 1 phones", "Nothing to say: ...",
 "Nobody to tell: ...", "Nobody told ...". It shares `_shared/apple.ts` with the
 Apple functions; that file's change for it (the caller's id) does not alter

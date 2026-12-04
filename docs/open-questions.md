@@ -38,10 +38,9 @@ Merged, and its migration (`20261203030000`) applied, on 2026-12-03. It closes t
 
 ## Notifications
 Decided 2026-12-03 (see decisions); detail in `features/notifications.md`. The server half (migration `20261203040000`, the `notify` function) was applied and deployed on 2026-12-03; it has sent nothing yet. The app half is built and tested against fakes; it has not run on a phone.
-- Does the Edge runtime still set `SUPABASE_SERVICE_ROLE_KEY` for a project on the new publishable keys? `notify` needs it. Deploying did not answer it; the first signed-in call will. Without it the function logs "Nobody told: the server key is not set".
 - The words are drafted in `supabase/functions/notify/handler.ts` (`wordsFor`); Design has not seen them.
-- The Apple push key is in EAS and build 13 is signed for push (2026-12-03). Not yet shown: a phone getting a token and a notification arriving.
-- Not seen on a device: the card on Friends, Apple's question, the switch on Account, a notification arriving, and a tap opening the right place.
+- Worked on Jay's phone with build 13 (2026-12-03): allowing push (a token reached the server), `notify` claiming his cheer and seven bingo lines (so the server's key is set), a cheer notification arriving, and a tap on it opening that goal's details. That cheer was added by hand as Pat and sent through Expo by a script, because Pat cannot sign in.
+- Not shown yet: `notify` itself sending to a phone (it needs a second real person), a tap opening a friend's card, a bingo and a new-friend notification, and the switch on Account turning them off.
 - While the app is open a notification shows as a quiet banner. Should a cheer also refresh the counts at once?
 - Does a person with several friends want every friend's every bingo?
 - The privacy policy and the App Privacy answers must say a push token is kept per phone, before the build ships.
