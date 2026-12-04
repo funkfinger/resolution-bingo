@@ -1,5 +1,5 @@
-import { render, screen, userEvent, waitFor } from '@testing-library/react-native';
-import { AccessibilityInfo, Animated } from 'react-native';
+import { fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { AccessibilityInfo, Animated, StyleSheet } from 'react-native';
 
 import { IntroScreens } from './intro-screens';
 
@@ -125,6 +125,33 @@ describe('the screens', () => {
     expect(onConnect).toHaveBeenCalledTimes(1);
     await user.press(screen.getByRole('button', { name: 'Not now' }));
     expect(onDone).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('when the words need more room (larger text, a short phone)', () => {
+  const styleOf = (testID: string) =>
+    StyleSheet.flatten(screen.getByTestId(testID, hidden).props.style);
+
+  it('shrinks the picture, not the words', async () => {
+    const { user } = await renderIntro();
+    await user.press(next());
+    const panel = styleOf('intro-picture-fill');
+    const words = styleOf('intro-words');
+    // The words are as tall as they are; the panel gives way long before they do.
+    expect(words.flexBasis).toBe('auto');
+    expect(panel.flexShrink).toBeGreaterThan(words.flexShrink * 100);
+    expect(panel.minHeight).toBeGreaterThan(0);
+  });
+
+  it('scales the picture down to fit a panel that came out short', async () => {
+    const { user } = await renderIntro();
+    await user.press(next());
+    expect(styleOf('intro-picture-scale').transform).toEqual([{ scale: 1 }]);
+
+    await fireEvent(screen.getByTestId('intro-picture-fill', hidden), 'layout', {
+      nativeEvent: { layout: { height: 105 } },
+    });
+    expect(styleOf('intro-picture-scale').transform).toEqual([{ scale: 0.5 }]);
   });
 });
 
