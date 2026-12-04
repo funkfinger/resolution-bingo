@@ -930,3 +930,14 @@ stops hearing about the old account. The bingo waits for the server because
 the server works the lines out from what it holds; asking earlier would
 find no line. A banner while open, and not silence, because a cheer is good
 news whenever it comes; sound and a badge would be more than it needs.
+
+## 2026-12-04 — The notifications question comes with adding a friend
+When a code goes through and makes a new friend, the "Hear the cheers?"
+card shows right under "You and Pat are friends now!", with the keyboard
+put away, and not further up the list. It is the same card, still answered
+once; someone who has a friend and has not been asked (their code was
+entered by the other person) still finds it under their friends.
+**Why:** Jay asked for the two to go together (2026-12-04). Adding a friend
+is the moment the question makes sense, and the card further up the list was
+easy to miss behind the keyboard. Apple's own question still comes only
+after "Yes, tell me".

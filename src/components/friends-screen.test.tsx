@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { act, render, screen, userEvent } from '@testing-library/react-native';
-import { Alert, Share, type AlertButton } from 'react-native';
+import { Alert, Keyboard, Share, type AlertButton } from 'react-native';
 
 import { useAccount } from '@/account/use-user-id';
 import { createBoard, setSquareTitle } from '@/board/board';
@@ -254,6 +254,31 @@ describe('FriendsScreen', () => {
   it('asks about notifications once I have a friend, and not before', async () => {
     await renderReady();
     expect(screen.queryByText('Hear the cheers?')).not.toBeOnTheScreen();
+  });
+
+  it('asks about notifications right under the news of a new friend', async () => {
+    accept.mockResolvedValue({ kind: 'friends', friendId: 'ada' });
+    const dismiss = jest.spyOn(Keyboard, 'dismiss');
+    const user = await renderReady();
+    load.mockResolvedValue(withAda);
+    await enterCode(user, 'ZZ99YX88WW');
+    expect(await screen.findByText('You and Ada are friends now! 🎉')).toBeOnTheScreen();
+    // Asked once, where the person is looking, with the keyboard out of the way.
+    expect(await screen.findAllByText('Hear the cheers?')).toHaveLength(1);
+    expect(screen.getByTestId('notifications-with-new-friend')).toContainElement(
+      screen.getByText('Hear the cheers?'),
+    );
+    expect(dismiss).toHaveBeenCalled();
+  });
+
+  it('leaves the question where it was for a code entered twice', async () => {
+    load.mockResolvedValue(withAda);
+    accept.mockResolvedValue({ kind: 'friends', friendId: 'ada' });
+    const user = await renderReady();
+    await enterCode(user, 'ZZ99YX88WW');
+    expect(await screen.findByText(/You and Ada are already friends/)).toBeOnTheScreen();
+    expect(screen.queryByTestId('notifications-with-new-friend')).not.toBeOnTheScreen();
+    expect(screen.getAllByText('Hear the cheers?')).toHaveLength(1);
   });
 
   it('asks about notifications under my friends', async () => {

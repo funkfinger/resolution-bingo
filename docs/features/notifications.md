@@ -38,6 +38,8 @@ because I have been away.
 
 - All three events from the start.
 - Permission is asked from a card on Friends, shown once I have a friend.
+  When I add a friend by their code, the card comes right under the news
+  that we are friends (Jay, 2026-12-04); otherwise it sits under my friends.
 - One notification per cheer. Changing the emoji on a cheer sends nothing.
   No bundling.
 - Tapping a cheer notification opens that goal's details.

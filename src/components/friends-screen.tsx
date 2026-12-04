@@ -1,7 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Keyboard,
   Pressable,
   ScrollView,
   Share,
@@ -73,6 +74,10 @@ export function FriendsScreen({ client = supabase }: Props) {
   const [typed, setTyped] = useState('');
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  // A friend was added just now: the question about notifications moves down to sit with the
+  // good news, where the person is looking, and stays there until this screen is left.
+  const [justAdded, setJustAdded] = useState(false);
+  const list = useRef<React.ComponentRef<typeof ScrollView>>(null);
   // The friend whose card is open, in place of this screen.
   const [viewing, setViewing] = useState<Friend | null>(null);
   // A tapped notification about a friend opens their card.
@@ -93,6 +98,11 @@ export function FriendsScreen({ client = supabase }: Props) {
       cancelled = true;
     };
   }, [client, userId, attempt]);
+
+  useEffect(() => {
+    // The news, and the question under it, are at the very bottom of the list.
+    if (justAdded) list.current?.scrollToEnd({ animated: true });
+  }, [justAdded]);
 
   const frame = (body: React.ReactNode) => (
     <SafeAreaView
@@ -193,6 +203,10 @@ export function FriendsScreen({ client = supabase }: Props) {
         const mine = await loadMyFriends(client, userId).catch(() => loaded.mine);
         setLoaded({ status: 'ready', mine });
         setTyped('');
+        if (!alreadyFriends) {
+          Keyboard.dismiss();
+          setJustAdded(true);
+        }
         setNotice(
           friendsMessage(
             mine.friends.find((friend) => friend.id === result.friendId),
@@ -209,6 +223,7 @@ export function FriendsScreen({ client = supabase }: Props) {
 
   return frame(
     <ScrollView
+      ref={list}
       testID="friends-scroll"
       style={styles.scroll}
       contentContainerStyle={styles.body}
@@ -256,7 +271,7 @@ export function FriendsScreen({ client = supabase }: Props) {
           ))
         )}
       </View>
-      {friends.length > 0 && <NotificationsCard client={client} />}
+      {friends.length > 0 && !justAdded && <NotificationsCard client={client} />}
       <View
         style={[
           styles.card,
@@ -331,6 +346,11 @@ export function FriendsScreen({ client = supabase }: Props) {
           <Text accessibilityLiveRegion="polite" style={[styles.notice, { color: palette.text }]}>
             {notice}
           </Text>
+        )}
+        {justAdded && (
+          <View testID="notifications-with-new-friend">
+            <NotificationsCard client={client} />
+          </View>
         )}
       </View>
 
