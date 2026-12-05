@@ -199,7 +199,8 @@ two cheers on Jay's board. It cannot sign in. Delete it (one row in `auth.users`
 Apple sent 1.0 back on 2026-12-03 asking for information, a recording, and reporting and blocking; the plan is a new build.
 Build 13 was sent back in with those, and Apple approved it for distribution on 2026-12-05. Jay released it that day: 1.0 is on the App Store.
 The next version is 1.0.1 (`app.json`), decided 2026-12-05: the third number is for a build with the same native side as the one before
-(everything in it also arrives over the air), the second for a build with new native code (`docs/decisions.md`). Build 14 was made as 1.1.0 before that was settled and never uploaded. The version number is not part of the runtime fingerprint
+(everything in it also arrives over the air), the second for a build with new native code (`docs/decisions.md`). Build 14 was made as 1.1.0 before that was settled and never uploaded.
+Build 15 (1.0.1) was built on `mac-ai.local` from `43662b1` and uploaded to TestFlight on 2026-12-05; it has not been submitted to App Review. The version number is not part of the runtime fingerprint
 (computed both ways on 2026-12-05: the same hash), so merges to main keep reaching build 13 (1.0) over the air, and a 1.1 build too,
 until something native changes.
 Agreed order after this: push notifications for cheers, then a photo on a done goal
