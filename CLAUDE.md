@@ -59,6 +59,10 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
 - `src/layout.ts` — the widest a screen's content gets (`PHONE_WIDTH`). A new screen adds
   `useWideMargin()` to its side padding so it stays a phone-wide column on an iPad. The board screen
   uses `useBoardMargin()`, a wider column on a tall window, so the growing card reaches the bottom.
+- `src/release/` — which copy of the app this is (`release-info.ts`, shown by `src/components/app-version.tsx` at the foot of
+  Account and Connect!), and the rules tying the version number to the native side (`native-line.ts`, run in CI by
+  `scripts/native-line.mjs` against `native-fingerprint.txt`). Never add to `package.json`'s `scripts`: they are part of the
+  fingerprint. Versions, tags and release branches: `docs/release.md`.
 - `src/reset.ts` — clearing the phone when an account is deleted: the list of everything kept on the device (`DEVICE_KEYS`; add new
   storage keys to it) and the restart.
 - `src/intro/` — the first-open introduction: its words and whether this device has seen it.
@@ -247,3 +251,6 @@ Share my board as a web page (`docs/features/share-board.md`), agreed 2026-12-05
 (migration `20261205000000`, `supabase/tests/share-board.dbtest.mjs`) and not applied to the real project. The page
 (plain HTML and JavaScript, `bingo-share/` in `funkfinger-site`, to be served at `bingo.funkfinger.com`) is written and was
 seen in a browser against a stand-in server only; it is not published. The app's button is not started.
+Tags and release branches (2026-12-05, `docs/release.md`): builds 13 and 15 are tagged, CI publishes from `release/**` as well as
+main and checks the recorded fingerprint. No release branch exists yet, so that publishing has never run; the ruleset does not
+cover `release/**` yet.

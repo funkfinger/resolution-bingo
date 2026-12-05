@@ -21,6 +21,65 @@ thing to check: run a release.
 Testers get an over-the-air update the second time they open the app after it
 is published (downloaded on first launch, applied on the next).
 
+## Versions, tags and release branches
+
+Decided 2026-12-05 (`docs/decisions.md`): the version's third number is for a
+build with the same native side; the second goes up for new native code or a
+database change older code cannot live with. Two lines are kept up, the
+current one and the one before.
+
+**The fingerprint is written down.** `native-fingerprint.txt` holds the runtime
+fingerprint. CI runs `node scripts/native-line.mjs` on every pull request (the
+rules are in `src/release/native-line.ts`) and fails when:
+
+- the code's fingerprint is not what the file says (something native changed
+  without anyone meaning it to);
+- the file changes on the way into main and the version's second number does
+  not go up in the same pull request;
+- the file changes at all on the way into a `release/x.y` branch.
+
+After a native change that is meant: `node scripts/native-line.mjs --write`,
+commit the file, and raise the second number in `app.json`.
+
+Things that move the fingerprint and are easy to miss: the `scripts` in
+`package.json` (found on 2026-12-05, when adding one would have cut builds 13
+and 15 off from updates; that is why the check is run with `node`, not as an
+npm script), any native package, and most of `app.json`. The version number
+itself does not.
+
+**A tag for every store build**, on the commit it was built from:
+`v<version>-build<number>`, for example `v1.0.1-build15`. After a build:
+
+```bash
+git tag -a v1.0.1-build15 <commit> -m "1.0.1, build 15" && git push origin v1.0.1-build15
+```
+
+**A branch for the line before.** When the first native change for the next
+version is ready to merge, cut `release/<x.y>` from main just before it and
+push it:
+
+```bash
+git branch release/1.0 <the last commit on main with the old fingerprint> && git push origin release/1.0
+```
+
+From then on CI publishes over the air from both: a push to main reaches
+builds of the new version, a push to `release/1.0` reaches 1.0.x builds. Both
+go to the `production` channel; the fingerprint sorts out who gets which. A
+change wanted on both lines merges to main first, then goes to the release
+branch as a second pull request with the same commit (`git cherry-pick`). Only
+JavaScript can go there. When the version after next ships, the branch is
+retired: no more pull requests into it. The ruleset that protects main should
+cover `release/**` too; that is a repository setting, changed with Jay's yes.
+
+No release branch exists yet: 1.0.0 and 1.0.1 have the same native side.
+
+**Which code a phone is running** is at the foot of Account and Connect!
+(`src/components/app-version.tsx`): the version, then the update's number (the
+count of commits on its branch), the day it was published and its commit. CI
+puts the number and commit into the code when it publishes
+(`EXPO_PUBLIC_UPDATE_NUMBER`, `EXPO_PUBLIC_COMMIT`). A store build running the
+code it came with says "As installed".
+
 ## One-time setup
 
 **Where this stands (2026-11-30):** steps 1 to 7 are done. The EAS project is

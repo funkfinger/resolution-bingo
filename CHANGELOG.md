@@ -10,6 +10,10 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+### New
+- The bottom of Account and Connect! now says which version of the app you
+  have, handy when someone asks.
+
 ### Fixed
 - Your card now catches up when you come back to the app. A goal daubed on
   your iPad shows on your iPhone the next time you open it there, without
