@@ -23,6 +23,7 @@ import { BoardList } from '@/components/board-list';
 import { BoardTitle } from '@/components/board-title';
 import { CheerList } from '@/components/cheers';
 import { PrintButton } from '@/components/print-button';
+import { ShareButton } from '@/components/share-button';
 import { SquareDetails } from '@/components/square-details';
 import { SquareEditor } from '@/components/square-editor';
 import { ViewSwitch } from '@/components/view-switch';
@@ -156,6 +157,7 @@ export function BoardScreen() {
         <View testID="board-controls" style={styles.controls}>
           <ViewSwitch view={view} onChange={setView} />
           <PrintButton board={board} title={board.title ?? defaultBoardTitle()} />
+          <ShareButton client={supabase} userId={userId} />
         </View>
       </View>
 

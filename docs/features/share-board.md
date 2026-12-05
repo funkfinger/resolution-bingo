@@ -7,7 +7,9 @@ otherwise. The server piece is written (migration `20261205000000`, tests in
 project. The web page is written (`bingo-share/` in `funkfinger-site`, on
 its branch `bingo-share`, not pushed) and was seen in a browser against a
 stand-in for the server, never the real one; it is not published and the
-address does not exist. The app's button is not started.
+address does not exist. The app's button is built (`src/share/`,
+`src/components/share-button.tsx`) and tested against fakes only; it must
+not be merged before the page is live, or links would lead nowhere.
 
 ## Who and why
 
@@ -120,9 +122,12 @@ built to be lifted out.
   deploy script runs the tests first.
 
 ### 3. The app
-- "Share my card" (assumed: a button beside the print button under the
-  card) opens a small sheet: what sharing means, "Make a link" / "Send
-  link", "Make a new link", "Stop sharing".
+- A share button beside the print button under the card opens a sheet:
+  what a link shows and hides, then "Make a link"; once shared, the link,
+  "Send link", "Make a new link" and "Stop sharing". The last two ask first,
+  in the sheet itself.
+- Not signed in, the sheet says to tap Connect! in the menu; it has no
+  button that goes there. A card that hasn't reached the server yet says so.
 - The share sheet is React Native's own `Share`, as invite codes use.
 - Logic in `src/share/` (remote calls, link building), tested against fakes;
   the sheet in `src/components/`.

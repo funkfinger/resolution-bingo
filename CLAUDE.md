@@ -53,6 +53,8 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
 - `src/account/` — Supabase client, session (`useUserId`, `useAccount`), Sign in with Apple.
   `delete-account.ts` deletes the account on the server, then resets the phone.
 - `src/friends/` — server access for friends and invite codes.
+- `src/share/` — the share link to my card as a web page: finding, making and stopping it. The page itself
+  is not in this repository (`docs/features/share-board.md`); the card's look is drawn there by hand too.
 - `src/theme.ts` — colours (light and dark) and font family names. `src/appearance.ts`
   holds the person's light / dark / system choice, applied app-wide at start. Fonts load
   in `src/app/_layout.tsx`; pick a family from `fonts`, never set `fontWeight`.
@@ -246,4 +248,5 @@ iPad and iPhone disagree. Tested against fakes only; not yet seen on two devices
 Share my board as a web page (`docs/features/share-board.md`), agreed 2026-12-05: the server piece is written
 (migration `20261205000000`, `supabase/tests/share-board.dbtest.mjs`) and not applied to the real project. The page
 (plain HTML and JavaScript, `bingo-share/` in `funkfinger-site`, to be served at `bingo.funkfinger.com`) is written and was
-seen in a browser against a stand-in server only; it is not published. The app's button is not started.
+seen in a browser against a stand-in server only; it is not published. The app's share button (under the card, beside
+print) is built and tested against fakes only; it is not to be merged before the page is live.

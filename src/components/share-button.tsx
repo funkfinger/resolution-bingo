@@ -1,0 +1,331 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { useContext, useEffect, useState } from 'react';
+import { ActivityIndicator, Modal, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
+
+import { boardYear } from '@/board/board';
+import { ActionButton } from '@/components/action-button';
+import { useWideMargin } from '@/layout';
+import {
+  loadShare,
+  makeShare,
+  shareLink,
+  shareMessage,
+  stopShare,
+  type ShareState,
+} from '@/share/share-remote';
+import { fonts, usePalette } from '@/theme';
+
+/** The sheet's words. */
+export const SHARE_COPY = {
+  title: 'Share your card',
+  off:
+    'Make a link, and anyone who has it can see your card in a browser: your goals, ' +
+    'what you’ve done and your bingos. They don’t need the app or an account.',
+  offMore:
+    'It shows your card as it is, goals you add later included. It doesn’t show your ' +
+    'name, your friends or their cheers. You can turn it off whenever you like.',
+  make: 'Make a link',
+  notNow: 'Not now',
+  on: 'Your card is shared. Anyone with this link can see it.',
+  send: 'Send link',
+  renew: 'Make a new link',
+  stop: 'Stop sharing',
+  close: 'Close',
+  askRenew: 'A new link replaces this one. The old link stops working straight away.',
+  keepLink: 'Keep this one',
+  askStop: 'The link stops working straight away. Your card stays just as it is.',
+  keepSharing: 'Keep sharing',
+  signedOut:
+    'A link needs your card on the server. Tap Connect! in the menu to sign in, ' +
+    'then come back here.',
+  noBoard: 'Your card hasn’t reached the server yet. Give it a moment, then try again.',
+  failed: 'We couldn’t reach the server just now. Give it another go in a moment.',
+  retry: 'Try again',
+} as const;
+
+type Props = {
+  /** null when no backend is configured: there is nowhere to share from. */
+  client: SupabaseClient | null;
+  /** null when not signed in. */
+  userId: string | null;
+};
+
+/**
+ * The share button under the card. It opens a sheet that makes a link to the
+ * card as a web page, sends it, replaces it or turns it off
+ * (`docs/features/share-board.md`).
+ */
+export function ShareButton({ client, userId }: Props) {
+  const palette = usePalette();
+  const [open, setOpen] = useState(false);
+  if (client === null) return null;
+
+  return (
+    <>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Share your card"
+        accessibilityHint="Makes a link that shows your card in a browser"
+        onPress={() => setOpen(true)}
+        style={({ pressed }) => [
+          styles.button,
+          { backgroundColor: palette.square, borderColor: palette.squareBorder },
+          pressed && styles.pressed,
+        ]}>
+        <Svg width={24} height={24} viewBox="0 0 24 24" testID="share-icon">
+          <Path
+            d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"
+            fill="none"
+            stroke={palette.squareText}
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </Svg>
+      </Pressable>
+      {open && <ShareSheet client={client} userId={userId} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+type Loaded = { status: 'loading' } | { status: 'failed' } | ShareState;
+/** A question the sheet is asking before it does something that can't be taken back. */
+type Asking = 'renew' | 'stop' | null;
+
+type SheetProps = {
+  client: SupabaseClient;
+  userId: string | null;
+  onClose: () => void;
+};
+
+/**
+ * Sharing, as a ruled card over the board like a square's details. Mount it
+ * only while it is open: it asks the server how things stand each time.
+ */
+export function ShareSheet({ client, userId, onClose }: SheetProps) {
+  const palette = usePalette();
+  const insets = useContext(SafeAreaInsetsContext);
+  const wide = useWideMargin();
+  const [loaded, setLoaded] = useState<Loaded>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+  const [asking, setAsking] = useState<Asking>(null);
+  // Making, replacing or stopping is on its way to the server.
+  const [busy, setBusy] = useState(false);
+  const [changeFailed, setChangeFailed] = useState(false);
+
+  useEffect(() => {
+    if (userId === null) return;
+    let cancelled = false;
+    loadShare(client, userId, boardYear()).then(
+      (state) => {
+        if (!cancelled) setLoaded(state);
+      },
+      () => {
+        if (!cancelled) setLoaded({ status: 'failed' });
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [client, userId, attempt]);
+
+  /** Runs a change on the server and shows what it left; says so if it didn't get through. */
+  const change = (work: () => Promise<Loaded>) => {
+    setBusy(true);
+    setChangeFailed(false);
+    setAsking(null);
+    work().then(
+      (next) => {
+        setLoaded(next);
+        setBusy(false);
+      },
+      () => {
+        setChangeFailed(true);
+        setBusy(false);
+      },
+    );
+  };
+  const make = (boardId: string) =>
+    change(async () => ({ status: 'on', boardId, shareId: await makeShare(client, boardId) }));
+  const stop = (boardId: string) =>
+    change(async () => {
+      await stopShare(client, boardId);
+      return { status: 'off', boardId };
+    });
+
+  const words = (text: string) => (
+    <Text style={[styles.words, { color: palette.text }]}>{text}</Text>
+  );
+  const close = <ActionButton label={SHARE_COPY.close} kind="outlined" onPress={onClose} />;
+
+  let body: React.ReactNode;
+  if (userId === null) {
+    body = (
+      <>
+        {words(SHARE_COPY.signedOut)}
+        {close}
+      </>
+    );
+  } else if (loaded.status === 'loading' || busy) {
+    body = (
+      <View style={styles.waiting}>
+        <ActivityIndicator accessibilityLabel="Talking to the server" />
+      </View>
+    );
+  } else if (loaded.status === 'failed') {
+    body = (
+      <>
+        {words(SHARE_COPY.failed)}
+        <ActionButton
+          label={SHARE_COPY.retry}
+          kind="filled"
+          onPress={() => {
+            setLoaded({ status: 'loading' });
+            setAttempt(attempt + 1);
+          }}
+        />
+        {close}
+      </>
+    );
+  } else if (loaded.status === 'no-board') {
+    body = (
+      <>
+        {words(SHARE_COPY.noBoard)}
+        {close}
+      </>
+    );
+  } else if (loaded.status === 'off') {
+    const { boardId } = loaded;
+    body = (
+      <>
+        {words(SHARE_COPY.off)}
+        {words(SHARE_COPY.offMore)}
+        <ActionButton label={SHARE_COPY.make} kind="filled" onPress={() => make(boardId)} />
+        <ActionButton label={SHARE_COPY.notNow} kind="outlined" onPress={onClose} />
+      </>
+    );
+  } else if (asking === 'renew') {
+    const { boardId } = loaded;
+    body = (
+      <>
+        {words(SHARE_COPY.askRenew)}
+        <ActionButton label={SHARE_COPY.renew} kind="filled" onPress={() => make(boardId)} />
+        <ActionButton label={SHARE_COPY.keepLink} kind="outlined" onPress={() => setAsking(null)} />
+      </>
+    );
+  } else if (asking === 'stop') {
+    const { boardId } = loaded;
+    body = (
+      <>
+        {words(SHARE_COPY.askStop)}
+        <ActionButton label={SHARE_COPY.stop} kind="filled" onPress={() => stop(boardId)} />
+        <ActionButton
+          label={SHARE_COPY.keepSharing}
+          kind="outlined"
+          onPress={() => setAsking(null)}
+        />
+      </>
+    );
+  } else {
+    const { shareId } = loaded;
+    body = (
+      <>
+        {words(SHARE_COPY.on)}
+        <Text
+          selectable
+          accessibilityLabel="Your card's link"
+          style={[styles.link, { color: palette.squareText, borderColor: palette.squareBorder }]}>
+          {shareLink(shareId)}
+        </Text>
+        <ActionButton
+          label={SHARE_COPY.send}
+          kind="filled"
+          onPress={() => {
+            // Closing the share sheet without sending is fine.
+            Share.share({ message: shareMessage(shareId) }).catch(() => {});
+          }}
+        />
+        <View style={styles.pair}>
+          <ActionButton
+            label={SHARE_COPY.renew}
+            kind="outlined"
+            style={styles.half}
+            onPress={() => setAsking('renew')}
+          />
+          <ActionButton
+            label={SHARE_COPY.stop}
+            kind="outlined"
+            style={styles.half}
+            onPress={() => setAsking('stop')}
+          />
+        </View>
+        {close}
+      </>
+    );
+  }
+
+  return (
+    <Modal transparent animationType="fade" onRequestClose={onClose}>
+      <View style={[styles.backdrop, { backgroundColor: palette.overlay }]}>
+        <View
+          style={[
+            styles.top,
+            { paddingTop: (insets?.top ?? 0) + TOP_GAP, paddingHorizontal: SIDE_GAP + wide },
+          ]}>
+          <View
+            accessibilityViewIsModal
+            accessibilityLabel="Share your card"
+            style={[
+              styles.card,
+              { backgroundColor: palette.background, borderColor: palette.squareBorder },
+            ]}>
+            <View style={[styles.header, { borderBottomColor: palette.squareBorder }]}>
+              <Text
+                accessibilityRole="header"
+                style={[styles.title, { color: palette.squareText }]}>
+                {SHARE_COPY.title}
+              </Text>
+            </View>
+            <View style={styles.body}>
+              {changeFailed && !busy && (
+                <Text accessibilityLiveRegion="polite" style={[styles.words, { color: palette.text }]}>
+                  {SHARE_COPY.failed}
+                </Text>
+              )}
+              {body}
+            </View>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+// Where a square's details and the goal editor open, so the three sheets match.
+const TOP_GAP = 24;
+const SIDE_GAP = 24;
+
+const styles = StyleSheet.create({
+  // As the print button beside it: as tall as the Board / List switch, the same 2pt rule.
+  button: { width: 48, height: 48, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  pressed: { opacity: 0.7 },
+  backdrop: { flex: 1 },
+  top: { flex: 1 },
+  card: { borderWidth: 4 },
+  header: { padding: 12, borderBottomWidth: 4 },
+  title: { fontFamily: fonts.display, fontSize: 26, letterSpacing: 1, textTransform: 'uppercase' },
+  body: { paddingTop: 18, paddingHorizontal: 16, paddingBottom: 16, gap: 14 },
+  words: { fontFamily: fonts.body, fontSize: 18, lineHeight: 23 },
+  link: {
+    fontFamily: fonts.semiBold,
+    fontSize: 17,
+    lineHeight: 22,
+    padding: 10,
+    borderWidth: 2,
+  },
+  waiting: { height: 120, alignItems: 'center', justifyContent: 'center' },
+  pair: { flexDirection: 'row', gap: 10 },
+  half: { flex: 1 },
+});
