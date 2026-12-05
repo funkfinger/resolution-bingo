@@ -226,3 +226,4 @@ table (`src/notifications/notice-choices.ts`, migration `20261204000000`, `notif
 merged on 2026-12-04, so it reaches build 13 over the air. Read back from the database, and `notify` turns away
 someone not signed in; no goal notification has been sent or received, and no switch has been tried from a
 phone (`docs/features/notifications.md`).
+Account's sections are boxes on the darker page (`src/components/section-box.tsx`), seen in a simulator only.

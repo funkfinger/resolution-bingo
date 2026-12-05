@@ -1000,3 +1000,9 @@ with that square's cell filled in.
 **Why:** Jay's note on build 13 (2026-12-04): in the list the card's shape is
 lost, and a picture of the square's place helps. He drew it beside the
 number.
+
+## 2026-12-04 — Account's sections are boxes on the darker page
+Account's page is `backgroundDeep`, the colour behind the card, and each
+section (saved and Sign out, Appearance, Notifications, Delete my account) is
+a box in `background` (`src/components/section-box.tsx`).
+**Why:** Jay asked for it on 2026-12-04, with those two colours.

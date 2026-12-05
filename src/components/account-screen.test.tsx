@@ -5,6 +5,7 @@ import { Appearance } from 'react-native';
 
 import { useAccount } from '@/account/use-user-id';
 import { loadAppearance, saveAppearance } from '@/appearance';
+import { lightPalette } from '@/theme';
 
 import { AccountScreen } from './account-screen';
 
@@ -91,6 +92,24 @@ describe('AccountScreen', () => {
     await saveAppearance('light');
     await render(<AccountScreen client={client} onLeave={jest.fn()} />);
     expect(await screen.findByRole('radio', { name: 'Always light' })).toBeChecked();
+  });
+
+  it('lays each section out as a box of paper on the darker page', async () => {
+    await render(<AccountScreen client={client} onLeave={jest.fn()} />);
+    const saved = screen.getByTestId('section-saved');
+    expect(saved).toHaveStyle({ backgroundColor: lightPalette.background });
+    expect(saved).toContainElement(screen.getByRole('button', { name: 'Sign out' }));
+    for (const id of ['section-appearance', 'section-delete']) {
+      expect(await screen.findByTestId(id)).toHaveStyle({
+        backgroundColor: lightPalette.background,
+      });
+    }
+    expect(screen.getByTestId('section-delete')).toContainElement(
+      screen.getByRole('button', { name: 'Delete my account' }),
+    );
+    expect(screen.getByTestId('account-page')).toHaveStyle({
+      backgroundColor: lightPalette.backgroundDeep,
+    });
   });
 
   it('has no "Reset app"', async () => {

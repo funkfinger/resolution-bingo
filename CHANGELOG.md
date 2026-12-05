@@ -23,6 +23,7 @@ When a build is made, give those lines its number and date.
   their cheers right there. Said "Not now"? "Hear the cheers" waits beside
   "Your friends" for whenever you change your mind.
 - "Delete my account" on Account now says what it does in one short line.
+- Account is tidier: each section sits in its own box.
 - Your friends are now a tidy table, ruled like the card, and "Hear the
   cheers" beside it looks like the button it is.
 

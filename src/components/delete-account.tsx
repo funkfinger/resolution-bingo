@@ -1,9 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text } from 'react-native';
 
 import { deleteAccount } from '@/account/delete-account';
 import { ActionButton } from '@/components/action-button';
+import { SectionBox } from '@/components/section-box';
 import { fonts, usePalette } from '@/theme';
 
 /** What is said on the screen, and again when asking "are you sure?". */
@@ -37,7 +38,7 @@ export function DeleteAccount({ client, onDone }: Props) {
   };
 
   return (
-    <View style={styles.section}>
+    <SectionBox testID="section-delete">
       <Text accessibilityRole="header" style={[styles.label, { color: palette.squareText }]}>
         Delete my account
       </Text>
@@ -59,12 +60,11 @@ export function DeleteAccount({ client, onDone }: Props) {
           ]);
         }}
       />
-    </View>
+    </SectionBox>
   );
 }
 
 const styles = StyleSheet.create({
-  section: { gap: 8 },
   label: { fontFamily: fonts.bold, fontSize: 13, letterSpacing: 1.8, textTransform: 'uppercase' },
   body: { fontFamily: fonts.body, fontSize: 19, lineHeight: 24 },
 });
