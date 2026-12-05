@@ -74,7 +74,8 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
 - Tests sit next to the code as `*.test.ts(x)`.
 - `supabase/functions/` — Edge Functions. `apple-token` keeps Apple's refresh token when someone signs in;
   `delete-account` uses it to tell Apple when the account is deleted; `notify` tells friends' phones about a
-  cheer, a new friend or a bingo, and is the only one that uses the server's own role. Each one's logic is in `handler.ts`
+  cheer, a new friend or a bingo; `report-email` emails Jay when a friend is reported (over SMTP; `index.ts` hands it the mail
+  library). Those two are the only ones that use the server's own role. Each one's logic is in `handler.ts`
   (plain TypeScript, tested by jest); `index.ts` is the Deno entry point and is left out of typechecking.
   What they share is in `_shared/apple.ts`. Imports between these files end in `.ts`, which Deno needs.
   Secrets and deploying: `docs/release.md`.
@@ -226,4 +227,6 @@ table (`src/notifications/notice-choices.ts`, migration `20261204000000`, `notif
 merged on 2026-12-04, so it reaches build 13 over the air. Read back from the database, and `notify` turns away
 someone not signed in; no goal notification has been sent or received, and no switch has been tried from a
 phone (`docs/features/notifications.md`).
+The report email (`report-email`, migration `20261204010000`, `docs/features/friends.md`) is built and tested
+against fakes: not applied, not deployed, the mail service and its secrets not set up, never sent.
 Account's sections are boxes on the darker page (`src/components/section-box.tsx`), seen in a simulator only.

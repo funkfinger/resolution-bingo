@@ -94,7 +94,12 @@ export async function removeFriend(client: SupabaseClient, friendId: string): Pr
   return data;
 }
 
-/** Tells us a friend's card or name is not okay. The friend is not told. */
+/**
+ * Tells us a friend's card or name is not okay. The friend is not told. Once
+ * the report is kept, the server is asked to email it to whoever runs the
+ * app (`report-email`); if that fails the report is still kept, and goes
+ * with the next one.
+ */
 export async function reportFriend(
   client: SupabaseClient,
   friendId: string,
@@ -102,4 +107,9 @@ export async function reportFriend(
 ): Promise<void> {
   const { error } = await client.rpc('report_friend', { other: friendId, reason });
   if (error) throw error;
+  try {
+    await client.functions.invoke('report-email', { body: {} });
+  } catch {
+    // Kept on the server either way.
+  }
 }

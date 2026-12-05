@@ -186,6 +186,27 @@ describe('reportFriend', () => {
   it('fails when the server does', async () => {
     const error = { code: '42501', message: 'Not one of your friends' };
     const { client } = fakeClient([], { rpc: { data: null, error } });
+    const invoke = jest.fn(async () => ({ data: null, error: null }));
+    Object.assign(client, { functions: { invoke } });
     await expect(reportFriend(client, 'ada', 'card')).rejects.toBe(error);
+    // Nothing was kept, so there is nothing to email.
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
+  it('asks the server to email the report once it is kept', async () => {
+    const { client, rpcCalls } = fakeClient([]);
+    const invoke = jest.fn(async () => ({ data: { ok: true }, error: null }));
+    Object.assign(client, { functions: { invoke } });
+    await reportFriend(client, 'ada', 'name');
+    expect(rpcCalls).toHaveLength(1);
+    expect(invoke).toHaveBeenCalledWith('report-email', { body: {} });
+  });
+
+  it('is still a report when the email cannot be asked for', async () => {
+    const { client } = fakeClient([]);
+    Object.assign(client, {
+      functions: { invoke: jest.fn().mockRejectedValue(new Error('offline')) },
+    });
+    await expect(reportFriend(client, 'ada', 'name')).resolves.toBeUndefined();
   });
 });
