@@ -93,6 +93,12 @@ Stories are in `features/ipad.md`. The first slice (a phone-wide column in portr
 - The column is 440pt for every screen, text screens included (Connect!, Account, Friends). Claude's guess; the design spec has no tablet artboards.
 - Account's Appearance choice says "Match the phone", and Connect! says "this phone", on an iPad too. Change the wording per device?
 
+## Share my board
+Stories are in `features/share-board.md`; its "To decide" list has the answers assumed so far (name hidden, button beside print, a report link and a "Made with" line under the card, light or dark by the browser, one preview for every link).
+- A shared card is public and shows what a person wrote. Who can switch a link off if one is reported? For now: Jay, by deleting its row by hand. Do the terms need a line?
+- The privacy policy has to say what a link shows before the first link works (`website-handoff.md`).
+- The page's tests have no CI while it lives in `funkfinger-site`.
+
 ## Friends
 - Reports (`private.reports`): Jay hears of one by email (`report-email`, see decisions): live since 2026-12-04 through Amazon SES, which the privacy policy names. Apple expects reports acted on within a day. SES is in its sandbox, which is enough while the one recipient is a verified address; changing `REPORT_EMAIL_TO` means verifying the new address first. How long are they kept? The privacy policy (2026-12-04) says a report's copy of someone's name and goals is kept "until we have dealt with it", so a handled report has to be deleted, by hand for now.
 Stories are in `features/friends.md`. The invite-code screen and a read-only friend's card are built.

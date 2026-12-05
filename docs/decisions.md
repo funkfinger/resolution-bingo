@@ -1121,3 +1121,35 @@ purpose turns that into a failed check.
 The update's number is the count of commits on its branch: it only goes up,
 and needs nothing kept anywhere. Two branches can reach the same count, so
 the commit is shown beside it.
+
+## 2026-12-05 — A board can be shared as a web page, through one door in the database
+**Decision:** A board's owner can make a link, `bingo.funkfinger.com/<share id>`,
+that shows the board to anyone, signed in or not (`docs/features/share-board.md`).
+- The database gets one function someone not signed in may call,
+  `shared_board(share_id)`. It returns the title, the year and each square's
+  place, words, done or not, and free or not. No name, no dates, no cheers, no
+  ids. Nothing else is opened; a test lists what `anon` can call and expects
+  that one name.
+- The share id is a random uuid written as 22 URL-safe characters, kept in
+  `private.board_shares`, one per board. A new link replaces the old; stopping
+  removes it; both take effect at once. Only the owner can make, read or
+  remove it.
+- The link shows the board as it is when opened, not a copy from when it was
+  shared.
+- The page is plain HTML and JavaScript, no framework and no build step, in
+  its own folder of `funkfinger/funkfinger-site`, served by its own Amplify
+  app. The folder uses nothing outside itself, so it can move to a repository
+  of its own.
+- The link is separate from the "friends can see it" switch: either can be on
+  without the other.
+**Why:** Jay asked for it on 2026-12-05: a page for people without the app,
+one call to fill it, nothing to press. He first said "react native page",
+then that "native" was a slip, then that React was too much for one page that
+only shows a card. A function rather than a policy for `anon` on the tables,
+so what the public can read is one short list of fields in one place, and the
+rule for everything else ("yours and your friends', nothing else") stays as
+it was. Its own Amplify app so a deploy of the page cannot touch the App
+Store's `/bingo/` addresses, and so the address does not depend on which
+repository holds the page.
+The cost: the card is now drawn in three places (the app, the printed page,
+the web page), and a change to its look has to be made in each.
