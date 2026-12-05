@@ -306,17 +306,31 @@ supabase secrets set --remote SMTP_PASSWORD=<password>
 - The port cannot be 25 or 587: the Edge runtime does not let those out. Use
   465 (TLS from the start) or, on Amazon SES, 2587.
 - On Amazon SES: verify funkfinger.com for sending (it adds DKIM records to
-  the DNS), make SMTP credentials in the SES console (they belong to a user
-  that can only send), and use `email-smtp.<region>.amazonaws.com`. A new SES
-  account can send only to addresses it has verified, which is enough here:
-  verify the address in `REPORT_EMAIL_TO`.
+  the DNS) and use `email-smtp.<region>.amazonaws.com`. A new SES account
+  can send only to addresses it has verified, which is enough here: verify
+  the address in `REPORT_EMAIL_TO`.
+- The SMTP credentials come from the SES console, "SMTP settings", **"IAM
+  SMTP credentials", "Create IAM credentials"**: a user that can only send,
+  and a CSV headed `IAM user name,SMTP user name,SMTP password`. Not the
+  button beside it, "Mail Manager SMTP", "Create SMTP credentials": that
+  makes a Mail Manager ingress endpoint (a user name starting `inp-`, its
+  own host, its own charges), and its credentials are refused by
+  `email-smtp`. That mistake was made once, on 2026-12-04, and cleaned up.
 - Without the secrets it answers `not_configured` and sends nothing; reports
   are kept all the same and go out once it is set up.
 
 Its log lines: "Reports emailed: 1", or "Reports emailed: 0 of 1: <why>".
-Not applied, not deployed and never sent as of 2026-12-04. The mail library
-is fetched by Deno at deploy, so the first deploy is the first time that
-line runs.
+Applied, deployed and its secrets set on 2026-12-04, in us-east-1, port 465,
+from `reports@funkfinger.com`; funkfinger.com and the recipient are verified
+in SES, which is still in its sandbox. Proven that night: a report from
+Jay's phone (build 13) was sent and marked as emailed. On the first try, with
+the wrong credentials, the function answered 200 and left the report unsent
+as designed, but its "Reports emailed: 0 of 1" line never showed in the
+dashboard's logs; to see whether an email went, read `emailed_at`:
+
+```bash
+supabase db query --remote --read-only "select count(*) reports, count(emailed_at) emailed from private.reports"
+```
 
 ### The rules on main
 

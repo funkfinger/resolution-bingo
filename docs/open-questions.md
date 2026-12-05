@@ -94,7 +94,7 @@ Stories are in `features/ipad.md`. The first slice (a phone-wide column in portr
 - Account's Appearance choice says "Match the phone", and Connect! says "this phone", on an iPad too. Change the wording per device?
 
 ## Friends
-- Reports (`private.reports`): Jay hears of one by email (`report-email`, see decisions): built 2026-12-04, not applied or deployed, and the mail service is not set up, so until then it takes a query, and Apple expects reports acted on within a day. The privacy policy has to name the mail service before it is switched on. How long are they kept? The privacy policy (2026-12-04) says a report's copy of someone's name and goals is kept "until we have dealt with it", so a handled report has to be deleted, by hand for now.
+- Reports (`private.reports`): Jay hears of one by email (`report-email`, see decisions): live since 2026-12-04 through Amazon SES, which the privacy policy names. Apple expects reports acted on within a day. SES is in its sandbox, which is enough while the one recipient is a verified address; changing `REPORT_EMAIL_TO` means verifying the new address first. How long are they kept? The privacy policy (2026-12-04) says a report's copy of someone's name and goals is kept "until we have dealt with it", so a handled report has to be deleted, by hand for now.
 Stories are in `features/friends.md`. The invite-code screen and a read-only friend's card are built.
 - A friend's card was built without a design: the header ("‹ Friends", whose card it is), the wording and the empty and failed states are Claude's.
 - A friend's card has no list view and does not refresh while open. Needed?
