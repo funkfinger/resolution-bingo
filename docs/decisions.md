@@ -1040,3 +1040,20 @@ which is also the runtime the updates on the production branch carry. So
 merges to main keep reaching 1.0 (build 13) and will reach a 1.1 build as
 well, until a native change (a native package, another part of `app.json`)
 moves the fingerprint.
+
+## 2026-12-05 — What the version numbers mean; the next version is 1.0.1, not 1.1
+Replaces the entry above on the number only.
+- The third number goes up (1.0.1) for a store build whose native side is the
+  same as the build before it. Everything in it also reaches the earlier build
+  over the air.
+- The second number goes up (1.1) for a build with new native code (a native
+  package, a change to `app.json` that moves the runtime fingerprint). People
+  need that build from the store to get what follows.
+So the release after 1.0 is 1.0.1: nothing native has changed since build 13.
+**Why:** Jay, 2026-12-05: the number should say whether a build is only what
+phones already have over the air, or something they have to download. It also
+gives a later feature its signal: an app that checks the store for a newer
+build only needs to speak up when the second number is ahead.
+Build 14 had been made as 1.1.0 an hour earlier and was not uploaded; it is
+not used. A phone on the 1.0 download keeps reporting 1.0 whatever it has
+received over the air; only the new download says 1.0.1.

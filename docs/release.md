@@ -13,7 +13,9 @@ fingerprint, so a JS update that needs native code the installed build lacks is
 never delivered to it — testers just stay on what they have until the next
 TestFlight build. The app's version number (`expo.version`) is not in the
 fingerprint: a new version needs a new build for the store, but builds of the old
-and new version share updates while nothing native differs. If an update doesn't show up on a phone, that is the first
+and new version share updates while nothing native differs. The third number is
+for such a build (1.0.1); the second (1.1) is kept for a build with new native code
+(`docs/decisions.md`, 2026-12-05). If an update doesn't show up on a phone, that is the first
 thing to check: run a release.
 
 Testers get an over-the-air update the second time they open the app after it
