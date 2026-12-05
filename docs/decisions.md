@@ -1074,3 +1074,29 @@ answer could put an old goal back over a new one.
 Not done: two devices open side by side do not update each other; that needs
 a live connection to the server. And two devices changing the same square
 while one is offline: the last one to reach the server wins.
+
+## 2026-12-05 — Two versions are kept up; the second number also counts database breaks
+Adds to "What the version numbers mean" above.
+- The second number (x.**y**.z) goes up when a build older than it cannot be
+  brought fully up to date over the air: new native code, or a database change
+  its code cannot live with. The third number goes back to 0.
+- Two lines are kept up: the current one (y) and the one before (y-1). When
+  1.2 ships, 1.0 is retired.
+- The database stays compatible with y-1. A change that would break y-1 waits,
+  or is made in two steps (add now, remove when that line retires). What only a
+  retired line still calls may be removed.
+- A phone one step behind gets a gentle note that a new version is in the App
+  Store. A phone two or more behind is told its version is no longer kept up
+  and that it needs the new one, on a screen at every open: basically
+  required, with a quiet way through to the card, which still works
+  (`docs/features/new-build-note.md`).
+- Over-the-air updates for the line before come from a branch cut from main
+  just before the native change (`release/1.0`), published by the same
+  workflow; each store build is tagged on the commit it was built from. Not
+  set up yet.
+**Why:** Jay, 2026-12-05. More than two lines is more to carry than it is
+worth, and a phone left behind should be told, not left to fail quietly. He
+knows this is more than the app needs today: he is using the app to learn how
+apps are shipped, and wants it built the way that lasts.
+The cost: a change wanted on both lines is two pull requests, and database
+changes sometimes take two steps instead of one.
