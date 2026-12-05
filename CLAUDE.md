@@ -227,6 +227,8 @@ table (`src/notifications/notice-choices.ts`, migration `20261204000000`, `notif
 merged on 2026-12-04, so it reaches build 13 over the air. Read back from the database, and `notify` turns away
 someone not signed in; no goal notification has been sent or received, and no switch has been tried from a
 phone (`docs/features/notifications.md`).
-The report email (`report-email`, migration `20261204010000`, `docs/features/friends.md`) is built and tested
-against fakes: not applied, not deployed, the mail service and its secrets not set up, never sent.
+The report email (`report-email`, migration `20261204010000`, `docs/features/friends.md`): applied, deployed and
+merged on 2026-12-04, sending through Amazon SES (us-east-1) from `reports@funkfinger.com`. Jay reported Pat from
+his phone on build 13 that night: the function sent it and marked the report as emailed three seconds later.
+It arrived (Gmail filed it under Forums until a filter was made). The privacy policy names Amazon.
 Account's sections are boxes on the darker page (`src/components/section-box.tsx`), seen in a simulator only.
