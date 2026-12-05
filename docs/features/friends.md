@@ -88,8 +88,8 @@ first. Apple asks for both wherever people see what others wrote.
   keeps it on the server with a copy of their name and goals as they were
   (`private.reports`, readable by nobody the app signs in), thanks me, and
   offers to remove them. They are not told.
-- **Jay hears of it by email** (built 2026-12-04; not applied, not deployed,
-  never sent). Once a report is kept the app asks the `report-email`
+- **Jay hears of it by email** (applied, deployed and merged 2026-12-04; a
+  report from Jay's phone was sent and marked that night). Once a report is kept the app asks the `report-email`
   function, which emails every report not yet sent: who reported whom, why,
   the name and goals as they were, and what to do. The app chooses nothing
   in it and learns nothing from it. If the email fails the report is still
