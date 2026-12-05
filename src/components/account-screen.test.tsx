@@ -99,13 +99,13 @@ describe('AccountScreen', () => {
     expect(screen.queryByRole('button', { name: 'Reset app' })).not.toBeOnTheScreen();
   });
 
-  it('offers to delete the account, last, and says it cannot be undone', async () => {
+  it('offers to delete the account, last, and says it is for good', async () => {
     await render(<AccountScreen client={client} onLeave={jest.fn()} />);
     const buttons = (await screen.findAllByRole('button')).map(
       (button) => button.props.accessibilityLabel ?? button.children,
     );
     expect(screen.getByRole('button', { name: 'Delete my account' })).toBeOnTheScreen();
-    expect(screen.getByText(/It can’t be undone\./)).toBeOnTheScreen();
+    expect(screen.getByText(/everything in it, for good\./)).toBeOnTheScreen();
     expect(buttons).toHaveLength(2);
   });
 });

@@ -18,10 +18,13 @@ signing in with Apple again made a fresh account with a blank name.
 ## What done looks like
 
 - A "Delete my account" section sits at the bottom of the Account screen.
-  It lists what goes: the board, the name, the invite
-  code, the friends list and every cheer given or received, on the server and
-  on this phone.
-- It asks "Delete your account?" with "Keep my account" and "Delete".
+  One line: "Deletes your account and everything in it, for good." (Shortened
+  on 2026-12-04 from a paragraph listing what goes and a second about Apple's
+  Sign in with Apple list; Jay found it too long, and the server tells Apple
+  on its own now.)
+- It asks "Delete your account?" with "Keep my account" and "Delete", and
+  says there what goes (the board, the friends, the cheers) and that it
+  can't be undone.
 - On "Delete" the server removes the account and everything that belongs to
   it (`delete_my_account`). Then the phone is cleared and the app starts over
   at the introduction, with `resetApp` (`src/reset.ts`).

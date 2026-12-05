@@ -22,6 +22,7 @@ When a build is made, give those lines its number and date.
   with the good news, as part of adding them, so you can say yes to hearing
   their cheers right there. Said "Not now"? "Hear the cheers" waits beside
   "Your friends" for whenever you change your mind.
+- "Delete my account" on Account now says what it does in one short line.
 - Your friends are now a tidy table, ruled like the card, and "Hear the
   cheers" beside it looks like the button it is.
 
