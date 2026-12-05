@@ -16,6 +16,8 @@ When a build is made, give those lines its number and date.
   what you've done and your bingos, but not your name, your friends or their
   cheers. Make a new link or stop sharing whenever you like. You need to be
   signed in.
+- The bottom of Account and Connect! now says which version of the app you
+  have, handy when someone asks.
 
 ### Fixed
 - Your card now catches up when you come back to the app. A goal daubed on

@@ -1101,6 +1101,27 @@ apps are shipped, and wants it built the way that lasts.
 The cost: a change wanted on both lines is two pull requests, and database
 changes sometimes take two steps instead of one.
 
+## 2026-12-05 — The fingerprint is recorded in the repository, and the app says which code it runs
+- `native-fingerprint.txt` holds the runtime fingerprint, and CI refuses a
+  pull request where the code's fingerprint differs from it, where it changes
+  without the version's second number going up, or where it changes on the way
+  into a `release/x.y` branch (`scripts/native-line.mjs`,
+  `src/release/native-line.ts`).
+- CI publishes over the air from `release/**` as well as main.
+- Store builds are tagged `v<version>-build<number>`.
+- The foot of Account and Connect! shows the version and the update: its
+  number, day and commit.
+**Why:** Jay asked for tags and release-branch publishing, and for a version
+on the JavaScript releases shown somewhere deeper than the board
+(2026-12-05). The recorded fingerprint is there because the native side can
+change without anyone meaning it to: while this was being built, adding a line
+to `package.json`'s `scripts` changed it, which would have stopped updates to
+every build on phones with nothing to say so. A file that has to be changed on
+purpose turns that into a failed check.
+The update's number is the count of commits on its branch: it only goes up,
+and needs nothing kept anywhere. Two branches can reach the same count, so
+the commit is shown beside it.
+
 ## 2026-12-05 — A board can be shared as a web page, through one door in the database
 **Decision:** A board's owner can make a link, `bingo.funkfinger.com/<share id>`,
 that shows the board to anyone, signed in or not (`docs/features/share-board.md`).

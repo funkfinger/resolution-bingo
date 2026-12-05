@@ -3,8 +3,11 @@
 **Status:** building. Jay agreed the shape on 2026-12-05 ("Yes, start
 server"), with the answers marked "assumed" standing until he says
 otherwise. The server piece is written (migration `20261205000000`, tests in
-`supabase/tests/share-board.dbtest.mjs`); it is not applied to the real
-project. The web page is written (`bingo-share/` in `funkfinger-site`, on
+`supabase/tests/share-board.dbtest.mjs`) and was applied to the real project
+on 2026-12-05. Read back from it: `shared_board` is the only function someone
+not signed in can call, an unknown id gets nothing, and a call from the
+page's address is allowed. No link has been made on it yet, so no real card
+has come back through one. The web page is written (`bingo-share/` in `funkfinger-site`, on
 its branch `bingo-share`, not pushed) and was seen in a browser against a
 stand-in for the server, never the real one; it is not published and the
 address does not exist. The app's button is built (`src/share/`,
