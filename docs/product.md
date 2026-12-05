@@ -57,8 +57,9 @@ Stories for each feature are in `features/`.
 - [Growing board](features/growing-board.md): the card fills the screen and
   goal text is fitted to its square. Status: built.
 - [Share my board](features/share-board.md): a link that shows my card to
-  anyone, in a browser, with no account. Status: building (server piece
-  and the page written, neither live; the app's button not started).
+  anyone, in a browser, with no account. Status: building (server piece,
+  the page live at `bingo.funkfinger.com`; the app's button not yet tried
+  from a phone).
 - [Delete my account](features/delete-account.md): remove the account and
   everything in it, for good. Status: built; worked on a TestFlight build (2026-12-01).
 

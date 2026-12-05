@@ -11,6 +11,11 @@ When a build is made, give those lines its number and date.
 ## Not yet in a build
 
 ### New
+- Share your card with anyone, app or no app. The new share button under
+  your card makes a link that shows your card in a browser: your goals,
+  what you've done and your bingos, but not your name, your friends or their
+  cheers. Make a new link or stop sharing whenever you like. You need to be
+  signed in.
 - The bottom of Account and Connect! now says which version of the app you
   have, handy when someone asks.
 

@@ -7,10 +7,13 @@ otherwise. The server piece is written (migration `20261205000000`, tests in
 on 2026-12-05. Read back from it: `shared_board` is the only function someone
 not signed in can call, an unknown id gets nothing, and a call from the
 page's address is allowed. No link has been made on it yet, so no real card
-has come back through one. The web page is written (`bingo-share/` in `funkfinger-site`, on
-its branch `bingo-share`, not pushed) and was seen in a browser against a
-stand-in for the server, never the real one; it is not published and the
-address does not exist. The app's button is not started.
+has come back through one. The web page (`bingo-share/` in `funkfinger-site`)
+was published at `https://bingo.funkfinger.com` on 2026-12-05, with the
+privacy policy and terms changed to match. Seen there in a browser: a made-up
+link says "This card isn't being shared", after one call to the real server.
+A real card has only been seen against a stand-in for the server. The app's
+button is built (`src/share/`, `src/components/share-button.tsx`) and tested
+against fakes only; nobody has made a link from a phone.
 
 ## Who and why
 
@@ -123,9 +126,12 @@ built to be lifted out.
   deploy script runs the tests first.
 
 ### 3. The app
-- "Share my card" (assumed: a button beside the print button under the
-  card) opens a small sheet: what sharing means, "Make a link" / "Send
-  link", "Make a new link", "Stop sharing".
+- A share button beside the print button under the card opens a sheet:
+  what a link shows and hides, then "Make a link"; once shared, the link,
+  "Send link", "Make a new link" and "Stop sharing". The last two ask first,
+  in the sheet itself.
+- Not signed in, the sheet says to tap Connect! in the menu; it has no
+  button that goes there. A card that hasn't reached the server yet says so.
 - The share sheet is React Native's own `Share`, as invite codes use.
 - Logic in `src/share/` (remote calls, link building), tested against fakes;
   the sheet in `src/components/`.
@@ -134,7 +140,8 @@ built to be lifted out.
 
 ## Hosting (each step needs Jay's yes)
 
-- Its own AWS Amplify app (`bingo-share`) at `bingo.funkfinger.com`, beside
+- Its own AWS Amplify app at `bingo.funkfinger.com`, called `funkfinger-bingo`
+  (Jay: the address may one day carry more than shared cards), beside
   `funkfinger-site` and `xmas-cards`, with the record added in Route 53 by
   Amplify as for the other two. Its own app from the first day, so the
   address never depends on which repository the source is in, and a deploy

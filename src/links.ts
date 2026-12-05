@@ -3,3 +3,9 @@
  * on funkfinger.com (`docs/website-handoff.md`).
  */
 export const TERMS_URL = 'https://www.funkfinger.com/bingo/terms/';
+
+/**
+ * Where shared cards are shown: a share link is this and the share's id
+ * (`docs/features/share-board.md`). The page is kept with the other public pages.
+ */
+export const SHARE_SITE = 'https://bingo.funkfinger.com';
