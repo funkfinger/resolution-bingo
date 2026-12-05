@@ -2,12 +2,13 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # main, and one release/x.y branch per older version still kept up.
+    branches: [main, 'release/**']
   pull_request:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/release/') }}
 
 jobs:
   check:
@@ -23,6 +24,12 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test:ci
+      # The native side is what the fingerprint file says, and a change to it
+      # comes with a new second version number (never on a release branch).
+      - name: Fetch the branch this goes into
+        if: github.event_name == 'pull_request'
+        run: git fetch --depth=1 origin "$GITHUB_BASE_REF:refs/remotes/origin/$GITHUB_BASE_REF"
+      - run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/native-line.mjs
 
   # Database migrations and access rules, against plain Postgres.
   db:
@@ -51,18 +58,23 @@ jobs:
         env:
           TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
 
-  # Sends the JavaScript on main to installed TestFlight builds, once checks pass.
-  # Builds only pick it up if their native code matches (fingerprint runtime version).
+  # Sends the JavaScript on main, or on a release/x.y branch, to installed
+  # builds, once checks pass. A build only picks it up if its native code
+  # matches (fingerprint runtime version), so main reaches the current version
+  # and each release branch reaches its own.
   ota-update:
     name: Publish over-the-air update
     needs: [check, db]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          # All of history, to count the commits for the update's number.
+          fetch-depth: 0
       - name: Check that EAS is set up
         id: eas
         run: |
@@ -91,6 +103,9 @@ jobs:
         if: steps.eas.outputs.ready == 'true'
         env:
           MESSAGE: ${{ github.event.head_commit.message }}
+          # Shown in the app (src/release/release-info.ts).
+          EXPO_PUBLIC_COMMIT: ${{ github.sha }}
         run: |
+          export EXPO_PUBLIC_UPDATE_NUMBER="$(git rev-list --count HEAD)"
           eas update --channel production --environment production --platform ios \
             --message "$(printf '%s' "$MESSAGE" | head -n 1)" --non-interactive

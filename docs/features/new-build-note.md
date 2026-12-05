@@ -89,9 +89,9 @@ with no native change, for a database change older code cannot live with.
   side, so it gets the new code over the air and reports the new number. No
   note for it, rightly: it has everything.
 
-A check in CI holds the first half: compute the fingerprint on the pull
-request and on main, and fail if the fingerprint changed and the second number
-did not. Part of this feature, since the feature is wrong without it.
+A check in CI holds the first half, built on 2026-12-05
+(`scripts/native-line.mjs`, `docs/release.md`): it fails if the fingerprint
+changed and the second number did not.
 
 ## Where the code goes
 

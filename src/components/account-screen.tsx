@@ -8,6 +8,7 @@ import { useAccount } from '@/account/use-user-id';
 import { ActionButton } from '@/components/action-button';
 import { DeleteAccount } from '@/components/delete-account';
 import { NotificationsSetting } from '@/components/notifications-setting';
+import { AppVersion } from '@/components/app-version';
 import { SectionBox } from '@/components/section-box';
 import { Segments } from '@/components/segments';
 import { useWideMargin } from '@/layout';
@@ -83,6 +84,7 @@ export function AccountScreen({ client = supabase, onLeave }: Props) {
           )}
           <NotificationsSetting client={client} />
           <DeleteAccount client={client} onDone={onLeave} />
+          <AppVersion />
         </ScrollView>
       )}
     </SafeAreaView>
