@@ -61,12 +61,12 @@ describe('NotificationsDialog', () => {
     expect(await loadChoice()).toBe('later');
   });
 
-  it('stays shut for someone who has already answered', async () => {
+  it('just says the news, with no question, to someone who has already answered', async () => {
     await notNow();
     const push = phone('undetermined');
     await render(<NotificationsDialog client={client} news={NEWS} push={push} />);
-    await waitFor(() => expect(push.permission).toHaveBeenCalled());
-    expect(screen.queryByText(NEWS)).not.toBeOnTheScreen();
+    expect(await screen.findByText(NEWS)).toBeOnTheScreen();
+    expect(screen.queryByText(NOTIFICATIONS_CARD_COPY.title)).not.toBeOnTheScreen();
   });
 
   it('says so, and stays open, when a yes cannot reach the server', async () => {

@@ -944,3 +944,16 @@ Adding a friend is the moment the question makes sense. A first try put the
 card under the news in the list; Jay chose a dialog instead. Apple's own
 question still comes only after "Yes, tell me", and "Not now" is taken at
 once, so it stays an invitation and not a gate.
+
+## 2026-12-04 — After "Not now", a quiet "Hear the cheers" beside "Your friends"
+Someone who said "Not now" sees a small "Hear the cheers" button on the
+right of the "Your friends" heading. Tapping it turns notifications on
+(Apple's question comes then); it goes once they are on. The news of a new
+friend is said in the dialog only, not again in the list behind it. Every
+place that shows the setting (dialog, card, button, the switch on Account)
+now hears an answer given in any other.
+**Why:** Jay wanted a logical place on Friends to turn them on after a "Not
+now" (2026-12-04); the switch on Account alone was too far from where the
+cheers are. It replaces "the switch on Account is the only way" from
+2026-12-03. It is still not asking twice: the button waits to be tapped and
+says nothing on its own.

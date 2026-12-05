@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { useState } from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
 
 import { ActionButton } from '@/components/action-button';
@@ -17,20 +18,40 @@ type Props = {
 };
 
 /**
- * The question about notifications, asked as part of adding a friend: it
- * comes up over Friends with the news that the code went through. Only for
- * someone who has never answered; either answer shuts it for good, and the
- * switch on Account is where to change it. Apple's own question comes only
- * after a yes.
+ * The news that a code went through, with the question about notifications
+ * as part of it: for someone who has never answered, both come up as a
+ * dialog over Friends, and the news is said there only. Either answer shuts
+ * it for good; Apple's own question comes only after a yes. Someone who has
+ * answered before just reads the news in the list.
+ *
+ * Give it a `key` per piece of news, so the next friend starts afresh.
  */
 export function NotificationsDialog({ client, news, push }: Props) {
   const palette = usePalette();
   const wide = useWideMargin();
   const notifications = useNotifications(client, push);
-  if (news === null || notifications.state !== 'unasked') return null;
+  // The news was said in the dialog, so the list does not repeat it.
+  const [said, setSaid] = useState(false);
+  const later = () => {
+    setSaid(true);
+    notifications.notNow();
+  };
+  const yes = () => {
+    setSaid(true);
+    notifications.turnOn();
+  };
+  if (news === null || notifications.state === 'loading') return null;
+  if (notifications.state !== 'unasked') {
+    if (said) return null;
+    return (
+      <Text accessibilityLiveRegion="polite" style={[styles.inList, { color: palette.text }]}>
+        {news}
+      </Text>
+    );
+  }
 
   return (
-    <Modal transparent animationType="fade" onRequestClose={notifications.notNow}>
+    <Modal transparent animationType="fade" onRequestClose={later}>
       <View
         style={[
           styles.backdrop,
@@ -56,13 +77,13 @@ export function NotificationsDialog({ client, news, push }: Props) {
             <ActionButton
               label={NOTIFICATIONS_CARD_COPY.no}
               kind="outlined"
-              onPress={notifications.notNow}
+              onPress={later}
               style={styles.button}
             />
             <ActionButton
               label={NOTIFICATIONS_CARD_COPY.yes}
               kind="filled"
-              onPress={notifications.turnOn}
+              onPress={yes}
               style={styles.button}
             />
           </View>
@@ -78,6 +99,7 @@ export function NotificationsDialog({ client, news, push }: Props) {
 }
 
 const styles = StyleSheet.create({
+  inList: { fontSize: 15, fontWeight: '600', textAlign: 'center' },
   backdrop: { flex: 1, justifyContent: 'center' },
   card: { borderWidth: 4, padding: 20, gap: 12 },
   news: { fontFamily: fonts.body, fontSize: 18, lineHeight: 22 },

@@ -13,7 +13,7 @@ import {
   type MyFriends,
 } from '@/friends/friends-remote';
 
-import { announce } from '@/notifications/notifications';
+import { announce, notNow } from '@/notifications/notifications';
 import { clearDestination, openDestination } from '@/notifications/opened';
 
 import {
@@ -217,7 +217,6 @@ describe('FriendsScreen', () => {
     load.mockResolvedValue(withAda);
 
     await enterCode(user, 'zz99y x88ww');
-    // Said twice: in the dialog about notifications, and on the screen behind it.
     expect((await screen.findAllByText('You and Ada are friends now! 🎉'))[0]).toBeOnTheScreen();
     expect(accept).toHaveBeenCalledWith(client, 'zz99y x88ww');
     expect(screen.getByText('Ada')).toBeOnTheScreen();
@@ -243,7 +242,6 @@ describe('FriendsScreen', () => {
     await user.type(screen.getByLabelText("Friend's invite code"), 'ZZ99YX88WW', {
       submitEditing: true,
     });
-    // Said twice: in the dialog about notifications, and on the screen behind it.
     expect((await screen.findAllByText('You and Ada are friends now! 🎉'))[0]).toBeOnTheScreen();
   });
 
@@ -270,6 +268,8 @@ describe('FriendsScreen', () => {
     // The dialog carries the good news and the question, with the keyboard out of the way.
     const dialog = await screen.findByLabelText('Hear the cheers?');
     expect(dialog).toHaveProp('accessibilityViewIsModal', true);
+    // The news is said once, in the dialog.
+    expect(screen.getAllByText('You and Ada are friends now! 🎉')).toHaveLength(1);
     expect(within(dialog).getByText('You and Ada are friends now! 🎉')).toBeOnTheScreen();
     expect(dialog).toContainElement(screen.getByRole('button', { name: 'Yes, tell me' }));
     // Asked once: the card in the list stays away.
@@ -278,8 +278,31 @@ describe('FriendsScreen', () => {
 
     await user.press(screen.getByRole('button', { name: 'Not now' }));
     expect(screen.queryByText('Hear the cheers?')).not.toBeOnTheScreen();
-    // The news is still on the screen behind it.
-    expect(screen.getByText('You and Ada are friends now! 🎉')).toBeOnTheScreen();
+    expect(screen.queryByText('You and Ada are friends now! 🎉')).not.toBeOnTheScreen();
+    // A quiet way back, beside "Your friends".
+    expect(screen.getByRole('button', { name: 'Hear the cheers' })).toBeOnTheScreen();
+  });
+
+  it('says the news in the list to someone who has answered about notifications', async () => {
+    await notNow();
+    accept.mockResolvedValue({ kind: 'friends', friendId: 'ada' });
+    const user = await renderReady();
+    load.mockResolvedValue(withAda);
+    await enterCode(user, 'ZZ99YX88WW');
+    expect(await screen.findByText('You and Ada are friends now! 🎉')).toBeOnTheScreen();
+    expect(screen.queryByText('Hear the cheers?')).not.toBeOnTheScreen();
+    // Typing another code clears it.
+    await user.type(screen.getByLabelText("Friend's invite code"), 'A');
+    expect(screen.queryByText('You and Ada are friends now! 🎉')).not.toBeOnTheScreen();
+  });
+
+  it('offers "Hear the cheers" beside my friends after a "Not now", and not before', async () => {
+    load.mockResolvedValue(withAda);
+    const user = await renderReady();
+    expect(screen.queryByRole('button', { name: 'Hear the cheers' })).not.toBeOnTheScreen();
+    // The card's answer reaches the button: they share what the phone knows.
+    await user.press(await screen.findByRole('button', { name: 'Not now' }));
+    expect(screen.getByRole('button', { name: 'Hear the cheers' })).toBeOnTheScreen();
   });
 
   it('opens no dialog for a code entered twice', async () => {
@@ -322,7 +345,6 @@ describe('FriendsScreen', () => {
     const user = await renderReady();
     load.mockRejectedValue(new Error('offline'));
     await enterCode(user, 'ZZ99YX88WW');
-    // Said twice: in the dialog about notifications, and on the screen behind it.
     expect((await screen.findAllByText('You and your friend are friends now! 🎉'))[0]).toBeOnTheScreen();
     expect(screen.getByText('AB12C D34EF')).toBeOnTheScreen();
   });
@@ -361,7 +383,6 @@ describe('FriendsScreen', () => {
     accept.mockResolvedValue({ kind: 'friends', friendId: 'ada' });
     load.mockResolvedValue(withAda);
     await user.press(screen.getByRole('button', { name: 'Add friend' }));
-    // Said twice: in the dialog about notifications, and on the screen behind it.
     expect((await screen.findAllByText('You and Ada are friends now! 🎉'))[0]).toBeOnTheScreen();
   });
 });
