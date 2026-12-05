@@ -248,7 +248,8 @@ Account's sections are boxes on the darker page (`src/components/section-box.tsx
 The board catches up with the server when the app comes back to the front (2026-12-05, `docs/decisions.md`), after Jay saw his
 iPad and iPhone disagree. Tested against fakes only; not yet seen on two devices.
 Share my board as a web page (`docs/features/share-board.md`), agreed 2026-12-05: the server piece is written
-(migration `20261205000000`, `supabase/tests/share-board.dbtest.mjs`) and not applied to the real project. The page
+(migration `20261205000000`, `supabase/tests/share-board.dbtest.mjs`) and was applied to the real project on 2026-12-05. Read back: `shared_board` is the
+only function someone not signed in can call, and it answers an unknown id with nothing; no link has been made yet. The page
 (plain HTML and JavaScript, `bingo-share/` in `funkfinger-site`, to be served at `bingo.funkfinger.com`) is written and was
 seen in a browser against a stand-in server only; it is not published. The app's button is not started.
 Tags and release branches (2026-12-05, `docs/release.md`): builds 13 and 15 are tagged, CI publishes from `release/**` as well as
