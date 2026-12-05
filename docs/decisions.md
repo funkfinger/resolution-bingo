@@ -1025,3 +1025,14 @@ Account's page is `backgroundDeep`, the colour behind the card, and each
 section (saved and Sign out, Appearance, Notifications, Delete my account) is
 a box in `background` (`src/components/section-box.tsx`).
 **Why:** Jay asked for it on 2026-12-04, with those two colours.
+
+## 2026-12-05 — The next version is 1.1
+`expo.version` in `app.json` is 1.1.0. Version 1.0 (build 13) was released on
+the App Store on 2026-12-05, and Apple takes no more builds under a released
+version.
+**Why:** Jay chose 1.1 over 1.0.1 on 2026-12-05: what has been added since
+build 13 includes new things (a friend's finished goal as a notification, the
+friends table), not only fixes.
+The cost: the version is part of the runtime fingerprint. From this change
+on, merges to main publish over the air to 1.1 builds only. People on 1.0
+keep what they last received until they update from the store.
