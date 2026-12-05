@@ -143,6 +143,6 @@ See decisions and `features/delete-account.md`.
 
 ## Backups (2026-12-05)
 
-- A restore from `scripts/backup-db.sh`'s copy has never been tried. Load one into a scratch Postgres and check it before counting on it.
+- **To do, not started (Jay, 2026-12-05):** rehearse a restore. A restore from `scripts/backup-db.sh`'s copy has never been tried. Load one into a scratch Postgres, check it against the live row counts, and correct the steps in `docs/release.md` ("Backups") from what happened. Not urgent while there are no real users, but it has to be done before the copies are counted on. Still to settle: whether it becomes a regular rehearsal, and how often.
 - Copies are only taken by hand, before a migration. Daily copies need either Supabase's paid plan or a scheduled dump to a private bucket in Jay's AWS account. Jay to choose.
 - The copies on the Mac are not encrypted beyond the disk's own encryption.
