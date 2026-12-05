@@ -1001,6 +1001,25 @@ with that square's cell filled in.
 lost, and a picture of the square's place helps. He drew it beside the
 number.
 
+## 2026-12-04 — The report email goes over SMTP; which mail service is a setting
+The `report-email` function sends over SMTP with a mail library (nodemailer),
+as in Supabase's own example
+(`examples/edge-functions/supabase/functions/send-email-smtp`). The host,
+port, user name, password and the two addresses are Supabase secrets. Amazon
+SES is still the plan (2026-12-03): it has an SMTP door (port 465 or 2587).
+**Why:** Jay pointed at the example on 2026-12-04. The first draft called
+SES's own web address and signed each call by hand; that was ninety lines of
+signing nobody could prove right before the first real email. Over SMTP there
+is none of that to own, and moving to another mail service is a change of
+secrets, not code. The cost: the mail library runs only in the Edge runtime,
+so the one line that hands it an email is not covered by the tests; everything
+around it is.
+The app asks for the email straight after a report is kept, but chooses
+nothing in it: the function asks the database for every report not yet
+emailed (`emailed_at`), sends each, and marks it. A report whose email failed
+goes with the next one. Nothing about a report goes back to the app or into
+the logs.
+
 ## 2026-12-04 — Account's sections are boxes on the darker page
 Account's page is `backgroundDeep`, the colour behind the card, and each
 section (saved and Sign out, Appearance, Notifications, Delete my account) is

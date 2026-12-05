@@ -289,6 +289,41 @@ Its log lines: "Told: cheer to 1 of 1 phones", "Nothing to say: ...",
 Apple functions; that file's change for it (the caller's id) does not alter
 what they do, so they need no redeploy for it.
 
+### The report-email function
+
+`supabase/functions/report-email/` emails Jay when a friend is reported
+(`features/friends.md`). It needs the `20261204010000_report_email` migration
+applied first, the server's own key (set by the runtime, as for `notify`),
+and six secrets, which are Jay's to set:
+
+```bash
+supabase secrets set --remote SMTP_HOSTNAME=<host> SMTP_PORT=<port> SMTP_USERNAME=<user> REPORT_EMAIL_FROM=<from> REPORT_EMAIL_TO=<to>
+```
+```bash
+supabase secrets set --remote SMTP_PASSWORD=<password>
+```
+
+- The port cannot be 25 or 587: the Edge runtime does not let those out. Use
+  465 (TLS from the start) or, on Amazon SES, 2587.
+- On Amazon SES: verify funkfinger.com for sending (it adds DKIM records to
+  the DNS), make SMTP credentials in the SES console (they belong to a user
+  that can only send), and use `email-smtp.<region>.amazonaws.com`. A new SES
+  account can send only to addresses it has verified, which is enough here:
+  verify the address in `REPORT_EMAIL_TO`.
+- Without the secrets it answers `not_configured` and sends nothing; reports
+  are kept all the same and go out once it is set up.
+
+Its log lines: "Reports emailed: 1", or "Reports emailed: 0 of 1: <why>".
+Not applied, not deployed and never sent as of 2026-12-04. The mail library
+is fetched by Deno at deploy, so the first deploy is the first time that
+line runs.
+
+### The rules on main
+
+`main` has a GitHub ruleset, "Protect main" (2026-12-04): no force push, no
+deletion, and the `check` and `db` jobs must pass. Nobody bypasses it, so
+every change goes through a pull request.
+
 ## After setup
 
 - Merge to `main`: checks run, then the JS is published to the `production`

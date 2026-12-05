@@ -88,8 +88,15 @@ first. Apple asks for both wherever people see what others wrote.
   keeps it on the server with a copy of their name and goals as they were
   (`private.reports`, readable by nobody the app signs in), thanks me, and
   offers to remove them. They are not told.
-- Open: how Jay hears of a report (a query, today), how long reports are
-  kept, and the privacy policy line for reports.
+- **Jay hears of it by email** (built 2026-12-04; not applied, not deployed,
+  never sent). Once a report is kept the app asks the `report-email`
+  function, which emails every report not yet sent: who reported whom, why,
+  the name and goals as they were, and what to do. The app chooses nothing
+  in it and learns nothing from it. If the email fails the report is still
+  kept and goes with the next one (`emailed_at` on `private.reports`,
+  migration `20261204010000`). Setting it up: `docs/release.md`, "The
+  report-email function".
+- Open: how long reports are kept (a handled one is deleted by hand).
 
 ## Out for now
 
