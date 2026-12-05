@@ -11,6 +11,7 @@ history.
 | Privacy policy | `https://www.funkfinger.com/bingo/privacy/` | App Store "Privacy Policy URL" |
 | Support | `https://www.funkfinger.com/bingo/support/` | App Store "Support URL" |
 | Terms | `https://www.funkfinger.com/bingo/terms/` | The app's Connect! screen |
+| A shared card | `https://bingo.funkfinger.com/<share id>` | The links the app's share button makes (`src/links.ts`) |
 
 These addresses sit on the App Store listing. They must keep working for
 good; changing one means editing the listing.
@@ -36,8 +37,14 @@ Set up 2026-12-02.
   separate Amplify app (`xmas-cards`, built from `funkfinger/xmas-cards`), so
   a card update cannot touch `/bingo/`. Old links to `funkfinger.com/...`
   inside the card site now answer 404.
-- Both apps share the domain in Amplify, which keeps the Route 53 records for
-  the three names itself. Mail is Google's (MX, SPF and a DKIM record).
+- A shared card's page is at `https://bingo.funkfinger.com` (set up
+  2026-12-05): a third Amplify app, `funkfinger-bingo`, published by
+  `bingo-share/deploy.sh` in the site's repository. The site's own
+  `deploy.sh` leaves that folder out, so neither can touch the other. Its
+  README has the rewrite rule and headers the app was given. Links people
+  have sent point at this address, so it must keep working.
+- The three apps share the domain in Amplify, which keeps the Route 53 records for
+  the four names itself. Mail is Google's (MX, SPF and a DKIM record).
 - The `aws-cli` user on Jay's Mac can manage Route 53 and Amplify, and
   nothing else; Jay granted that the same day. Ask him before widening it.
 

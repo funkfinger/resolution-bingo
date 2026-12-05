@@ -252,9 +252,10 @@ iPad and iPhone disagree. Tested against fakes only; not yet seen on two devices
 Share my board as a web page (`docs/features/share-board.md`), agreed 2026-12-05: the server piece is written
 (migration `20261205000000`, `supabase/tests/share-board.dbtest.mjs`) and was applied to the real project on 2026-12-05. Read back: `shared_board` is the
 only function someone not signed in can call, and it answers an unknown id with nothing; no link has been made yet. The page
-(plain HTML and JavaScript, `bingo-share/` in `funkfinger-site`, to be served at `bingo.funkfinger.com`) is written and was
-seen in a browser against a stand-in server only; it is not published. The app's share button (under the card, beside
-print) is built and tested against fakes only; it is not to be merged before the page is live.
+(plain HTML and JavaScript, `bingo-share/` in `funkfinger-site`) was published at `https://bingo.funkfinger.com` on 2026-12-05
+(Amplify app `funkfinger-bingo`), with the privacy policy and terms changed to match. A made-up link there says the card isn't
+shared, after one call to the real server; a real card has been seen only against a stand-in server. The app's share button
+(under the card, beside print) is built and tested against fakes only; nobody has made a link from a phone.
 Tags and release branches (2026-12-05, `docs/release.md`): builds 13 and 15 are tagged, CI publishes from `release/**` as well as
 main and checks the recorded fingerprint. No release branch exists yet, so that publishing has never run; the ruleset does not
 cover `release/**` yet.
