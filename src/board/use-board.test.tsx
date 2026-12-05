@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
+import { AppState, type AppStateStatus } from 'react-native';
 
 import { createBoard, createStarterBoard, setSquareTitle, type Board, type Square } from './board';
 import type { RemoteBoard } from './board-remote';
@@ -376,5 +377,157 @@ describe('telling friends about a bingo', () => {
     await settled(() => expect(server.saveSquare).toHaveBeenCalledTimes(2));
     expect(server.announceBingo).not.toHaveBeenCalled();
     expect(server.announceGoal).not.toHaveBeenCalled();
+  });
+});
+
+describe('a change made on another device', () => {
+  let listeners: ((state: AppStateStatus) => void)[];
+  /** The app goes to the back and comes to the front again. */
+  const comeBack = () =>
+    act(async () => {
+      listeners.forEach((listener) => listener('background'));
+      listeners.forEach((listener) => listener('active'));
+    });
+
+  beforeEach(() => {
+    listeners = [];
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
+      const heard = listener as (state: AppStateStatus) => void;
+      listeners.push(heard);
+      return {
+        remove: () => {
+          listeners = listeners.filter((other) => other !== heard);
+        },
+      } as unknown as ReturnType<typeof AppState.addEventListener>;
+    });
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it('shows up when the app comes back to the front', async () => {
+    const server = fakeServer([[0, goal('Pottery')]]);
+    const { result } = await mount('me', server.open);
+    await settled(() => expect(result.current.board?.squares[0].title).toBe('Pottery'));
+
+    // The other device daubs a goal, adds one and names the card.
+    server.saved.set(0, goal('Pottery', '2027-03-01T10:00:00.000Z'));
+    server.saved.set(7, goal('Kayak'));
+    server.name.title = 'Big year';
+    await comeBack();
+
+    await settled(() => expect(result.current.board?.squares[7].title).toBe('Kayak'));
+    expect(result.current.board?.squares[0].completedAt).toBe('2027-03-01T10:00:00.000Z');
+    expect(result.current.board?.title).toBe('Big year');
+    expect((await loadBoard()).squares[7].title).toBe('Kayak');
+    expect(server.saveSquare).not.toHaveBeenCalled();
+  });
+
+  it('is not read for going to the back, only for coming to the front', async () => {
+    const server = fakeServer();
+    await mount('me', server.open);
+    await settled(() => expect(server.open).toHaveBeenCalledTimes(1));
+
+    await act(async () => listeners.forEach((listener) => listener('background')));
+    await act(async () => listeners.forEach((listener) => listener('inactive')));
+
+    expect(server.open).toHaveBeenCalledTimes(1);
+  });
+
+  it('never replaces a change made here while the answer was on its way', async () => {
+    const server = fakeServer([[0, goal('Pottery')]]);
+    const { result } = await mount('me', server.open);
+    await settled(() => expect(result.current.board?.squares[0].title).toBe('Pottery'));
+
+    // The next read answers with the board as it was, but only when let go.
+    let answer: () => void = () => {};
+    const stale = await server.open();
+    server.open.mockClear();
+    server.open.mockImplementationOnce(
+      () => new Promise<RemoteBoard>((resolve) => (answer = () => resolve(stale))),
+    );
+    await comeBack();
+    await settled(() => expect(server.open).toHaveBeenCalledTimes(1));
+
+    await act(async () => result.current.setTitle(0, 'Raku pottery'));
+    await act(async () => answer());
+
+    await settled(() => expect(server.saved.get(0)?.title).toBe('Raku pottery'));
+    expect(result.current.board?.squares[0].title).toBe('Raku pottery');
+    await settled(async () => expect((await loadSyncState()).pending).toEqual([]));
+  });
+
+  it('is read only after a change on its way up has arrived', async () => {
+    const server = fakeServer([[0, goal('Pottery')]]);
+    let arrive: () => void = () => {};
+    server.saveSquare.mockImplementationOnce(
+      (position, square) =>
+        new Promise<void>((resolve) => {
+          arrive = () => {
+            server.saved.set(position, square);
+            resolve();
+          };
+        }),
+    );
+    const { result } = await mount('me', server.open);
+    await settled(() => expect(result.current.board?.squares[0].title).toBe('Pottery'));
+    server.open.mockClear();
+
+    await act(async () => result.current.setTitle(0, 'Raku pottery'));
+    await settled(() => expect(server.saveSquare).toHaveBeenCalledTimes(1));
+    await comeBack();
+    // Still waiting behind the send: reading now would bring back "Pottery".
+    expect(server.open).not.toHaveBeenCalled();
+
+    await act(async () => arrive());
+
+    await settled(() => expect(server.open).toHaveBeenCalledTimes(1));
+    await settled(async () => expect((await loadSyncState()).pending).toEqual([]));
+    expect(result.current.board?.squares[0].title).toBe('Raku pottery');
+  });
+
+  it('keeps the device board, and keeps sending, when the server cannot be reached', async () => {
+    const server = fakeServer([[0, goal('Pottery')]]);
+    const { result } = await mount('me', server.open);
+    await settled(() => expect(result.current.board?.squares[0].title).toBe('Pottery'));
+
+    server.open.mockRejectedValueOnce(new Error('offline'));
+    await comeBack();
+    await settled(() => expect(server.open).toHaveBeenCalledTimes(2));
+    expect(result.current.board?.squares[0].title).toBe('Pottery');
+
+    await act(async () => result.current.setTitle(3, 'Nap'));
+    await settled(() => expect(server.saved.get(3)?.title).toBe('Nap'));
+  });
+
+  it('sends what could not be sent before, when the app comes back', async () => {
+    const server = fakeServer();
+    const { result } = await mount('me', server.open);
+    await settled(async () => expect((await loadSyncState()).userId).toBe('me'));
+    await settled(() => expect(server.saved.has(12)).toBe(true));
+
+    server.saveSquare.mockRejectedValueOnce(new Error('offline'));
+    await act(async () => result.current.setTitle(5, 'Nap'));
+    await settled(async () => expect((await loadSyncState()).pending).toEqual([5]));
+    expect(server.saved.has(5)).toBe(false);
+
+    await comeBack();
+
+    await settled(() => expect(server.saved.get(5)?.title).toBe('Nap'));
+    expect(result.current.board?.squares[5].title).toBe('Nap');
+  });
+
+  it('is not looked for when nobody is signed in, or after signing out', async () => {
+    const server = fakeServer();
+    const hook = await mount(null, server.open);
+    await comeBack();
+    expect(server.open).not.toHaveBeenCalled();
+
+    await hook.rerender({ id: 'me' });
+    await settled(() => expect(server.open).toHaveBeenCalledTimes(1));
+    await hook.rerender({ id: null });
+    await comeBack();
+
+    expect(server.open).toHaveBeenCalledTimes(1);
+    expect(listeners).toHaveLength(0);
   });
 });
