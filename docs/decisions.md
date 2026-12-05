@@ -1058,6 +1058,23 @@ Build 14 had been made as 1.1.0 an hour earlier and was not uploaded; it is
 not used. A phone on the 1.0 download keeps reporting 1.0 whatever it has
 received over the air; only the new download says 1.0.1.
 
+## 2026-12-05 — The board is read from the server again each time the app comes back
+`useBoard` reads the account's board when the board opens and every time the
+app comes back to the front, and settles the device's copy with it by the same
+rule as before (`planSync`: the server wins, except for changes here that have
+not been sent). Changes that could not be sent are tried again at the same
+moment.
+**Why:** Jay saw his iPad and iPhone disagree (2026-12-05). The board was read
+once, when the app started, and iOS keeps an app alive for days, so a goal
+daubed on one device did not show on the other until the app was closed.
+The read waits in the same line as the sends, one at a time. So it is never
+older than a change this device has already sent, and a change made while the
+answer is on its way is still marked unsent and is kept. Without that, a slow
+answer could put an old goal back over a new one.
+Not done: two devices open side by side do not update each other; that needs
+a live connection to the server. And two devices changing the same square
+while one is offline: the last one to reach the server wins.
+
 ## 2026-12-05 — Two versions are kept up; the second number also counts database breaks
 Adds to "What the version numbers mean" above.
 - The second number (x.**y**.z) goes up when a build older than it cannot be

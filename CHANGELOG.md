@@ -10,7 +10,10 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
-Nothing yet.
+### Fixed
+- Your card now catches up when you come back to the app. A goal daubed on
+  your iPad shows on your iPhone the next time you open it there, without
+  closing the app first.
 
 ## 1.0.1, build 15 (2026-12-05, TestFlight)
 

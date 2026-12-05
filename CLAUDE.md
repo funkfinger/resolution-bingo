@@ -48,7 +48,8 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
 
 - `src/board/` — pure board rules (`board.ts`), device storage, server sync
   (`board-sync.ts` decides, `board-remote.ts` talks to Supabase), `useBoard` hook.
-  The device copy is the working copy; the server follows it.
+  The device copy is the working copy; the server follows it. The server's board is read when the
+  board opens and each time the app comes back to the front (another device may have changed it).
 - `src/account/` — Supabase client, session (`useUserId`, `useAccount`), Sign in with Apple.
   `delete-account.ts` deletes the account on the server, then resets the phone.
 - `src/friends/` — server access for friends and invite codes.
@@ -238,3 +239,5 @@ merged on 2026-12-04, sending through Amazon SES (us-east-1) from `reports@funkf
 his phone on build 13 that night: the function sent it and marked the report as emailed three seconds later.
 It arrived (Gmail filed it under Forums until a filter was made). The privacy policy names Amazon.
 Account's sections are boxes on the darker page (`src/components/section-box.tsx`), seen in a simulator only.
+The board catches up with the server when the app comes back to the front (2026-12-05, `docs/decisions.md`), after Jay saw his
+iPad and iPhone disagree. Tested against fakes only; not yet seen on two devices.
