@@ -44,6 +44,8 @@ export function useResetEpoch(): number {
 }
 
 /**
+ * Used when an account is deleted (`src/account/delete-account.ts`); the
+ * "Reset app" button that also called it was taken out on 2026-12-04.
  * Puts the app back to how it was when first opened: signs out, and deletes
  * the board and the settings kept on this device. Nothing on the server is
  * touched, so a signed-in person's board is still in their account.

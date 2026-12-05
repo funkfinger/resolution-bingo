@@ -7,7 +7,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { signInWithApple } from '@/account/apple-sign-in';
 import { supabase } from '@/account/supabase';
 import { useAccount } from '@/account/use-user-id';
-import { ResetApp } from '@/components/reset-app';
 import { useWideMargin } from '@/layout';
 import { TERMS_URL } from '@/links';
 import { fonts, usePalette } from '@/theme';
@@ -147,12 +146,6 @@ export function ConnectScreen({ client = supabase, onDone }: Props) {
         <Text style={[styles.note, { color: palette.textMuted }]}>
           Not for you? Nothing changes. Your board keeps working right here.
         </Text>
-
-        {!signedIn && (
-          <View style={styles.reset}>
-            <ResetApp client={client} signedIn={false} onDone={onDone} />
-          </View>
-        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -169,6 +162,5 @@ const styles = StyleSheet.create({
   apple: { alignSelf: 'stretch', height: 48 },
   agreement: { alignSelf: 'stretch' },
   termsLink: { fontFamily: fonts.bold, textDecorationLine: 'underline' },
-  reset: { paddingTop: 16 },
   note: { fontFamily: fonts.body, fontSize: 16, lineHeight: 20, textAlign: 'center' },
 });

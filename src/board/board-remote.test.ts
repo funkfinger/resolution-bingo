@@ -202,3 +202,20 @@ describe('announceBingo', () => {
     await expect(board.announceBingo()).resolves.toBeUndefined();
   });
 });
+
+describe('announceGoal', () => {
+  it('asks the notify function about that square of this board, and never throws', async () => {
+    const { client } = fakeClient({ boards: [], squares: [] });
+    const invoke = jest.fn(async () => ({ data: { told: 1 }, error: null }));
+    Object.assign(client, { functions: { invoke } });
+    const board = await openRemoteBoard(client, 'me', 2027);
+
+    await board.announceGoal(7);
+    expect(invoke).toHaveBeenCalledWith('notify', {
+      body: { kind: 'goal', board: expect.any(String), square: 7 },
+    });
+
+    invoke.mockRejectedValueOnce(new Error('offline'));
+    await expect(board.announceGoal(7)).resolves.toBeUndefined();
+  });
+});

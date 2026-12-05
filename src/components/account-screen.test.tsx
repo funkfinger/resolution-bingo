@@ -93,10 +93,10 @@ describe('AccountScreen', () => {
     expect(await screen.findByRole('radio', { name: 'Always light' })).toBeChecked();
   });
 
-  it('offers to reset the app, and says the board stays in the account', async () => {
+  it('has no "Reset app"', async () => {
     await render(<AccountScreen client={client} onLeave={jest.fn()} />);
-    expect(await screen.findByRole('button', { name: 'Reset app' })).toBeOnTheScreen();
-    expect(screen.getByText(/Your board stays safe in your account/)).toBeOnTheScreen();
+    await screen.findByRole('button', { name: 'Sign out' });
+    expect(screen.queryByRole('button', { name: 'Reset app' })).not.toBeOnTheScreen();
   });
 
   it('offers to delete the account, last, and says it cannot be undone', async () => {
@@ -106,6 +106,6 @@ describe('AccountScreen', () => {
     );
     expect(screen.getByRole('button', { name: 'Delete my account' })).toBeOnTheScreen();
     expect(screen.getByText(/It can’t be undone\./)).toBeOnTheScreen();
-    expect(buttons).toHaveLength(3);
+    expect(buttons).toHaveLength(2);
   });
 });

@@ -30,14 +30,16 @@ function fakeServer(initial: [number, Square][] = []) {
     name.title = title;
   });
   const announceBingo = jest.fn(async () => {});
+  const announceGoal = jest.fn(async (_position: number) => {});
   const open = jest.fn(async (): Promise<RemoteBoard> => ({
     squares: new Map(saved),
     title: name.title,
     saveSquare,
     saveTitle,
+    announceGoal,
     announceBingo,
   }));
-  return { saved, name, saveSquare, saveTitle, announceBingo, open };
+  return { saved, name, saveSquare, saveTitle, announceGoal, announceBingo, open };
 }
 
 async function mount(userId: string | null, open: (userId: string) => Promise<RemoteBoard>) {
@@ -345,6 +347,23 @@ describe('telling friends about a bingo', () => {
     expect(server.announceBingo).not.toHaveBeenCalled();
   });
 
+  it('tells friends about a goal once it is done and on the server, not before', async () => {
+    const server = fakeServer();
+    const { result } = await mount('me', server.open);
+    await act(async () => result.current.setTitle(9, 'Swim'));
+    await settled(() => expect(server.saved.get(9)?.title).toBe('Swim'));
+    expect(server.announceGoal).not.toHaveBeenCalled();
+
+    await act(async () => result.current.toggle(9));
+    await settled(() => expect(server.announceGoal).toHaveBeenCalledWith(9));
+    expect(server.announceGoal).toHaveBeenCalledTimes(1);
+
+    // Taking the daub back says nothing more.
+    await act(async () => result.current.toggle(9));
+    await settled(() => expect(server.saved.get(9)?.completedAt).toBeNull());
+    expect(server.announceGoal).toHaveBeenCalledTimes(1);
+  });
+
   it('says nothing when the goal could not be sent', async () => {
     const server = fakeServer([0, 1, 2, 3].map((position) => [position, done]));
     const { result } = await mount('me', server.open);
@@ -356,5 +375,6 @@ describe('telling friends about a bingo', () => {
     await act(async () => result.current.toggle(4));
     await settled(() => expect(server.saveSquare).toHaveBeenCalledTimes(2));
     expect(server.announceBingo).not.toHaveBeenCalled();
+    expect(server.announceGoal).not.toHaveBeenCalled();
   });
 });

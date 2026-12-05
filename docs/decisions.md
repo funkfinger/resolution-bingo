@@ -957,3 +957,46 @@ now" (2026-12-04); the switch on Account alone was too far from where the
 cheers are. It replaces "the switch on Account is the only way" from
 2026-12-03. It is still not asking twice: the button waits to be tapped and
 says nothing on its own.
+
+## 2026-12-04 — "Reset app" is taken out
+The "Start over" section and its "Reset app" button are gone from Account
+and Connect!. `resetApp` stays, because deleting an account clears the phone
+with it. This replaces the 2026-12-01 decision that put the button there.
+**Why:** Jay, after using build 13 on his iPad (2026-12-04): the button is
+not needed, and a reset that clears the phone but leaves the card on the
+server is not what "start over" should mean. Starting a card over belongs
+with archiving or deleting a board, when a person can have more than one
+(decided 2026-12-03, not built). Until then nothing in the app clears a
+card short of deleting the account, and someone not signed in has to delete
+the app to start again.
+
+## 2026-12-04 — Friends are a ruled table; "Hear the cheers" is a button
+"Your friends" is a table ruled like the card (4pt around, 3pt between rows)
+with a filled heading row, "Friend" and "Card". "Hear the cheers" beside the
+heading is the app's outlined button, 36pt tall, not coloured text.
+**Why:** Jay's notes on build 13 from his iPad (2026-12-04): the list should
+be a table with a header and rows, and the coloured words did not read as
+something to press. The rest of Friends still has the old type.
+
+## 2026-12-04 — A friend's finished goal is news, and you choose what to hear per friend
+A goal daubed done tells the owner's friends ("Pat finished a goal!" and the
+goal), once per square and only if it was done in the last hour. A goal that
+makes a bingo or fills the card is announced as that, not twice. Each person
+chooses, for each friend, whether to hear their goals, their bingos and
+their blackouts: three switches under the friend's name in the friends
+table, all on to start with, kept on the server
+(`private.notice_choices`, migration `20261204000000`).
+**Why:** Jay asked for notifications on a finished square as well as bingos
+and blackouts, with switches on Friends (2026-12-04). Asked whether the
+switches were for all friends or each one, he chose each one, and chose
+goals on to start with; he then asked for them in the table under the name.
+The choices are on the server because the server picks who is told. The
+one-hour rule is Claude's: without it, signing in with a card already
+filled in would send a notification per goal.
+
+## 2026-12-04 — The list shows where each square sits on the card
+Each row of the list has a tiny 5 by 5 grid between its number and its goal,
+with that square's cell filled in.
+**Why:** Jay's note on build 13 (2026-12-04): in the list the card's shape is
+lost, and a picture of the square's place helps. He drew it beside the
+number.

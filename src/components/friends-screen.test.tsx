@@ -129,6 +129,11 @@ describe('FriendsScreen', () => {
     await renderReady();
     expect(load).toHaveBeenCalledWith(client, 'me');
     expect(screen.getByLabelText('Your invite code: A B 1 2 C D 3 4 E F')).toBeOnTheScreen();
+    // One line at any text size: shrunk to fit, never wrapped.
+    expect(screen.getByLabelText('Your invite code: A B 1 2 C D 3 4 E F').props).toMatchObject({
+      numberOfLines: 1,
+      adjustsFontSizeToFit: true,
+    });
     expect(screen.getByText(/Nobody here yet/)).toBeOnTheScreen();
   });
 
@@ -294,6 +299,28 @@ describe('FriendsScreen', () => {
     // Typing another code clears it.
     await user.type(screen.getByLabelText("Friend's invite code"), 'A');
     expect(screen.queryByText('You and Ada are friends now! 🎉')).not.toBeOnTheScreen();
+  });
+
+  it('lists friends in a table with a heading row, and none when there is nobody', async () => {
+    await renderReady();
+    expect(screen.queryByTestId('friends-table')).not.toBeOnTheScreen();
+    await screen.unmount();
+
+    load.mockResolvedValue({
+      code: 'AB12CD34EF',
+      friends: [
+        { id: 'ada', name: 'Ada' },
+        { id: 'bo', name: 'Bo' },
+      ],
+    });
+    await renderReady();
+    const table = within(screen.getByTestId('friends-table'));
+    expect(table.getByText('Friend')).toBeOnTheScreen();
+    expect(table.getByText('Card')).toBeOnTheScreen();
+    expect(table.getAllByRole('button').map((row) => row.props.accessibilityLabel)).toEqual([
+      'Ada',
+      'Bo',
+    ]);
   });
 
   it('offers "Hear the cheers" beside my friends after a "Not now", and not before', async () => {

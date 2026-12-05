@@ -13,6 +13,14 @@ sign in; tapping it opened that goal's details. Not shown yet: `notify`
 sending to a phone, a tap opening a friend's card, a bingo or new-friend
 notification, and turning them off.
 
+**A finished goal, and choosing what to hear friend by friend** (asked for by
+Jay, 2026-12-04): built, **not applied or deployed**. It needs migration
+`20261204000000_goal_notices.sql` applied and `notify` deployed again before
+the app change merges (`release-server-change`). No native change, so it
+reaches build 13 over the air. Tested against fakes; the database tests run
+in CI only. Seen in the simulator with a pretend server: the switches.
+Nothing has been sent or received.
+
 ## Why
 
 I find out a friend cheered me on without opening the app. It celebrates;
@@ -25,6 +33,13 @@ because I have been away.
   which goal and with what: "Pat cheered you on 🎉" / "Fly a kite".
 - **A friend's bingo.** When a friend finishes a line, or the whole card, I
   hear about it: "Pat got a BINGO!" / "Pat filled the whole card. BLACKOUT!"
+- **A friend's finished goal.** When a friend daubs a goal done I hear which
+  one: "Pat finished a goal!" / "Fly a kite". If that goal made a bingo or
+  filled the card, I hear the bingo or the blackout instead, not both.
+- **Friend by friend.** In the friends table, under each friend's name,
+  three switches: Goals, Bingos, Blackouts. All on to start with. I can hear
+  every goal from one friend and only bingos from another. They show once
+  notifications are on for this phone.
 - **A new friend.** When someone enters my code, I hear about it: "Pat is
   now your friend".
 - **Asked nicely, once.** The app asks whether I want these only when I have
@@ -82,6 +97,13 @@ version of the app, or one that is offline at that moment, sends nothing.
   board's owner.
 - `friend`: the caller and the other person are friends. Tells the other
   person. Either side could ask, but it is claimed once per pair.
+- `goal`: the board is the caller's and that square is a goal done within
+  the last hour (a card filled in before signing in reaches the server all
+  at once, and is not news). Claimed once per square, so a daub taken back
+  and put on again says nothing. Tells every friend who has goals on for the
+  caller, leaving out anyone about to hear of the bingo or blackout it made.
+- Bingos and blackouts go only to friends who have that kind on for the
+  caller (`private.notice_choices`; no row means everything).
 - `bingo`: the board is the caller's. The database works out the finished
   lines itself (the same rule as the app: every square done or free, at
   least one done) and claims each line, and the blackout, once. Tells every
@@ -89,8 +111,11 @@ version of the app, or one that is offline at that moment, sends nothing.
 
 ### What is kept about a person
 
-A push token per phone, against the account, and a list of the events
-already announced. Tokens go when the person turns notifications off, signs
+A push token per phone, against the account, a list of the events
+already announced, and, once someone changes a switch, which of a friend's
+goals, bingos and blackouts they want to hear about (it goes with either
+account, and with the friendship). **The privacy policy should say so**
+(`docs/website-handoff.md`). Tokens go when the person turns notifications off, signs
 out, resets the app or deletes the account; Expo's "not registered" answer
 removes one too. **The privacy policy and the App Privacy answers have to
 change before this ships** (`docs/website-handoff.md`,
@@ -120,7 +145,7 @@ change before this ships** (`docs/website-handoff.md`,
   way in. If the phone's own settings say no, Account says so and links to
   Settings.
 - The token is handed over again each time the app opens signed in with
-  notifications on, and taken back on "off", sign out and "Reset app".
+  notifications on, and taken back on "off" and sign out.
   Deleting the account removes it on the server.
 - A cheer is announced once it is saved (not when it is taken back); a new
   friend when a code makes a new friendship; a bingo when a goal that was
@@ -129,6 +154,14 @@ change before this ships** (`docs/website-handoff.md`,
 - A tap goes to the board with that goal's details open, or to Friends with
   that friend's card open (`opened.ts`). While the app is open a
   notification shows as a quiet banner: no sound, no badge.
+- A goal that is done is announced each time its square reaches the server
+  (`announceGoal` in `board-remote.ts`, from `use-board.ts`); the server
+  decides whether it is news.
+- The switches are in `FriendsTable` (`src/components/friends-table.tsx`);
+  the choices are read and saved by `src/notifications/notice-choices.ts`
+  (`my_notice_choices`, `set_notice_choice`). A change shows at once and is
+  put back if the server did not take it. A tapped goal notification opens
+  that friend's card.
 - In a browser there is nothing to turn on, and nothing is shown.
 
 ## Not in this
@@ -148,3 +181,7 @@ change before this ships** (`docs/website-handoff.md`,
 - While the app is open a notification shows as a quiet banner. Should a
   cheer also refresh the counts on the board at once?
 - Does a person with several friends want every friend's every bingo?
+  Answered 2026-12-04: they choose, friend by friend.
+- A goal whose words are changed after it was announced is not announced
+  again when done under its new name: one notification per square, for good.
+- The words for a finished goal, and the look of the switches, are Claude's.
