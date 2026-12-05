@@ -78,6 +78,16 @@ Build 13 (1.0.0), with reporting and removing a friend, went back to review afte
 Apple approved it for distribution on 2026-12-05. It is not on the store yet: release is
 manual, so Jay releases it from App Store Connect.
 
+Read from App Store Connect on 2026-12-05:
+
+- The version shows "1.0 Pending Developer Release", with a "Release This Version" button.
+- Business, Agreements: the Free Apps Agreement is Active (2026-11-30 to 2027-03-03), which
+  is the one a free app needs. The Paid Apps Agreement is "New" (not signed); it is only
+  needed to charge for something.
+- Business also says the trader question for the European Union (the Digital Services Act)
+  has not been answered. Until Jay answers it, the app is not offered in the EU. The answer
+  is a legal statement about him, so it is his to give.
+
 Known going in: build 10's built-in code is from before the Apple token change
 (`docs/features/delete-account.md`), so on a first launch "Delete my account" removes the
 account without telling Apple. From the second launch the over-the-air update is running
