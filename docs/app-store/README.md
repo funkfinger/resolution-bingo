@@ -75,12 +75,11 @@ Apple sent it back the same day asking for information and a recording. The draf
 answer, the recording's steps and the checklist are in `review-notes.md`.
 
 Build 13 (1.0.0), with reporting and removing a friend, went back to review after that.
-Apple approved it for distribution on 2026-12-05. It is not on the store yet: release is
-manual, so Jay releases it from App Store Connect.
+Apple approved it for distribution on 2026-12-05, and Jay released it the same day.
 
 Read from App Store Connect on 2026-12-05:
 
-- The version shows "1.0 Pending Developer Release", with a "Release This Version" button.
+- Before the release, the version showed "1.0 Pending Developer Release".
 - Business, Agreements: the Free Apps Agreement is Active (2026-11-30 to 2027-03-03), which
   is the one a free app needs. The Paid Apps Agreement is "New" (not signed); it is only
   needed to charge for something.
