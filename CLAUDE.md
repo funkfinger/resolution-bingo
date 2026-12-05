@@ -198,8 +198,9 @@ two cheers on Jay's board. It cannot sign in. Delete it (one row in `auth.users`
 `remove_friend` / `report_friend`, migration `20261203020000`, applied 2026-12-03, not yet tried from a phone); removing gives a new invite code. Built because
 Apple sent 1.0 back on 2026-12-03 asking for information, a recording, and reporting and blocking; the plan is a new build.
 Build 13 was sent back in with those, and Apple approved it for distribution on 2026-12-05. Jay released it that day: 1.0 is on the App Store.
-The next version is 1.1 (`app.json`), decided 2026-12-05; it has no build yet. The version is part of the runtime fingerprint,
-so merges to main after that change no longer reach build 13 (1.0) over the air, only a 1.1 build.
+The next version is 1.1 (`app.json`), decided 2026-12-05; it has no build yet. The version number is not part of the runtime fingerprint
+(computed both ways on 2026-12-05: the same hash), so merges to main keep reaching build 13 (1.0) over the air, and a 1.1 build too,
+until something native changes.
 Agreed order after this: push notifications for cheers, then a photo on a done goal
 (`docs/features/friends.md`, `docs/features/square-details.md`). See `docs/open-questions.md`.
 Invite codes are private to their owner and wrong codes are limited to ten an hour

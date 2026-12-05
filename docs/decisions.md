@@ -1033,6 +1033,10 @@ version.
 **Why:** Jay chose 1.1 over 1.0.1 on 2026-12-05: what has been added since
 build 13 includes new things (a friend's finished goal as a notification, the
 friends table), not only fixes.
-The cost: the version is part of the runtime fingerprint. From this change
-on, merges to main publish over the air to 1.1 builds only. People on 1.0
-keep what they last received until they update from the store.
+No cost to people on 1.0: the version number is not part of the runtime
+fingerprint. Computed on 2026-12-05 with `npx expo-updates
+fingerprint:generate --platform ios`, 1.0.0 and 1.1.0 give the same hash,
+which is also the runtime the updates on the production branch carry. So
+merges to main keep reaching 1.0 (build 13) and will reach a 1.1 build as
+well, until a native change (a native package, another part of `app.json`)
+moves the fingerprint.
