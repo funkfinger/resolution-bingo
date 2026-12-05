@@ -10,6 +10,13 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+Nothing yet.
+
+## 1.0.1, build 15 (2026-12-05, TestFlight)
+
+Nothing native changed since build 13, so all of this also reached 1.0
+(build 13) over the air as it was merged.
+
 ### New
 - Hear when a friend finishes a goal, not only when they get a bingo or a
   blackout. In your friends table, under each name, choose what you hear
