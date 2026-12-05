@@ -222,5 +222,7 @@ From Jay's notes on build 13 (2026-12-04), built and seen in a simulator only: t
 size at larger text sizes, the invite code stays on one line, "Your friends" is a table
 (`src/components/friends-table.tsx`), and the list shows each square's place on the card (`PlaceMark`).
 A friend's finished goal as a notification, with per-friend switches for goals, bingos and blackouts in that
-table (`src/notifications/notice-choices.ts`, migration `20261204000000`, `notify`): built, **not applied or
-deployed**; server first, then the app (`docs/features/notifications.md`).
+table (`src/notifications/notice-choices.ts`, migration `20261204000000`, `notify`): applied, deployed and
+merged on 2026-12-04, so it reaches build 13 over the air. Read back from the database, and `notify` turns away
+someone not signed in; no goal notification has been sent or received, and no switch has been tried from a
+phone (`docs/features/notifications.md`).

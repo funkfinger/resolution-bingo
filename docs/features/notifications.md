@@ -14,12 +14,15 @@ sending to a phone, a tap opening a friend's card, a bingo or new-friend
 notification, and turning them off.
 
 **A finished goal, and choosing what to hear friend by friend** (asked for by
-Jay, 2026-12-04): built, **not applied or deployed**. It needs migration
-`20261204000000_goal_notices.sql` applied and `notify` deployed again before
-the app change merges (`release-server-change`). No native change, so it
-reaches build 13 over the air. Tested against fakes; the database tests run
-in CI only. Seen in the simulator with a pretend server: the switches.
-Nothing has been sent or received.
+Jay, 2026-12-04): **applied, deployed and merged on 2026-12-04**. Migration
+`20261204000000_goal_notices.sql` is applied and in the migration history;
+`notify` was deployed again and turns away someone not signed in; the app
+change merged after both, with no native change, so it reaches build 13
+over the air. Read back from the database: the functions are there and
+nobody has changed a switch. The database tests pass in CI. Seen in the
+simulator with a pretend server: the switches. Not shown: a goal
+notification sent or received, a switch changed from a phone, or a switch
+keeping a notification away.
 
 ## Why
 
