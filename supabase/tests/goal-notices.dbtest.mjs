@@ -38,6 +38,9 @@ const daub = (owner, board, positions, { title = 'Goal', when = 'now()' } = {}) 
 
 const choose = (listener, friend, news, wanted) =>
   db.as(listener, (q) => q('select public.set_notice_choice($1, $2, $3)', [friend, news, wanted]));
+// Kept choices that these people made or are about. Earlier tests' rows are still in the table.
+const keptAmong = (...people) =>
+  rows('select 1 from private.notice_choices where listener = any ($1) or about = any ($1)', [people]);
 const choicesOf = async (listener) =>
   (await db.as(listener, (q) => q('select public.my_notice_choices() as choices'))).rows[0].choices;
 
@@ -95,7 +98,7 @@ describe('announcing a finished goal', () => {
     // A card filled in before signing in reaches the server all at once: not news.
     await daub(owner, board, [7], { when: `now() - interval '2 hours'` });
     assert.equal(await claim(owner, 'goal', { board, square: 7 }), null);
-    assert.deepEqual(await rows(`select 1 from private.sent_notices where key like 'goal:%'`), []);
+    assert.deepEqual(await rows('select 1 from private.sent_notices where about = $1', [owner]), []);
   });
 
   it("says nothing about a board that is not the caller's", async () => {
@@ -125,7 +128,7 @@ describe('announcing a finished goal', () => {
 describe('choosing what to hear about a friend', () => {
   it('starts with everything on, and nothing kept', async () => {
     assert.deepEqual(await choicesOf(pat), []);
-    assert.deepEqual(await rows('select 1 from private.notice_choices'), []);
+    assert.deepEqual(await keptAmong(owner, pat, sam, stranger), []);
   });
 
   it('turns one kind off for one friend, and on again', async () => {
@@ -185,7 +188,7 @@ describe('choosing what to hear about a friend', () => {
     await assert.rejects(choose(pat, owner, 'cheers', false), /Not a kind of news/);
     await assert.rejects(choose(null, owner, 'goals', false), /permission denied/);
     await assert.rejects(choicesOf(null), /permission denied/);
-    assert.deepEqual(await rows('select 1 from private.notice_choices'), []);
+    assert.deepEqual(await keptAmong(owner, pat, sam, stranger), []);
   });
 
   it('cannot be read or written directly by anyone the app signs in', async () => {
@@ -209,8 +212,10 @@ describe('choosing what to hear about a friend', () => {
   it('goes with either account', async () => {
     await choose(pat, owner, 'goals', false);
     await choose(sam, owner, 'goals', false);
+    assert.equal((await keptAmong(owner)).length, 2);
     await db.as(pat, (q) => q('select public.delete_my_account()'));
+    assert.equal((await keptAmong(owner)).length, 1);
     await db.as(owner, (q) => q('select public.delete_my_account()'));
-    assert.deepEqual(await rows('select 1 from private.notice_choices'), []);
+    assert.deepEqual(await keptAmong(owner, pat, sam), []);
   });
 });
