@@ -84,6 +84,8 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
   your own data and your friends' data, nothing else. `supabase/tests/` proves it
   (`*.dbtest.mjs`, Node's test runner, plain Postgres plus `shim.sql` standing in
   for Supabase's auth). Every policy change needs a test that fails without it.
+  The one exception to the rule is a share link (`shared_board`, `docs/features/share-board.md`):
+  the only thing someone not signed in can call. A new function must not be granted to `anon`.
 
 ## Commands
 
@@ -241,3 +243,6 @@ It arrived (Gmail filed it under Forums until a filter was made). The privacy po
 Account's sections are boxes on the darker page (`src/components/section-box.tsx`), seen in a simulator only.
 The board catches up with the server when the app comes back to the front (2026-12-05, `docs/decisions.md`), after Jay saw his
 iPad and iPhone disagree. Tested against fakes only; not yet seen on two devices.
+Share my board as a web page (`docs/features/share-board.md`), agreed 2026-12-05: the server piece is written
+(migration `20261205000000`, `supabase/tests/share-board.dbtest.mjs`) and not applied to the real project. The page
+(plain HTML and JavaScript in `funkfinger-site`, to be served at `bingo.funkfinger.com`) and the app's button are not started.

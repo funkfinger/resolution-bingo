@@ -56,6 +56,9 @@ Stories for each feature are in `features/`.
   TestFlight build; not yet seen on a device).
 - [Growing board](features/growing-board.md): the card fills the screen and
   goal text is fitted to its square. Status: built.
+- [Share my board](features/share-board.md): a link that shows my card to
+  anyone, in a browser, with no account. Status: building (server piece
+  written; the page and the app's button not started).
 - [Delete my account](features/delete-account.md): remove the account and
   everything in it, for good. Status: built; worked on a TestFlight build (2026-12-01).
 
