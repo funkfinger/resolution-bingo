@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Keyboard,
   Pressable,
   ScrollView,
   Share,
@@ -15,7 +16,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { supabase } from '@/account/supabase';
 import { useAccount } from '@/account/use-user-id';
 import { FriendBoard } from '@/components/friend-board';
+import { NotificationsButton } from '@/components/notifications-button';
 import { NotificationsCard } from '@/components/notifications-card';
+import { NotificationsDialog } from '@/components/notifications-dialog';
 import {
   acceptInvite,
   formatInviteCode,
@@ -73,6 +76,9 @@ export function FriendsScreen({ client = supabase }: Props) {
   const [typed, setTyped] = useState('');
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  // The news of a friend added just now. To someone never asked about notifications it is said
+  // in a dialog with that question, part of adding the friend; to anyone else, in the list.
+  const [added, setAdded] = useState<string | null>(null);
   // The friend whose card is open, in place of this screen.
   const [viewing, setViewing] = useState<Friend | null>(null);
   // A tapped notification about a friend opens their card.
@@ -193,12 +199,16 @@ export function FriendsScreen({ client = supabase }: Props) {
         const mine = await loadMyFriends(client, userId).catch(() => loaded.mine);
         setLoaded({ status: 'ready', mine });
         setTyped('');
-        setNotice(
-          friendsMessage(
-            mine.friends.find((friend) => friend.id === result.friendId),
-            alreadyFriends,
-          ),
+        const news = friendsMessage(
+          mine.friends.find((friend) => friend.id === result.friendId),
+          alreadyFriends,
         );
+        if (alreadyFriends) {
+          setNotice(news);
+        } else {
+          Keyboard.dismiss();
+          setAdded(news);
+        }
       }
     } catch {
       setNotice(COULD_NOT_REACH);
@@ -219,9 +229,13 @@ export function FriendsScreen({ client = supabase }: Props) {
       keyboardDismissMode="interactive"
     >
       <View style={styles.section}>
-        <Text accessibilityRole="header" style={[styles.subheading, { color: palette.text }]}>
-          Your friends
-        </Text>
+        <View style={styles.subheadingRow}>
+          <Text accessibilityRole="header" style={[styles.subheading, { color: palette.text }]}>
+            Your friends
+          </Text>
+          {/* For someone who said "Not now" to notifications: a quiet way back. */}
+          {friends.length > 0 && <NotificationsButton client={client} />}
+        </View>
         {friends.length === 0 ? (
           <Text style={[styles.note, { color: palette.textMuted }]}>
             Nobody here yet. Swap codes with someone you&apos;d like cheering you on.
@@ -256,7 +270,7 @@ export function FriendsScreen({ client = supabase }: Props) {
           ))
         )}
       </View>
-      {friends.length > 0 && <NotificationsCard client={client} />}
+      {friends.length > 0 && added === null && <NotificationsCard client={client} />}
       <View
         style={[
           styles.card,
@@ -297,6 +311,7 @@ export function FriendsScreen({ client = supabase }: Props) {
           onChangeText={(text) => {
             setTyped(text);
             setNotice(null);
+            setAdded(null);
           }}
           onSubmitEditing={() => {
             if (canSend) void send();
@@ -332,6 +347,7 @@ export function FriendsScreen({ client = supabase }: Props) {
             {notice}
           </Text>
         )}
+        <NotificationsDialog key={added} client={client} news={added} />
       </View>
 
     </ScrollView>,
@@ -343,6 +359,12 @@ const styles = StyleSheet.create({
   header: { alignSelf: 'stretch', gap: 8 },
   heading: { fontSize: 28, fontWeight: '800' },
   subheading: { fontSize: 20, fontWeight: '700' },
+  subheadingRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
   scroll: { alignSelf: 'stretch' },
   body: { gap: 24, paddingBottom: 24 },
   card: {

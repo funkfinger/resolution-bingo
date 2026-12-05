@@ -10,6 +10,12 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+### Changed
+- When you add a friend, the question about notifications now comes up
+  with the good news, as part of adding them, so you can say yes to hearing
+  their cheers right there. Said "Not now"? "Hear the cheers" waits beside
+  "Your friends" for whenever you change your mind.
+
 ### Fixed
 - The invite code in the message you share is now one piece, with no space,
   so a friend can copy it in one go.

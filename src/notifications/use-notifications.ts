@@ -6,7 +6,7 @@ import { devicePush, type Push } from './push';
 
 /**
  * - `unasked`: never asked; the card on Friends may show.
- * - `later`: said "not now" to the card.
+ * - `later`: said "not now"; a quiet button on Friends, and the switch on Account, can turn it on.
  * - `blocked`: the phone's own settings say no; only Settings can change it.
  * - `unavailable`: in a browser. Nothing is shown about notifications at all.
  */
@@ -22,7 +22,17 @@ export type UseNotifications = {
   notNow: () => void;
 };
 
-/** This phone's notifications setting, for the card on Friends and the switch on Account. */
+/**
+ * Everything on screen that shows the setting: the dialog, the card and the button on Friends,
+ * the switch on Account. An answer given in one is told to the others, so none is left behind.
+ */
+const showing = new Set<(state: NotificationsState) => void>();
+
+function tell(state: NotificationsState) {
+  showing.forEach((show) => show(state));
+}
+
+/** This phone's notifications setting, for Friends and the switch on Account. */
 export function useNotifications(
   client: SupabaseClient,
   push: Push = devicePush,
@@ -48,22 +58,29 @@ export function useNotifications(
     };
   }, [push]);
 
+  useEffect(() => {
+    showing.add(setState);
+    return () => {
+      showing.delete(setState);
+    };
+  }, []);
+
   const on = useCallback(() => {
     setFailed(false);
     void turnOn(client, push).then((result) => {
       if (result === 'failed') setFailed(true);
-      else setState(result);
+      else tell(result);
     });
   }, [client, push]);
 
   const off = useCallback(() => {
     setFailed(false);
-    setState('off');
+    tell('off');
     void turnOff(client);
   }, [client]);
 
   const later = useCallback(() => {
-    setState('later');
+    tell('later');
     void notNow();
   }, []);
 

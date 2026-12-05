@@ -930,3 +930,30 @@ stops hearing about the old account. The bingo waits for the server because
 the server works the lines out from what it holds; asking earlier would
 find no line. A banner while open, and not silence, because a cheer is good
 news whenever it comes; sound and a badge would be more than it needs.
+
+## 2026-12-04 — The notifications question comes with adding a friend
+When a code goes through and makes a new friend, a dialog comes up over
+Friends with "You and Pat are friends now!" and the "Hear the cheers?"
+question: "Yes, tell me" or "Not now". It is the same question as the card,
+still answered once; someone who has a friend and has not been asked (their
+code was entered by the other person) still finds the card under their
+friends.
+**Why:** Jay asked for the two to go together, as something you do at the
+same time as adding a friend and not an option found afterwards (2026-12-04).
+Adding a friend is the moment the question makes sense. A first try put the
+card under the news in the list; Jay chose a dialog instead. Apple's own
+question still comes only after "Yes, tell me", and "Not now" is taken at
+once, so it stays an invitation and not a gate.
+
+## 2026-12-04 — After "Not now", a quiet "Hear the cheers" beside "Your friends"
+Someone who said "Not now" sees a small "Hear the cheers" button on the
+right of the "Your friends" heading. Tapping it turns notifications on
+(Apple's question comes then); it goes once they are on. The news of a new
+friend is said in the dialog only, not again in the list behind it. Every
+place that shows the setting (dialog, card, button, the switch on Account)
+now hears an answer given in any other.
+**Why:** Jay wanted a logical place on Friends to turn them on after a "Not
+now" (2026-12-04); the switch on Account alone was too far from where the
+cheers are. It replaces "the switch on Account is the only way" from
+2026-12-03. It is still not asking twice: the button waits to be tapped and
+says nothing on its own.
