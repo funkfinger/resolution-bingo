@@ -140,3 +140,9 @@ See decisions and `features/delete-account.md`.
 - Not yet seen with the sign-in version: that signing in again after a delete that told Apple gives the name again. (It did after the earlier, sheet-at-deletion version.)
 - A person can read their own Apple refresh token through `my_apple_refresh_token` (it is how the function, acting as them, gets it). It is useless without the app's Apple key. Fine, or should the functions use a service key so no app role can read it at all?
 - The wording on the Account screen, the confirmation, and the Settings directions ("open the Settings app, tap your name, then Sign in with Apple") are Claude's and have not been read by Jay or checked against a phone.
+
+## Backups (2026-12-05)
+
+- A restore from `scripts/backup-db.sh`'s copy has never been tried. Load one into a scratch Postgres and check it before counting on it.
+- Copies are only taken by hand, before a migration. Daily copies need either Supabase's paid plan or a scheduled dump to a private bucket in Jay's AWS account. Jay to choose.
+- The copies on the Mac are not encrypted beyond the disk's own encryption.

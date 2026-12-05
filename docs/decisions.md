@@ -1153,3 +1153,14 @@ Store's `/bingo/` addresses, and so the address does not depend on which
 repository holds the page.
 The cost: the card is now drawn in three places (the app, the printed page,
 the web page), and a change to its look has to be made in each.
+
+## 2026-12-05 — A copy of the database is taken before every migration
+`scripts/backup-db.sh` dumps roles, schema and data to a folder outside the
+repository, and the `release-server-change` steps begin with it.
+**Why:** Jay asked how the database could be restored (2026-12-05), and the
+answer was that it could not: the free plan keeps no backups, and nothing
+else did. The schema lives in the migrations; the data lived nowhere else.
+Outside the repository because the repository is public and the copy holds
+everyone's data and sign-in tokens.
+Still open: rehearsing a restore, and copies on a schedule (Supabase's paid
+plan, or a dump to a private bucket). `docs/open-questions.md`.
