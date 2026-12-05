@@ -52,6 +52,16 @@ it passes.
 
 ### 2. Migration (if the pull request adds one)
 
+Take a copy of the live database first. Supabase keeps none for this project.
+
+```bash
+scripts/backup-db.sh
+```
+
+It must end with "Saved to" and a list of row counts. If it fails, stop: do
+not apply a migration without a copy. The copy is personal data; leave it
+where the script put it (outside the repository) and never print its contents.
+
 ```bash
 supabase migration list --remote
 ```

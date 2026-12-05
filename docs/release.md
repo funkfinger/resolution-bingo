@@ -238,6 +238,44 @@ Run from an agent, the CLI refuses to change the real project until the
 command is repeated with `--yes`. That flag is the owner's confirmation: an
 agent asks first, every time.
 
+## Backups
+
+Supabase keeps no backups of this project (read with `supabase backups list
+--remote` on 2026-12-05: none, and no point-in-time recovery; that is the free
+plan). The schema can always be rebuilt from `supabase/migrations/`. The data
+cannot: accounts, boards, squares, friends, cheers.
+
+**Before every migration:**
+
+```bash
+scripts/backup-db.sh
+```
+
+It saves `roles.sql`, `schema.sql` and `data.sql` to
+`~/Backups/funkfinger-bingo/<UTC time>/` and prints the row count of each
+table that has any. Compare a few with the live database before going on. The
+copy holds everyone's data and their sign-in tokens: it stays outside the
+repository, readable only by you, and never goes anywhere public (not a GitHub
+artifact: this repository is public).
+
+It needs `pg_dump` (`brew install libpq`). The CLI's own `db dump` wants
+Docker, which this Mac does not have, so the script runs the CLI's dump script
+with the installed `pg_dump`.
+
+First run 2026-12-05, after migration `20261205000000` had gone in: 4 users,
+4 boards, 26 squares, matching the live counts.
+
+Not done yet: nobody has restored from one of these copies. Until a copy has
+been loaded into a scratch Postgres and looked at, it is a hope, not a
+backup. Also not done: anything on a schedule. The copy is only as new as the
+last time someone ran the script.
+
+To put data back (never rehearsed; read it before trusting it): into an empty
+project with the migrations applied, `psql "$DATABASE_URL" -f data.sql`, with
+`set session_replication_role = replica;` first so rows go in without their
+triggers firing. For one lost table or row, take the lines from `data.sql` by
+hand.
+
 ## Building on a Mac instead of on EAS
 
 The free EAS plan has a monthly limit on cloud builds and a long queue for
