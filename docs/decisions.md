@@ -1070,7 +1070,8 @@ Adds to "What the version numbers mean" above.
   retired line still calls may be removed.
 - A phone one step behind gets a gentle note that a new version is in the App
   Store. A phone two or more behind is told its version is no longer kept up
-  and that it needs the new one: basically required
+  and that it needs the new one, on a screen at every open: basically
+  required, with a quiet way through to the card, which still works
   (`docs/features/new-build-note.md`).
 - Over-the-air updates for the line before come from a branch cut from main
   just before the native change (`release/1.0`), published by the same

@@ -39,7 +39,9 @@ Two or more steps behind, the update message:
   the new one is in the App Store. One button, to the App Store.
 - Still kind, and still true to the tone: it says what the new one brings,
   not what the person did wrong.
-- Whether there is a way past it to the card is an open question below.
+- Under the button, a quiet "Show my card" leads on to the card (Jay,
+  2026-12-05). The card lives on the phone and still works, so nobody loses
+  sight of their goals. The screen is back the next time the app opens.
 
 Both:
 
@@ -115,10 +117,6 @@ did not. Part of this feature, since the feature is wrong without it.
 
 - Where the gentle line sits: above the card on the board, or in the bottom menu.
 - The words, for both.
-- Two steps behind: is there a way past the screen to the card? Jay: "basically
-  required". The card lives on the phone and still works, so a quiet "show my
-  card" under the button would lose nobody their goals; a hard stop is simpler
-  and firmer.
 - Apple's lookup can run some hours behind a release, and answers for the US
   store unless told a country. The app is in every country but China mainland
   with one version everywhere, so the US answer should do; to be confirmed.
