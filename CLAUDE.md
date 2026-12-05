@@ -197,6 +197,8 @@ Jay's request, for testing until a real friend joins: "Pat Pretend (test)", acco
 two cheers on Jay's board. It cannot sign in. Delete it (one row in `auth.users`) only with Jay's yes. A friend's card has "Remove friend" and "Report" under it (`src/components/friend-safety.tsx`,
 `remove_friend` / `report_friend`, migration `20261203020000`, applied 2026-12-03, not yet tried from a phone); removing gives a new invite code. Built because
 Apple sent 1.0 back on 2026-12-03 asking for information, a recording, and reporting and blocking; the plan is a new build.
+Build 13 was sent back in with those, and Apple approved it for distribution on 2026-12-05. Release is manual and Jay's to press;
+it is not on the store until he does.
 Agreed order after this: push notifications for cheers, then a photo on a done goal
 (`docs/features/friends.md`, `docs/features/square-details.md`). See `docs/open-questions.md`.
 Invite codes are private to their owner and wrong codes are limited to ten an hour

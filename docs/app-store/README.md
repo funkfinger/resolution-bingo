@@ -74,6 +74,10 @@ in the browser. What was entered that day:
 Apple sent it back the same day asking for information and a recording. The draft
 answer, the recording's steps and the checklist are in `review-notes.md`.
 
+Build 13 (1.0.0), with reporting and removing a friend, went back to review after that.
+Apple approved it for distribution on 2026-12-05. It is not on the store yet: release is
+manual, so Jay releases it from App Store Connect.
+
 Known going in: build 10's built-in code is from before the Apple token change
 (`docs/features/delete-account.md`), so on a first launch "Delete my account" removes the
 account without telling Apple. From the second launch the over-the-air update is running
