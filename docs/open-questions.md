@@ -69,9 +69,9 @@ The spec is `design/design-spec.md`; what was built and where it differs is in d
 - Square text does not grow with Dynamic Type, as the spec recommends (not yet reviewed). The goal can be read at any size in the editor.
 - The Connect! and Account screens were written without a design: type and colours from the spec, layout and wording Claude's. They need a look.
 - The Appearance setting lives on the Account screen, which only signed-in people can reach. Someone who never connects follows their phone's setting with no way to change it. Fine, or should it move somewhere everyone can get to?
-- The Account screen says the board is saved, has the Appearance setting, and offers Sign out and Reset app. It is the place for setting a display name and, before App Store release, deleting the account.
-- Reset app clears the phone only; deleting the whole account is now built (see `features/delete-account.md`). Should a signed-in person also be able to delete just their board and keep the account?
-- After signing out, what should happen to the board on the phone? Not decided, and the Account screen says nothing about it. (Reset app is the way to clear it.)
+- The Account screen says the board is saved, has the Appearance setting, and offers Sign out and Delete my account. It is the place for setting a display name and, before App Store release, deleting the account.
+- "Reset app" was taken out on 2026-12-04 (see decisions). Starting a card over, for someone signed in or not, waits for archiving or deleting a board, which comes with more than one board per person. Until then there is no way to clear a card except deleting the account or the app.
+- After signing out, what should happen to the board on the phone? Not decided, and the Account screen says nothing about it. (Nothing in the app clears it now.)
 - The list has no dark-mode artboard; dark follows the tokens. Not looked at by design.
 - The board screen's darker background (board and list views) in dark mode is `#0B241E`, Claude's stand-in; design has not chosen a value.
 - The board title: is "My Goals 2027" the right default, and 30 characters the right limit? Both were Claude's suggestions. Should an empty Apple name ever be offered as "Jay's Goals"?

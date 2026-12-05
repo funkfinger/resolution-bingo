@@ -29,7 +29,7 @@ export default function RootLayout() {
     BarlowCondensed_700Bold,
     BarlowCondensed_700Bold_Italic,
   });
-  // "Reset app" changes this, and the whole app starts again from an empty device.
+  // Deleting the account changes this, and the whole app starts again from an empty device.
   const epoch = useResetEpoch();
   // If the fonts fail, carry on in the system font rather than show nothing.
   return <App key={epoch} restarted={epoch > 0} fontsReady={loaded || error !== null} />;

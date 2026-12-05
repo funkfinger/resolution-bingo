@@ -127,15 +127,9 @@ describe('ConnectScreen', () => {
     expect(screen.queryByLabelText('Sign in with Apple')).not.toBeOnTheScreen();
   });
 
-  it('offers to reset the app, to someone not signed in', async () => {
+  it('has no "Reset app": starting a card over waits for archiving and deleting boards', async () => {
     await render(<ConnectScreen client={client} onDone={jest.fn()} />);
     await screen.findByLabelText('Sign in with Apple');
-    expect(screen.getByRole('button', { name: 'Reset app' })).toBeOnTheScreen();
-    expect(screen.getByText(/deletes your board and settings from this phone/)).toBeOnTheScreen();
-  });
-
-  it('offers a reset in a build with no backend too', async () => {
-    await render(<ConnectScreen client={null} onDone={jest.fn()} />);
-    expect(await screen.findByRole('button', { name: 'Reset app' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Reset app' })).not.toBeOnTheScreen();
   });
 });

@@ -100,6 +100,17 @@ describe('BoardList', () => {
     expect(screen.queryByTestId('row-blot-3')).not.toBeOnTheScreen();
   });
 
+  it('shows where each square sits on the card, beside its number', async () => {
+    // A picture only, so it is hidden from VoiceOver.
+    const hidden = { includeHiddenElements: true };
+    await renderList(createBoard());
+    // Square 1 is the top left cell; square 10 is the end of the second row; 25 the last.
+    expect(screen.getByTestId('row-place-0-cell', hidden)).toHaveStyle({ left: 0, top: 0 });
+    expect(screen.getByTestId('row-place-9-cell', hidden)).toHaveStyle({ left: 20, top: 5 });
+    expect(screen.getByTestId('row-place-24-cell', hidden)).toHaveStyle({ left: 20, top: 20 });
+    expect(screen.getAllByTestId(/^row-place-\d+$/, hidden)).toHaveLength(25);
+  });
+
   it('marks a free square with the star', async () => {
     await renderList(sampleBoard());
     expect(screen.getAllByTestId('nautical-star')).toHaveLength(1);

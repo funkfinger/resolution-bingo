@@ -25,18 +25,25 @@ type Props = {
 /**
  * Text with an outline and an offset shadow, as on the banner. React Native
  * text has no stroke, so the outline is the text repeated around itself.
- * Decorative: give the parent the accessibility label.
+ * Decorative: give the parent the accessibility label. It is always fitted to
+ * a box (the banner, the sign), so it keeps its size when the device's text
+ * size is turned up; scaled, its tops and bottoms were cut off.
  */
 export function OutlinedText({ children, style, fill, outline, shadow = 0 }: Props) {
   const layers = shadow > 0 ? [...OUTLINE, [shadow, shadow] as const] : OUTLINE;
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {layers.map(([left, top]) => (
-        <Text key={`${left},${top}`} style={[style, styles.layer, { color: outline, left, top }]}>
+        <Text
+          key={`${left},${top}`}
+          allowFontScaling={false}
+          style={[style, styles.layer, { color: outline, left, top }]}>
           {children}
         </Text>
       ))}
-      <Text style={[style, { color: fill }]}>{children}</Text>
+      <Text allowFontScaling={false} style={[style, { color: fill }]}>
+        {children}
+      </Text>
     </View>
   );
 }

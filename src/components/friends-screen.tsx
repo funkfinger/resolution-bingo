@@ -16,6 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { supabase } from '@/account/supabase';
 import { useAccount } from '@/account/use-user-id';
 import { FriendBoard } from '@/components/friend-board';
+import { FriendsTable, UNNAMED_FRIEND } from '@/components/friends-table';
 import { NotificationsButton } from '@/components/notifications-button';
 import { NotificationsCard } from '@/components/notifications-card';
 import { NotificationsDialog } from '@/components/notifications-dialog';
@@ -33,8 +34,7 @@ import { announce } from '@/notifications/notifications';
 import { clearDestination, useDestination } from '@/notifications/opened';
 import { usePalette } from '@/theme';
 
-/** Shown in place of a name for a friend whose profile has none yet. */
-export const UNNAMED_FRIEND = 'A friend (no name yet)';
+export { UNNAMED_FRIEND };
 
 const COULD_NOT_REACH = "We couldn't reach the server just now. Give it another go in a moment.";
 
@@ -241,33 +241,7 @@ export function FriendsScreen({ client = supabase }: Props) {
             Nobody here yet. Swap codes with someone you&apos;d like cheering you on.
           </Text>
         ) : (
-          friends.map((friend) => (
-            <Pressable
-              key={friend.id}
-              accessibilityRole="button"
-              accessibilityLabel={friend.name || UNNAMED_FRIEND}
-              accessibilityHint="Opens their card"
-              onPress={() => setViewing(friend)}
-              style={({ pressed }) => [
-                styles.friendRow,
-                { borderColor: palette.squareBorder },
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text
-                numberOfLines={1}
-                style={[
-                  styles.friend,
-                  {
-                    color: friend.name === '' ? palette.textMuted : palette.text,
-                  },
-                ]}
-              >
-                {friend.name || UNNAMED_FRIEND}
-              </Text>
-              <Text style={[styles.see, { color: palette.accent }]}>See card ›</Text>
-            </Pressable>
-          ))
+          <FriendsTable client={client} friends={friends} onOpen={setViewing} />
         )}
       </View>
       {friends.length > 0 && added === null && <NotificationsCard client={client} />}
@@ -283,6 +257,10 @@ export function FriendsScreen({ client = supabase }: Props) {
         <Text style={[styles.label, { color: palette.textMuted }]}>Your invite code</Text>
         <Text
           selectable
+          // One line whatever the device's text size: a code broken in two reads as two codes.
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.5}
           accessibilityLabel={`Your invite code: ${code.split('').join(' ')}`}
           style={[styles.code, { color: palette.text }]}
         >
@@ -361,8 +339,9 @@ const styles = StyleSheet.create({
   subheading: { fontSize: 20, fontWeight: '700' },
   subheadingRow: {
     flexDirection: 'row',
-    alignItems: 'baseline',
+    alignItems: 'center',
     justifyContent: 'space-between',
+    minHeight: 36,
     gap: 12,
   },
   scroll: { alignSelf: 'stretch' },
@@ -406,16 +385,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   buttonText: { fontSize: 16, fontWeight: '700' },
-  friendRow: {
-    minHeight: 44,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    paddingVertical: 10,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  pressed: { opacity: 0.6 },
-  friend: { flex: 1, fontSize: 17 },
-  see: { fontSize: 15, fontWeight: '600' },
 });

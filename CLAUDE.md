@@ -58,7 +58,7 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
 - `src/layout.ts` — the widest a screen's content gets (`PHONE_WIDTH`). A new screen adds
   `useWideMargin()` to its side padding so it stays a phone-wide column on an iPad. The board screen
   uses `useBoardMargin()`, a wider column on a tall window, so the growing card reaches the bottom.
-- `src/reset.ts` — "Reset app": the list of everything kept on the device (`DEVICE_KEYS`; add new
+- `src/reset.ts` — clearing the phone when an account is deleted: the list of everything kept on the device (`DEVICE_KEYS`; add new
   storage keys to it) and the restart.
 - `src/intro/` — the first-open introduction: its words and whether this device has seen it.
 - `src/notifications/` — push notifications about friends. `push.ts` is the only file that talks to
@@ -154,8 +154,8 @@ The visual style is built for the board (grid and list), the goal editor,
 the bottom menu and the Connect! and Account screens; the Friends screen
 still has the old type. Of the celebrations, only the BINGO! / BLACKOUT! sign
 with confetti is built; the dauber drop, the mustard sweep and haptics are not.
-An introduction (a splash and four screens) shows on first open, and "Reset app" on Account and
-Connect! clears the phone (never the server) and starts over; neither has been seen on a device.
+An introduction (a splash and four screens) shows on first open. "Reset app" (Account and
+Connect!) was taken out on 2026-12-04; starting a card over waits for archiving or deleting a board.
 Tapping a goal or a free square opens its details (`SquareDetails`: the goal in full, when it
 was done, "Mark done" / "Not done yet", "Edit", "Close"); the editor is reached from there, or by
 tapping an empty square. Holding a goal daubs it done or takes the daub back; a tap never changes
@@ -218,3 +218,9 @@ new-friend notification, and turning them off. Jay put the Apple push key in EAS
 regenerated the provisioning profile with Push Notifications. Build 13 (1.0.0), with all of the above, was
 built on `mac-ai.local` and uploaded to TestFlight on 2026-12-03; build 10 gets no more over-the-air updates
 (the runtime fingerprint changed), and merges to main now reach build 13.
+From Jay's notes on build 13 (2026-12-04), built and seen in a simulator only: the banner and sign keep their
+size at larger text sizes, the invite code stays on one line, "Your friends" is a table
+(`src/components/friends-table.tsx`), and the list shows each square's place on the card (`PlaceMark`).
+A friend's finished goal as a notification, with per-friend switches for goals, bingos and blackouts in that
+table (`src/notifications/notice-choices.ts`, migration `20261204000000`, `notify`): built, **not applied or
+deployed**; server first, then the app (`docs/features/notifications.md`).

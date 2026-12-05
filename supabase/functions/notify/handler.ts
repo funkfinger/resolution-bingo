@@ -3,7 +3,7 @@
  *
  * The app calls this after a cheer is sent, a code is accepted or a goal is
  * daubed, saying what happened: `cheer` (board, square), `friend` (the other
- * person) or `bingo` (my board). This checks who is calling, then asks the
+ * person), `goal` (my board, square) or `bingo` (my board). This checks who is calling, then asks the
  * database (`claim_notice`) whether it is true and whether it has been said
  * before. The database answers with the facts for the words and the push
  * tokens of the phones to tell, and this sends through Expo's push service.
@@ -29,6 +29,7 @@ const uuid = (value: unknown) => (typeof value === 'string' && UUID.test(value) 
 type Asked =
   | { kind: 'cheer'; board: string; square: number }
   | { kind: 'friend'; other: string }
+  | { kind: 'goal'; board: string; square: number }
   | { kind: 'bingo'; board: string };
 
 /** What the app is saying happened, or null if it makes no sense. */
@@ -36,11 +37,11 @@ export function readAsked(body: unknown): Asked | null {
   const said = (body ?? {}) as Record<string, unknown>;
   const board = uuid(said.board);
   const other = uuid(said.other);
-  if (said.kind === 'cheer') {
+  if (said.kind === 'cheer' || said.kind === 'goal') {
     const square = said.square;
     if (!board || typeof square !== 'number' || !Number.isInteger(square)) return null;
     if (square < 0 || square > 24) return null;
-    return { kind: 'cheer', board, square };
+    return { kind: said.kind, board, square };
   }
   if (said.kind === 'friend') return other ? { kind: 'friend', other } : null;
   if (said.kind === 'bingo') return board ? { kind: 'bingo', board } : null;
@@ -49,7 +50,7 @@ export function readAsked(body: unknown): Asked | null {
 
 /** What `claim_notice` answers when there is something to say. */
 export type Notice = {
-  kind: 'cheer' | 'friend' | 'bingo' | 'blackout';
+  kind: 'cheer' | 'friend' | 'goal' | 'bingo' | 'blackout';
   name: string;
   tokens: string[];
   goal?: string;
@@ -82,6 +83,12 @@ export function wordsFor(notice: Notice): Words {
         title: `${name} is now your friend`,
         body: 'Have a look at their card.',
         data: { kind: 'friend', friend: notice.friend },
+      };
+    case 'goal':
+      return {
+        title: `${name} finished a goal!`,
+        body: notice.goal ?? '',
+        data: { kind: 'goal', friend: notice.friend },
       };
     case 'blackout':
       return {
@@ -154,7 +161,7 @@ export async function handle(request: Request, env: Env, fetcher: Fetch): Promis
         sender: caller.id,
         kind: asked.kind,
         board: 'board' in asked ? asked.board : null,
-        square: asked.kind === 'cheer' ? asked.square : null,
+        square: 'square' in asked ? asked.square : null,
         other: asked.kind === 'friend' ? asked.other : null,
       },
       fetcher,

@@ -13,6 +13,8 @@ export type RemoteBoard = {
   title: string;
   saveSquare: (position: number, square: Square) => Promise<void>;
   saveTitle: (title: string) => Promise<void>;
+  /** Tells friends about a goal just done. The server decides whether it is news. Never throws. */
+  announceGoal: (position: number) => Promise<void>;
   /** Tells friends about a finished line. The server decides whether there is news. Never throws. */
   announceBingo: () => Promise<void>;
 };
@@ -100,6 +102,7 @@ export async function openRemoteBoard(
         .insert({ board_id: boardId, position, ...values });
       if (inserted.error) throw inserted.error;
     },
+    announceGoal: (position) => announce(client, { kind: 'goal', board: boardId, square: position }),
     announceBingo: () => announce(client, { kind: 'bingo', board: boardId }),
   };
 }

@@ -10,11 +10,24 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+### New
+- Hear when a friend finishes a goal, not only when they get a bingo or a
+  blackout. In your friends table, under each name, choose what you hear
+  about that friend: Goals, Bingos, Blackouts.
+- In the list, a tiny card beside each number shows where that square sits
+  on your board.
+
 ### Changed
 - When you add a friend, the question about notifications now comes up
   with the good news, as part of adding them, so you can say yes to hearing
   their cheers right there. Said "Not now"? "Hear the cheers" waits beside
   "Your friends" for whenever you change your mind.
+- Your friends are now a tidy table, ruled like the card, and "Hear the
+  cheers" beside it looks like the button it is.
+
+### Removed
+- "Reset app" is gone from Account and Connect!. Starting a card over will
+  come back as archiving or deleting a board.
 
 ### Fixed
 - The invite code in the message you share is now one piece, with no space,
@@ -25,6 +38,9 @@ When a build is made, give those lines its number and date.
   is set larger. The picture gets smaller to make room.
 - In the list, the daub on a done goal now sits behind its number even when
   a long goal makes the row tall.
+- The BINGO banner is no longer cut off at the top and bottom when your
+  device's text size is set larger.
+- Your invite code stays on one line at any text size.
 
 ## 1.0.0, build 13 (2026-12-03, TestFlight)
 

@@ -17,10 +17,51 @@ type Props = {
   onLongPressSquare: (index: number) => void;
 };
 
+/** The little card beside each number: 5 cells of 5pt, in a 1pt border. */
+const CELL = 5;
+const LINES = [1, 2, 3, 4];
+
+type PlaceProps = { index: number; color: string; testID?: string };
+
+/**
+ * Where this square sits on the card: a tiny 5 by 5 grid with its one cell
+ * filled in. The list loses the card's shape; this gives each row its place
+ * back. A picture only: the row's label already says which square it is.
+ */
+export function PlaceMark({ index, color, testID }: PlaceProps) {
+  return (
+    <View
+      testID={testID}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={[styles.place, { borderColor: color }]}>
+      {LINES.map((line) => (
+        <View
+          key={`down-${line}`}
+          style={[styles.placeDown, { left: line * CELL, backgroundColor: color }]}
+        />
+      ))}
+      {LINES.map((line) => (
+        <View
+          key={`across-${line}`}
+          style={[styles.placeAcross, { top: line * CELL, backgroundColor: color }]}
+        />
+      ))}
+      <View
+        testID={testID === undefined ? undefined : `${testID}-cell`}
+        style={[
+          styles.placeCell,
+          { left: (index % 5) * CELL, top: Math.floor(index / 5) * CELL, backgroundColor: color },
+        ]}
+      />
+    </View>
+  );
+}
+
 /**
  * The board's 25 squares in board order, one per row, ruled like the card:
- * tiles on a backing in the rule colour. Each row is a number tile and the
- * goal. A done goal gets a dauber blot behind its number and the word "Done";
+ * tiles on a backing in the rule colour. Each row is a number tile, a tiny
+ * picture of where the square sits on the card, and the goal. A done goal gets a dauber blot behind its number and the word "Done";
  * a row in a completed line turns mustard with heavier text. Deliberately no
  * checkboxes or strike-through; this is a board, not a to-do list.
  */
@@ -73,6 +114,9 @@ export function BoardList({
                 <Text style={[styles.numberText, { color: done ? palette.doneText : ink }]}>
                   {index + 1}
                 </Text>
+              </View>
+              <View style={[styles.where, { backgroundColor: background }]}>
+                <PlaceMark index={index} color={ink} testID={`row-place-${index}`} />
               </View>
               <View style={[styles.goal, { backgroundColor: background }]}>
                 {empty ? (
@@ -130,6 +174,12 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: '47%',
     borderBottomLeftRadius: '41%',
   },
+  where: { width: 40, alignItems: 'center', justifyContent: 'center' },
+  place: { width: CELL * 5 + 2, height: CELL * 5 + 2, borderWidth: 1 },
+  // Faint, so the filled cell is what is seen.
+  placeDown: { position: 'absolute', top: 0, bottom: 0, width: StyleSheet.hairlineWidth, opacity: 0.5 },
+  placeAcross: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth, opacity: 0.5 },
+  placeCell: { position: 'absolute', width: CELL, height: CELL },
   goal: {
     flex: 1,
     flexDirection: 'row',

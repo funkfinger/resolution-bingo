@@ -209,6 +209,10 @@ describe('destinationFor', () => {
       screen: 'friends',
       friend: 'pat',
     });
+    expect(destinationFor({ kind: 'goal', friend: 'pat' })).toEqual({
+      screen: 'friends',
+      friend: 'pat',
+    });
     expect(destinationFor({ kind: 'friend' })).toEqual({ screen: 'friends' });
   });
 

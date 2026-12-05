@@ -74,6 +74,9 @@ export function useBoard(
         pending: sync.current.pending.filter((p) => p !== position),
       };
       await saveSyncState(sync.current);
+      // A goal that is done has reached the server: friends may hear of it. The
+      // server says it once, and not at all for one done long ago.
+      if (isCompleted(square)) void target.announceGoal(position);
       // A goal just done, the whole card now on the server, and a line finished:
       // friends may hear of it. The server works out whether any line is news.
       if (

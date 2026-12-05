@@ -26,6 +26,17 @@ describe('OutlinedText', () => {
     expect(copies).toHaveLength(10);
     expect(copies[8]).toHaveStyle({ left: 3, top: 3 });
   });
+
+  it('keeps its size when the device text size is turned up, so it stays inside its box', async () => {
+    await render(
+      <OutlinedText style={{ fontSize: 28 }} fill="#fff" outline="#000" shadow={3}>
+        B
+      </OutlinedText>,
+    );
+    for (const copy of screen.getAllByText('B', { includeHiddenElements: true })) {
+      expect(copy.props.allowFontScaling).toBe(false);
+    }
+  });
 });
 
 describe('Stripes', () => {

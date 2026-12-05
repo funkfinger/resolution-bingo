@@ -35,7 +35,7 @@ What it costs, so the slices can be chosen with open eyes:
   Apple shows ("... would like to access the camera").
 - **Phone only is cheap.** A photo kept in the app's own folder on the phone
   needs no server, no rules and no policy change. It is lost with the phone
-  or with "Reset app" (add its storage to `DEVICE_KEYS` in `src/reset.ts`, and
+  or when the account is deleted (add its storage to `DEVICE_KEYS` in `src/reset.ts`, and
   delete the files).
 - **In the account is the expensive part.** Supabase Storage, access rules
   ("you and your friends", with database tests that fail without them), a

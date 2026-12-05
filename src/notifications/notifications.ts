@@ -122,6 +122,7 @@ export async function keepFresh(client: SupabaseClient, push: Push): Promise<voi
 export type Happened =
   | { kind: 'cheer'; board: string; square: number }
   | { kind: 'friend'; other: string }
+  | { kind: 'goal'; board: string; square: number }
   | { kind: 'bingo'; board: string };
 
 /**
@@ -151,7 +152,7 @@ export function destinationFor(data: unknown): Destination | null {
     }
     return { screen: 'board', square };
   }
-  if (carried.kind === 'bingo' || carried.kind === 'friend') {
+  if (carried.kind === 'bingo' || carried.kind === 'goal' || carried.kind === 'friend') {
     return typeof carried.friend === 'string' && carried.friend !== ''
       ? { screen: 'friends', friend: carried.friend }
       : { screen: 'friends' };

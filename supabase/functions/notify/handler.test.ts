@@ -288,6 +288,36 @@ describe('notify', () => {
   });
 });
 
+describe('a finished goal', () => {
+  it('asks the database about that square, then tells the friends', async () => {
+    const network = networkWith({
+      kind: 'goal',
+      name: 'Pat',
+      goal: 'Fly a kite',
+      friend: FRIEND,
+      tokens: ['phone-1', 'phone-2'],
+    });
+    const response = await handle(
+      request({ kind: 'goal', board: BOARD, square: 7 }),
+      withKey(),
+      network.fetcher,
+    );
+    expect(await response.json()).toEqual({ told: 2 });
+    expect(bodyOf(network.sent('/rest/v1/rpc/claim_notice')[0])).toMatchObject({
+      kind: 'goal',
+      board: BOARD,
+      square: 7,
+      other: null,
+    });
+    expect(bodyOf(network.sent('/push/send')[0])[0]).toMatchObject({
+      to: 'phone-1',
+      title: 'Pat finished a goal!',
+      body: 'Fly a kite',
+      data: { kind: 'goal', friend: FRIEND },
+    });
+  });
+});
+
 describe('readAsked', () => {
   it('reads each kind', () => {
     expect(readAsked({ kind: 'cheer', board: BOARD, square: 0 })).toEqual({
@@ -299,6 +329,13 @@ describe('readAsked', () => {
       kind: 'friend',
       other: FRIEND,
     });
+    expect(readAsked({ kind: 'goal', board: BOARD, square: 24 })).toEqual({
+      kind: 'goal',
+      board: BOARD,
+      square: 24,
+    });
+    expect(readAsked({ kind: 'goal', board: BOARD })).toBeNull();
+    expect(readAsked({ kind: 'goal', board: BOARD, square: 25 })).toBeNull();
     expect(readAsked({ kind: 'bingo', board: BOARD })).toEqual({
       kind: 'bingo',
       board: BOARD,
@@ -313,6 +350,13 @@ describe('wordsFor', () => {
       title: 'Pat is now your friend',
       body: 'Have a look at their card.',
       data: { kind: 'friend', friend: FRIEND },
+    });
+    expect(
+      wordsFor({ kind: 'goal', name: 'Pat', goal: 'Fly a kite', friend: FRIEND, tokens: [] }),
+    ).toEqual({
+      title: 'Pat finished a goal!',
+      body: 'Fly a kite',
+      data: { kind: 'goal', friend: FRIEND },
     });
     expect(wordsFor({ kind: 'bingo', name: 'Pat', friend: FRIEND, tokens: [] })).toEqual({
       title: 'Pat got a BINGO!',

@@ -17,14 +17,14 @@ signing in with Apple again made a fresh account with a blank name.
 
 ## What done looks like
 
-- A "Delete my account" section sits at the bottom of the Account screen,
-  under "Start over". It lists what goes: the board, the name, the invite
+- A "Delete my account" section sits at the bottom of the Account screen.
+  It lists what goes: the board, the name, the invite
   code, the friends list and every cheer given or received, on the server and
   on this phone.
 - It asks "Delete your account?" with "Keep my account" and "Delete".
 - On "Delete" the server removes the account and everything that belongs to
   it (`delete_my_account`). Then the phone is cleared and the app starts over
-  at the introduction, exactly as "Reset app" does (`src/reset.ts`).
+  at the introduction, with `resetApp` (`src/reset.ts`).
 - If the server call fails, nothing on the phone is cleared and the person is
   told it didn't work and can try again. While it is working the screen says
   so and a second tap does nothing.

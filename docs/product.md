@@ -48,8 +48,6 @@ Stories for each feature are in `features/`.
   friend's board, cheer their squares. Status: building (invite codes and a
   read-only friend's board and emoji cheers done).
 - [Board title](features/board-title.md): name your board. Status: built.
-- [Reset app](features/reset-app.md): clear this phone and start over. Status:
-  built.
 - [Square details](features/square-details.md): hold a square to see its
   goal in full and when it was done, and edit it from there. Status: building
   (the details page is done; the rest is in the backlog below).
