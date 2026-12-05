@@ -79,9 +79,9 @@ async function enterCode(user: ReturnType<typeof userEvent.setup>, code: string)
 }
 
 describe('shareMessage', () => {
-  it('carries the code in its readable form', () => {
+  it('carries the code in one piece, so it can be copied in one go', () => {
     expect(shareMessage('AB12CD34EF')).toBe(
-      'Be my friend on Funkfinger Bingo! My invite code is AB12C D34EF',
+      'Be my friend on Funkfinger Bingo! My invite code is AB12CD34EF',
     );
   });
 });

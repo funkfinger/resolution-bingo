@@ -11,6 +11,8 @@ When a build is made, give those lines its number and date.
 ## Not yet in a build
 
 ### Fixed
+- The invite code in the message you share is now one piece, with no space,
+  so a friend can copy it in one go.
 - On Friends, the box for a friend's code now moves up above the keyboard,
   so you can see what you type.
 - The introduction no longer cuts off its words when your phone's text size
