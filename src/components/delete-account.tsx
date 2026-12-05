@@ -8,10 +8,8 @@ import { fonts, usePalette } from '@/theme';
 
 /** What is said on the screen, and again when asking "are you sure?". */
 export const DELETE_ACCOUNT_COPY = {
-  about:
-    'Finished with your account? Deleting it removes your board, your name, your invite code, your friends list and every cheer you’ve given or been given, from our server and from this phone. It can’t be undone.',
-  apple:
-    'It also takes this app off your Apple Account’s Sign in with Apple list. If it’s still listed afterwards, open the Settings app, tap your name, then Sign in with Apple.',
+  // One line on the screen; what goes, and that it can't be undone, is said when asking.
+  about: 'Deletes your account and everything in it, for good.',
   ask: 'Your board, your friends and your cheers will be deleted for good, everywhere. This can’t be undone.',
   working: 'Deleting your account…',
   failed: 'That didn’t work. Want to try again?',
@@ -25,7 +23,8 @@ type Props = {
 
 /**
  * "Delete my account": removes the account and everything in it from the
- * server, then clears this phone. It asks first and says plainly what goes.
+ * server, then clears this phone. One line says so; the question it asks
+ * first says plainly what goes.
  * Apple is told by the server; nothing more is asked of the person.
  */
 export function DeleteAccount({ client, onDone }: Props) {
@@ -43,7 +42,6 @@ export function DeleteAccount({ client, onDone }: Props) {
         Delete my account
       </Text>
       <Text style={[styles.body, { color: palette.text }]}>{DELETE_ACCOUNT_COPY.about}</Text>
-      <Text style={[styles.body, { color: palette.text }]}>{DELETE_ACCOUNT_COPY.apple}</Text>
       {state !== 'idle' && (
         <Text accessibilityLiveRegion="polite" style={[styles.body, { color: palette.text }]}>
           {state === 'working' ? DELETE_ACCOUNT_COPY.working : DELETE_ACCOUNT_COPY.failed}

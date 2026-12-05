@@ -34,22 +34,25 @@ async function renderDelete() {
 }
 
 describe('DeleteAccount', () => {
-  it('says what goes, and that it is for good, before anything is pressed', async () => {
+  it('says in one short line that everything goes, for good, before anything is pressed', async () => {
     await render(<DeleteAccount client={client} onDone={jest.fn()} />);
     expect(screen.getByRole('header', { name: 'Delete my account' })).toBeOnTheScreen();
     expect(screen.getByText(DELETE_ACCOUNT_COPY.about)).toBeOnTheScreen();
-    for (const thing of ['board', 'name', 'invite code', 'friends', 'cheer']) {
-      expect(DELETE_ACCOUNT_COPY.about).toContain(thing);
-    }
-    expect(DELETE_ACCOUNT_COPY.about).toContain('can’t be undone');
-    expect(screen.getByText(DELETE_ACCOUNT_COPY.apple)).toBeOnTheScreen();
+    expect(DELETE_ACCOUNT_COPY.about).toContain('everything');
+    expect(DELETE_ACCOUNT_COPY.about).toContain('for good');
+    expect(DELETE_ACCOUNT_COPY.about.length).toBeLessThan(60);
+    // Apple is told by the server; the screen no longer explains it.
+    expect(screen.queryByText(/Sign in with Apple/)).not.toBeOnTheScreen();
   });
 
   it('asks first, and does nothing until answered', async () => {
     const { onDone, title, message, buttons } = await renderDelete();
     expect(title).toBe('Delete your account?');
     expect(message).toBe(DELETE_ACCOUNT_COPY.ask);
-    expect(message).toContain('can’t be undone');
+    // The short line on the screen leaves the detail to this question.
+    for (const thing of ['board', 'friends', 'cheers', 'can’t be undone']) {
+      expect(message).toContain(thing);
+    }
     expect(buttons.map((button) => [button.text, button.style])).toEqual([
       ['Keep my account', 'cancel'],
       ['Delete', 'destructive'],
@@ -68,15 +71,6 @@ describe('DeleteAccount', () => {
     await act(async () => buttons[1].onPress?.());
     expect(remove).toHaveBeenCalledWith(client);
     expect(onDone).toHaveBeenCalledTimes(1);
-  });
-
-  it('says Apple is told too, and how to tidy up by hand if that fails', async () => {
-    await render(<DeleteAccount client={client} onDone={jest.fn()} />);
-    expect(screen.getByText(DELETE_ACCOUNT_COPY.apple)).toBeOnTheScreen();
-    expect(DELETE_ACCOUNT_COPY.apple).toContain('Sign in with Apple list');
-    expect(DELETE_ACCOUNT_COPY.apple).toContain('Settings');
-    // Nothing more is asked of the person: no second trip through Apple's sheet.
-    expect(DELETE_ACCOUNT_COPY.apple).not.toContain('confirm');
   });
 
   it('says it is working, and ignores another tap meanwhile', async () => {
