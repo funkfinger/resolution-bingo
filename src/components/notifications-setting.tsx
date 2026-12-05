@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text } from 'react-native';
 
+import { SectionBox } from '@/components/section-box';
 import { Segments } from '@/components/segments';
 import type { Push } from '@/notifications/push';
 import { useNotifications } from '@/notifications/use-notifications';
@@ -31,7 +32,7 @@ export function NotificationsSetting({ client, push }: Props) {
   if (notifications.state === 'loading' || notifications.state === 'unavailable') return null;
 
   return (
-    <View style={styles.setting}>
+    <SectionBox testID="section-notifications">
       <Text style={[styles.label, { color: palette.squareText }]}>Notifications</Text>
       {notifications.state === 'blocked' ? (
         <>
@@ -69,12 +70,11 @@ export function NotificationsSetting({ client, push }: Props) {
           </Text>
         </>
       )}
-    </View>
+    </SectionBox>
   );
 }
 
 const styles = StyleSheet.create({
-  setting: { gap: 8 },
   label: {
     fontFamily: fonts.bold,
     fontSize: 13,

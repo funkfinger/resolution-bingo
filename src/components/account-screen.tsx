@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { supabase } from '@/account/supabase';
@@ -8,6 +8,7 @@ import { useAccount } from '@/account/use-user-id';
 import { ActionButton } from '@/components/action-button';
 import { DeleteAccount } from '@/components/delete-account';
 import { NotificationsSetting } from '@/components/notifications-setting';
+import { SectionBox } from '@/components/section-box';
 import { Segments } from '@/components/segments';
 import { useWideMargin } from '@/layout';
 import { signOut } from '@/notifications/notifications';
@@ -45,20 +46,30 @@ export function AccountScreen({ client = supabase, onLeave }: Props) {
   return (
     <SafeAreaView
       edges={['top']}
+      testID="account-page"
       style={[
         styles.screen,
-        { backgroundColor: palette.background, paddingHorizontal: 21 + wide },
+        // Darker than the paper, as behind the card, so each section reads as
+        // a box of paper lying on it.
+        { backgroundColor: palette.backgroundDeep, paddingHorizontal: 21 + wide },
       ]}>
       <Text accessibilityRole="header" style={[styles.title, { color: palette.accent }]}>
         Account
       </Text>
       {client !== null && typeof account === 'string' && (
         <ScrollView contentContainerStyle={styles.content}>
-          <Text style={[styles.body, { color: palette.text }]}>
-            Your board is saved to your account.
-          </Text>
+          <SectionBox testID="section-saved">
+            <Text style={[styles.body, { color: palette.text }]}>
+              Your board is saved to your account.
+            </Text>
+            <ActionButton
+              label="Sign out"
+              kind="outlined"
+              onPress={() => void signOut(client)}
+            />
+          </SectionBox>
           {choice !== null && (
-            <View style={styles.setting}>
+            <SectionBox testID="section-appearance">
               <Text style={[styles.label, { color: palette.squareText }]}>Appearance</Text>
               <Segments
                 kind="radios"
@@ -68,14 +79,9 @@ export function AccountScreen({ client = supabase, onLeave }: Props) {
                 value={choice}
                 onChange={setChoice}
               />
-            </View>
+            </SectionBox>
           )}
           <NotificationsSetting client={client} />
-          <ActionButton
-            label="Sign out"
-            kind="outlined"
-            onPress={() => void signOut(client)}
-          />
           <DeleteAccount client={client} onDone={onLeave} />
         </ScrollView>
       )}
@@ -86,8 +92,7 @@ export function AccountScreen({ client = supabase, onLeave }: Props) {
 const styles = StyleSheet.create({
   screen: { flex: 1, paddingTop: 12, gap: 16 },
   title: { fontFamily: fonts.display, fontSize: 34 },
-  content: { gap: 20, paddingBottom: 24 },
+  content: { gap: 12, paddingBottom: 24 },
   body: { fontFamily: fonts.body, fontSize: 19, lineHeight: 24 },
-  setting: { gap: 8 },
   label: { fontFamily: fonts.bold, fontSize: 13, letterSpacing: 1.8, textTransform: 'uppercase' },
 });
