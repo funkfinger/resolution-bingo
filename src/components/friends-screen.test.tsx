@@ -1,5 +1,6 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { act, render, screen, userEvent } from '@testing-library/react-native';
+import { act, render, screen, userEvent, within } from '@testing-library/react-native';
 import { Alert, Keyboard, Share, type AlertButton } from 'react-native';
 
 import { useAccount } from '@/account/use-user-id';
@@ -57,8 +58,10 @@ const withAda: MyFriends = {
 
 let share: jest.SpyInstance;
 
-beforeEach(() => {
+beforeEach(async () => {
   jest.clearAllMocks();
+  // An answer about notifications is kept on the phone; each test starts unasked.
+  await AsyncStorage.clear();
   clearDestination();
   account.mockReturnValue('me');
   load.mockResolvedValue(alone);
@@ -214,7 +217,8 @@ describe('FriendsScreen', () => {
     load.mockResolvedValue(withAda);
 
     await enterCode(user, 'zz99y x88ww');
-    expect(await screen.findByText('You and Ada are friends now! 🎉')).toBeOnTheScreen();
+    // Said twice: in the dialog about notifications, and on the screen behind it.
+    expect((await screen.findAllByText('You and Ada are friends now! 🎉'))[0]).toBeOnTheScreen();
     expect(accept).toHaveBeenCalledWith(client, 'zz99y x88ww');
     expect(screen.getByText('Ada')).toBeOnTheScreen();
     expect(screen.getByLabelText("Friend's invite code")).toHaveProp('value', '');
@@ -239,7 +243,8 @@ describe('FriendsScreen', () => {
     await user.type(screen.getByLabelText("Friend's invite code"), 'ZZ99YX88WW', {
       submitEditing: true,
     });
-    expect(await screen.findByText('You and Ada are friends now! 🎉')).toBeOnTheScreen();
+    // Said twice: in the dialog about notifications, and on the screen behind it.
+    expect((await screen.findAllByText('You and Ada are friends now! 🎉'))[0]).toBeOnTheScreen();
   });
 
   it('is relaxed when the code belongs to someone who is already a friend', async () => {
@@ -256,28 +261,35 @@ describe('FriendsScreen', () => {
     expect(screen.queryByText('Hear the cheers?')).not.toBeOnTheScreen();
   });
 
-  it('asks about notifications right under the news of a new friend', async () => {
+  it('asks about notifications in a dialog as part of adding a friend', async () => {
     accept.mockResolvedValue({ kind: 'friends', friendId: 'ada' });
     const dismiss = jest.spyOn(Keyboard, 'dismiss');
     const user = await renderReady();
     load.mockResolvedValue(withAda);
     await enterCode(user, 'ZZ99YX88WW');
-    expect(await screen.findByText('You and Ada are friends now! 🎉')).toBeOnTheScreen();
-    // Asked once, where the person is looking, with the keyboard out of the way.
-    expect(await screen.findAllByText('Hear the cheers?')).toHaveLength(1);
-    expect(screen.getByTestId('notifications-with-new-friend')).toContainElement(
-      screen.getByText('Hear the cheers?'),
-    );
+    // The dialog carries the good news and the question, with the keyboard out of the way.
+    const dialog = await screen.findByLabelText('Hear the cheers?');
+    expect(dialog).toHaveProp('accessibilityViewIsModal', true);
+    expect(within(dialog).getByText('You and Ada are friends now! 🎉')).toBeOnTheScreen();
+    expect(dialog).toContainElement(screen.getByRole('button', { name: 'Yes, tell me' }));
+    // Asked once: the card in the list stays away.
+    expect(screen.getAllByText('Hear the cheers?')).toHaveLength(1);
     expect(dismiss).toHaveBeenCalled();
+
+    await user.press(screen.getByRole('button', { name: 'Not now' }));
+    expect(screen.queryByText('Hear the cheers?')).not.toBeOnTheScreen();
+    // The news is still on the screen behind it.
+    expect(screen.getByText('You and Ada are friends now! 🎉')).toBeOnTheScreen();
   });
 
-  it('leaves the question where it was for a code entered twice', async () => {
+  it('opens no dialog for a code entered twice', async () => {
     load.mockResolvedValue(withAda);
     accept.mockResolvedValue({ kind: 'friends', friendId: 'ada' });
     const user = await renderReady();
     await enterCode(user, 'ZZ99YX88WW');
     expect(await screen.findByText(/You and Ada are already friends/)).toBeOnTheScreen();
-    expect(screen.queryByTestId('notifications-with-new-friend')).not.toBeOnTheScreen();
+    expect(screen.queryByLabelText('Hear the cheers?')).not.toBeOnTheScreen();
+    // The card in the list is still there to answer.
     expect(screen.getAllByText('Hear the cheers?')).toHaveLength(1);
   });
 
@@ -310,7 +322,8 @@ describe('FriendsScreen', () => {
     const user = await renderReady();
     load.mockRejectedValue(new Error('offline'));
     await enterCode(user, 'ZZ99YX88WW');
-    expect(await screen.findByText('You and your friend are friends now! 🎉')).toBeOnTheScreen();
+    // Said twice: in the dialog about notifications, and on the screen behind it.
+    expect((await screen.findAllByText('You and your friend are friends now! 🎉'))[0]).toBeOnTheScreen();
     expect(screen.getByText('AB12C D34EF')).toBeOnTheScreen();
   });
 
@@ -348,7 +361,8 @@ describe('FriendsScreen', () => {
     accept.mockResolvedValue({ kind: 'friends', friendId: 'ada' });
     load.mockResolvedValue(withAda);
     await user.press(screen.getByRole('button', { name: 'Add friend' }));
-    expect(await screen.findByText('You and Ada are friends now! 🎉')).toBeOnTheScreen();
+    // Said twice: in the dialog about notifications, and on the screen behind it.
+    expect((await screen.findAllByText('You and Ada are friends now! 🎉'))[0]).toBeOnTheScreen();
   });
 });
 

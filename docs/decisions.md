@@ -932,12 +932,15 @@ find no line. A banner while open, and not silence, because a cheer is good
 news whenever it comes; sound and a badge would be more than it needs.
 
 ## 2026-12-04 — The notifications question comes with adding a friend
-When a code goes through and makes a new friend, the "Hear the cheers?"
-card shows right under "You and Pat are friends now!", with the keyboard
-put away, and not further up the list. It is the same card, still answered
-once; someone who has a friend and has not been asked (their code was
-entered by the other person) still finds it under their friends.
-**Why:** Jay asked for the two to go together (2026-12-04). Adding a friend
-is the moment the question makes sense, and the card further up the list was
-easy to miss behind the keyboard. Apple's own question still comes only
-after "Yes, tell me".
+When a code goes through and makes a new friend, a dialog comes up over
+Friends with "You and Pat are friends now!" and the "Hear the cheers?"
+question: "Yes, tell me" or "Not now". It is the same question as the card,
+still answered once; someone who has a friend and has not been asked (their
+code was entered by the other person) still finds the card under their
+friends.
+**Why:** Jay asked for the two to go together, as something you do at the
+same time as adding a friend and not an option found afterwards (2026-12-04).
+Adding a friend is the moment the question makes sense. A first try put the
+card under the news in the list; Jay chose a dialog instead. Apple's own
+question still comes only after "Yes, tell me", and "Not now" is taken at
+once, so it stays an invitation and not a gate.
