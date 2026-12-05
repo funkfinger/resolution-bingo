@@ -4,7 +4,10 @@
 server"), with the answers marked "assumed" standing until he says
 otherwise. The server piece is written (migration `20261205000000`, tests in
 `supabase/tests/share-board.dbtest.mjs`); it is not applied to the real
-project. The web page and the app's button are not started.
+project. The web page is written (`bingo-share/` in `funkfinger-site`, on
+its branch `bingo-share`, not pushed) and was seen in a browser against a
+stand-in for the server, never the real one; it is not published and the
+address does not exist. The app's button is not started.
 
 ## Who and why
 

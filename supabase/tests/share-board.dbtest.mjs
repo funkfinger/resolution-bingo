@@ -13,6 +13,8 @@ before(async () => {
 
 // As the database owner, past row-level security: what is really there.
 const rows = async (sql, params) => (await db.pool.query(sql, params)).rows;
+// Earlier tests leave their links behind in the same database, so look at one board's.
+const sharesOf = (board) => rows('select 1 from private.board_shares where board_id = $1', [board]);
 
 const share = async (who, board) =>
   (await db.as(who, (q) => q('select public.share_my_board($1) as id', [board]))).rows[0].id;
@@ -74,7 +76,7 @@ describe('a share link', () => {
     it('cannot be made for someone else\'s board, friend or not', async () => {
       await denied(share(ben, anaBoard));
       await denied(share(stranger, anaBoard));
-      assert.deepEqual(await rows('select 1 from private.board_shares'), []);
+      assert.deepEqual(await sharesOf(anaBoard), []);
     });
 
     it('cannot be made by someone not signed in', async () => {
@@ -171,7 +173,7 @@ describe('a share link', () => {
       const id = await share(ana, anaBoard);
       await db.as(ana, (q) => q('select public.delete_my_account()'));
       assert.equal(await shared(null, id), null);
-      assert.deepEqual(await rows('select 1 from private.board_shares'), []);
+      assert.deepEqual(await sharesOf(anaBoard), []);
     });
 
     it('leaves another board\'s link alone', async () => {

@@ -58,7 +58,7 @@ Stories for each feature are in `features/`.
   goal text is fitted to its square. Status: built.
 - [Share my board](features/share-board.md): a link that shows my card to
   anyone, in a browser, with no account. Status: building (server piece
-  written; the page and the app's button not started).
+  and the page written, neither live; the app's button not started).
 - [Delete my account](features/delete-account.md): remove the account and
   everything in it, for good. Status: built; worked on a TestFlight build (2026-12-01).
 
