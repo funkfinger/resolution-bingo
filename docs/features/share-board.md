@@ -223,11 +223,21 @@ would give away the owner's and the board's ids).
   server's role only. The catalogue test still finds `shared_board` as the
   only thing `anon` can call.
 
+### Where it stands (2026-12-06)
+Rolled out: the policy, terms and the page were published first, then
+migration `20261206020000` applied, `shared-photo` deployed, and the app's
+switch merged (it reaches build 17 over the air). Read back from the real
+project: no links exist, `shared_board` is the only function someone not
+signed in can call, nobody signed in can call `shared_photo`, and the
+function answers 404 to a made-up link. Not shown: a photo on a real shared
+card, the switch on a phone, and turning it off again. The page with photos
+has only been seen against a stand-in server.
+
 ### Privacy policy and terms
 Photos become visible to people without an account, when the owner chooses.
 The policy's share-link paragraph and its photos paragraph both change, and
-"Report this card" covers a photo. Jay approves the wording before it is
-published; the page and the switch are not rolled out before the policy.
+"Report this card" covers a photo. Jay approved the wording and it was published on 2026-12-06, before the
+switch reached phones.
 
 ### To decide
 1. The switch's words: "Show my photos" with "Anyone who has the link will

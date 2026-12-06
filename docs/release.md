@@ -400,7 +400,10 @@ web page (`features/share-board.md`, "Photos on a shared card"). It needs the
 key (set by the runtime, as for `notify`); no secret of ours. It is the only
 function that answers someone not signed in, so its probe differs from the
 others: `{}` gets `{"error":"not_found"}` with 404, not 401. Its only log
-lines are failures ("No photo shown: ..."). Not deployed yet (2026-12-06).
+lines are failures ("No photo shown: ..."). Deployed on 2026-12-06, after
+its migration; it answers 404 to `{}` and to a well-formed id that matches
+no link, and its preflight allows any page to ask. It has not yet handed
+anyone a photo.
 
 ### The report-email function
 

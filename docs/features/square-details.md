@@ -70,8 +70,9 @@ From planning version 1.1 (`version-1.1.md`, `../decisions.md`):
   taken stripped before sending.
 
 The printed card was built on 2026-12-06 (`print-board.md`, "Photos on the
-printed card"). Left: the share page with its switch, written the same day and not rolled
-out (`share-board.md`, "Photos on a shared card").
+printed card"). The share page with its switch was rolled out the same day
+(`share-board.md`, "Photos on a shared card"); it has not been tried from a
+phone. That is the last of the photo's slices.
 
 Slices, in order: take and shrink a photo; keep it in the account (a bucket,
 "you and your friends" rules with tests, a size limit); show it on a friend's
