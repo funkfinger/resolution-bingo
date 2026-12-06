@@ -18,6 +18,8 @@ When a build is made, give those lines its number and date.
   your friends can open them. Deleting your account removes them.
 
 ### Fixed
+- Un-daubing a goal no longer throws its photo away. The photo is kept, out
+  of sight, and comes back when you daub the goal done again.
 - A button whose words take two lines ("Choose a photo", "Make a new link")
   has them in the middle, not pushed to the left.
 - A goal's photo sits in the middle of its details, and "Edit" and "Close"

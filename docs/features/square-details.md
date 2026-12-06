@@ -91,7 +91,9 @@ What done looks like:
 - Backing out says nothing. If the camera isn't allowed, one sentence says so
   and points at Settings or "Choose a photo". If a picture fails, one kind
   sentence, and the buttons are still there.
-- The photo goes when the goal is marked not done, emptied or made free.
+- The photo goes when the goal is emptied or made free. (Until 2026-12-06 it
+  also went when the goal was marked not done; see "Un-daubing keeps the
+  photo" below.)
 
 As built: `src/photo/photo.ts` (rules, words, what the phone remembers),
 `src/photo/camera.ts` (the only file that talks to the camera, the library
@@ -130,7 +132,7 @@ What done looks like:
   press and nothing new on the screen.
 - On another phone or iPad signed in to my account, the photo shows on the
   goal's details. So it does after a new phone or a reinstall.
-- "Remove photo", marking the goal not done, emptying it or making it free
+- "Remove photo", emptying the goal or making it free
   takes the photo out of the account too.
 - Not signed in, nothing changes: the photo stays on the phone. Signing in
   later sends the photos already taken.
@@ -199,6 +201,28 @@ Known gaps:
   Moving the removal into the `delete-account` function would close it.
 - Supabase's free plan holds 1 GB of files. At about 400 KB a photo and 24
   goals a card, that is roughly 100 full cards.
+
+## Un-daubing keeps the photo (2026-12-06)
+
+Jay un-daubed a goal by accident on build 17 and its photo was gone for
+good, from the phone and the account. Changed the same day:
+
+- Marking a goal not done keeps its photo, on the phone and in the account.
+  It is not drawn, and there is no way to add or remove one, while the goal
+  is not done. Marking it done again brings it back.
+- A photo goes only on "Remove photo", or when the goal is emptied or made
+  free.
+
+What follows from it:
+
+- The account can now hold a photo for a goal that is not done. Nothing
+  draws it, but the access rule still lets a friend's phone open it by name.
+  The slice that shows photos on a friend's card must draw them on done
+  goals only; tightening the rule to done goals is possible and not done.
+- The privacy policy says a photo is removed "when you mark the goal not
+  done". That is no longer true and has to be changed (Jay's yes).
+- Jay may still prefer a question when un-daubing a goal that has a photo
+  ("do you want it deleted?"). Not built; in `../open-questions.md`.
 
 ## Not decided
 
