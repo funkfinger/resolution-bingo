@@ -160,12 +160,15 @@ As built:
 Not rolled out: the migration is not applied, so nothing is kept in any
 account yet. Before it is:
 
-- **The privacy policy has to say it first** (`../website-handoff.md`): a
-  photo you add to a goal is kept in your account, on Supabase, seen by you
-  and your friends, removed when you remove it, when the goal is no longer
-  done, or when you delete your account. And App Store Connect's App Privacy
-  gains "Photos or Videos" (linked to the person, app functionality, not
-  tracking). Both are Jay's yes.
+- **The privacy policy says it** (published 2026-12-06, with Jay's yes): a
+  photo you add to a goal is kept with your board, seen by you and your
+  friends, removed when you remove it, when the goal is no longer done, or
+  when you delete your account. The terms gained photos too: keep them kind,
+  and other people in them. The policy says a share link doesn't show
+  photos, which changes with that slice; it makes no promise about where a
+  photo was taken, since nobody has looked at a file.
+- **App Store Connect's App Privacy** still has to gain "Photos or Videos"
+  (linked to the person, app functionality, not tracking). Jay's yes.
 - Friends can't see a photo in the app yet (slice 3), so nothing needs
   reporting yet. The rule already lets a friend's phone open it, so slice 3
   and "Report covers a photo" should go out together.
