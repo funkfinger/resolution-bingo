@@ -32,6 +32,8 @@ import { APP_NAME } from '@/app-name';
 import { useWideMargin } from '@/layout';
 import { announce } from '@/notifications/notifications';
 import { clearDestination, useDestination } from '@/notifications/opened';
+import { inviteLink } from '@/friends/invite-link';
+import { clearInvite, useInvite } from '@/friends/invited';
 import { usePalette } from '@/theme';
 
 export { UNNAMED_FRIEND };
@@ -43,8 +45,14 @@ const COULD_NOT_REACH = "We couldn't reach the server just now. Give it another 
  * up all of it for copying. (On screen it stays in two groups, easier to read out.)
  */
 export function shareMessage(code: string): string {
-  return `Be my friend on ${APP_NAME}! My invite code is ${code}`;
+  return `Be my friend on ${APP_NAME}! Tap ${inviteLink(code)} or type in my invite code: ${code}`;
 }
+
+/** Said when an invite link put a friend's code in the box. */
+export const INVITE_FILLED = 'Your friend’s code is in. Tap Add friend and you’re set!';
+/** Said to someone not connected yet who came by an invite link. */
+export const INVITE_WAITING =
+  'Your friend’s code is safe here. Once you’re connected, come back and it’ll be filled in.';
 
 /** What to say after a friend's code went through. */
 export function friendsMessage(friend: Friend | undefined, alreadyFriends: boolean): string {
@@ -83,6 +91,12 @@ export function FriendsScreen({ client = supabase }: Props) {
   const [viewing, setViewing] = useState<Friend | null>(null);
   // A tapped notification about a friend opens their card.
   const destination = useDestination();
+  // A code an invite link carried, waiting to go in the box, and the one already put there.
+  const invite = useInvite();
+  const [taken, setTaken] = useState<string | null>(null);
+  useEffect(() => {
+    if (taken !== null && invite === taken) clearInvite();
+  }, [taken, invite]);
 
   useEffect(() => {
     if (client === null || !userId) return;
@@ -118,6 +132,7 @@ export function FriendsScreen({ client = supabase }: Props) {
     return frame(
       <Text style={[styles.note, { color: palette.textMuted }]}>
         Friends are for connected boards. Tap Connect! below to get started.
+        {invite !== null && ` ${INVITE_WAITING}`}
       </Text>,
     );
   }
@@ -142,6 +157,18 @@ export function FriendsScreen({ client = supabase }: Props) {
         </Pressable>
       </>,
     );
+  }
+
+  // An invite link's code goes in the box, once. Adding the friend is still theirs to tap.
+  if (invite !== null && invite !== taken) {
+    setTaken(invite);
+    setTyped(formatInviteCode(invite));
+    setNotice(INVITE_FILLED);
+    setAdded(null);
+    setViewing(null);
+  } else if (invite === null && taken !== null) {
+    // Forgotten, so the same link tapped again fills the box again.
+    setTaken(null);
   }
 
   const named =

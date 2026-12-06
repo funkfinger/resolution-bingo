@@ -22,6 +22,9 @@ When a build is made, give those lines its number and date.
   with the goal written under it. A clean card prints without them.
 - Sharing your card as a web page can show your photos too, if you want it
   to: "Show my photos" in the share sheet. It's off until you turn it on.
+- "Share my code" sends a link too. A friend with the app taps it and your
+  code is already filled in; a friend without it gets a page with the code
+  and where to get the app. Needs the 1.1 build (17).
 
 ### Fixed
 - Un-daubing a goal no longer throws its photo away. The photo is kept, out

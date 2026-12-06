@@ -52,7 +52,9 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
   board opens and each time the app comes back to the front (another device may have changed it).
 - `src/account/` — Supabase client, session (`useUserId`, `useAccount`), Sign in with Apple.
   `delete-account.ts` deletes the account on the server, then resets the phone.
-- `src/friends/` — server access for friends and invite codes.
+- `src/friends/` — server access for friends and invite codes. `invite-link.ts` is the link that carries a
+  code and where an incoming address leads (called from `src/app/+native-intent.ts`); `invited.ts` holds
+  the code until the Friends screen takes it (`docs/features/links.md`).
 - `src/share/` — the share link to my card as a web page: finding, making and stopping it. The page itself
   is not in this repository (`docs/features/share-board.md`); the card's look is drawn there by hand too.
 - `src/theme.ts` — colours (light and dark) and font family names. `src/appearance.ts`
@@ -271,6 +273,7 @@ only function someone not signed in can call, and it answers an unknown id with 
 (Amplify app `funkfinger-bingo`), with the privacy policy and terms changed to match. A made-up link there says the card isn't
 shared, after one call to the real server; a real card has been seen only against a stand-in server. The app's share button
 (under the card, beside print) is built and tested against fakes only; nobody has made a link from a phone.
+Links that open the app (`docs/features/links.md`), first slice, 2026-12-06: an invite link (`https://bingo.funkfinger.com/invite#<code>`, or `resolutionbingo://invite#<code>`) opens Friends with the code filled in, and "Share my code" sends it. Built and tested against fakes; the web half (the association file and the `/invite` page) is not published, and no link has opened the app.
 Tags and release branches (2026-12-05, `docs/release.md`): builds 13, 15, 16 and 17 are tagged, CI publishes from `release/**` as well as
 main and checks the recorded fingerprint. `release/1.0` was cut from `2d30b61` on 2026-12-05 and its first push published to the 1.0
 runtime; the ruleset covers `release/**`. A fix for 1.0.x goes to main first, then to `release/1.0`; that has not been done yet.

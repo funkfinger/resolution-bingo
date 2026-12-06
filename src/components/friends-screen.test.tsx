@@ -15,9 +15,12 @@ import {
 
 import { announce, notNow } from '@/notifications/notifications';
 import { clearDestination, openDestination } from '@/notifications/opened';
+import { clearInvite, offerInvite, waitingInvite } from '@/friends/invited';
 
 import {
   FriendsScreen,
+  INVITE_FILLED,
+  INVITE_WAITING,
   UNNAMED_FRIEND,
   friendsMessage,
   removedMessage,
@@ -63,6 +66,7 @@ beforeEach(async () => {
   // An answer about notifications is kept on the phone; each test starts unasked.
   await AsyncStorage.clear();
   clearDestination();
+  clearInvite();
   account.mockReturnValue('me');
   load.mockResolvedValue(alone);
   share = jest
@@ -84,7 +88,8 @@ async function enterCode(user: ReturnType<typeof userEvent.setup>, code: string)
 describe('shareMessage', () => {
   it('carries the code in one piece, so it can be copied in one go', () => {
     expect(shareMessage('AB12CD34EF')).toBe(
-      'Be my friend on Funkfinger Bingo! My invite code is AB12CD34EF',
+      'Be my friend on Funkfinger Bingo! Tap https://bingo.funkfinger.com/invite#AB12CD34EF ' +
+        'or type in my invite code: AB12CD34EF',
     );
   });
 });
@@ -437,5 +442,73 @@ describe('removing a friend from their card', () => {
     expect(removedMessage({ id: 'x', name: '' })).toBe(
       'They won’t see your card any more. Your invite code is new.',
     );
+  });
+});
+
+describe('an invite link', () => {
+  const THEIRS = 'ZZ99ZZ99ZZ';
+  const box = () => screen.getByLabelText("Friend's invite code");
+
+  it('puts the friend’s code in the box and says what to do next', async () => {
+    offerInvite(THEIRS);
+    await renderReady();
+    expect(box().props.value).toBe('ZZ99Z Z99ZZ');
+    expect(screen.getByText(INVITE_FILLED)).toBeOnTheScreen();
+    expect(accept).not.toHaveBeenCalled();
+  });
+
+  it('is forgotten once the code is in the box', async () => {
+    offerInvite(THEIRS);
+    await renderReady();
+    expect(waitingInvite()).toBeNull();
+  });
+
+  it('adds the friend with one tap', async () => {
+    accept.mockResolvedValue({ kind: 'friends', friendId: 'ada' });
+    offerInvite(THEIRS);
+    const user = await renderReady();
+    load.mockResolvedValue(withAda);
+    await user.press(screen.getByRole('button', { name: 'Add friend' }));
+    expect(accept).toHaveBeenCalledWith(client, 'ZZ99Z Z99ZZ');
+    expect(await screen.findByText('You and Ada are friends now! 🎉')).toBeOnTheScreen();
+    expect(box().props.value).toBe('');
+  });
+
+  it('arrives while the screen is open', async () => {
+    await renderReady();
+    await act(() => offerInvite(THEIRS));
+    expect(box().props.value).toBe('ZZ99Z Z99ZZ');
+    expect(screen.getByText(INVITE_FILLED)).toBeOnTheScreen();
+  });
+
+  it('fills the box again when the same link is tapped again', async () => {
+    offerInvite(THEIRS);
+    const user = await renderReady();
+    await user.clear(box());
+    await act(() => offerInvite(THEIRS));
+    expect(box().props.value).toBe('ZZ99Z Z99ZZ');
+  });
+
+  it('brings the box forward when a friend’s card is open', async () => {
+    load.mockResolvedValue(withAda);
+    loadBoard.mockResolvedValue({ id: 'board-ada', board: createBoard() });
+    const user = await renderReady();
+    await user.press(screen.getByRole('button', { name: /Ada/ }));
+    await act(() => offerInvite(THEIRS));
+    expect(box().props.value).toBe('ZZ99Z Z99ZZ');
+  });
+
+  it('waits for someone who is not connected yet, and tells them so', async () => {
+    account.mockReturnValue(null);
+    offerInvite(THEIRS);
+    await render(<FriendsScreen client={client} />);
+    expect(screen.getByText(new RegExp(INVITE_WAITING))).toBeOnTheScreen();
+    expect(waitingInvite()).toBe(THEIRS);
+  });
+
+  it('says nothing of a code to someone not connected who has none waiting', async () => {
+    account.mockReturnValue(null);
+    await render(<FriendsScreen client={client} />);
+    expect(screen.queryByText(new RegExp(INVITE_WAITING))).toBeNull();
   });
 });
