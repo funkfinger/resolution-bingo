@@ -101,21 +101,10 @@ A healthy function answers `{"error":"not_signed_in"}` with 401. Anything else, 
 ### 4. Merge, last
 
 Server first, app second, so the app never calls something that is not there. With the
-person's yes, and only after re-reading step 1's result:
-
-```bash
-gh pr merge <number> --merge
-```
-
-Then `git checkout main && git pull`, and wait for the run on `main`:
-
-```bash
-gh run watch $(gh run list --branch main --limit 1 --json databaseId -q '.[0].databaseId') --exit-status
-```
-
-Check its jobs: `check`, `db` and `Publish over-the-air update` should all be `success`.
-Cache warnings in that log are noise. Testers get the update the second time they open the
-app.
+person's yes, and only after re-reading step 1's result, follow the `merge-pull-request`
+skill from its step 3: confirm the tested commit, merge, update main, and confirm
+`Publish over-the-air update` on the run that follows. Testers get the update the second
+time they open the app.
 
 ### 5. Record it
 
