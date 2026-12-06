@@ -10,6 +10,11 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+## 1.0.1, build 16 (2026-12-05, TestFlight)
+
+Nothing native changed since build 13, so all of this also reached builds 13
+and 15 over the air as it was merged. Build 16 has it built in.
+
 ### New
 - Share your card with anyone, app or no app. The new share button under
   your card makes a link that shows your card in a browser: your goals,

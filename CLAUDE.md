@@ -212,7 +212,8 @@ Apple sent 1.0 back on 2026-12-03 asking for information, a recording, and repor
 Build 13 was sent back in with those, and Apple approved it for distribution on 2026-12-05. Jay released it that day: 1.0 is on the App Store.
 The next version is 1.0.1 (`app.json`), decided 2026-12-05: the third number is for a build with the same native side as the one before
 (everything in it also arrives over the air), the second for a build with new native code (`docs/decisions.md`). Build 14 was made as 1.1.0 before that was settled and never uploaded.
-Build 15 (1.0.1) was built on `mac-ai.local` from `43662b1` and uploaded to TestFlight on 2026-12-05; it has not been submitted to App Review. The version number is not part of the runtime fingerprint
+Build 15 (1.0.1) was built on `mac-ai.local` from `43662b1` and uploaded to TestFlight on 2026-12-05; it has not been submitted to App Review.
+Build 16 (1.0.1) was built the same day from `cba6282`, with share my card, the version line and the board refresh built in, and uploaded to TestFlight; Apple accepted the upload, it has not been seen in TestFlight, and it has not been submitted to App Review. It is the one meant for the store; build 15 is superseded. Tagged `v1.0.1-build16`. The version number is not part of the runtime fingerprint
 (computed both ways on 2026-12-05: the same hash), so merges to main keep reaching build 13 (1.0) over the air, and a 1.1 build too,
 until something native changes.
 Agreed order after this: push notifications for cheers, then a photo on a done goal
@@ -259,6 +260,6 @@ only function someone not signed in can call, and it answers an unknown id with 
 (Amplify app `funkfinger-bingo`), with the privacy policy and terms changed to match. A made-up link there says the card isn't
 shared, after one call to the real server; a real card has been seen only against a stand-in server. The app's share button
 (under the card, beside print) is built and tested against fakes only; nobody has made a link from a phone.
-Tags and release branches (2026-12-05, `docs/release.md`): builds 13 and 15 are tagged, CI publishes from `release/**` as well as
+Tags and release branches (2026-12-05, `docs/release.md`): builds 13, 15 and 16 are tagged, CI publishes from `release/**` as well as
 main and checks the recorded fingerprint. No release branch exists yet, so that publishing has never run; the ruleset does not
 cover `release/**` yet.
