@@ -62,7 +62,7 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
   `useWideMargin()` to its side padding so it stays a phone-wide column on an iPad. The board screen
   uses `useBoardMargin()`, a wider column on a tall window, so the growing card reaches the bottom.
 - `src/release/` — which copy of the app this is (`release-info.ts`, shown by `src/components/app-version.tsx` at the foot of
-  Account and Connect!), and the rules tying the version number to the native side (`native-line.ts`, run in CI by
+  Account and Connect!), telling someone the App Store has a newer build (`build-note.ts`, `use-build-note.ts`), and the rules tying the version number to the native side (`native-line.ts`, run in CI by
   `scripts/native-line.mjs` against `native-fingerprint.txt`). Never add to `package.json`'s `scripts`: they are part of the
   fingerprint. Versions, tags and release branches: `docs/release.md`.
 - `src/reset.ts` — clearing the phone when an account is deleted: the list of everything kept on the device (`DEVICE_KEYS`; add new
@@ -216,6 +216,7 @@ Build 15 (1.0.1) was built on `mac-ai.local` from `43662b1` and uploaded to Test
 Build 16 (1.0.1) was built the same day from `cba6282`, with share my card, the version line and the board refresh built in, and uploaded to TestFlight; Apple accepted the upload, it has not been seen in TestFlight, and it has not been submitted to App Review. It is the one meant for the store; build 15 is superseded. Tagged `v1.0.1-build16`. The version number is not part of the runtime fingerprint
 (computed both ways on 2026-12-05: the same hash), so merges to main keep reaching build 13 (1.0) over the air, and a 1.1 build too,
 until something native changes.
+The new-build note (`docs/features/new-build-note.md`, `src/release/build-note.ts`, `src/components/build-note-gate.tsx`) is built: one version behind the store shows a small card once, two or more a screen at every open with a way through. Tested against a fake App Store and seen in a browser with made-up versions; never on a phone, and never for real.
 Version 1.1, the next native build, was planned on 2026-12-05 (`docs/features/version-1.1.md`): the photo (seen by friends, printed, and on a share link only if the owner turns it on), haptics, a rating prompt, the card as a picture, sound, links that open the app and crash reporting. One native pull request and build, then the features over the air. Nothing built.
 Agreed order after this: push notifications for cheers, then a photo on a done goal
 (`docs/features/friends.md`, `docs/features/square-details.md`). See `docs/open-questions.md`.

@@ -158,4 +158,4 @@ The plan is `features/version-1.1.md`.
 - Supabase's free plan's storage limit against what photos need. The paid plan would also give daily backups (see "Backups").
 - Whether "Associated Domains" needs the provisioning profile made again.
 - The store name: "Funkfinger Resolution Bingo" or as it is (`app-store/README.md`, "The store name"). Jay to decide when he submits 1.0.1.
-
+- The new-build note is built (`features/new-build-note.md`): where its card sits and its words are Claude's, for Jay to look at. Does the privacy policy's list say the app asks Apple what version the store has?

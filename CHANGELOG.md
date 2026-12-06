@@ -10,6 +10,11 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+### New
+- When a newer Funkfinger Bingo is in the App Store with things that can't
+  arrive on their own, the app lets you know, once, with a way there and a
+  "Later". Nothing shows until there is one.
+
 ## 1.0.1, build 16 (2026-12-05, TestFlight)
 
 Nothing native changed since build 13, so all of this also reached builds 13

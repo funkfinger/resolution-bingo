@@ -10,6 +10,7 @@ import { loadBoardView, saveBoardView } from '@/board/board-view';
 import { loadIntroSeen, saveIntroSeen } from '@/intro/intro';
 import { loadChoice, notNow, turnOn } from '@/notifications/notifications';
 
+import { saveKept } from './release/build-note';
 import { DEVICE_KEYS, resetApp, useResetEpoch } from './reset';
 
 const signOut = jest.fn(async () => ({ error: null }));
@@ -34,6 +35,7 @@ async function useTheApp() {
   await saveAppearance('dark');
   await saveIntroSeen();
   await notNow();
+  await saveKept({ askedAt: 1, store: null, dismissed: '1.1' });
 }
 
 describe('resetApp', () => {

@@ -10,6 +10,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { BuildNoteGate } from '@/components/build-note-gate';
 import { IntroGate } from '@/components/intro-gate';
 import { AppMenu, type MenuRoute } from '@/components/menu-bar';
 import { useIntro } from '@/intro/use-intro';
@@ -66,24 +67,27 @@ function App({ fontsReady, restarted }: { fontsReady: boolean; restarted: boolea
         router.navigate('/connect');
       }}>
       <StatusBar style="auto" />
-      <Tabs
-        screenOptions={{ headerShown: false }}
-        tabBar={({ state, navigateToTab, insets }) => (
-          <AppMenu
-            current={state.routes[state.index].name}
-            bottomInset={insets.bottom}
-            onGo={(name: MenuRoute) => {
-              const route = state.routes.find((candidate) => candidate.name === name);
-              if (route) navigateToTab(route.key);
-            }}
-          />
-        )}>
-        {/* Only screens declared here are shown. */}
-        <Tabs.Screen name="index" />
-        <Tabs.Screen name="friends" />
-        <Tabs.Screen name="account" />
-        <Tabs.Screen name="connect" />
-      </Tabs>
+      {/* Inside the introduction's gate, so a first open is never met with a note. */}
+      <BuildNoteGate>
+        <Tabs
+          screenOptions={{ headerShown: false }}
+          tabBar={({ state, navigateToTab, insets }) => (
+            <AppMenu
+              current={state.routes[state.index].name}
+              bottomInset={insets.bottom}
+              onGo={(name: MenuRoute) => {
+                const route = state.routes.find((candidate) => candidate.name === name);
+                if (route) navigateToTab(route.key);
+              }}
+            />
+          )}>
+          {/* Only screens declared here are shown. */}
+          <Tabs.Screen name="index" />
+          <Tabs.Screen name="friends" />
+          <Tabs.Screen name="account" />
+          <Tabs.Screen name="connect" />
+        </Tabs>
+      </BuildNoteGate>
     </IntroGate>
   );
 }

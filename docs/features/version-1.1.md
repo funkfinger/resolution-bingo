@@ -46,6 +46,7 @@ for the new fingerprint. If the app's own name is ever to change
    - Jay submits 1.0.1 (build 16) to App Review.
    - Build the new-build note (`new-build-note.md`), so phones on 1.0 are told
      when 1.1 is in the store. It is JavaScript, so it reaches them over the air.
+     Built 2026-12-05; not seen on a phone.
    - Extend the "Protect main" ruleset to `release/**` (Jay's yes).
    - Cut `release/1.0` from the last commit on main with the old fingerprint.
 2. **The native pull request**, merged with the `merge-pull-request` skill's
