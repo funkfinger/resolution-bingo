@@ -101,6 +101,7 @@ describe('reporting a friend', () => {
     expect(message).toBe(FRIEND_SAFETY_COPY.reportAsk);
     expect(buttons.map((button) => button.text)).toEqual([
       'Something on their card',
+      'A photo',
       'Their name',
       'Something else',
       'Cancel',
@@ -110,6 +111,7 @@ describe('reporting a friend', () => {
 
   it.each([
     ['Something on their card', 'card'],
+    ['A photo', 'photo'],
     ['Their name', 'name'],
     ['Something else', 'other'],
   ])('sends "%s" as %s, says thanks and offers to remove them', async (label, reason) => {

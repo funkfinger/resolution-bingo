@@ -84,7 +84,9 @@ first. Apple asks for both wherever people see what others wrote.
 - **Remove** ends the friendship for both, takes away the cheers between the
   two, and gives me a new invite code so the old one can't be used to come
   back. The Friends list comes back without them and says the code is new.
-- **Report** asks what is wrong (their card, their name, something else),
+- **Report** asks what is wrong (their card, a photo, their name, something else;
+  "a photo" and the list of photos kept with a report were written 2026-12-06,
+  `square-details.md`, slice 3),
   keeps it on the server with a copy of their name and goals as they were
   (`private.reports`, readable by nobody the app signs in), thanks me, and
   offers to remove them. They are not told.

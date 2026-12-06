@@ -144,6 +144,46 @@ describe('reporting a friend', () => {
     assert.deepEqual((await reportsBy(ana)).map((kept) => kept.reason), ['name']);
   });
 
+  it('can be about a photo, and keeps which goals had one and where the file is', async () => {
+    const [{ id: board }] = await rows('select id from public.boards where owner_id = $1', [ben]);
+    await db.as(ben, async (q) => {
+      await q(`insert into public.squares (board_id, position, title) values ($1, 7, 'Fly a kite')`, [
+        board,
+      ]);
+      // Square 0 has a goal; square 7's goal is not done; square 9 has no goal at all.
+      for (const square of [7, 0, 9]) {
+        await q(`insert into storage.objects (bucket_id, name) values ('photos', $1)`, [
+          `${ben}/${board}/${square}.jpg`,
+        ]);
+      }
+    });
+    // Someone else's photo, and a loose file in the bucket, are not Ben's.
+    const strangerBoard = await db.createBoard(stranger);
+    await db.as(stranger, (q) =>
+      q(`insert into storage.objects (bucket_id, name) values ('photos', $1)`, [
+        `${stranger}/${strangerBoard}/0.jpg`,
+      ]),
+    );
+    await db.pool.query(
+      `insert into storage.objects (bucket_id, name) values ('photos', 'loose.jpg') on conflict do nothing`,
+    );
+
+    await report(ana, ben, 'photo');
+    const [kept] = await reportsBy(ana);
+    assert.equal(kept.reason, 'photo');
+    assert.deepEqual(kept.snapshot.boards[0].photos, [
+      { square: 0, goal: 'Try pottery', file: `${ben}/${board}/0.jpg` },
+      { square: 7, goal: 'Fly a kite', file: `${ben}/${board}/7.jpg` },
+      { square: 9, goal: '', file: `${ben}/${board}/9.jpg` },
+    ]);
+  });
+
+  it('keeps an empty list of photos for a card with none', async () => {
+    await report(ana, ben, 'card');
+    const [kept] = await reportsBy(ana);
+    assert.deepEqual(kept.snapshot.boards[0].photos, []);
+  });
+
   it('takes only the reasons it knows', async () => {
     await assert.rejects(report(ana, ben, 'because'));
   });

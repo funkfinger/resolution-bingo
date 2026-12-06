@@ -79,8 +79,8 @@ export async function acceptInvite(client: SupabaseClient, typed: string): Promi
   throw new Error('The server gave an answer this version does not know');
 }
 
-/** Why a friend is being reported: what is on their card, their name, or something else. */
-export type ReportReason = 'card' | 'name' | 'other';
+/** Why a friend is being reported: what is on their card, a photo, their name, or something else. */
+export type ReportReason = 'card' | 'photo' | 'name' | 'other';
 
 /**
  * Ends the friendship for good: neither sees the other's card any more, the

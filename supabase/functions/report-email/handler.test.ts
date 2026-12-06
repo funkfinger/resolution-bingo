@@ -196,6 +196,37 @@ describe('emailFor', () => {
     }
   });
 
+  it('lists the goals that had a photo, where each file is, and how to look', () => {
+    const file = `${report().reported}/cccccccc-0000-4000-8000-000000000003/4.jpg`;
+    const { text } = emailFor(
+      report({
+        reason: 'photo',
+        snapshot: {
+          name: 'Ben',
+          boards: [
+            {
+              year: 2027,
+              title: 'My year',
+              goals: ['Nap'],
+              photos: [{ square: 4, goal: 'Nap', file }, { square: 9, goal: '' }, {}],
+            },
+          ],
+        },
+      }),
+    );
+    expect(text).toContain('Why: A photo');
+    expect(text).toContain(`  - square 4, Nap: ${file}`);
+    expect(text).toContain('  - square 9, (no goal): (no file)');
+    expect(text).toContain('  - square ?, (no goal): (no file)');
+    expect(text).toContain('To see a photo: Supabase dashboard, Storage');
+  });
+
+  it('says nothing about photos when no card had one', () => {
+    const { text } = emailFor(report());
+    expect(text).not.toContain('Photos');
+    expect(text).not.toContain('To see a photo');
+  });
+
   it('copes with a person with no name, no cards, and a reason it does not know', () => {
     const { subject, text } = emailFor(
       report({ reporter_name: ' ', reason: 'new-reason', snapshot: { name: '', boards: [] } }),

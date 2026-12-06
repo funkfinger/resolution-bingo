@@ -7,7 +7,8 @@
  * and marks each as sent. So a report whose email failed goes with the next
  * call, and calling again sends nothing twice.
  *
- * A report holds two people's ids and a copy of one person's name and goals.
+ * A report holds two people's ids and a copy of one person's name and goals,
+ * with which goals had a photo and where each file is kept (not the photos).
  * None of it goes back to the app or into the logs; it goes only into the
  * email. This and `notify` are the functions that use the server's own role.
  *
@@ -20,7 +21,8 @@
 import { type Env, type Fetch, json, reason, rpc, signedInCaller } from '../_shared/apple.ts';
 import { type Email, type SendMail, readMailConfig } from '../_shared/mail.ts';
 
-type Board = { year?: unknown; title?: unknown; goals?: unknown };
+type Board = { year?: unknown; title?: unknown; goals?: unknown; photos?: unknown };
+type Photo = { square?: unknown; goal?: unknown; file?: unknown };
 
 /** One report as `reports_to_email` answers it. */
 export type Report = {
@@ -34,6 +36,7 @@ export type Report = {
 
 const REASONS: Record<string, string> = {
   card: 'Something on their card',
+  photo: 'A photo',
   name: 'Their name',
   other: 'Something else',
 };
@@ -45,13 +48,25 @@ const said = (value: unknown, otherwise: string) =>
 export function emailFor(report: Report): Email {
   const reportedName = said(report.snapshot?.name, '(no name)');
   const boards = Array.isArray(report.snapshot?.boards) ? (report.snapshot.boards as Board[]) : [];
+  let hasPhotos = false;
   const cards = boards.flatMap((board) => {
     const goals = Array.isArray(board?.goals) ? board.goals : [];
+    const photos = Array.isArray(board?.photos) ? (board.photos as Photo[]) : [];
+    if (photos.length > 0) hasPhotos = true;
     return [
       `Card ${said(String(board?.year ?? ''), '?')}: ${said(board?.title, '(no title)')}`,
       ...(goals.length === 0
         ? ['  (no goals)']
         : goals.map((goal) => `  - ${said(goal, '(blank)')}`)),
+      ...(photos.length === 0
+        ? []
+        : [
+            '  Photos (squares count from 0):',
+            ...photos.map(
+              (photo) =>
+                `  - square ${said(String(photo?.square ?? ''), '?')}, ${said(photo?.goal, '(no goal)')}: ${said(photo?.file, '(no file)')}`,
+            ),
+          ]),
       '',
     ];
   });
@@ -71,6 +86,14 @@ export function emailFor(report: Report): Email {
       'Their name and cards as they were when reported:',
       '',
       ...(cards.length === 0 ? ['(no cards)', ''] : cards),
+      ...(hasPhotos
+        ? [
+            'To see a photo: Supabase dashboard, Storage, the "photos" bucket, then the',
+            'file named above. It is the photo as it is now; it may have been replaced or',
+            'taken off since. To remove one, delete the file there.',
+            '',
+          ]
+        : []),
       'What to do: read the above. If it should not be there, delete that account',
       '(auth.users, by its id) in the Supabase dashboard. When it is dealt with,',
       'delete the report from private.reports: the privacy policy says a report',
