@@ -103,6 +103,9 @@ Stories are in `features/share-board.md`; its "To decide" list has the answers a
 - The page's tests have no CI while it lives in `funkfinger-site`.
 - Photos on a shared card (2026-12-06, `features/share-board.md`): the switch's words; whether "Make a new link" keeps the choice (assumed yes); whether a browser may keep a picture for five minutes after the switch goes off (assumed yes). The `shared-photo` function is the first that answers someone not signed in: nothing limits how often it is asked, beyond what Supabase does itself.
 
+## Links that open the app (2026-12-06)
+Stories are in `features/links.md`; its "To decide" list has what is assumed (fill the box, don't add the friend by itself; share links stay in the browser; the share message's words). Not known until tried on a phone: whether Expo Router hands `+native-intent` the part after the `#`, and how long a phone that already has build 17 takes to learn the association file.
+
 ## Friends
 - Reports (`private.reports`): Jay hears of one by email (`report-email`, see decisions): live since 2026-12-04 through Amazon SES, which the privacy policy names. Apple expects reports acted on within a day. SES is in its sandbox, which is enough while the one recipient is a verified address; changing `REPORT_EMAIL_TO` means verifying the new address first. How long are they kept? The privacy policy (2026-12-04) says a report's copy of someone's name and goals is kept "until we have dealt with it", so a handled report has to be deleted, by hand for now.
 Stories are in `features/friends.md`. The invite-code screen and a read-only friend's card are built.

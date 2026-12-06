@@ -63,6 +63,9 @@ Stories for each feature are in `features/`.
 - [Delete my account](features/delete-account.md): remove the account and
   everything in it, for good. Status: built; worked on a TestFlight build (2026-12-01).
 
+- [Links that open the app](features/links.md): an invite link that fills in
+  the friend's code. Status: app half built (2026-12-06); web half not published.
+
 ### Backlog
 
 Proposed, not designed or started. In no agreed order.
