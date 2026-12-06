@@ -1,11 +1,61 @@
 # App Review notes
 
-What goes back to Apple with build 13. Apple sent version 1.0 (build 10) back on
-2026-12-03 under guideline 2.1, "Information Needed": a screen recording, and five
-things to put in the Notes field under App Review Information. Drafted by Claude on
-2026-12-04; nothing here has been sent. Replying and resubmitting are Jay's to do.
+Two sets of notes: the ones on version 1.0.1 now, and the ones that went back to Apple with
+1.0. Pat's invite code goes where `<CODE>` is. The code is not kept in this repository, which
+is public; the `prepare-store-version` skill says how to carry it from the field without
+reading it, and how to check it against the database.
 
-## The Notes field
+## Version 1.0.1: the Notes field
+
+Entered in App Store Connect on 2026-12-05 (3,518 characters with the code; the field takes
+4,000), written by Claude and read by Jay. Framed, as Jay asked, as what has changed since
+the last approved version, then what has not. Not submitted yet.
+
+```text
+Funkfinger Bingo 1.0.1. These notes say what has changed since version 1.0 (build 13), which was approved on 5 December 2026, and then what has not.
+
+NATIVE CODE
+No change. 1.0.1 has the same native code, packages and permissions as 1.0.
+
+NEW SINCE 1.0
+1. Share your card. A signed-in person can make a link to their own card (bingo.funkfinger.com/...). The web page shows the card's title, its goals, which are done and any bingos. It shows no name, friends or cheers. Sharing is off until the person makes a link, and they can replace the link or stop sharing at any time. To see it: sign in, tap the share button under your card, then "Send link".
+2. A notification when a friend finishes a goal, beside the ones for a cheer, a new friend and a bingo. On Friends, each friend has switches for goals, bingos and blackouts.
+3. A card catches up between a person's devices when they come back to the app.
+4. A small line at the foot of Account and Connect! says which version this is.
+5. When the app opens it asks Apple's public App Store lookup what version the store has, so it can say when a newer one is out. It sends only the app's id. Nothing shows today, because there is no newer version.
+6. The App Store name is now "Funkfinger Resolution Bingo". The home screen and the app itself still say "Funkfinger Bingo".
+
+WHAT THAT CHANGES IN OUR EARLIER ANSWERS
+- User-generated content: friends see each other's display name, card title and goals, as before. Now someone else can see a card too, but only if its owner makes a share link, and then without the name. Still no public profiles, search, comments or messages.
+- Reporting: under every shared card on the web is "Report this card", which writes to us. As with a report about a friend, we look within 24 hours, and we can turn a link off. The terms (https://www.funkfinger.com/bingo/terms/) now cover shared cards.
+- Account deletion also removes any share link.
+- Outside services, added: Amazon Web Services, which hosts our web pages and emails us when a friend is reported. Still Sign in with Apple, Supabase (server and database) and Expo (updates and passing notifications to Apple). Still no analytics, advertising or tracking.
+- The privacy policy (https://www.funkfinger.com/bingo/privacy/) was updated for all of this.
+
+UNCHANGED FROM 1.0
+- Purpose: a bingo card of fun things you want to do this year, 24 goals and a free square. For adults and teenagers, alone or with a few friends. Free, with no ads, purchases or subscriptions.
+- No account is needed. The app opens on an introduction, then your card. Tap an empty square to write a goal, tap a goal for its details, press and hold to mark it done.
+- Friends are optional: menu, "Connect!", Sign in with Apple. Any Apple ID works; there is no other sign-in and no demo account.
+- To see a friend's card, open Friends and type <CODE> where it asks for a friend's invite code. That is our test account, "Pat Pretend (test)". Tap a goal on Pat's card to send a cheer.
+- Under a friend's card: "Report", and "Remove friend", which ends the friendship for both people and gives you a new invite code.
+- Menu, Account, "Delete my account" removes the account and everything in it, tells Apple to revoke Sign in with Apple, and clears the phone.
+- Notifications are optional, asked for only after you have a friend, never marketing, and can be turned off in Account.
+- No regional differences. No regulated or third-party content.
+
+Contact: info@funkfinger.com
+```
+
+Checked the same day: the code in the field is Pat's current one. No recording is attached to
+1.0.1.
+
+## Version 1.0: what went back with build 13
+
+Apple sent version 1.0 (build 10) back on 2026-12-03 under guideline 2.1, "Information
+Needed": a screen recording, and five things to put in the Notes field under App Review
+Information. Drafted by Claude on 2026-12-04. Build 13 went back with these, and Apple
+approved it on 2026-12-05.
+
+### The Notes field
 
 Paste this, with Pat's invite code in place of `<CODE>`. The code is not kept in this
 repository, which is public; read it from the database on the day
@@ -70,7 +120,7 @@ None. All the content is written by the people using the app.
 Contact: info@funkfinger.com
 ```
 
-## The recording
+### The recording
 
 Apple asked for a recording from a real phone on the current iOS, from launching the
 app. On build 13, in this order:
@@ -86,7 +136,7 @@ Step 6 deletes the account doing the recording. Recording as Jay wipes his card 
 server; save its rows first and put them back afterwards (the restore file,
 `supabase/.env.restore-board.sql.local`, with Jay's yes for the write).
 
-## Before pressing Resubmit
+### Before pressing Resubmit
 
 - The privacy policy on funkfinger.com covers notifications, reports and wrong codes
   (`../website-handoff.md`).

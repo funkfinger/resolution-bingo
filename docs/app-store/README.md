@@ -5,7 +5,11 @@
 `screenshots/` holds the iPhone screenshots for the product page (1206 × 2622, the
 "iPhone with Dynamic Island (medium display)" slot) and `screenshots/ipad/` the iPad ones
 (2064 × 2752, the "iPad 13\" display" slot). PNG with no alpha channel. Both sets were
-taken on 2026-12-01 from `main` and uploaded to version 1.0 in App Store Connect.
+retaken on 2026-12-05 from `main` (`8bfad17`) and uploaded to version 1.0.1 in App Store
+Connect that day, in place of the 2026-12-01 set that 1.0 was approved with. The new set
+shows the share button under the card and the hint "Tap a goal for details. Hold to daub it
+done." On the iPad the BINGO! shot was made with "Mark done", since the simulator would not
+take a hold.
 
 | File | Shows |
 |---|---|
@@ -39,8 +43,8 @@ change with it. The steps, the three public addresses and how the site is publis
 `../website-handoff.md`.
 
 The answers for App Store Connect's App Privacy questions, from what the app and server
-hold (checked 2026-12-04; the Device ID line and reports are new with build 13 and are
-not yet entered in App Store Connect):
+hold (checked 2026-12-04). Read from App Store Connect on 2026-12-05: published, with four
+data types (User ID, Device ID, Name, Other User Content), so the Device ID line is entered:
 
 - Data is collected: yes (only when someone signs in).
 - Contact Info, Name: the display name Apple shares.
@@ -87,6 +91,24 @@ Read from App Store Connect on 2026-12-05:
   has not been answered. Until Jay answers it, the app is not offered in the EU. The answer
   is a legal statement about him, so it is his to give.
 
+Version 1.0.1 (build 16) was prepared on 2026-12-05 and has not been submitted; "Add for
+Review" is Jay's to press. The steps are in the `prepare-store-version` skill. Entered that
+day and read back after a reload:
+
+- Build: 16 (1.0.1).
+- Name, keywords: see "The store name" below.
+- What's New: "Share your card with anyone: a new button makes a link that shows your card
+  in a browser. Hear when a friend finishes a goal, and choose what you hear about each
+  friend. Your card now catches up between your iPhone and iPad when you come back to the
+  app."
+- Review notes: rewritten as what has changed since 1.0 (`review-notes.md`). The invite code
+  in them matches Pat's in the database (compared by fingerprint).
+- Screenshots: eight for iPhone and eight for iPad, as above.
+- Left as they were: subtitle, description, promotional text, price and availability.
+  Release is still manual, "Sign-in required" is off.
+- Not there: the screen recording sent with 1.0. An attachment does not carry to a new
+  version, and Apple has not asked for one this time.
+
 Known going in: build 10's built-in code is from before the Apple token change
 (`docs/features/delete-account.md`), so on a first launch "Delete my account" removes the
 account without telling Apple. From the second launch the over-the-air update is running
@@ -105,25 +127,22 @@ both words to match today. Whether it finds the app, and how high, has not
 been tried.
 
 Jay asked (2026-12-05) what it would take to be called "Funkfinger
-Resolution Bingo", for search. Prepared, not decided and not entered:
+Resolution Bingo", for search, and chose the store name only. Entered on
+version 1.0.1 that day; it is reviewed with that version and shows on the
+store when it is released:
 
-- **The store name only (recommended).** Name: `Funkfinger Resolution Bingo`
-  (27 of 30). It is a field in App Store Connect, apart from the name built
-  into the app, so no code and no build. The name can only be edited on a
-  new version and is reviewed with it; 1.0.1 (build 16) has not been
-  submitted, so it can go with that. The home screen and the app's own words
-  stay "Funkfinger Bingo".
-- **Keywords, if the name changes.** A word in the name need not be repeated
-  in the keywords, so "resolution" there could make room for others. A
-  start: `goals,new year,bucket list,habit,tracker,fun,challenge,2027,card,planner,friends,yearly,resolutions`
-  (99 of 100). Not checked against how Apple treats plurals.
-- **In the app as well.** `expo.name` in `app.json` and `APP_NAME` in
-  `src/app-name.ts` (a test keeps them together). `app.json` is part of the
-  native side, so it belongs in the 1.1 native pull request
-  (`docs/features/version-1.1.md`) or not at all. The home screen shows about
-  twelve characters under the icon, so the longer name would be cut short
-  there.
+- Name: `Funkfinger Resolution Bingo` (27 of 30). It is a field in App Store
+  Connect, apart from the name built into the app, so no code and no build.
+  The name can only be edited on a new version. The home screen and the
+  app's own words stay "Funkfinger Bingo".
+- Keywords: `goals,new year,bucket list,habit,tracker,fun,challenge,2027,card,planner,friends,yearly,resolutions`
+  (99 of 100). A word in the name need not be repeated in the keywords, so
+  "resolution" made room for others. Not checked against how Apple treats
+  plurals.
+- Subtitle: unchanged.
 
-Entering any of it is Jay's, in App Store Connect, when he submits. Write
-here what was entered.
-
+Not done, and not planned: the name in the app as well (`expo.name` in
+`app.json` and `APP_NAME` in `src/app-name.ts`; a test keeps them together).
+`app.json` is part of the native side, and the home screen shows about
+twelve characters under the icon, so the longer name would be cut short
+there.
