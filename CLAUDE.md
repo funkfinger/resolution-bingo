@@ -216,6 +216,7 @@ Build 15 (1.0.1) was built on `mac-ai.local` from `43662b1` and uploaded to Test
 Build 16 (1.0.1) was built the same day from `cba6282`, with share my card, the version line and the board refresh built in, and uploaded to TestFlight; Apple accepted the upload, it has not been seen in TestFlight, and it has not been submitted to App Review. It is the one meant for the store; build 15 is superseded. Tagged `v1.0.1-build16`. The version number is not part of the runtime fingerprint
 (computed both ways on 2026-12-05: the same hash), so merges to main keep reaching build 13 (1.0) over the air, and a 1.1 build too,
 until something native changes.
+Version 1.1, the next native build, was planned on 2026-12-05 (`docs/features/version-1.1.md`): the photo (seen by friends, printed, and on a share link only if the owner turns it on), haptics, a rating prompt, the card as a picture, sound, links that open the app and crash reporting. One native pull request and build, then the features over the air. Nothing built.
 Agreed order after this: push notifications for cheers, then a photo on a done goal
 (`docs/features/friends.md`, `docs/features/square-details.md`). See `docs/open-questions.md`.
 Invite codes are private to their owner and wrong codes are limited to ten an hour
