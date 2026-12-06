@@ -100,6 +100,7 @@ Stories are in `features/share-board.md`; its "To decide" list has the answers a
 - Nobody has made a link from a phone yet, so no real card has been opened at `bingo.funkfinger.com`.
 - The page's fonts are about 400 KB, served as they come from the font packages. Convert them to the smaller web format?
 - The page's tests have no CI while it lives in `funkfinger-site`.
+- Photos on a shared card (2026-12-06, `features/share-board.md`): the switch's words; whether "Make a new link" keeps the choice (assumed yes); whether a browser may keep a picture for five minutes after the switch goes off (assumed yes). The `shared-photo` function is the first that answers someone not signed in: nothing limits how often it is asked, beyond what Supabase does itself.
 
 ## Friends
 - Reports (`private.reports`): Jay hears of one by email (`report-email`, see decisions): live since 2026-12-04 through Amazon SES, which the privacy policy names. Apple expects reports acted on within a day. SES is in its sandbox, which is enough while the one recipient is a verified address; changing `REPORT_EMAIL_TO` means verifying the new address first. How long are they kept? The privacy policy (2026-12-04) says a report's copy of someone's name and goals is kept "until we have dealt with it", so a handled report has to be deleted, by hand for now.

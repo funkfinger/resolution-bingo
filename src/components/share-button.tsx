@@ -10,6 +10,7 @@ import { useWideMargin } from '@/layout';
 import {
   loadShare,
   makeShare,
+  setSharePhotos,
   shareLink,
   shareMessage,
   stopShare,
@@ -25,10 +26,15 @@ export const SHARE_COPY = {
     'what you’ve done and your bingos. They don’t need the app or an account.',
   offMore:
     'It shows your card as it is, goals you add later included. It doesn’t show your ' +
-    'name, your friends or their cheers. You can turn it off whenever you like.',
+    'name, your friends or their cheers, or your photos unless you say so. You can turn ' +
+    'it off whenever you like.',
   make: 'Make a link',
   notNow: 'Not now',
   on: 'Your card is shared. Anyone with this link can see it.',
+  photos: 'Show my photos',
+  photosOn: 'On',
+  photosOff: 'Off',
+  photosNote: 'Anyone who has the link will see the photos on goals you’ve done.',
   send: 'Send link',
   renew: 'Make a new link',
   stop: 'Stop sharing',
@@ -147,8 +153,19 @@ export function ShareSheet({ client, userId, onClose }: SheetProps) {
       },
     );
   };
-  const make = (boardId: string) =>
-    change(async () => ({ status: 'on', boardId, shareId: await makeShare(client, boardId) }));
+  // A first link shows no photos. A new link for a shared card keeps the choice.
+  const make = (boardId: string, photos: boolean) =>
+    change(async () => ({
+      status: 'on',
+      boardId,
+      shareId: await makeShare(client, boardId),
+      photos,
+    }));
+  const showPhotos = (shared: ShareState & { status: 'on' }, shown: boolean) =>
+    change(async () => ({
+      ...shared,
+      photos: await setSharePhotos(client, shared.boardId, shown),
+    }));
   const stop = (boardId: string) =>
     change(async () => {
       await stopShare(client, boardId);
@@ -202,16 +219,20 @@ export function ShareSheet({ client, userId, onClose }: SheetProps) {
       <>
         {words(SHARE_COPY.off)}
         {words(SHARE_COPY.offMore)}
-        <ActionButton label={SHARE_COPY.make} kind="filled" onPress={() => make(boardId)} />
+        <ActionButton label={SHARE_COPY.make} kind="filled" onPress={() => make(boardId, false)} />
         <ActionButton label={SHARE_COPY.notNow} kind="outlined" onPress={onClose} />
       </>
     );
   } else if (asking === 'renew') {
-    const { boardId } = loaded;
+    const { boardId, photos } = loaded;
     body = (
       <>
         {words(SHARE_COPY.askRenew)}
-        <ActionButton label={SHARE_COPY.renew} kind="filled" onPress={() => make(boardId)} />
+        <ActionButton
+          label={SHARE_COPY.renew}
+          kind="filled"
+          onPress={() => make(boardId, photos)}
+        />
         <ActionButton label={SHARE_COPY.keepLink} kind="outlined" onPress={() => setAsking(null)} />
       </>
     );
@@ -229,7 +250,7 @@ export function ShareSheet({ client, userId, onClose }: SheetProps) {
       </>
     );
   } else {
-    const { shareId } = loaded;
+    const { shareId, photos } = loaded;
     body = (
       <>
         {words(SHARE_COPY.on)}
@@ -247,6 +268,40 @@ export function ShareSheet({ client, userId, onClose }: SheetProps) {
             Share.share({ message: shareMessage(shareId) }).catch(() => {});
           }}
         />
+        <View style={styles.photos}>
+          <Pressable
+            accessibilityRole="switch"
+            accessibilityLabel={SHARE_COPY.photos}
+            accessibilityHint={SHARE_COPY.photosNote}
+            accessibilityState={{ checked: photos }}
+            onPress={() => showPhotos(loaded, !photos)}
+            style={({ pressed }) => [
+              styles.switch,
+              { borderColor: palette.squareBorder },
+              pressed && styles.pressed,
+            ]}>
+            <Text style={[styles.switchLabel, { color: palette.squareText }]}>
+              {SHARE_COPY.photos}
+            </Text>
+            <View
+              style={[
+                styles.chip,
+                {
+                  borderColor: palette.squareBorder,
+                  backgroundColor: photos ? palette.squareBorder : palette.background,
+                },
+              ]}>
+              <Text
+                style={[
+                  styles.chipText,
+                  { color: photos ? palette.background : palette.textMuted },
+                ]}>
+                {photos ? SHARE_COPY.photosOn : SHARE_COPY.photosOff}
+              </Text>
+            </View>
+          </Pressable>
+          <Text style={[styles.note, { color: palette.textMuted }]}>{SHARE_COPY.photosNote}</Text>
+        </View>
         <View style={styles.pair}>
           <ActionButton
             label={SHARE_COPY.renew}
@@ -326,6 +381,26 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   waiting: { height: 120, alignItems: 'center', justifyContent: 'center' },
+  photos: { gap: 6 },
+  switch: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    minHeight: 48,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderWidth: 2,
+  },
+  switchLabel: { flex: 1, fontFamily: fonts.semiBold, fontSize: 18, lineHeight: 23 },
+  chip: { minWidth: 52, paddingVertical: 4, paddingHorizontal: 10, borderWidth: 2 },
+  chipText: {
+    fontFamily: fonts.semiBold,
+    fontSize: 15,
+    textAlign: 'center',
+    textTransform: 'uppercase',
+  },
+  note: { fontFamily: fonts.body, fontSize: 15, lineHeight: 19 },
   pair: { flexDirection: 'row', gap: 10 },
   half: { flex: 1 },
 });

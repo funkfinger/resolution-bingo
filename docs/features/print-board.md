@@ -50,7 +50,8 @@ A done goal with a photo prints as its photo (`square-details.md`).
   clean card.
 
 Tested against a fake picture maker; seen as a PDF made in Chrome with
-made-up pictures. Not seen from a phone's print dialog or on paper.
+made-up pictures. Merged and published on 2026-12-06; the photo showed in the
+print dialog on Jay's phone that day (build 17). Not seen on paper.
 
 ## Needs
 

@@ -77,5 +77,11 @@ Proposed, not designed or started. In no agreed order.
 - [iPad](features/ipad.md): run as a real iPad app, with the card kept a
   comfortable size. First slice built (portrait; a phone-wide column, wider for the board);
   landscape, multitasking and a wide-screen layout are not designed.
+- Ban an Apple ID for bad content (Jay, 2026-12-06): when a report shows
+  someone has put up something that shouldn't be there, a way for Jay to
+  shut that person out for good, so deleting the account and signing in
+  again with the same Apple ID doesn't let them straight back in. Not
+  designed: what is kept to recognise them (it would outlive a deleted
+  account, so the privacy policy changes), and what the person is told.
 - Goal text inside the daub: when a square is daubed, give its text enough
   padding that the words sit inside the blot instead of running past its edges.

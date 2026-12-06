@@ -174,6 +174,67 @@ The decided, unbuilt "friends can see it / private" switch
 door (assumed): a card can be private to friends and shared by link, or the
 other way round. A link belongs to one board; archiving that board ends it.
 
+## Photos on a shared card (2026-12-06)
+
+Decided on 2026-12-05 (`square-details.md`): on a share link, photos show
+only when the card's owner turns them on for that link. Off to start.
+
+### Stories
+- My link shows no photos until I say so. In the share sheet, once a link
+  exists, a switch reads "Show my photos" and is off.
+- Turning it on tells me plainly who that is: anyone who has the link.
+- Turning it off takes the photos off the page at once.
+- "Stop sharing" ends the link and the switch with it: a link made later
+  starts with photos off again. "Make a new link" keeps my choice, since it
+  is the same card shown the same way.
+- On the page, a done goal with a photo is drawn as on the printed card: the
+  photo fills the square, the goal on a band under it. Nothing opens.
+- A photo kept for a goal that is not done is never shown (the same rule as
+  everywhere else).
+
+### How the photo reaches someone not signed in
+The photos bucket is private and stays private. Nothing in Storage is opened
+to someone not signed in, and the page never learns a file's name (which
+would give away the owner's and the board's ids).
+
+- `shared_board` gains one key, `photos`: the positions of the done goals
+  that have a photo, and only when the switch is on. Otherwise `[]`.
+- A new Edge Function, `shared-photo`, takes a share id and a position and
+  answers with the picture itself, or 404. It asks the database
+  (`shared_photo`, callable by the server's role only) for the file behind
+  that pair, which answers only for a live link with photos on and a done
+  goal, then reads the file with the server's role and passes it on. It is
+  the third function to use the server's role (`notify`, `report-email`).
+  It is the only one that answers someone not signed in, and the share id
+  is the whole of what it trusts.
+- Turning the switch off, stopping the link or replacing it stops the
+  function answering at once. A browser may keep a picture it already has
+  for up to five minutes.
+- So the page makes one call for the card and one for each photo. "One call
+  populates the page" (2026-12-05) still holds for a card without photos.
+
+### Server (one additive migration, `20261206020000`)
+- `private.board_shares.photos boolean not null default false`.
+- `set_my_share_photos(board, shown)`: mine only; returns what it now is, or
+  null when the board isn't shared.
+- `my_board_link(board)`: `{ share_id, photos }` or null. `my_board_share`
+  stays for code already on phones.
+- `shared_board` adds `photos`; `shared_photo(share_id, square)` for the
+  server's role only. The catalogue test still finds `shared_board` as the
+  only thing `anon` can call.
+
+### Privacy policy and terms
+Photos become visible to people without an account, when the owner chooses.
+The policy's share-link paragraph and its photos paragraph both change, and
+"Report this card" covers a photo. Jay approves the wording before it is
+published; the page and the switch are not rolled out before the policy.
+
+### To decide
+1. The switch's words: "Show my photos" with "Anyone who has the link will
+   see the photos on goals you've done." (assumed).
+2. "Make a new link" keeps the choice (assumed), or starts with photos off?
+3. Five minutes of browser keeping (assumed), or none?
+
 ## Order of work
 
 1. This file agreed.

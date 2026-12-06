@@ -392,6 +392,16 @@ Its log lines: "Told: cheer to 1 of 1 phones", "Nothing to say: ...",
 Apple functions; that file's change for it (the caller's id) does not alter
 what they do, so they need no redeploy for it.
 
+### The shared-photo function
+
+`supabase/functions/shared-photo/` hands one photo of a shared card to the
+web page (`features/share-board.md`, "Photos on a shared card"). It needs the
+`20261206020000_share_photos` migration applied first and the server's own
+key (set by the runtime, as for `notify`); no secret of ours. It is the only
+function that answers someone not signed in, so its probe differs from the
+others: `{}` gets `{"error":"not_found"}` with 404, not 401. Its only log
+lines are failures ("No photo shown: ..."). Not deployed yet (2026-12-06).
+
 ### The report-email function
 
 `supabase/functions/report-email/` emails Jay when a friend is reported

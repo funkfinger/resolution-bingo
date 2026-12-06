@@ -20,6 +20,8 @@ When a build is made, give those lines its number and date.
   your card. "Report" on a friend's card can now be about a photo.
 - A printed card shows your photos: a goal you've done prints as its photo,
   with the goal written under it. A clean card prints without them.
+- Sharing your card as a web page can show your photos too, if you want it
+  to: "Show my photos" in the share sheet. It's off until you turn it on.
 
 ### Fixed
 - Un-daubing a goal no longer throws its photo away. The photo is kept, out
