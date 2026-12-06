@@ -1297,3 +1297,22 @@ mistake and easy to undo; losing a photo is not. Still open: asking, when a
 goal with a photo is un-daubed, whether to delete the photo (Jay: "we may go
 with asking").
 
+
+## 2026-12-06 — Photos on a share link come through a function, not Storage
+**Decision:** A share link shows photos only when its owner turns on "Show my
+photos" for it (off to start, decided 2026-12-05). The pictures reach the
+page through a new Edge Function, `shared-photo`, which uses the server's own
+role: it asks the database which file a share id and a square stand for,
+then passes the picture on. `shared_board` says only which squares have one.
+The photos bucket stays private, with nothing opened to someone not signed
+in. "Make a new link" keeps the choice; a link made after "Stop sharing"
+starts with photos off. Jay agreed the design on 2026-12-06.
+**Why:** Opening Storage to people not signed in would have meant handing
+the page each file's name, which holds the owner's and the board's ids (a
+share link hides both), and a rule that could not be tied to the link: a
+name once learned would keep working after a new link was made. A function
+can check the link on every request, so turning the switch off, stopping the
+link or replacing it takes effect at once. The cost: a third function with
+the server's role, the first that answers someone not signed in, and one
+request per photo on top of the page's single call. Nothing of ours limits
+how often it is asked.
