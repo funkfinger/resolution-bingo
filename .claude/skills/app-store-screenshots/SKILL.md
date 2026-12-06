@@ -29,11 +29,11 @@ Files go in `docs/app-store/screenshots/` (iPhone) and `docs/app-store/screensho
 | `01-splash.png` | The introduction's splash | First screen after seeding |
 | `02-fill-your-card.png` | Introduction: "Fill your card" | Tap Next |
 | `03-board.png` | The board with two bingos | After the BINGO! sign has gone |
-| `04-bingo.png` | The BINGO! sign and confetti | Tap "Swim in the sea" (row 3, column 5) during a burst |
+| `04-bingo.png` | The BINGO! sign and confetti | Hold "Swim in the sea" (row 3, column 5) during a burst |
 | `05-list.png` | The list view | Tap List |
-| `06-goal-editor.png` | The goal editor with "Give me an idea" | Hold "See a comet", tap Edit |
+| `06-goal-editor.png` | The goal editor with "Give me an idea" | Tap "See a comet", tap Edit |
 | `07-board-dark.png` | The board in dark | `xcrun simctl ui <udid> appearance dark` |
-| `08-details.png` | A square's details | Hold "See a comet" |
+| `08-details.png` | A square's details | Tap "See a comet" |
 
 Upload order on the product page: 03, 04, 02, 05, 08, 06, 07, 01.
 
@@ -52,9 +52,9 @@ Upload order on the product page: 03, 04, 02, 05, 08, 06, 07, 01.
    sets the status bar to 9:41 with full bars, and sets light mode. Then open the URL again.
    The sample board is one tap from a second bingo.
 6. Take each shot with `shots.sh shot <udid> <file>`. For the BINGO! sign, start
-   `shots.sh burst <udid> <dir>` in the background, wait about a second, tap the square, then
+   `shots.sh burst <udid> <dir>` in the background, wait about a second, hold the square, then
    pick the frame with the sign fully in and confetti falling. A single screenshot after the
-   tap is too late.
+   hold is too late.
 7. `shots.sh finish <dir>` strips alpha and prints the sizes. All files must report the slot's
    size and `hasAlpha: no`.
 8. Look at every image before using it. Check for the blue gear, a wrong clock, a keyboard
@@ -63,8 +63,13 @@ Upload order on the product page: 03, 04, 02, 05, 08, 06, 07, 01.
 
 ## Things that go wrong
 
-- The first hold after a screen change is often ignored by the simulator. Take a screenshot to
-  check the details page opened, and hold again if not.
+- The first hold after a screen change is often ignored by the simulator, or arrives as a tap
+  and opens the details. Take a screenshot to check what happened, and hold again if needed.
+- On the iPad simulator a hold may never arrive as a hold (three tries on 2026-12-05). "Mark
+  done" in the details sheet gives the same bingo, sign and confetti; say so if you used it.
+- `xcrun simctl openurl` and `xcrun simctl ui ... appearance` can hang on the iPad simulator.
+  The app often opened anyway. Shut the simulator down and boot it again; the seeded board
+  survives. The simulator tool's `set_appearance` also sets dark.
 - After "Edit" on the details page the editor takes a second to appear.
 - `xcrun simctl io screenshot` sometimes draws the Dynamic Island and sometimes not. Either is
   accepted.
@@ -73,10 +78,21 @@ Upload order on the product page: 03, 04, 02, 05, 08, 06, 07, 01.
 
 ## Uploading (only when asked)
 
-Uploading changes the product page, so do it only on the person's say-so, and tell them what
-went into each slot. On the app's version page in App Store Connect, open
-"App Previews and Screenshots", choose the slot's tab, and give the files to that tab's file
-input in the upload order above. A notice about the screenshots being used for all sizes is
-information only. Uploads save themselves; there is nothing to press afterwards.
+Uploading changes the product page, so do it only on the person's say-so, after they have seen
+the pictures, and tell them what went into each slot. As the page was on 2026-12-05:
+
+1. On the app's version page in App Store Connect, under "Product Page Information", open the
+   "App Previews and Screenshots" tab (the first tab, "Header and Search Results", is something
+   else and stays empty).
+2. Choose the slot's tab: "iPhone with Dynamic Island (medium display)" or "iPad 13\" display".
+   Leave the other slots (iPhone Duo, Apple Watch) alone.
+3. A new version starts with the last version's pictures. "Remove All" takes them off this
+   version; the notice says they stay in the Asset Library. It asks once, in the page.
+4. Give the eight files, in the upload order above, to that slot's hidden file input in one go
+   (each set is about 4.5 MB). They appear in the order given.
+5. About twenty seconds later a notice says these will be used for all sizes: information
+   only, press OK. Uploads save themselves; there is nothing else to press.
+6. Reload the page and look at both slots: "8 of 10 App Screenshots", in order, and the new
+   pictures (something only the new set shows, such as a new button).
 
 Afterwards, update the table in `docs/app-store/README.md` if the set changed.
