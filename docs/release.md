@@ -68,10 +68,12 @@ go to the `production` channel; the fingerprint sorts out who gets which. A
 change wanted on both lines merges to main first, then goes to the release
 branch as a second pull request with the same commit (`git cherry-pick`). Only
 JavaScript can go there. When the version after next ships, the branch is
-retired: no more pull requests into it. The ruleset that protects main should
-cover `release/**` too; that is a repository setting, changed with Jay's yes.
+retired: no more pull requests into it. The ruleset that protects main covers
+`release/**` too (since 2026-12-05; a repository setting, changed with Jay's yes).
 
-No release branch exists yet: 1.0.0 and 1.0.1 have the same native side.
+`release/1.0` exists (cut 2026-12-05 from `2d30b61`, before the 1.1 native
+change). Its first push published to the 1.0 runtime, the one builds 13 and 16
+share. No fix has been carried onto it yet.
 
 **Which code a phone is running** is at the foot of Account and Connect!
 (`src/components/app-version.tsx`): the version, then the update's number (the

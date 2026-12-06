@@ -10,9 +10,11 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
-Version 1.1 needs a new build: it has new native pieces (the camera and
-photo library, haptics, sound and others) that nothing uses yet. What uses
-them arrives afterwards, over the air.
+## 1.1.0, build 17 (2026-12-05, TestFlight)
+
+The first 1.1 build. It has new native pieces (the camera and photo library,
+haptics, sound and others) that nothing uses yet, so it looks like 1.0.1.
+What uses them arrives afterwards, over the air.
 
 ### New
 - When a newer Funkfinger Bingo is in the App Store with things that can't

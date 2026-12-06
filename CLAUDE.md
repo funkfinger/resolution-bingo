@@ -218,7 +218,7 @@ Build 16 (1.0.1) was built the same day from `cba6282`, with share my card, the 
 until something native changes.
 The new-build note (`docs/features/new-build-note.md`, `src/release/build-note.ts`, `src/components/build-note-gate.tsx`) is built: one version behind the store shows a small card once, two or more a screen at every open with a way through. Tested against a fake App Store and seen in a browser with made-up versions; never on a phone, and never for real.
 The 1.1 native side (2026-12-05): eight packages, `metro.config.js`, and `app.json` (camera and photo wording, the link entry for `bingo.funkfinger.com`, Sentry's plugin, version 1.1.0), fingerprint `ca862242…`. Nothing uses them yet and Sentry is not started. Once this is on main, merges stop reaching builds 13, 15 and 16; they need `release/1.0`. No 1.1 build has been made.
-Version 1.1, the next native build, was planned on 2026-12-05 (`docs/features/version-1.1.md`): the photo (seen by friends, printed, and on a share link only if the owner turns it on), haptics, a rating prompt, the card as a picture, sound, links that open the app and crash reporting. One native pull request and build, then the features over the air. Nothing built.
+Version 1.1, the next native build, was planned on 2026-12-05 (`docs/features/version-1.1.md`): the photo (seen by friends, printed, and on a share link only if the owner turns it on), haptics, a rating prompt, the card as a picture, sound, links that open the app and crash reporting. One native pull request and build, then the features over the air. The native pull request was merged on 2026-12-05 (`1ecdafc`), and build 17 (1.1.0) was built from it on `mac-ai.local` and uploaded to TestFlight the same day, tagged `v1.1.0-build17`: it compiled, signed with a new provisioning profile and carries Associated Domains; Apple accepted the upload; it has not been opened on a phone, and nobody has checked that Sentry received its symbols. Merges to main now reach build 17 only; builds 13 and 16 are served from `release/1.0`. No 1.1 feature is built. Jay's order for them (2026-12-05): the photo, links that open the app, the card as a picture, haptics, sound, the rating prompt, crash reporting.
 Agreed order after this: push notifications for cheers, then a photo on a done goal
 (`docs/features/friends.md`, `docs/features/square-details.md`). See `docs/open-questions.md`.
 Invite codes are private to their owner and wrong codes are limited to ten an hour
@@ -263,6 +263,6 @@ only function someone not signed in can call, and it answers an unknown id with 
 (Amplify app `funkfinger-bingo`), with the privacy policy and terms changed to match. A made-up link there says the card isn't
 shared, after one call to the real server; a real card has been seen only against a stand-in server. The app's share button
 (under the card, beside print) is built and tested against fakes only; nobody has made a link from a phone.
-Tags and release branches (2026-12-05, `docs/release.md`): builds 13, 15 and 16 are tagged, CI publishes from `release/**` as well as
-main and checks the recorded fingerprint. No release branch exists yet, so that publishing has never run; the ruleset does not
-cover `release/**` yet.
+Tags and release branches (2026-12-05, `docs/release.md`): builds 13, 15, 16 and 17 are tagged, CI publishes from `release/**` as well as
+main and checks the recorded fingerprint. `release/1.0` was cut from `2d30b61` on 2026-12-05 and its first push published to the 1.0
+runtime; the ruleset covers `release/**`. A fix for 1.0.x goes to main first, then to `release/1.0`; that has not been done yet.

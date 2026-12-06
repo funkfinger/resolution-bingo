@@ -43,25 +43,27 @@ for the new fingerprint. If the app's own name is ever to change
 
 ## Order
 
-1. **Before the native change.**
-   - Jay submits 1.0.1 (build 16) to App Review.
-   - Build the new-build note (`new-build-note.md`), so phones on 1.0 are told
-     when 1.1 is in the store. It is JavaScript, so it reaches them over the air.
-     Built 2026-12-05; not seen on a phone.
-   - Extend the "Protect main" ruleset to `release/**` (Jay's yes).
-   - Cut `release/1.0` from the last commit on main with the old fingerprint.
-2. **The native pull request**, merged with the `merge-pull-request` skill's
-   "A native change" section.
-3. **Build 17 to TestFlight** (`local-build`). It looks like 1.0.1 at first.
-4. **Features, over the air to build 17, smallest first.**
-   1. Haptics, with the dauber drop.
-   2. The rating prompt, after a bingo.
-   3. Sound.
-   4. Share the card as a picture.
-   5. Links that open the app, including an invite link that adds the friend
+1. **Before the native change.** Done 2026-12-05.
+   - Jay submitted 1.0.1 (build 16) to App Review.
+   - The new-build note (`new-build-note.md`), so phones on 1.0 are told
+     when 1.1 is in the store. Not seen on a phone.
+   - The "Protect main" ruleset covers `release/**`.
+   - `release/1.0` was cut from `2d30b61`, the last commit on main with the
+     old fingerprint. Its first push published to builds 13 and 16.
+2. **The native pull request.** Merged 2026-12-05 (`1ecdafc`).
+3. **Build 17 to TestFlight.** Built from `1ecdafc` on `mac-ai.local` and
+   uploaded 2026-12-05; Apple accepted the upload. Tagged `v1.1.0-build17`.
+   Not yet opened on a phone. It looks like 1.0.1 at first.
+4. **Features, over the air to build 17.** Jay's order (2026-12-05,
+   replacing "smallest first"):
+   1. The photo, in slices (`square-details.md`).
+   2. Links that open the app, including an invite link that adds the friend
       with no code to type.
-   6. Crash reporting switched on, with the privacy policy change.
-   7. The photo, in slices (`square-details.md`).
+   3. Share the card as a picture.
+   4. Haptics, with the dauber drop.
+   5. Sound.
+   6. The rating prompt, after a bingo.
+   7. Crash reporting switched on, with the privacy policy change.
 5. **Submit 1.1** when the photo is done.
 
 A fix wanted on 1.0 as well goes to main first, then to `release/1.0`.
@@ -134,17 +136,31 @@ From Sentry's pages for Expo, read that day.
 
 ## Only Jay can do
 
-- Create the Sentry account and set its token as a secret.
-- Turn on "Associated Domains" for the app in his Apple account.
 - Say yes to the privacy policy changes: photos kept in the account, and the
   crash reporting company named. Both also change the App Privacy answers.
-- Say yes to the ruleset change.
+
+Done by Jay on 2026-12-05: the Sentry account and its token (an organisation
+token, kept in `~/.sentryclirc` on `mac-ai.local`, never in this repository);
+"Associated Domains" for the app (turned on by Claude in his browser at his
+request); the yes to the ruleset change.
+
+## What build 17 showed (2026-12-05)
+
+- The native side compiles with the eight packages.
+- Turning on "Associated Domains" made both App Store provisioning profiles
+  invalid, as push did. The build got a new one from EAS without being asked,
+  and the signed app carries `applinks:bingo.funkfinger.com`.
+- The camera and photo library sentences are in the app; there is no
+  microphone sentence and no background mode.
+- The "Upload Debug Symbols to Sentry" step ran and the build did not fail
+  for want of a token. The log does not say whether anything arrived at
+  Sentry; nobody has looked there.
 
 ## Not yet checked
 
-- What a native build does when `SENTRY_AUTH_TOKEN` is missing.
-- Whether "Associated Domains" needs the provisioning profile made again, as
-  push did.
+- Build 17 on a phone.
+- Whether Sentry received the build's symbols, and what a build does when the
+  token is missing.
 - Supabase's free plan's storage limit, against what photos will need.
 
 ## Open questions

@@ -1213,6 +1213,14 @@ of it people's data. If photos outgrow Supabase, the one module is what
 changes.
 
 
+## 2026-12-05 — The photo comes first in 1.1
+**Decision:** The 1.1 features are built in this order: the photo, links that
+open the app, the card as a picture, haptics with the dauber drop, sound, the
+rating prompt, crash reporting.
+**Why:** Jay's order, given once build 17 was made (2026-12-05). It replaces
+"smallest first", which had the photo last. The photo is what 1.1 waits on
+to be submitted, so starting it first shortens the wait.
+
 ## 2026-12-05 — Sentry is set up by hand, for crashes and errors only
 **Decision:** Sentry's package, its `app.json` plugin and its bundler
 settings go in by hand in the 1.1 native pull request. Sentry's wizard is not
