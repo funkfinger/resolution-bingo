@@ -1,7 +1,8 @@
 # Square details
 
-Status: building. Slice 1 (the details page, with Edit on it) is built, not
-yet on a device. The photo and the friends' part are not designed or started.
+Status: building. The details page is built and on phones. The photo's first
+slice (take or choose one, made small, kept on the phone) is built and has
+not been tried on a phone. Keeping it in the account is next.
 
 Asked for by Jay on 2026-12-01.
 
@@ -69,6 +70,47 @@ Slices, in order: take and shrink a photo; keep it in the account (a bucket,
 card; Report covers a photo; deleting the account removes the files; the
 printed card; the share page with its switch. The privacy policy and the App
 Privacy answers change with the second slice.
+
+## The photo, slice 1: take and shrink (built 2026-12-05)
+
+What done looks like:
+
+- On my own goal that is done, its details show "Take a photo" and "Choose a
+  photo" between the done line and any cheers. Not on a goal that isn't done,
+  a free square, or a friend's card.
+- "Take a photo" asks Apple's camera question the first time, then opens the
+  camera. "Choose a photo" opens the library's own picker, which needs no
+  permission.
+- The picture is made no longer than 1,600 pixels on its longer side and
+  written out again as a JPEG (quality 0.7) before anything keeps it. Still
+  pictures only; the app does not ask for where it was taken.
+- The photo then shows on the details, with "Remove photo" under it. One per
+  goal: to change it, remove it and add another.
+- Backing out says nothing. If the camera isn't allowed, one sentence says so
+  and points at Settings or "Choose a photo". If a picture fails, one kind
+  sentence, and the buttons are still there.
+- The photo goes when the goal is marked not done, emptied or made free.
+
+As built: `src/photo/photo.ts` (rules, words, what the phone remembers),
+`src/photo/camera.ts` (the only file that talks to the camera, the library
+and the shrinking; everything else takes a `Camera`, so tests pass a fake),
+`src/photo/use-photos.ts`, `src/components/square-photo.tsx`.
+
+Where it is kept, for now: the small JPEG stays where the phone wrote it (its
+cache), and `photos.v1` on the device remembers which square it belongs to.
+iOS may clear that folder when the phone is short of space, and deleting the
+account clears the list. This is a step, not a stopping place: slice 2 moves
+it to the account.
+
+Not checked: any of it on a phone (the camera, Apple's question, the picker,
+how long shrinking takes); that writing the JPEG out again really drops the
+place it was taken (Expo's page says so; nobody has looked at a file); how
+the page looks, since the browser preview would not draw the details page
+when this was built. The layout and words are Claude's.
+
+Left for later: replacing in one step; staying on the details after "Mark
+done" so the photo can go on next; a goal undone on another device leaves its
+photo on this phone's list, hidden.
 
 ## Not decided
 

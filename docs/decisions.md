@@ -1221,6 +1221,20 @@ rating prompt, crash reporting.
 "smallest first", which had the photo last. The photo is what 1.1 waits on
 to be submitted, so starting it first shortens the wait.
 
+## 2026-12-05 — A build goes to review looking the way people will get it
+**Decision:** A build is not sent to App Review with a feature switched off
+that we mean to turn on afterwards. Build 17 carries native code nothing uses
+yet; it stays in TestFlight while the features arrive over the air, and 1.1
+is submitted once the photo works. After a version is approved, fixes and
+small improvements go over the air; a whole new feature waits for the next
+version's review.
+**Why:** Apple reviews what a build does when they look at it, and its
+guidelines forbid hidden or dormant features. Being able to change the app
+over the air makes the shortcut possible, so it is written down (Jay asked
+whether an all-native build was "a flag to Apple", 2026-12-05). Unused
+permission sentences and packages in a TestFlight build are not the problem;
+switching features on for store users after approval would be.
+
 ## 2026-12-05 — Sentry is set up by hand, for crashes and errors only
 **Decision:** Sentry's package, its `app.json` plugin and its bundler
 settings go in by hand in the 1.1 native pull request. Sentry's wizard is not

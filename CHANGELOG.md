@@ -10,6 +10,10 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+### New
+- Add a photo to a goal you've done: take one or choose one, from the goal's
+  details. It stays on your phone for now. Needs the 1.1 build (17).
+
 ## 1.1.0, build 17 (2026-12-05, TestFlight)
 
 The first 1.1 build. It has new native pieces (the camera and photo library,

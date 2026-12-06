@@ -1,0 +1,94 @@
+import { Image } from 'expo-image';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { ActionButton } from '@/components/action-button';
+import { PHOTO_COPY, type Photo } from '@/photo/photo';
+import { fonts, usePalette } from '@/theme';
+
+type Props = {
+  /** The goal's photo, if it has one. */
+  photo: Photo | undefined;
+  /** A photo is on its way: being taken, chosen or made small. */
+  busy: boolean;
+  /** Something to say about the last try. */
+  problem: string | null;
+  onTake: () => void;
+  onChoose: () => void;
+  onRemove: () => void;
+};
+
+/** The tallest a photo is drawn on the details page, in points. */
+const TALLEST = 220;
+
+/**
+ * The photo on a goal that is done, on its details page: the picture with a
+ * way to take it off, or two ways to add one. Nobody has to.
+ */
+export function SquarePhoto({ photo, busy, problem, onTake, onChoose, onRemove }: Props) {
+  const palette = usePalette();
+
+  return (
+    <View testID="square-photo" style={styles.all}>
+      {photo !== undefined ? (
+        <>
+          <Image
+            testID="square-photo-picture"
+            source={{ uri: photo.uri }}
+            accessibilityLabel={PHOTO_COPY.label}
+            contentFit="cover"
+            style={[
+              styles.picture,
+              {
+                borderColor: palette.squareBorder,
+                aspectRatio: photo.height > 0 ? Math.max(photo.width / photo.height, 0.9) : 1,
+              },
+            ]}
+          />
+          <Pressable
+            accessibilityRole="button"
+            onPress={onRemove}
+            hitSlop={12}
+            style={styles.quiet}>
+            <Text style={[styles.quietLabel, { color: palette.textMuted }]}>
+              {PHOTO_COPY.remove}
+            </Text>
+          </Pressable>
+        </>
+      ) : busy ? (
+        <Text accessibilityLiveRegion="polite" style={[styles.note, { color: palette.textMuted }]}>
+          {PHOTO_COPY.working}
+        </Text>
+      ) : (
+        <View style={styles.pair}>
+          <ActionButton
+            label={PHOTO_COPY.take}
+            kind="outlined"
+            onPress={onTake}
+            style={styles.half}
+          />
+          <ActionButton
+            label={PHOTO_COPY.choose}
+            kind="outlined"
+            onPress={onChoose}
+            style={styles.half}
+          />
+        </View>
+      )}
+      {problem !== null && (
+        <Text accessibilityLiveRegion="polite" style={[styles.note, { color: palette.text }]}>
+          {problem}
+        </Text>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  all: { gap: 10 },
+  picture: { width: '100%', maxHeight: TALLEST, borderWidth: 4 },
+  pair: { flexDirection: 'row', gap: 10 },
+  half: { flex: 1 },
+  quiet: { alignSelf: 'flex-start', paddingVertical: 4 },
+  quietLabel: { fontFamily: fonts.semiBold, fontSize: 16, textDecorationLine: 'underline' },
+  note: { fontFamily: fonts.body, fontSize: 16, lineHeight: 21 },
+});

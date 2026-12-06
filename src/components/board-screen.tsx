@@ -10,6 +10,7 @@ import {
   findBingos,
   goalCount,
   isBlackout,
+  isCompleted,
   isFree,
   toggleSquare,
   type Board,
@@ -26,11 +27,14 @@ import { PrintButton } from '@/components/print-button';
 import { ShareButton } from '@/components/share-button';
 import { SquareDetails } from '@/components/square-details';
 import { SquareEditor } from '@/components/square-editor';
+import { SquarePhoto } from '@/components/square-photo';
 import { ViewSwitch } from '@/components/view-switch';
 import { cheerCounts, cheersAt } from '@/friends/cheers-remote';
 import { useMyCheers } from '@/friends/use-my-cheers';
 import { useBoardMargin } from '@/layout';
 import { clearDestination, useDestination } from '@/notifications/opened';
+import { type Camera } from '@/photo/camera';
+import { usePhotos } from '@/photo/use-photos';
 import { fonts, usePalette } from '@/theme';
 
 /**
@@ -43,7 +47,12 @@ export function celebrationFor(board: Board, index: number): Celebration | null 
   return findBingos(next).length > findBingos(board).length ? 'BINGO!' : null;
 }
 
-export function BoardScreen() {
+type Props = {
+  /** Tests pass a fake camera. */
+  camera?: Camera;
+};
+
+export function BoardScreen({ camera }: Props = {}) {
   const palette = usePalette();
   const wide = useBoardMargin();
   const userId = useUserId(supabase);
@@ -51,6 +60,8 @@ export function BoardScreen() {
   const { view, setView } = useBoardView();
   // What friends have left on my squares. Empty unless signed in and reachable.
   const friendsCheers = useMyCheers(supabase, userId);
+  // A photo on a goal that is done. On this phone only, for now.
+  const { photos, busy, problem, add, remove } = usePhotos(camera);
   const [editing, setEditing] = useState<number | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
   // A tapped notification about a cheer opens that goal's details.
@@ -81,6 +92,8 @@ export function BoardScreen() {
   const toggleGoal = (index: number) => {
     const text = celebrationFor(board, index);
     if (text !== null) setCelebration({ id: (celebration?.id ?? 0) + 1, text });
+    // A photo shows a goal done: it goes when the goal is no longer done.
+    if (isCompleted(board.squares[index])) remove(index);
     toggle(index);
   };
   // The grid and the list are two views of one board, so they share these.
@@ -176,11 +189,25 @@ export function BoardScreen() {
             setShowing(null);
           }}
           onClose={() => setShowing(null)}>
-          {counts.has(showing) ? (
-            <CheerList
-              cheers={cheersAt(friendsCheers.cheers, showing)}
-              names={friendsCheers.names}
-            />
+          {isCompleted(board.squares[showing]) || counts.has(showing) ? (
+            <>
+              {isCompleted(board.squares[showing]) && (
+                <SquarePhoto
+                  photo={photos[showing]}
+                  busy={busy === showing}
+                  problem={problem}
+                  onTake={() => void add(showing, 'camera')}
+                  onChoose={() => void add(showing, 'library')}
+                  onRemove={() => remove(showing)}
+                />
+              )}
+              {counts.has(showing) && (
+                <CheerList
+                  cheers={cheersAt(friendsCheers.cheers, showing)}
+                  names={friendsCheers.names}
+                />
+              )}
+            </>
           ) : undefined}
         </SquareDetails>
       )}
@@ -191,11 +218,14 @@ export function BoardScreen() {
           taken={board.squares.map((square) => square.title)}
           free={isFree(board.squares[editing])}
           onSetFree={(free) => {
+            remove(editing);
             setFree(editing, free);
             setEditing(null);
           }}
           onCancel={() => setEditing(null)}
           onSave={(title) => {
+            // An emptied square is no longer done, so its photo goes too.
+            if (title.trim() === '') remove(editing);
             setTitle(editing, title);
             setEditing(null);
           }}
