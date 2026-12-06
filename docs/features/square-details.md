@@ -5,7 +5,8 @@ slice (take or choose one, made small, kept on the phone) works on Jay's
 phone on build 17 (2026-12-06; the layout is still to be looked at). Keeping
 it in the account (slice 2) is rolled out: Jay's photo reached the account
 from his phone and was removed again (2026-12-06). Friends seeing it, with
-Report covering it (slice 3), is written and not rolled out.
+Report covering it (slice 3), is rolled out and worked from Jay's phone with
+Pat, the test friend (2026-12-06).
 
 Asked for by Jay on 2026-12-01.
 
@@ -255,9 +256,19 @@ Limits, known:
   opening a done goal. A small mark on the square is a design question.
 - Looking at a reported photo is by hand, in the Supabase dashboard.
 
-Not checked: any of it between two real accounts. Pat, the test friend,
-cannot sign in or add a photo; a file could be put in Pat's folder by hand
-(as the server) to see one from Jay's phone.
+Rolled out 2026-12-06: migration applied, `report-email` deployed, merged,
+published to build 17.
+
+Seen the same day, from Jay's phone on build 17: a drawn kite put in Pat's
+folder by hand (as the server, with the Supabase CLI) showed on Pat's done
+goal "Fly a kite on a windy beach"; Jay reported Pat with "A photo", and the
+email came two seconds later saying "Why: A photo" and listing square 0, its
+goal and the file. Read back: one report, reason `photo`, marked as emailed.
+The kite is still in Pat's folder, for testers.
+
+Not checked: two real people; a photo on a goal that is not done staying
+hidden on a friend's card (tested against fakes only); looking at or
+removing a reported photo in the dashboard.
 
 ## Not decided
 
