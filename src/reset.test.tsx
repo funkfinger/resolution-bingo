@@ -10,6 +10,7 @@ import { loadBoardView, saveBoardView } from '@/board/board-view';
 import { loadIntroSeen, saveIntroSeen } from '@/intro/intro';
 import { loadChoice, notNow, turnOn } from '@/notifications/notifications';
 
+import { savePhotos } from './photo/photo';
 import { saveKept } from './release/build-note';
 import { DEVICE_KEYS, resetApp, useResetEpoch } from './reset';
 
@@ -36,6 +37,7 @@ async function useTheApp() {
   await saveIntroSeen();
   await notNow();
   await saveKept({ askedAt: 1, store: null, dismissed: '1.1' });
+  await savePhotos({ 0: { uri: 'file:///pottery.jpg', width: 1600, height: 1200 } });
 }
 
 describe('resetApp', () => {
