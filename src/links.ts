@@ -9,3 +9,6 @@ export const TERMS_URL = 'https://www.funkfinger.com/bingo/terms/';
  * (`docs/features/share-board.md`). The page is kept with the other public pages.
  */
 export const SHARE_SITE = 'https://bingo.funkfinger.com';
+
+/** The app's page in the App Store, for when Apple's own answer has no address. */
+export const APP_STORE_URL = 'https://apps.apple.com/app/id6841231389';

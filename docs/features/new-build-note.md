@@ -1,6 +1,8 @@
 # A note when there is a newer build in the App Store
 
-Status: agreed in outline with Jay (2026-12-05). Not built.
+Status: built (2026-12-05), tested against a fake App Store and seen in a
+browser with made-up store versions. Not seen on a phone, and never for
+real: the store has had nothing newer than what phones run. See "As built".
 
 ## Who and why
 
@@ -113,10 +115,36 @@ changed and the second number did not.
 - Saying what is new in the build.
 - Android.
 
+## As built (2026-12-05)
+
+- `src/release/build-note.ts`: the rules (steps, reading Apple's answer, what
+  to show, the words) and what the phone remembers. `use-build-note.ts` asks
+  Apple when the app opens. `src/components/build-note-gate.tsx` draws both
+  notes; it wraps the app in `src/app/_layout.tsx`, inside the introduction's
+  gate, so a first open is never met with a note.
+- **Where the gentle note sits** (Claude's choice, for Jay to look at): a
+  small card low on the screen, just above the bottom menu, over whichever
+  screen is showing. Nothing in the app's layout moves for it. "Later" puts it
+  away for the whole line: dismissed for 1.1.0, it stays away for 1.1.1.
+- **The update screen** covers the app each time it opens, with "Get the new
+  one" and a quiet "Show my card". Nothing is remembered, so it is back at
+  the next open.
+- **Asking once a day**: Apple's last readable answer is kept on the phone
+  (`build-note.v1`, on the `DEVICE_KEYS` list), so a phone told it is two
+  steps behind stays told without a connection.
+- A new first number (2.0 while running 1.x) counts as two steps.
+- From a browser on 2026-12-05 Apple's lookup answered with version "1.0"
+  and the store address, and the app read it and said nothing, as it should.
+
+Not shown: either note on a phone; `expoConfig.version` on a phone running
+an update (the version line at the foot of Account shows the same value, so
+Jay can read it there).
+
 ## Open questions
 
-- Where the gentle line sits: above the card on the board, or in the bottom menu.
-- The words, for both.
+- Where the gentle note sits: built as a card above the bottom menu; Jay has not seen it.
+- The words, for both: a first go is built (`BUILD_NOTE_COPY`).
+- The privacy policy lists Apple "for Sign in with Apple". The app now also asks Apple's public lookup what the store has, sending only the app's id. Add that to the policy's list, or leave it?
 - Apple's lookup can run some hours behind a release, and answers for the US
   store unless told a country. The app is in every country but China mainland
   with one version everywhere, so the US answer should do; to be confirmed.

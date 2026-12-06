@@ -7,6 +7,7 @@ import { BOARD_STORAGE_KEY, SYNC_STORAGE_KEY } from '@/board/board-storage';
 import { BOARD_VIEW_STORAGE_KEY } from '@/board/board-view';
 import { INTRO_STORAGE_KEY } from '@/intro/intro';
 import { NOTIFICATIONS_STORAGE_KEY, forgetThisPhone } from '@/notifications/notifications';
+import { BUILD_NOTE_STORAGE_KEY } from '@/release/build-note';
 
 /**
  * Everything the app keeps on the device. A new stored thing goes on this
@@ -19,6 +20,7 @@ export const DEVICE_KEYS = [
   APPEARANCE_STORAGE_KEY,
   INTRO_STORAGE_KEY,
   NOTIFICATIONS_STORAGE_KEY,
+  BUILD_NOTE_STORAGE_KEY,
 ] as const;
 
 let epoch = 0;
