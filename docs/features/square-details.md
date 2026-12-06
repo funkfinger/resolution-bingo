@@ -69,6 +69,9 @@ From planning version 1.1 (`version-1.1.md`, `../decisions.md`):
   camera or library; removed if the goal is marked not done; where it was
   taken stripped before sending.
 
+The printed card was built on 2026-12-06 (`print-board.md`, "Photos on the
+printed card"). Left: the share page with its switch.
+
 Slices, in order: take and shrink a photo; keep it in the account (a bucket,
 "you and your friends" rules with tests, a size limit); show it on a friend's
 card; Report covers a photo; deleting the account removes the files; the

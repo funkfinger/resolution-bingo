@@ -1,11 +1,15 @@
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { render, screen, userEvent, waitFor } from '@testing-library/react-native';
 import * as Print from 'expo-print';
 import { Alert, Platform, type AlertButton } from 'react-native';
 
 import { createBoard, setSquareTitle, toggleSquare, type Board } from '@/board/board';
 import { boardPrintHtml } from '@/board/board-print';
 
-import { PRINT_COPY, PrintButton, printBoard } from './print-button';
+import type { ShownPhotos } from '@/photo/photo-sync';
+
+import { PRINT_COPY, PrintButton, photosForPrint, printBoard } from './print-button';
+
+jest.mock('@/photo/camera', () => ({ printPicture: jest.fn() }));
 
 jest.mock('expo-print', () => ({ printAsync: jest.fn() }));
 
@@ -63,7 +67,7 @@ describe('PrintButton', () => {
     answers()[PRINT_COPY.daubed].onPress?.();
     const html = boardPrintHtml(daubed, TITLE, { daubed: true });
     expect(html).toContain('class="blot"');
-    expect(printAsync).toHaveBeenCalledWith({ html });
+    await waitFor(() => expect(printAsync).toHaveBeenCalledWith({ html }));
   });
 
   it('prints a clean card when asked to', async () => {
@@ -94,5 +98,61 @@ describe('printBoard', () => {
   it('says nothing when the dialog is closed without printing', async () => {
     printAsync.mockRejectedValue(new Error('Printing did not complete'));
     await expect(printBoard(goals, TITLE, false)).resolves.toBeUndefined();
+  });
+
+  it('says nothing when a photo cannot be made ready either', async () => {
+    const picture = jest.fn(async () => {
+      throw new Error('no');
+    });
+    await expect(printBoard(daubed, TITLE, true, photos, picture)).resolves.toBeUndefined();
+    expect(printAsync).toHaveBeenCalledWith({ html: boardPrintHtml(daubed, TITLE, { daubed: true }) });
+  });
+});
+
+const kite = { uri: 'file:///kite.jpg', width: 1600, height: 1200 };
+/** Square 0 is done and has a photo; square 1 is not done and still has one, hidden. */
+const photos: ShownPhotos = { 0: kite, 1: { uri: 'file:///play.jpg', width: 1, height: 1 } };
+const made = (uri: string) => `data:image/jpeg;base64,${uri}`;
+
+describe('photos on the printed card', () => {
+  it('are on a daubed card, made small first, on done goals only', async () => {
+    const picture = jest.fn(async (uri: string) => made(uri));
+    await render(<PrintButton board={daubed} title={TITLE} photos={photos} picture={picture} />);
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Print your board' }));
+    answers()[PRINT_COPY.daubed].onPress?.();
+
+    const html = boardPrintHtml(daubed, TITLE, { daubed: true, photos: { 0: made(kite.uri) } });
+    await waitFor(() => expect(printAsync).toHaveBeenCalledWith({ html }));
+    expect(html).toContain('class="photo"');
+    expect(picture).toHaveBeenCalledTimes(1);
+    expect(picture).toHaveBeenCalledWith(kite.uri);
+  });
+
+  it('are not on a clean card, and are not even made ready', async () => {
+    const picture = jest.fn(async (uri: string) => made(uri));
+    await printBoard(daubed, TITLE, false, photos, picture);
+    expect(picture).not.toHaveBeenCalled();
+    expect(printAsync).toHaveBeenCalledWith({
+      html: boardPrintHtml(daubed, TITLE, { daubed: false }),
+    });
+  });
+
+  it("fall back to the account's copy when the phone's has gone", async () => {
+    const spare = { uri: 'https://files.test/0.jpg', cacheKey: '0@1' };
+    const picture = jest.fn(async (uri: string) => {
+      if (uri === kite.uri) throw new Error('No such file');
+      return made(uri);
+    });
+    expect(await photosForPrint(daubed, { 0: { ...kite, spare } }, picture)).toEqual({
+      0: made(spare.uri),
+    });
+  });
+
+  it('leave out a photo that cannot be made ready, and one for a square that is not there', async () => {
+    const picture = jest.fn(async (uri: string) => {
+      if (uri === kite.uri) throw new Error('no');
+      return made(uri);
+    });
+    expect(await photosForPrint(daubed, { 0: kite, 99: kite }, picture)).toEqual({});
   });
 });

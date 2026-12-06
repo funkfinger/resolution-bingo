@@ -135,6 +135,54 @@ describe('boardPrintHtml', () => {
     });
   });
 
+  describe('with photos', () => {
+    const PHOTO = 'data:image/jpeg;base64,AAAA';
+
+    it('prints a done goal as its photo, with the goal on a band under it and no blot', () => {
+      const squares = squaresOf(
+        boardPrintHtml(done(titled(3), 1), 'T', { daubed: true, photos: { 1: PHOTO } }),
+      );
+      expect(squares[1]).toBe(
+        '<div class="square done pictured">' +
+          `<img class="photo" src="${PHOTO}" alt="">` +
+          '<span class="caption">Goal 2</span>' +
+          '</div>',
+      );
+    });
+
+    it('keeps the line on a pictured square of a finished line', () => {
+      const board = done(titled(5), 0, 1, 2, 3, 4);
+      const squares = squaresOf(boardPrintHtml(board, 'T', { daubed: true, photos: { 2: PHOTO } }));
+      expect(squares[2]).toContain('class="square done pictured line"');
+      expect(squares[1]).toContain('class="blot"');
+    });
+
+    it('prints no photo on a goal that is not done, a free square or an empty one', () => {
+      const board = setSquareFree(done(titled(3), 0), 2, true);
+      const html = boardPrintHtml(board, 'T', {
+        daubed: true,
+        photos: { 1: PHOTO, 2: PHOTO, 9: PHOTO },
+      });
+      expect(squaresOf(html).join('')).not.toContain('photo');
+    });
+
+    it('prints no photo on a clean card', () => {
+      const board = done(titled(3), 1);
+      expect(boardPrintHtml(board, 'T', { daubed: false, photos: { 1: PHOTO } })).toBe(
+        boardPrintHtml(board, 'T', { daubed: false }),
+      );
+    });
+
+    it('escapes the goal under a photo and the picture\'s address', () => {
+      const board = done(setSquareTitle(createBoard(), 0, 'Tom & <Jerry>'), 0);
+      const [square] = squaresOf(
+        boardPrintHtml(board, 'T', { daubed: true, photos: { 0: 'x" onerror="alert(1)' } }),
+      );
+      expect(square).toContain('Tom &amp; &lt;Jerry&gt;');
+      expect(square).toContain('src="x&quot; onerror=&quot;alert(1)"');
+    });
+  });
+
   describe('clean', () => {
     it('prints done goals like any other, with no blot and no line', () => {
       const board = done(titled(5), 0, 1, 2, 3, 4);

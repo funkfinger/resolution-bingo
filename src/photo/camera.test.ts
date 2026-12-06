@@ -1,7 +1,8 @@
 import { manipulateAsync } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 
-import { deviceCamera } from './camera';
+import { PRINT_WIDTH, deviceCamera, printPicture } from './camera';
+import { PHOTO_QUALITY } from './photo';
 
 jest.mock('expo-image-picker', () => ({
   requestCameraPermissionsAsync: jest.fn(),
@@ -97,3 +98,21 @@ describe('choosing a photo', () => {
     expect(await deviceCamera.choose()).toEqual({ kind: 'cancelled' });
   });
 });
+
+describe('printPicture', () => {
+  it('makes a small JPEG and hands it back as a data: address', async () => {
+    manipulate.mockResolvedValue({ uri: 'file:///p.jpg', width: 480, height: 360, base64: 'QUJD' });
+    expect(await printPicture('file:///kite.jpg')).toBe('data:image/jpeg;base64,QUJD');
+    expect(manipulate).toHaveBeenCalledWith('file:///kite.jpg', [{ resize: { width: PRINT_WIDTH } }], {
+      compress: PHOTO_QUALITY,
+      format: 'jpeg',
+      base64: true,
+    });
+  });
+
+  it('throws when the phone hands back no picture', async () => {
+    manipulate.mockResolvedValue({ uri: 'file:///p.jpg', width: 480, height: 360 });
+    await expect(printPicture('file:///kite.jpg')).rejects.toThrow('could not be made ready');
+  });
+});
+

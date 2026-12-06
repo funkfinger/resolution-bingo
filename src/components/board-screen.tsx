@@ -169,7 +169,11 @@ export function BoardScreen({ camera }: Props = {}) {
         {/* Under the card and its hint: these change how the card is seen, not the card. */}
         <View testID="board-controls" style={styles.controls}>
           <ViewSwitch view={view} onChange={setView} />
-          <PrintButton board={board} title={board.title ?? defaultBoardTitle()} />
+          <PrintButton
+            board={board}
+            title={board.title ?? defaultBoardTitle()}
+            photos={photos}
+          />
           <ShareButton client={supabase} userId={userId} />
         </View>
       </View>

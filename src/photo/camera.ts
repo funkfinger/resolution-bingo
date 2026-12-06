@@ -58,3 +58,24 @@ export const deviceCamera: Camera = {
     return read(await ImagePicker.launchImageLibraryAsync(OPTIONS));
   },
 };
+
+/** How wide a photo is made for the printed card: a square there is 1⅓ inches. */
+export const PRINT_WIDTH = 480;
+
+/** Turns a photo into something a printed page can show by itself. */
+export type PrintPicture = (uri: string) => Promise<string>;
+
+/**
+ * A small copy of a photo as a `data:` address, for the printed card: the
+ * print dialog's page cannot open the phone's files, and should not need a
+ * connection. Works from a file on the phone or a link to the account's copy.
+ */
+export const printPicture: PrintPicture = async (uri) => {
+  const small = await manipulateAsync(uri, [{ resize: { width: PRINT_WIDTH } }], {
+    compress: PHOTO_QUALITY,
+    format: SaveFormat.JPEG,
+    base64: true,
+  });
+  if (!small.base64) throw new Error('The photo could not be made ready to print');
+  return `data:image/jpeg;base64,${small.base64}`;
+};
