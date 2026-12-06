@@ -1,5 +1,5 @@
 import { useContext, type ReactNode } from 'react';
-import { Modal, StyleSheet, Text, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { BOARD_SIZE, isCompleted, isFree, type Square } from '@/board/board';
@@ -71,7 +71,11 @@ export function SquareDetails({
           testID="square-details-top"
           style={[
             styles.top,
-            { paddingTop: (insets?.top ?? 0) + TOP_GAP, paddingHorizontal: SIDE_GAP + wide },
+            {
+              paddingTop: (insets?.top ?? 0) + TOP_GAP,
+              paddingBottom: (insets?.bottom ?? 0) + BOTTOM_GAP,
+              paddingHorizontal: SIDE_GAP + wide,
+            },
           ]}>
           <View
             accessibilityViewIsModal
@@ -101,7 +105,13 @@ export function SquareDetails({
               </View>
             </View>
 
-            <View style={styles.body}>
+            {/* What there is to read scrolls when it is taller than the screen
+                (a photo, cheers, large text); the actions stay in reach under it. */}
+            <ScrollView
+              testID="square-details-scroll"
+              style={styles.scroll}
+              contentContainerStyle={styles.body}
+              alwaysBounceVertical={false}>
               <View style={styles.field}>
                 <Text style={[styles.label, { color: palette.squareText }]}>
                   {free ? 'Free square' : 'Goal'}
@@ -124,31 +134,21 @@ export function SquareDetails({
                   {children}
                 </View>
               )}
+            </ScrollView>
 
-              <View style={styles.actions}>
-                {!free && onToggleDone !== undefined && (
-                  <ActionButton
-                    label={done ? 'Not done yet' : 'Mark done'}
-                    kind={done ? 'outlined' : 'filled'}
-                    onPress={onToggleDone}
-                  />
+            <View testID="square-details-actions" style={styles.actions}>
+              {!free && onToggleDone !== undefined && (
+                <ActionButton
+                  label={done ? 'Not done yet' : 'Mark done'}
+                  kind={done ? 'outlined' : 'filled'}
+                  onPress={onToggleDone}
+                />
+              )}
+              <View style={styles.pair}>
+                {onEdit !== undefined && (
+                  <ActionButton label="Edit" kind="outlined" onPress={onEdit} style={styles.half} />
                 )}
-                <View style={styles.pair}>
-                  {onEdit !== undefined && (
-                    <ActionButton
-                      label="Edit"
-                      kind="outlined"
-                      onPress={onEdit}
-                      style={styles.half}
-                    />
-                  )}
-                  <ActionButton
-                    label="Close"
-                    kind="outlined"
-                    onPress={onClose}
-                    style={styles.half}
-                  />
-                </View>
+                <ActionButton label="Close" kind="outlined" onPress={onClose} style={styles.half} />
               </View>
             </View>
           </View>
@@ -162,6 +162,8 @@ export function SquareDetails({
 const TOP_GAP = 24;
 /** The space either side of the card on a phone. */
 const SIDE_GAP = 24;
+/** The least space left under the card when it is as tall as the screen allows. */
+const BOTTOM_GAP = 16;
 
 /** How wide the picture of the square is, in points. */
 const PICTURE = 76;
@@ -169,7 +171,8 @@ const PICTURE = 76;
 const styles = StyleSheet.create({
   backdrop: { flex: 1 },
   top: { flex: 1 },
-  card: { borderWidth: 4 },
+  // No taller than the screen: the middle scrolls instead.
+  card: { borderWidth: 4, flexShrink: 1 },
   // The picture and which square it is, over a 4pt rule as in the editor.
   header: {
     flexDirection: 'row',
@@ -181,13 +184,16 @@ const styles = StyleSheet.create({
   which: { flex: 1, gap: 2 },
   number: { fontFamily: fonts.display, fontSize: 26, letterSpacing: 1, textTransform: 'uppercase' },
   place: { fontFamily: fonts.semiBold, fontSize: 15, letterSpacing: 0.8 },
-  body: { paddingTop: 18, paddingHorizontal: 16, paddingBottom: 16, gap: 18 },
+  // As tall as what is in it, and no taller than the card has room for.
+  scroll: { flexGrow: 0, flexShrink: 1 },
+  body: { paddingTop: 18, paddingHorizontal: 16, paddingBottom: 6, gap: 18 },
   field: { gap: 6 },
   label: { fontFamily: fonts.bold, fontSize: 13, letterSpacing: 1.8, textTransform: 'uppercase' },
   goal: { fontFamily: fonts.semiBold, fontSize: 26, lineHeight: 30 },
   status: { fontFamily: fonts.bold, fontSize: 15, letterSpacing: 1.4, textTransform: 'uppercase' },
   more: { gap: 12 },
-  actions: { gap: 10 },
+  // A little clear paper above the buttons, so what scrolls doesn't touch them.
+  actions: { gap: 10, paddingTop: 12, paddingHorizontal: 16, paddingBottom: 16 },
   pair: { flexDirection: 'row', gap: 10 },
   half: { flex: 1 },
 });

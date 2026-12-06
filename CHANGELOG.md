@@ -17,6 +17,9 @@ When a build is made, give those lines its number and date.
 ### Fixed
 - A button whose words take two lines ("Choose a photo", "Make a new link")
   has them in the middle, not pushed to the left.
+- A goal's photo sits in the middle of its details, and "Edit" and "Close"
+  stay in reach: when there's more than the screen holds, the part above
+  them scrolls.
 
 ## 1.1.0, build 17 (2026-12-05, TestFlight)
 

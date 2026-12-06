@@ -85,7 +85,9 @@ export function SquarePhoto({ photo, busy, problem, onTake, onChoose, onRemove }
 
 const styles = StyleSheet.create({
   all: { gap: 10 },
-  picture: { width: '100%', maxHeight: TALLEST, borderWidth: 4 },
+  // An upright photo stops at TALLEST and comes out narrower than the page:
+  // it sits in the middle, not at the left.
+  picture: { width: '100%', maxHeight: TALLEST, borderWidth: 4, alignSelf: 'center' },
   pair: { flexDirection: 'row', gap: 10 },
   half: { flex: 1 },
   quiet: { alignSelf: 'flex-start', paddingVertical: 4 },

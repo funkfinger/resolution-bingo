@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { render, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { createBoard, setSquareFree, setSquareTitle, toggleSquare } from '@/board/board';
 import { saveBoard } from '@/board/board-storage';
@@ -65,6 +66,15 @@ describe('a photo on a goal', () => {
     expect(camera.take).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('button', { name: PHOTO_COPY.take })).toBeNull();
     await waitFor(async () => expect(await loadPhotos()).toEqual({ 0: kite }));
+  });
+
+  it('sits in the middle when it is narrower than the page', async () => {
+    const user = await renderBoard(fakeCamera({ kind: 'photo', photo: other }));
+    await user.press(screen.getByLabelText(/Fly a kite/));
+    await user.press(screen.getByRole('button', { name: PHOTO_COPY.take }));
+
+    const picture = await screen.findByTestId('square-photo-picture');
+    expect(StyleSheet.flatten(picture.props.style).alignSelf).toBe('center');
   });
 
   it('shows one chosen from the library the same way', async () => {
