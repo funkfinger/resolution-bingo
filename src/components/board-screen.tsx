@@ -92,8 +92,8 @@ export function BoardScreen({ camera }: Props = {}) {
   const toggleGoal = (index: number) => {
     const text = celebrationFor(board, index);
     if (text !== null) setCelebration({ id: (celebration?.id ?? 0) + 1, text });
-    // A photo shows a goal done: it goes when the goal is no longer done.
-    if (isCompleted(board.squares[index])) remove(index);
+    // A goal's photo stays when it is marked not done: it is only drawn on a
+    // goal that is done, so it is hidden until then and back when it is done again.
     toggle(index);
   };
   // The grid and the list are two views of one board, so they share these.

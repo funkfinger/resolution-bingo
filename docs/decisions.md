@@ -1286,3 +1286,14 @@ never waits on the network and never fails for being offline. Rejected:
 uploading before showing (a spinner and an error message for something that
 is a nice extra).
 
+## 2026-12-06 — Marking a goal not done keeps its photo
+**Decision:** A goal's photo stays when the goal is marked not done, hidden
+until the goal is done again. It is removed only by "Remove photo", or when
+the goal is emptied or made free. This replaces "removed if the goal is
+marked not done" (assumed 2026-12-05).
+**Why:** Jay un-daubed a goal by accident on his phone and lost its photo for
+good, with no warning (2026-12-06). Holding a square is easy to do by
+mistake and easy to undo; losing a photo is not. Still open: asking, when a
+goal with a photo is un-daubed, whether to delete the photo (Jay: "we may go
+with asking").
+

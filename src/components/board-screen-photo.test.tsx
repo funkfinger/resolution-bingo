@@ -134,12 +134,21 @@ describe('a photo on a goal', () => {
     expect(screen.getByRole('button', { name: PHOTO_COPY.choose })).toBeOnTheScreen();
   });
 
-  it('goes when the goal is marked not done', async () => {
+  it('is kept when the goal is marked not done, hidden, and back when it is done again', async () => {
     await savePhotos({ 0: kite });
     const user = await renderBoard(fakeCamera());
     await user.press(screen.getByLabelText(/Fly a kite/));
+    expect(await screen.findByLabelText(PHOTO_COPY.label)).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Not done yet' }));
 
-    await waitFor(async () => expect(await loadPhotos()).toEqual({}));
+    // Not done: its details show no photo and no way to add one.
+    await user.press(screen.getByLabelText(/Fly a kite/));
+    expect(screen.queryByTestId('square-photo')).toBeNull();
+    expect(await loadPhotos()).toEqual({ 0: kite });
+
+    await user.press(screen.getByRole('button', { name: 'Mark done' }));
+    await user.press(screen.getByLabelText(/Fly a kite/));
+    expect(await screen.findByLabelText(PHOTO_COPY.label)).toBeOnTheScreen();
+    expect(await loadPhotos()).toEqual({ 0: kite });
   });
 });
