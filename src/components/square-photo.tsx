@@ -1,13 +1,15 @@
 import { Image } from 'expo-image';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ActionButton } from '@/components/action-button';
-import { PHOTO_COPY, type Photo } from '@/photo/photo';
+import { PHOTO_COPY } from '@/photo/photo';
+import type { ShownPhoto } from '@/photo/photo-sync';
 import { fonts, usePalette } from '@/theme';
 
 type Props = {
   /** The goal's photo, if it has one. */
-  photo: Photo | undefined;
+  photo: ShownPhoto | undefined;
   /** A photo is on its way: being taken, chosen or made small. */
   busy: boolean;
   /** Something to say about the last try. */
@@ -26,6 +28,25 @@ const TALLEST = 220;
  */
 export function SquarePhoto({ photo, busy, problem, onTake, onChoose, onRemove }: Props) {
   const palette = usePalette();
+  // The phone's own copy can be cleared away by iOS; the account's is then shown instead.
+  const [failed, setFailed] = useState<string | null>(null);
+  // The size of a photo the phone has only now seen (one shown from the account).
+  const [seen, setSeen] = useState<{ uri: string; ratio: number } | null>(null);
+  const useSpare = photo?.spare !== undefined && failed === photo.uri;
+  const source =
+    photo === undefined
+      ? undefined
+      : useSpare && photo.spare
+        ? photo.spare
+        : { uri: photo.uri, ...(photo.cacheKey ? { cacheKey: photo.cacheKey } : {}) };
+  const ratio =
+    photo === undefined || source === undefined
+      ? 1
+      : !useSpare && photo.height > 0
+        ? photo.width / photo.height
+        : seen?.uri === source.uri
+          ? seen.ratio
+          : 4 / 3;
 
   return (
     <View testID="square-photo" style={styles.all}>
@@ -33,14 +54,19 @@ export function SquarePhoto({ photo, busy, problem, onTake, onChoose, onRemove }
         <>
           <Image
             testID="square-photo-picture"
-            source={{ uri: photo.uri }}
+            source={source}
+            onError={() => setFailed(photo.uri)}
+            onLoad={(loaded) => {
+              const { url, width, height } = loaded.source;
+              if (height > 0) setSeen({ uri: url, ratio: width / height });
+            }}
             accessibilityLabel={PHOTO_COPY.label}
             contentFit="cover"
             style={[
               styles.picture,
               {
                 borderColor: palette.squareBorder,
-                aspectRatio: photo.height > 0 ? Math.max(photo.width / photo.height, 0.9) : 1,
+                aspectRatio: Math.max(ratio, 0.9),
               },
             ]}
           />

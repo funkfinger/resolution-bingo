@@ -1,8 +1,10 @@
 # Square details
 
 Status: building. The details page is built and on phones. The photo's first
-slice (take or choose one, made small, kept on the phone) is built and has
-not been tried on a phone. Keeping it in the account is next.
+slice (take or choose one, made small, kept on the phone) works on Jay's
+phone on build 17 (2026-12-06; the layout is still to be looked at). Keeping
+it in the account (slice 2) is written and not rolled out. Friends seeing it
+is next.
 
 Asked for by Jay on 2026-12-01.
 
@@ -111,6 +113,81 @@ when this was built. The layout and words are Claude's.
 Left for later: replacing in one step; staying on the details after "Mark
 done" so the photo can go on next; a goal undone on another device leaves its
 photo on this phone's list, hidden.
+
+## The photo, slice 2: kept in the account (written 2026-12-06)
+
+What done looks like:
+
+- Signed in, a photo I add is sent to my account by itself. Nothing new to
+  press and nothing new on the screen.
+- On another phone or iPad signed in to my account, the photo shows on the
+  goal's details. So it does after a new phone or a reinstall.
+- "Remove photo", marking the goal not done, emptying it or making it free
+  takes the photo out of the account too.
+- Not signed in, nothing changes: the photo stays on the phone. Signing in
+  later sends the photos already taken.
+- Offline, the photo still shows from the phone. What has to go up or come
+  off waits, and is tried again when the card opens or the app comes back to
+  the front. Nothing is said about it.
+- Only I and my friends can open my photos. Only I can add, replace or
+  remove them. Someone not signed in can open none.
+- "Delete my account" removes my photos first, then the account. If the
+  photos can't be removed, nothing is deleted and the usual "try again"
+  shows.
+
+As built:
+
+- **Server** (`supabase/migrations/20261206000000_photos.sql`): a private
+  bucket `photos`, JPEG only, 2 MB a file. A photo's name is
+  `<owner>/<board>/<square>.jpg`, so a goal has one and a new one replaces
+  it. No new table or column: which squares have a photo is read from the
+  names. Rules on Storage's own table: see your own and your friends'; add
+  and replace only on a board you own; remove only your own.
+  `supabase/tests/photos.dbtest.mjs` proves each one, against a stand-in for
+  Storage's tables in `shim.sql`.
+- **App**: `src/photo/photo-store.ts` is the only file that knows where the
+  account's photos live (everything else takes a `PhotoStore`, so tests pass
+  a fake). `photo-sync.ts` is the rules: what waits to go up or come off
+  (`photo-sync.v1` on the phone), whose photos these are when someone signs
+  in, and what to draw. `use-photos.ts` does the sending. The phone's copy is
+  the working copy, as with the board.
+- A photo from the account is shown through a link that works for an hour; a
+  new one is made each time the card meets the account. If iOS has cleared
+  the phone's own copy, the account's is drawn in its place.
+- A different account signing in on the phone makes it forget the photos
+  that were there, as the board does. None of them go to the new account.
+
+Not rolled out: the migration is not applied, so nothing is kept in any
+account yet. Before it is:
+
+- **The privacy policy has to say it first** (`../website-handoff.md`): a
+  photo you add to a goal is kept in your account, on Supabase, seen by you
+  and your friends, removed when you remove it, when the goal is no longer
+  done, or when you delete your account. And App Store Connect's App Privacy
+  gains "Photos or Videos" (linked to the person, app functionality, not
+  tracking). Both are Jay's yes.
+- Friends can't see a photo in the app yet (slice 3), so nothing needs
+  reporting yet. The rule already lets a friend's phone open it, so slice 3
+  and "Report covers a photo" should go out together.
+
+Not checked: anything against the real Storage. The database tests run on
+stand-in tables, so they prove the rules, not that Storage asks the
+questions the way the tests assume (an upload that replaces needs the see,
+add and replace rules together; a list shows only what the see rule allows).
+Reading the phone's file to send it (`fetch` of a `file://` address) has
+never run on a phone. Neither has the 2 MB limit, a photo arriving on a
+second device, or deleting an account that has photos.
+
+Known gaps:
+
+- A goal marked not done on a device that is offline keeps its photo in the
+  account until that device is back. Other devices and friends go by the
+  goal: a photo is only drawn on a goal that is done.
+- Deleting the account from a 1.0 build (13 or 16) removes no photos; those
+  builds can't add one either. It matters only for someone who used both.
+  Moving the removal into the `delete-account` function would close it.
+- Supabase's free plan holds 1 GB of files. At about 400 KB a photo and 24
+  goals a card, that is roughly 100 full cards.
 
 ## Not decided
 

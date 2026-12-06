@@ -60,8 +60,8 @@ export function BoardScreen({ camera }: Props = {}) {
   const { view, setView } = useBoardView();
   // What friends have left on my squares. Empty unless signed in and reachable.
   const friendsCheers = useMyCheers(supabase, userId);
-  // A photo on a goal that is done. On this phone only, for now.
-  const { photos, busy, problem, add, remove } = usePhotos(camera);
+  // A photo on a goal that is done: on this phone, and in the account when signed in.
+  const { photos, busy, problem, add, remove } = usePhotos(camera, userId);
   const [editing, setEditing] = useState<number | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
   // A tapped notification about a cheer opens that goal's details.

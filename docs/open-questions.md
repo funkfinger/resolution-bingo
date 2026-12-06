@@ -55,7 +55,7 @@ Stories and slices are in `features/square-details.md`. The details page (hold a
 - The photo comes after cheers and notifications (Jay, 2026-12-03). What it costs is written up in `features/square-details.md`, "The photo: what is known".
 - Photo: camera or library, either (assumed 2026-12-05, see decisions). A native package, so it comes with 1.1.
 - A photo friends can see needs a way to report it and block the person (Apple), like comments would have. Phone-only photos don't. Which first?
-- Where are photos stored and who sees them? On the phone only is the smallest step; in the account means Supabase Storage, access rules ("you and your friends") with tests, a size limit, and deleting them with the account.
+- Photos are kept in the account, in Supabase Storage, seen by the owner and their friends (decided 2026-12-05; written 2026-12-06, not rolled out: `features/square-details.md`, slice 2). Open: the privacy policy wording and the App Privacy answer, which go first.
 - One photo per square, or several? Can it be replaced or removed? What happens to it when the goal is marked not done or reworded?
 - Are likes the existing cheers (one of five emoji per friend per square, already in the database) or something new?
 - Comments: length limit, can the writer edit or delete, can the board's owner remove one? Apple expects reporting and blocking for anything people write to each other before App Store release.

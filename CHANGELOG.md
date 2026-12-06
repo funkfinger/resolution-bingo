@@ -12,7 +12,10 @@ When a build is made, give those lines its number and date.
 
 ### New
 - Add a photo to a goal you've done: take one or choose one, from the goal's
-  details. It stays on your phone for now. Needs the 1.1 build (17).
+  details. Needs the 1.1 build (17).
+- When you're signed in, your photos are kept in your account, so they are
+  still there on another phone or iPad, or after a new phone. Only you and
+  your friends can open them. Deleting your account removes them.
 
 ## 1.1.0, build 17 (2026-12-05, TestFlight)
 

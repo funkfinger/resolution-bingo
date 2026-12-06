@@ -70,8 +70,10 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
 - `src/intro/` — the first-open introduction: its words and whether this device has seen it.
 - `src/photo/` — a photo on a goal that is done. `camera.ts` is the only file that talks to
   `expo-image-picker` and `expo-image-manipulator` (everything else takes a `Camera`, so tests pass a
-  fake); `photo.ts` is the rules, the words and what the phone remembers; `use-photos.ts` the hook.
-  On the phone only so far (`docs/features/square-details.md`).
+  fake); `photo.ts` is the rules, the words and what the phone remembers; `photo-store.ts` is the only
+  file that knows where the account's photos live (a private Storage bucket; everything else takes a
+  `PhotoStore`); `photo-sync.ts` decides what waits to go up or come off; `use-photos.ts` the hook.
+  The phone's copy is the working copy (`docs/features/square-details.md`).
 - `src/notifications/` — push notifications about friends. `push.ts` is the only file that talks to
   `expo-notifications` (everything else takes a `Push`, so tests pass a fake); `notifications.ts` is the
   choice kept on the phone, handing the token over and taking it back, `announce` (asks the `notify`
@@ -94,6 +96,7 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
   your own data and your friends' data, nothing else. `supabase/tests/` proves it
   (`*.dbtest.mjs`, Node's test runner, plain Postgres plus `shim.sql` standing in
   for Supabase's auth). Every policy change needs a test that fails without it.
+  Photos are files in Storage; their rules are on `storage.objects` and tested on a stand-in table.
   The one exception to the rule is a share link (`shared_board`, `docs/features/share-board.md`):
   the only thing someone not signed in can call. A new function must not be granted to `anon`.
 
@@ -222,7 +225,7 @@ Build 16 (1.0.1) was built the same day from `cba6282`, with share my card, the 
 until something native changes.
 The new-build note (`docs/features/new-build-note.md`, `src/release/build-note.ts`, `src/components/build-note-gate.tsx`) is built: one version behind the store shows a small card once, two or more a screen at every open with a way through. Tested against a fake App Store and seen in a browser with made-up versions; never on a phone, and never for real.
 The 1.1 native side (2026-12-05): eight packages, `metro.config.js`, and `app.json` (camera and photo wording, the link entry for `bingo.funkfinger.com`, Sentry's plugin, version 1.1.0), fingerprint `ca862242…`. Nothing uses them yet and Sentry is not started. Once this is on main, merges stop reaching builds 13, 15 and 16; they need `release/1.0`. No 1.1 build has been made.
-Version 1.1, the next native build, was planned on 2026-12-05 (`docs/features/version-1.1.md`): the photo (seen by friends, printed, and on a share link only if the owner turns it on), haptics, a rating prompt, the card as a picture, sound, links that open the app and crash reporting. One native pull request and build, then the features over the air. The native pull request was merged on 2026-12-05 (`1ecdafc`), and build 17 (1.1.0) was built from it on `mac-ai.local` and uploaded to TestFlight the same day, tagged `v1.1.0-build17`: it compiled, signed with a new provisioning profile and carries Associated Domains; Apple accepted the upload; it has not been opened on a phone, and nobody has checked that Sentry received its symbols. Merges to main now reach build 17 only; builds 13 and 16 are served from `release/1.0`. The photo's first slice is built (2026-12-05): on a done goal's details, take or choose a photo, made small, kept on the phone only; tested against a fake camera, never tried on a phone, and not seen drawn. Nothing else of 1.1 is built. Jay's order for them (2026-12-05): the photo, links that open the app, the card as a picture, haptics, sound, the rating prompt, crash reporting.
+Version 1.1, the next native build, was planned on 2026-12-05 (`docs/features/version-1.1.md`): the photo (seen by friends, printed, and on a share link only if the owner turns it on), haptics, a rating prompt, the card as a picture, sound, links that open the app and crash reporting. One native pull request and build, then the features over the air. The native pull request was merged on 2026-12-05 (`1ecdafc`), and build 17 (1.1.0) was built from it on `mac-ai.local` and uploaded to TestFlight the same day, tagged `v1.1.0-build17`: it compiled, signed with a new provisioning profile and carries Associated Domains; Apple accepted the upload; it has not been opened on a phone, and nobody has checked that Sentry received its symbols. Merges to main now reach build 17 only; builds 13 and 16 are served from `release/1.0`. The photo's first slice is built (2026-12-05): on a done goal's details, take or choose a photo, made small, kept on the phone only; tested against a fake camera; it worked on Jay's phone on build 17 (2026-12-06), layout still to be looked at. The second slice, keeping it in the account, is written (2026-12-06): migration `20261206000000` (a private `photos` bucket, "you and your friends" rules, `supabase/tests/photos.dbtest.mjs`), upload and removal from the app, and "Delete my account" removing the photos first. Not applied, and the privacy policy and App Privacy answers have to change before it is. Never run against the real Storage. Nothing else of 1.1 is built. Jay's order for them (2026-12-05): the photo, links that open the app, the card as a picture, haptics, sound, the rating prompt, crash reporting.
 Agreed order after this: push notifications for cheers, then a photo on a done goal
 (`docs/features/friends.md`, `docs/features/square-details.md`). See `docs/open-questions.md`.
 Invite codes are private to their owner and wrong codes are limited to ten an hour

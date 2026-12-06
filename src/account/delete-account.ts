@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import { removeAllPhotos } from '@/photo/photo-store';
 import { resetApp } from '@/reset';
 
 /**
@@ -27,10 +28,20 @@ async function deletedWithApple(client: SupabaseClient): Promise<boolean> {
  * is deleted directly (`delete_my_account`), as it was before the function
  * existed.
  *
- * Throws if the server did not delete the account; nothing on the phone has
- * been touched in that case, so it is safe to try again.
+ * Photos go first. They are files, and deleting the account removes rows,
+ * not files, so the app takes them out of the account itself while it is
+ * still signed in. If that fails nothing is deleted: an account is never
+ * deleted with its photos left behind.
+ *
+ * Throws if the photos could not be removed or the server did not delete the
+ * account; nothing on the phone has been touched in that case, so it is safe
+ * to try again.
  */
 export async function deleteAccount(client: SupabaseClient): Promise<void> {
+  const { data, error: noSession } = await client.auth.getSession();
+  if (noSession) throw noSession;
+  if (data.session === null) throw new Error('Nobody is signed in');
+  await removeAllPhotos(client, data.session.user.id);
   if (!(await deletedWithApple(client))) {
     const { error } = await client.rpc('delete_my_account');
     if (error) throw error;
