@@ -1,6 +1,7 @@
 # Version 1.1: the next native build
 
-Status: planned with Jay (2026-12-05). Nothing built.
+Status: planned with Jay (2026-12-05). The native pull request is written
+("The native pull request, as written" below) and not merged. No build yet.
 
 This is the plan for the build, not a feature. Each piece below gets its own
 file in this folder before it is built; the photo's is `square-details.md`.
@@ -65,6 +66,64 @@ for the new fingerprint. If the app's own name is ever to change
 
 A fix wanted on 1.0 as well goes to main first, then to `release/1.0`.
 
+## The native pull request, as written (2026-12-05)
+
+- The eight packages, at SDK 58's versions, installed with `npx npm@10 install`.
+- `app.json`:
+  - `expo-image-picker`: the two sentences Apple shows, for the camera and
+    for the photo library. No microphone (video is not taken).
+  - `expo-audio`: no microphone and no playing in the background, so the app
+    asks for nothing and declares no background mode.
+  - `@sentry/react-native/expo`: Jay's organisation and project. The access
+    token is never in the file; it comes from `SENTRY_AUTH_TOKEN`.
+  - `ios.associatedDomains`: `applinks:bingo.funkfinger.com`.
+  - `expo.version` 1.1.0.
+- `metro.config.js`: Sentry's wrapper around Expo's defaults, so each bundle
+  and its source map carry a matching id.
+- `native-fingerprint.txt`: `ca8622428754495b15f17982b44c93038cb32315`.
+
+No feature uses any of it yet, and Sentry is not started: nothing is sent
+anywhere until the crash-reporting pull request, which comes with the
+privacy policy change.
+
+Checked: `npm run check`; the version guard; `npx expo export --platform ios`
+bundles, and the source map carries Sentry's id; `npx expo config --type
+introspect` shows the two sentences, the link entry, no microphone sentence
+and no background mode.
+
+Not checked, and only a build can: that the native side compiles with these
+packages, and that signing accepts the link entry.
+
+Before build 17:
+
+- Jay turns on "Associated Domains" for the app and the provisioning profile
+  is made again if signing asks for it.
+- Jay sets `SENTRY_AUTH_TOKEN` where the build runs. Sentry's pages do not
+  say what a build does without it; `SENTRY_DISABLE_AUTO_UPLOAD=true` in the
+  build's environment turns the upload off if it gets in the way.
+
+## Crash reporting: what is known (2026-12-05)
+
+From Sentry's pages for Expo, read that day.
+
+- Sentry's project: organisation `jay-wiggins`, project `resolution-bingo`.
+  Its DSN, the address reports are sent to, is not a secret (it ships inside
+  every app): `https://bd7f5533dfa1a334f53d4e5ccc6085c0@o4512552300118016.ingest.us.sentry.io/4512552323973120`.
+- Sentry's wizard was not used. Its example turns on session recordings,
+  tracing, a feedback widget and `sendDefaultPii` (IP address, user). None of
+  those is wanted: crashes and errors only.
+- Off unless asked for: `sendDefaultPii`, screenshots, the view hierarchy,
+  tracing. On unless turned off: breadcrumbs of console logs, and the full
+  address of every request the app makes. Both need switching off or
+  trimming, since addresses and logs can carry ids. Sentry's servers also
+  work out the sender's IP address from the request; there is a project
+  setting to not keep it.
+- Every report is tagged with the over-the-air update's id, channel and
+  runtime version, with nothing to set up.
+- Source maps for an update: after `eas update`,
+  `npx @sentry/expo-upload-sourcemaps dist` with `SENTRY_AUTH_TOKEN`. That
+  goes in CI's publish step, with the token as a GitHub secret.
+
 ## Decided (2026-12-05, `docs/decisions.md`)
 
 - All of the above are in.
@@ -83,8 +142,7 @@ A fix wanted on 1.0 as well goes to main first, then to `release/1.0`.
 
 ## Not yet checked
 
-- How Sentry works with over-the-air updates here, and what it needs at build
-  time. Read its Expo instructions for SDK 58 before installing.
+- What a native build does when `SENTRY_AUTH_TOKEN` is missing.
 - Whether "Associated Domains" needs the provisioning profile made again, as
   push did.
 - Supabase's free plan's storage limit, against what photos will need.
