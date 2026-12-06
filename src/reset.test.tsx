@@ -11,6 +11,7 @@ import { loadIntroSeen, saveIntroSeen } from '@/intro/intro';
 import { loadChoice, notNow, turnOn } from '@/notifications/notifications';
 
 import { savePhotos } from './photo/photo';
+import { savePhotoSync } from './photo/photo-sync';
 import { saveKept } from './release/build-note';
 import { DEVICE_KEYS, resetApp, useResetEpoch } from './reset';
 
@@ -38,6 +39,7 @@ async function useTheApp() {
   await notNow();
   await saveKept({ askedAt: 1, store: null, dismissed: '1.1' });
   await savePhotos({ 0: { uri: 'file:///pottery.jpg', width: 1600, height: 1200 } });
+  await savePhotoSync({ userId: 'someone', unsent: [0], removed: [4] });
 }
 
 describe('resetApp', () => {

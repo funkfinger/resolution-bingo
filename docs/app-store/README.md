@@ -64,6 +64,10 @@ App Privacy category and are in the policy only.
 If the app starts collecting anything else (a photo on a square, analytics),
 update the policy and these answers in the same pull request.
 
+Coming with photos in the account (`../features/square-details.md`, slice 2; not entered,
+and not true until that migration is applied): User Content, Photos or Videos: a photo
+added to a done goal. Linked to the person, for app functionality, not used for tracking.
+
 ## Submission
 
 Version 1.0 (build 10) was submitted to App Review on 2026-12-03, from App Store Connect

@@ -1247,3 +1247,42 @@ public repository; pastes in an example that records sessions and sends IP
 addresses; and expects an `ios/` folder this project does not have. The
 privacy policy says no trackers, and crash reporting was agreed as crash
 reporting (Jay, 2026-12-05). By hand the version also matches SDK 58's list.
+
+## 2026-12-06 — A photo's name is its record; no table for photos
+**Decision:** A photo in the account is a file named
+`<owner>/<board>/<square>.jpg` in a private bucket, and nothing else. Which
+squares have a photo is read from the names in the board's folder. The access
+rules read the owner and the board from the name, and refuse any other name.
+**Why:** One name per square makes "one photo per goal" and "a new one
+replaces it" true without code. A column on the square would be a second
+place saying the same thing, to be kept in step with the file on every add,
+replace and remove, across devices. Friends and the owner's other devices can
+already list a folder. Cost: the photo's size in pixels is not known until it
+has loaded, and the share page (which reads through a function, not as a
+person) will need its own way in when that slice comes.
+
+## 2026-12-06 — Deleting an account removes its photos first, from the app
+**Decision:** "Delete my account" takes the person's photos out of Storage
+before it deletes the account, from the app, while still signed in. If the
+photos cannot be removed, nothing is deleted. This ships with the slice that
+first keeps a photo in the account, not later as first listed.
+**Why:** Deleting the account removes rows; Storage does not let SQL remove a
+file, so `delete_my_account` cannot. Without this, a deleted account would
+leave its photos behind with nobody able to remove them, which is not what
+the button or the privacy policy says. Doing it in the app needs no server
+secret and no deploy. Rejected for now: the `delete-account` function doing
+it with the server's role (the better home, since it also covers builds that
+don't have this code; a later change). Stopping when photos can't be removed
+makes deleting depend on Storage being up, which is the price of never
+leaving photos behind.
+
+## 2026-12-06 — The phone's copy of a photo is the working copy
+**Decision:** A photo taken on a phone is shown from the phone at once and
+sent to the account when it can be; removals wait the same way. The account's
+copy is drawn only where the phone has none, or has lost its own. A
+different account signing in makes the phone forget the photos it had.
+**Why:** The same rule as the board (`board-sync.ts`), so adding a photo
+never waits on the network and never fails for being offline. Rejected:
+uploading before showing (a spinner and an error message for something that
+is a nice extra).
+

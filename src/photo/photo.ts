@@ -7,8 +7,8 @@ import { SQUARE_COUNT } from '@/board/board';
  * rules, the words and what this phone remembers. No camera and no files in
  * here; those are in `camera.ts`.
  *
- * For now a photo lives on this phone only. Keeping it in the account, where
- * friends can see it, is the next slice.
+ * This is the phone's side. Keeping a photo in the account is in
+ * `photo-store.ts` and `photo-sync.ts`.
  */
 
 export const PHOTOS_STORAGE_KEY = 'photos.v1';

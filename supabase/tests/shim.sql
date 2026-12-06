@@ -36,3 +36,32 @@ grant usage on schema public, auth to anon, authenticated, service_role;
 -- and relies on RLS. Reproduce that, so the tests prove the migrations lock it down.
 alter default privileges in schema public grant all on tables to anon, authenticated;
 alter default privileges in schema public grant execute on functions to anon, authenticated;
+
+-- Supabase Storage keeps one row per file in storage.objects and asks the
+-- database, as the person, whether they may read, add, change or remove it.
+-- These are the columns and the grants the photo rules depend on; the files
+-- themselves, and the bucket's size and type limits, are Storage's own work
+-- and are not stood in for.
+create schema storage;
+
+create table storage.buckets (
+  id text primary key,
+  name text not null,
+  public boolean default false,
+  file_size_limit bigint,
+  allowed_mime_types text[]
+);
+
+create table storage.objects (
+  id uuid primary key default gen_random_uuid(),
+  bucket_id text references storage.buckets (id),
+  name text,
+  owner_id text,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now(),
+  unique (bucket_id, name)
+);
+alter table storage.objects enable row level security;
+
+grant usage on schema storage to anon, authenticated, service_role;
+grant all on storage.objects, storage.buckets to anon, authenticated, service_role;
