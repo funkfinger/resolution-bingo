@@ -190,6 +190,7 @@ sign-in hands Apple's code to the `apple-token` function, which keeps a refresh 
 and proven on Jay's phone the same day: token kept at sign-in, "Delete" straight to the splash, revocation
 accepted, app gone from his Sign in with Apple list. If any of it fails the app falls back to the direct delete.
 Server changes like this are rolled out with the `release-server-change` skill.
+Pull requests are merged with the `merge-pull-request` skill (2026-12-05), which checks CI, merges and confirms the over-the-air publish.
 Supabase keeps no backups of the project; `scripts/backup-db.sh` takes a copy before every migration (`docs/release.md`, "Backups").
 First run 2026-12-05. A restore has never been rehearsed.
 A build with all of the above (print and iPad need it) was started from main on 2026-12-01.
