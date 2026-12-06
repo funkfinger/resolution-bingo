@@ -18,6 +18,12 @@ export type PrintOptions = {
    * behind a finished line. False prints a clean card, to daub by hand.
    */
   daubed: boolean;
+  /**
+   * A picture for each square that has a photo, by the square's place, as
+   * something an <img> can show without asking anyone (a data: address).
+   * Printed only on a daubed card, and only on goals that are done.
+   */
+  photos?: Readonly<Record<number, string>>;
 };
 
 /**
@@ -31,6 +37,8 @@ const RULE = 4;
 const SQUARE = (CARD - OUTER_RULE * 2 - RULE * (BOARD_SIZE - 1)) / BOARD_SIZE;
 const PADDING = 6;
 const BLOT_INSET = 3;
+/** The goal under a photo: small, so the picture keeps most of the square. */
+const CAPTION = 10;
 
 /**
  * Goal type by length. Unlike the phone's table (`squareTextFit`), nothing is
@@ -75,7 +83,13 @@ const STAR =
   '<path d="M16 16L16.0 1.5L19.29 11.47ZM16 16L29.79 11.52L21.33 17.73ZM16 16L24.52 27.73L16.0 21.6ZM16 16L7.48 27.73L10.67 17.73ZM16 16L2.21 11.52L12.71 11.47Z" fill="currentColor"/>' +
   '</svg>';
 
-function squareHtml(square: Square, index: number, inLine: boolean, daubed: boolean): string {
+function squareHtml(
+  square: Square,
+  index: number,
+  inLine: boolean,
+  daubed: boolean,
+  photo: string | undefined,
+): string {
   const line = inLine ? ' line' : '';
   if (isFree(square)) {
     return `<div class="square free${line}"><span class="free-label">FREE</span>${STAR}</div>`;
@@ -85,6 +99,18 @@ function squareHtml(square: Square, index: number, inLine: boolean, daubed: bool
 
   const goal = `<span class="goal" style="font-size:${printTextSize(square.title)}pt">${escapeHtml(square.title)}</span>`;
   if (!daubed || !isCompleted(square)) return `<div class="square${line}">${goal}</div>`;
+
+  // A photo is the proof, so it takes the blot's place: the picture fills the
+  // square and the goal sits on a band under it, in the blot's colour (or the
+  // line's mustard), still in full.
+  if (photo !== undefined) {
+    return (
+      `<div class="square done pictured${line}">` +
+      `<img class="photo" src="${escapeHtml(photo)}" alt="">` +
+      `<span class="caption">${escapeHtml(square.title)}</span>` +
+      `</div>`
+    );
+  }
 
   // As on the phone, the goal is printed twice: in ink on the square, and in
   // the blot's text colour clipped to the blot, so it reads on both sides of
@@ -135,6 +161,10 @@ body { font-family: 'Barlow Condensed', 'Avenir Next Condensed', 'Arial Narrow',
 .line .goal { font-weight: 700; }
 .blot { position: absolute; top: ${BLOT_INSET}pt; right: ${BLOT_INSET}pt; bottom: ${BLOT_INSET}pt; left: ${BLOT_INSET}pt; border-radius: 46% 42% 47% 41%; overflow: hidden; background: ${p.done}; color: ${p.doneText}; }
 .blot-text { position: absolute; top: ${-BLOT_INSET}pt; right: ${-BLOT_INSET}pt; bottom: ${-BLOT_INSET}pt; left: ${-BLOT_INSET}pt; display: flex; align-items: center; justify-content: center; padding: ${PADDING}pt; }
+.pictured { padding: 0; justify-content: flex-end; }
+.photo { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+.caption { position: relative; width: 100%; padding: 2pt 3pt 3pt; font-size: ${CAPTION}pt; font-weight: 700; line-height: 1.05; text-align: center; overflow-wrap: anywhere; background: ${p.done}; color: ${p.doneText}; }
+.line .caption { background: ${p.bingo}; color: ${p.bingoText}; }
 .free-label { font-size: 16pt; font-weight: 700; font-style: italic; letter-spacing: 0.12em; }
 .star { width: 46pt; height: 46pt; margin-top: 2pt; }
 `;
@@ -147,13 +177,18 @@ const FONTS =
 
 /**
  * One page of HTML showing the board as a printed card: the BINGO banner, the
- * title, and the ruled grid with every goal in full.
+ * title, and the ruled grid with every goal in full. A done goal with a photo
+ * is printed as its photo, on a daubed card.
  */
-export function boardPrintHtml(board: Board, title: string, { daubed }: PrintOptions): string {
+export function boardPrintHtml(
+  board: Board,
+  title: string,
+  { daubed, photos = {} }: PrintOptions,
+): string {
   // A clean card shows nothing that was done, so it has no finished lines.
   const inLine = new Set(daubed ? findBingos(board).flat() : []);
   const squares = board.squares
-    .map((square, index) => squareHtml(square, index, inLine.has(index), daubed))
+    .map((square, index) => squareHtml(square, index, inLine.has(index), daubed, photos[index]))
     .join('\n');
   const letters = [...'BINGO'].map((letter) => `<span>${letter}</span>`).join('');
   const name = escapeHtml(title);

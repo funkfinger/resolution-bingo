@@ -33,6 +33,25 @@ bingo card is a paper thing; this one should be able to be.
   behind it, as on the phone. Clean: neither, so nothing says what is done.
 - Always the light theme's colours, whatever the phone is set to.
 
+## Photos on the printed card (built 2026-12-06)
+
+A done goal with a photo prints as its photo (`square-details.md`).
+
+- With my daubs: the photo fills the square, and the goal is on a band along
+  the bottom, 10pt, in the daub's red, or mustard on a finished line. No blot
+  on that square: the photo is what says it's done.
+- Clean card: no photos, since a photo would say what is done.
+- A goal that is not done never prints a photo, even when one is kept for it.
+- Each photo is made 480 pixels wide and put inside the page itself, so the
+  print dialog needs no connection for them. The phone's copy is used; if
+  the phone has cleared it, the account's copy. A photo that can't be read is
+  left out, and that square prints with its blot as before.
+- Not asked: whether to print photos at all. Someone who wants none prints a
+  clean card.
+
+Tested against a fake picture maker; seen as a PDF made in Chrome with
+made-up pictures. Not seen from a phone's print dialog or on paper.
+
 ## Needs
 
 Printing is a native package (`expo-print`), so this reaches testers in a new

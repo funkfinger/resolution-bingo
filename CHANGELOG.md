@@ -18,6 +18,8 @@ When a build is made, give those lines its number and date.
   your friends can open them. Deleting your account removes them.
 - Friends see the photo on a goal you've done, when they open the goal on
   your card. "Report" on a friend's card can now be about a photo.
+- A printed card shows your photos: a goal you've done prints as its photo,
+  with the goal written under it. A clean card prints without them.
 
 ### Fixed
 - Un-daubing a goal no longer throws its photo away. The photo is kept, out

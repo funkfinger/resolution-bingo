@@ -135,6 +135,7 @@ Stories are in `features/print-board.md`. The first slice is built; nothing has 
 - Nothing else is on the page: no count, no year beyond the title, no app name or link. Should a small "Funkfinger Bingo" line go at the foot?
 - Not checked on iOS: page margins and centring in the print dialog, whether the banner letters' outline (made with text shadows) and the card's colours come out, and that closing the dialog is quiet. If something fails for real, the app says nothing; the dialog is trusted to.
 - No Print button on the web version.
+- Photos on the printed card (2026-12-06): a done goal's photo fills its square with the goal on a 10pt band under it, and that square has no blot. Fine, or keep a small blot too? A clean card has no photos. Should "With my daubs" ask about photos separately? Never seen from a phone's print dialog: whether twenty-five photos make the dialog slow to open is not known.
 
 ## Account deletion
 See decisions and `features/delete-account.md`.
