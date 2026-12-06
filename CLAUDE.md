@@ -217,6 +217,7 @@ Build 16 (1.0.1) was built the same day from `cba6282`, with share my card, the 
 (computed both ways on 2026-12-05: the same hash), so merges to main keep reaching build 13 (1.0) over the air, and a 1.1 build too,
 until something native changes.
 The new-build note (`docs/features/new-build-note.md`, `src/release/build-note.ts`, `src/components/build-note-gate.tsx`) is built: one version behind the store shows a small card once, two or more a screen at every open with a way through. Tested against a fake App Store and seen in a browser with made-up versions; never on a phone, and never for real.
+The 1.1 native side (2026-12-05): eight packages, `metro.config.js`, and `app.json` (camera and photo wording, the link entry for `bingo.funkfinger.com`, Sentry's plugin, version 1.1.0), fingerprint `ca862242…`. Nothing uses them yet and Sentry is not started. Once this is on main, merges stop reaching builds 13, 15 and 16; they need `release/1.0`. No 1.1 build has been made.
 Version 1.1, the next native build, was planned on 2026-12-05 (`docs/features/version-1.1.md`): the photo (seen by friends, printed, and on a share link only if the owner turns it on), haptics, a rating prompt, the card as a picture, sound, links that open the app and crash reporting. One native pull request and build, then the features over the air. Nothing built.
 Agreed order after this: push notifications for cheers, then a photo on a done goal
 (`docs/features/friends.md`, `docs/features/square-details.md`). See `docs/open-questions.md`.

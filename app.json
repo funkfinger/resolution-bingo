@@ -2,7 +2,7 @@
   "expo": {
     "name": "Funkfinger Bingo",
     "slug": "resolution-bingo",
-    "version": "1.0.1",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "resolutionbingo",
@@ -13,7 +13,10 @@
       "config": {
         "usesNonExemptEncryption": false
       },
-      "usesAppleSignIn": true
+      "usesAppleSignIn": true,
+      "associatedDomains": [
+        "applinks:bingo.funkfinger.com"
+      ]
     },
     "android": {
       "adaptiveIcon": {
@@ -38,6 +41,31 @@
           "backgroundColor": "#208AEF",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Funkfinger Bingo shows a photo you choose on a goal you've done.",
+          "cameraPermission": "Funkfinger Bingo uses the camera when you take a photo of a goal you've done.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      [
+        "@sentry/react-native/expo",
+        {
+          "url": "https://sentry.io/",
+          "note": "The access token comes from SENTRY_AUTH_TOKEN, never from this file.",
+          "organization": "jay-wiggins",
+          "project": "resolution-bingo"
         }
       ]
     ],

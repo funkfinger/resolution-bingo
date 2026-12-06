@@ -1212,3 +1212,16 @@ data. AWS today holds the website, the share page and the report email, none
 of it people's data. If photos outgrow Supabase, the one module is what
 changes.
 
+
+## 2026-12-05 — Sentry is set up by hand, for crashes and errors only
+**Decision:** Sentry's package, its `app.json` plugin and its bundler
+settings go in by hand in the 1.1 native pull request. Sentry's wizard is not
+run. When Sentry is started (a later pull request, with the privacy policy
+change), it reports crashes and errors only: no session recordings, no
+tracing, no feedback widget, no `sendDefaultPii`, and breadcrumbs trimmed so
+request addresses and console logs do not go along.
+**Why:** The wizard writes an access token into the project, which is a
+public repository; pastes in an example that records sessions and sends IP
+addresses; and expects an `ios/` folder this project does not have. The
+privacy policy says no trackers, and crash reporting was agreed as crash
+reporting (Jay, 2026-12-05). By hand the version also matches SDK 58's list.
