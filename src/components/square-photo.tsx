@@ -10,13 +10,15 @@ import { fonts, usePalette } from '@/theme';
 type Props = {
   /** The goal's photo, if it has one. */
   photo: ShownPhoto | undefined;
+  /** A friend's photo, to look at: no way to add one or take it off. */
+  friend?: boolean;
   /** A photo is on its way: being taken, chosen or made small. */
-  busy: boolean;
+  busy?: boolean;
   /** Something to say about the last try. */
-  problem: string | null;
-  onTake: () => void;
-  onChoose: () => void;
-  onRemove: () => void;
+  problem?: string | null;
+  onTake?: () => void;
+  onChoose?: () => void;
+  onRemove?: () => void;
 };
 
 /** The tallest a photo is drawn on the details page, in points. */
@@ -24,9 +26,18 @@ const TALLEST = 220;
 
 /**
  * The photo on a goal that is done, on its details page: the picture with a
- * way to take it off, or two ways to add one. Nobody has to.
+ * way to take it off, or two ways to add one. Nobody has to. On a friend's
+ * goal it is the picture alone, and nothing at all when there is none.
  */
-export function SquarePhoto({ photo, busy, problem, onTake, onChoose, onRemove }: Props) {
+export function SquarePhoto({
+  photo,
+  friend = false,
+  busy = false,
+  problem = null,
+  onTake,
+  onChoose,
+  onRemove,
+}: Props) {
   const palette = usePalette();
   // The phone's own copy can be cleared away by iOS; the account's is then shown instead.
   const [failed, setFailed] = useState<string | null>(null);
@@ -47,6 +58,8 @@ export function SquarePhoto({ photo, busy, problem, onTake, onChoose, onRemove }
         : seen?.uri === source.uri
           ? seen.ratio
           : 4 / 3;
+
+  if (friend && photo === undefined) return null;
 
   return (
     <View testID="square-photo" style={styles.all}>
@@ -70,15 +83,17 @@ export function SquarePhoto({ photo, busy, problem, onTake, onChoose, onRemove }
               },
             ]}
           />
-          <Pressable
-            accessibilityRole="button"
-            onPress={onRemove}
-            hitSlop={12}
-            style={styles.quiet}>
-            <Text style={[styles.quietLabel, { color: palette.textMuted }]}>
-              {PHOTO_COPY.remove}
-            </Text>
-          </Pressable>
+          {!friend && (
+            <Pressable
+              accessibilityRole="button"
+              onPress={onRemove}
+              hitSlop={12}
+              style={styles.quiet}>
+              <Text style={[styles.quietLabel, { color: palette.textMuted }]}>
+                {PHOTO_COPY.remove}
+              </Text>
+            </Pressable>
+          )}
         </>
       ) : busy ? (
         <Text accessibilityLiveRegion="polite" style={[styles.note, { color: palette.textMuted }]}>
@@ -89,13 +104,13 @@ export function SquarePhoto({ photo, busy, problem, onTake, onChoose, onRemove }
           <ActionButton
             label={PHOTO_COPY.take}
             kind="outlined"
-            onPress={onTake}
+            onPress={() => onTake?.()}
             style={styles.half}
           />
           <ActionButton
             label={PHOTO_COPY.choose}
             kind="outlined"
-            onPress={onChoose}
+            onPress={() => onChoose?.()}
             style={styles.half}
           />
         </View>

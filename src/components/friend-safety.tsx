@@ -24,6 +24,7 @@ export const FRIEND_SAFETY_COPY = {
 
 const REASONS: { reason: ReportReason; label: string }[] = [
   { reason: 'card', label: 'Something on their card' },
+  { reason: 'photo', label: 'A photo' },
   { reason: 'name', label: 'Their name' },
   { reason: 'other', label: 'Something else' },
 ];

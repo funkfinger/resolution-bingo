@@ -79,4 +79,18 @@ describe('SquarePhoto', () => {
     expect(screen.getByRole('button', { name: PHOTO_COPY.take })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: PHOTO_COPY.choose })).toBeOnTheScreen();
   });
+
+  describe("on a friend's goal", () => {
+    it('is the picture alone: nothing to take it off with', async () => {
+      await render(<SquarePhoto friend photo={{ ...spare, width: 0, height: 0 }} />);
+      expect(source()).toEqual(spare);
+      expect(screen.queryByRole('button', { name: PHOTO_COPY.remove })).toBeNull();
+    });
+
+    it('is nothing at all when there is no photo', async () => {
+      await render(<SquarePhoto friend photo={undefined} />);
+      expect(screen.queryByTestId('square-photo')).toBeNull();
+      expect(screen.queryByRole('button', { name: PHOTO_COPY.take })).toBeNull();
+    });
+  });
 });

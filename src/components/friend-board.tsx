@@ -8,6 +8,7 @@ import {
   completedCount,
   findBingos,
   goalCount,
+  isCompleted,
   isFree,
   type Board,
 } from '@/board/board';
@@ -16,6 +17,7 @@ import { BoardGrid } from '@/components/board-grid';
 import { CheerPicker } from '@/components/cheers';
 import { FriendSafety } from '@/components/friend-safety';
 import { SquareDetails } from '@/components/square-details';
+import { SquarePhoto } from '@/components/square-photo';
 import {
   cheerCounts,
   cheersAt,
@@ -30,6 +32,7 @@ import { loadFriendBoard } from '@/friends/friend-board';
 import type { Friend } from '@/friends/friends-remote';
 import { useBoardMargin } from '@/layout';
 import { announce } from '@/notifications/notifications';
+import { NONE_KEPT, photoStore, type KeptPhotos } from '@/photo/photo-store';
 import { fonts, usePalette } from '@/theme';
 
 /** "Ada's", or "Your friend's" for a friend with no name yet. */
@@ -45,6 +48,8 @@ export function friendBoardTitle(name: string, year: number = boardYear()): stri
 
 type Props = {
   client: SupabaseClient;
+  /** Tests pass a fake. */
+  loadPhotos?: typeof loadFriendPhotos;
   /** Me: the cheers I leave are mine to change or take back. */
   userId: string;
   friend: Friend;
@@ -60,14 +65,25 @@ type Loaded =
   | { status: 'none' }
   | { status: 'ready'; id: string; board: Board };
 
+/** The photos on a friend's card, as the server lets a friend see them. */
+const loadFriendPhotos = async (client: SupabaseClient, friendId: string, boardId: string) =>
+  photoStore(client, friendId, boardId).kept();
+
 /**
  * A friend's card, to look at: their goals, what they've done, their free
  * squares and their bingos. It is their card as they see it, but daubed in
  * blue. Nothing on it can be changed. Tapping a goal shows it in full, with
- * the five cheers to leave one on it. Under it, always: remove this friend,
+ * its photo if it is done and has one, and the five cheers to leave one on it. Under it, always: remove this friend,
  * or report them.
  */
-export function FriendBoard({ client, userId, friend, onBack, onRemoved }: Props) {
+export function FriendBoard({
+  client,
+  userId,
+  friend,
+  onBack,
+  onRemoved,
+  loadPhotos = loadFriendPhotos,
+}: Props) {
   const palette = usePalette();
   const wide = useBoardMargin();
   const [loaded, setLoaded] = useState<Loaded>({ status: 'loading' });
@@ -75,6 +91,7 @@ export function FriendBoard({ client, userId, friend, onBack, onRemoved }: Props
   const [showing, setShowing] = useState<number | null>(null);
   const [cheers, setCheers] = useState<Cheer[]>([]);
   const [cheerFailed, setCheerFailed] = useState(false);
+  const [photos, setPhotos] = useState<KeptPhotos>(NONE_KEPT);
 
   useEffect(() => {
     let cancelled = false;
@@ -90,6 +107,13 @@ export function FriendBoard({ client, userId, friend, onBack, onRemoved }: Props
           },
           () => {},
         );
+        // So are its photos. Links to them work for an hour, so they are asked for each time.
+        loadPhotos(client, friend.id, found.id).then(
+          (kept) => {
+            if (!cancelled) setPhotos(kept);
+          },
+          () => {},
+        );
       },
       () => {
         if (!cancelled) setLoaded({ status: 'failed' });
@@ -98,7 +122,7 @@ export function FriendBoard({ client, userId, friend, onBack, onRemoved }: Props
     return () => {
       cancelled = true;
     };
-  }, [client, friend.id, attempt]);
+  }, [client, friend.id, attempt, loadPhotos]);
 
   const frame = (body: React.ReactNode) => (
     <SafeAreaView
@@ -252,6 +276,10 @@ export function FriendBoard({ client, userId, friend, onBack, onRemoved }: Props
           {/* A goal can be cheered, done or not. A free square has nothing to cheer. */}
           {isFree(board.squares[showing]) ? undefined : (
             <>
+              {/* A photo shows a goal done. One left on a goal since marked not done stays hidden. */}
+              {isCompleted(board.squares[showing]) && photos[showing] !== undefined && (
+                <SquarePhoto friend photo={{ ...photos[showing], width: 0, height: 0 }} />
+              )}
               <CheerPicker
                 cheers={cheersAt(cheers, showing)}
                 mine={cheersAt(cheers, showing).find((item) => item.from === userId)?.emoji ?? null}

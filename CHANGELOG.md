@@ -16,6 +16,8 @@ When a build is made, give those lines its number and date.
 - When you're signed in, your photos are kept in your account, so they are
   still there on another phone or iPad, or after a new phone. Only you and
   your friends can open them. Deleting your account removes them.
+- Friends see the photo on a goal you've done, when they open the goal on
+  your card. "Report" on a friend's card can now be about a photo.
 
 ### Fixed
 - Un-daubing a goal no longer throws its photo away. The photo is kept, out

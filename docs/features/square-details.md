@@ -3,8 +3,9 @@
 Status: building. The details page is built and on phones. The photo's first
 slice (take or choose one, made small, kept on the phone) works on Jay's
 phone on build 17 (2026-12-06; the layout is still to be looked at). Keeping
-it in the account (slice 2) is written and not rolled out. Friends seeing it
-is next.
+it in the account (slice 2) is rolled out: Jay's photo reached the account
+from his phone and was removed again (2026-12-06). Friends seeing it, with
+Report covering it (slice 3), is written and not rolled out.
 
 Asked for by Jay on 2026-12-01.
 
@@ -219,10 +220,44 @@ What follows from it:
   draws it, but the access rule still lets a friend's phone open it by name.
   The slice that shows photos on a friend's card must draw them on done
   goals only; tightening the rule to done goals is possible and not done.
-- The privacy policy says a photo is removed "when you mark the goal not
-  done". That is no longer true and has to be changed (Jay's yes).
+- The privacy policy said a photo is removed "when you mark the goal not
+  done". Corrected and published the same day, with Jay's yes: kept but not
+  shown.
 - Jay may still prefer a question when un-daubing a goal that has a photo
   ("do you want it deleted?"). Not built; in `../open-questions.md`.
+
+## The photo, slice 3: friends see it, and can report it (written 2026-12-06)
+
+What done looks like:
+
+- On a friend's card, a done goal's details show its photo above the cheers,
+  if it has one. To look at only.
+- A goal that is not done shows no photo, even if the account still has one
+  (un-daubing keeps it, hidden).
+- No photo, or the photos can't be fetched: the details are as before.
+- "Report" under a friend's card has a new reason, "A photo".
+- Every report now keeps, with the name and goals, which goals had a photo
+  and where each file is, hidden ones included. The email to Jay lists them
+  and says how to look at one and how to remove it.
+
+As built: `friend-board.tsx` asks `photoStore(...).kept()` for the friend's
+card (the server's rule is what lets a friend list and open them);
+`SquarePhoto` has a `friend` way of drawing, the picture alone. Migration
+`20261206010000_report_photos.sql` adds the reason and the list to
+`report_friend`; `report-email` words it.
+
+Limits, known:
+
+- A report keeps where the photo is, not the photo. If the person replaces
+  it or takes it off before Jay looks, what was reported is gone. Copying
+  the file at report time needs an Edge Function; not built.
+- Nothing on the card says which goals have a photo; a friend finds one by
+  opening a done goal. A small mark on the square is a design question.
+- Looking at a reported photo is by hand, in the Supabase dashboard.
+
+Not checked: any of it between two real accounts. Pat, the test friend,
+cannot sign in or add a photo; a file could be put in Pat's folder by hand
+(as the server) to see one from Jay's phone.
 
 ## Not decided
 
