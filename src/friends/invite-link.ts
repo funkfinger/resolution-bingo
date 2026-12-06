@@ -29,11 +29,34 @@ type Parts = { path: string; hash: string };
 function ours(address: string): Parts | null {
   const hosted = /^https?:\/\/bingo\.funkfinger\.com(?::\d+)?(\/[^?#]*)?(?:\?[^#]*)?(?:#(.*))?$/i;
   const schemed = new RegExp(`^${SCHEME}:\\/\\/\\/?([^?#]*)(?:\\?[^#]*)?(?:#(.*))?$`, 'i');
+  // A path inside the app, as the router names it once the rest is gone.
+  const inside = /^(\/[^?#]*)(?:\?[^#]*)?(?:#(.*))?$/.exec(address);
+  if (inside) return { path: inside[1], hash: inside[2] ?? '' };
   const web = hosted.exec(address);
   if (web) return { path: web[1] ?? '/', hash: web[2] ?? '' };
   const own = schemed.exec(address);
   if (own) return { path: `/${own[1]}`, hash: own[2] ?? '' };
   return null;
+}
+
+const INVITE = /^\/invite(?:\/([^/]*))?\/?$/i;
+
+/** Whether an address is an invite link of ours, with a code or without. */
+export function isInviteLink(address: string): boolean {
+  const parts = ours(address.trim());
+  return parts !== null && INVITE.test(parts.path);
+}
+
+/**
+ * Where an address with no screen of its own leads (the router's "not
+ * found", and `systemPath`): an invite link to Friends, its code kept for
+ * the screen when it has one; anything else to the board. Nobody is left on
+ * a "page not found".
+ */
+export function placeFor(address: string): '/' | '/friends' {
+  const code = inviteCodeFrom(address);
+  if (code !== null) offerInvite(code);
+  return isInviteLink(address) ? '/friends' : '/';
 }
 
 /**
@@ -45,7 +68,7 @@ function ours(address: string): Parts | null {
 export function inviteCodeFrom(address: string): string | null {
   const parts = ours(address.trim());
   if (parts === null) return null;
-  const match = /^\/invite(?:\/([^/]*))?\/?$/i.exec(parts.path);
+  const match = INVITE.exec(parts.path);
   if (!match) return null;
   const code = normalizeInviteCode(parts.hash !== '' ? parts.hash : (match[1] ?? ''));
   return code !== '' && code.length <= LONGEST_CODE ? code : null;
@@ -60,11 +83,8 @@ export function inviteCodeFrom(address: string): string | null {
  */
 export function systemPath(path: string): string {
   try {
-    const code = inviteCodeFrom(path);
-    if (code !== null) {
-      offerInvite(code);
-      return '/friends';
-    }
+    // With its code or without: a link that lost its code still means Friends.
+    if (isInviteLink(path)) return placeFor(path);
     return /^https?:\/\/bingo\.funkfinger\.com(?:[:/?#]|$)/i.test(path.trim()) ? '/' : path;
   } catch {
     // Never crash here: the app is still starting.

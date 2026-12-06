@@ -1,4 +1,4 @@
-import { inviteCodeFrom, inviteLink, systemPath } from './invite-link';
+import { inviteCodeFrom, inviteLink, isInviteLink, placeFor, systemPath } from './invite-link';
 import { clearInvite, offerInvite, useInvite, waitingInvite } from './invited';
 import { renderHook, act } from '@testing-library/react-native';
 
@@ -23,6 +23,8 @@ describe('inviteLink', () => {
 describe('inviteCodeFrom', () => {
   it.each([
     ['the link the app makes', `https://bingo.funkfinger.com/invite#${CODE}`],
+    ['the path the router is left with', `/invite/${CODE}`],
+    ['that path with the code after the #', `/invite#${CODE}`],
     ['with a slash before the #', `https://bingo.funkfinger.com/invite/#${CODE}`],
     ['with the code in the path', `https://bingo.funkfinger.com/invite/${CODE}`],
     ['in small letters', `https://bingo.funkfinger.com/invite#${CODE.toLowerCase()}`],
@@ -52,6 +54,7 @@ describe('inviteCodeFrom', () => {
     ['something deeper than an invite', `https://bingo.funkfinger.com/invite/${CODE}/more`],
     ['a path that only starts with invite', `https://bingo.funkfinger.com/invited#${CODE}`],
     ['a path inside the app', '/friends'],
+    ['the invite path with nothing after it', '/invite'],
     ['nothing', ''],
   ])('finds no code in %s', (_what, address) => {
     expect(inviteCodeFrom(address)).toBeNull();
@@ -74,7 +77,12 @@ describe('systemPath', () => {
   it('sends anything else on the share site to the board, keeping nothing', () => {
     expect(systemPath('https://bingo.funkfinger.com/Ab3_dE-6hI9kLmN2pQr5tU')).toBe('/');
     expect(systemPath('https://bingo.funkfinger.com')).toBe('/');
-    expect(systemPath('https://bingo.funkfinger.com/invite')).toBe('/');
+    expect(pending()).toBeNull();
+  });
+
+  it('sends an invite link that lost its code to Friends all the same', () => {
+    expect(systemPath('https://bingo.funkfinger.com/invite')).toBe('/friends');
+    expect(systemPath('resolutionbingo:///invite')).toBe('/friends');
     expect(pending()).toBeNull();
   });
 
@@ -85,6 +93,47 @@ describe('systemPath', () => {
       expect(pending()).toBeNull();
     },
   );
+});
+
+describe('isInviteLink', () => {
+  it.each([
+    `https://bingo.funkfinger.com/invite#${CODE}`,
+    'https://bingo.funkfinger.com/invite',
+    'resolutionbingo:///invite',
+    '/invite',
+    `/invite/${CODE}`,
+  ])('knows %p as one', (address) => {
+    expect(isInviteLink(address)).toBe(true);
+  });
+
+  it.each([
+    'https://bingo.funkfinger.com/',
+    '/friends',
+    '/invited',
+    'https://example.com/invite',
+    '',
+  ])('knows %p is not one', (address) => {
+    expect(isInviteLink(address)).toBe(false);
+  });
+});
+
+describe('placeFor', () => {
+  it('sends an invite path to Friends with its code waiting', () => {
+    expect(placeFor(`/invite/${CODE}`)).toBe('/friends');
+    expect(waitingInvite()).toBe(CODE);
+  });
+
+  it('sends an invite path with no code to Friends, with nothing waiting', () => {
+    expect(placeFor('/invite')).toBe('/friends');
+    expect(waitingInvite()).toBeNull();
+  });
+
+  it('sends anything else to the board', () => {
+    expect(placeFor('/nowhere')).toBe('/');
+    expect(placeFor('/Ab3_dE-6hI9kLmN2pQr5tU')).toBe('/');
+    expect(placeFor('')).toBe('/');
+    expect(waitingInvite()).toBeNull();
+  });
 });
 
 describe('the invite that is waiting', () => {

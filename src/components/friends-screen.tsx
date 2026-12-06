@@ -34,6 +34,7 @@ import { announce } from '@/notifications/notifications';
 import { clearDestination, useDestination } from '@/notifications/opened';
 import { inviteLink } from '@/friends/invite-link';
 import { clearInvite, useInvite } from '@/friends/invited';
+import { InviteDialog } from '@/components/invite-dialog';
 import { usePalette } from '@/theme';
 
 export { UNNAMED_FRIEND };
@@ -48,11 +49,9 @@ export function shareMessage(code: string): string {
   return `Be my friend on ${APP_NAME}! Tap ${inviteLink(code)} or type in my invite code: ${code}`;
 }
 
-/** Said when an invite link put a friend's code in the box. */
-export const INVITE_FILLED = 'Your friend’s code is in. Tap Add friend and you’re set!';
 /** Said to someone not connected yet who came by an invite link. */
 export const INVITE_WAITING =
-  'Your friend’s code is safe here. Once you’re connected, come back and it’ll be filled in.';
+  'Your friend’s invite is safe here. Once you’re connected, come back and it’ll be waiting.';
 
 /** What to say after a friend's code went through. */
 export function friendsMessage(friend: Friend | undefined, alreadyFriends: boolean): string {
@@ -91,9 +90,12 @@ export function FriendsScreen({ client = supabase }: Props) {
   const [viewing, setViewing] = useState<Friend | null>(null);
   // A tapped notification about a friend opens their card.
   const destination = useDestination();
-  // A code an invite link carried, waiting to go in the box, and the one already put there.
+  // A code an invite link carried, waiting to be shown, and the one already taken from it.
   const invite = useInvite();
   const [taken, setTaken] = useState<string | null>(null);
+  // The code in the invite dialog (null keeps it shut), and what came of adding it.
+  const [invited, setInvited] = useState<string | null>(null);
+  const [inviteSaid, setInviteSaid] = useState<string | null>(null);
   useEffect(() => {
     if (taken !== null && invite === taken) clearInvite();
   }, [taken, invite]);
@@ -159,15 +161,16 @@ export function FriendsScreen({ client = supabase }: Props) {
     );
   }
 
-  // An invite link's code goes in the box, once. Adding the friend is still theirs to tap.
+  // An invite link's code opens its own dialog, once. Adding the friend is still theirs to tap.
   if (invite !== null && invite !== taken) {
     setTaken(invite);
-    setTyped(formatInviteCode(invite));
-    setNotice(INVITE_FILLED);
+    setInvited(invite);
+    setInviteSaid(null);
+    setNotice(null);
     setAdded(null);
     setViewing(null);
   } else if (invite === null && taken !== null) {
-    // Forgotten, so the same link tapped again fills the box again.
+    // Forgotten, so the same link tapped again opens the dialog again.
     setTaken(null);
   }
 
@@ -207,17 +210,23 @@ export function FriendsScreen({ client = supabase }: Props) {
   const { code, friends } = loaded.mine;
   const canSend = normalizeInviteCode(typed) !== '' && !sending;
 
-  const send = async () => {
+  // `linked` is a code from an invite link: what comes of it is said in its dialog, not the list.
+  const send = async (linked?: string) => {
+    const say = linked === undefined ? setNotice : setInviteSaid;
     setSending(true);
-    setNotice(null);
+    say(null);
     try {
-      const result = await acceptInvite(client, typed);
+      const result = await acceptInvite(client, linked ?? typed);
       if (result.kind === 'unknown-code') {
-        setNotice("That code doesn't match anyone yet. Worth checking it with your friend?");
+        say("That code doesn't match anyone yet. Worth checking it with your friend?");
       } else if (result.kind === 'own-code') {
-        setNotice("That's your own code! Send it to a friend, and type theirs in here.");
+        say(
+          linked === undefined
+            ? "That's your own code! Send it to a friend, and type theirs in here."
+            : "That's your own code! It's a friend who needs to tap this link.",
+        );
       } else if (result.kind === 'too-many') {
-        setNotice("That's a lot of codes! Take a breather and try again in an hour.");
+        say("That's a lot of codes! Take a breather and try again in an hour.");
       } else {
         const alreadyFriends = friends.some((friend) => friend.id === result.friendId);
         // They hear they have a new friend. The server says it once per pair.
@@ -225,20 +234,22 @@ export function FriendsScreen({ client = supabase }: Props) {
         // The friendship is made; a failed refresh only means the list is behind.
         const mine = await loadMyFriends(client, userId).catch(() => loaded.mine);
         setLoaded({ status: 'ready', mine });
-        setTyped('');
+        if (linked === undefined) setTyped('');
         const news = friendsMessage(
           mine.friends.find((friend) => friend.id === result.friendId),
           alreadyFriends,
         );
         if (alreadyFriends) {
-          setNotice(news);
+          say(news);
         } else {
+          // The invite dialog shuts first: the celebration may be a dialog of its own.
+          setInvited(null);
           Keyboard.dismiss();
           setAdded(news);
         }
       }
     } catch {
-      setNotice(COULD_NOT_REACH);
+      say(COULD_NOT_REACH);
     } finally {
       setSending(false);
     }
@@ -353,6 +364,18 @@ export function FriendsScreen({ client = supabase }: Props) {
           </Text>
         )}
         <NotificationsDialog key={added} client={client} news={added} />
+        {invited !== null && (
+          <InviteDialog
+            code={invited}
+            busy={sending}
+            said={inviteSaid}
+            onAdd={() => void send(invited)}
+            onClose={() => {
+              setInvited(null);
+              setInviteSaid(null);
+            }}
+          />
+        )}
       </View>
 
     </ScrollView>,

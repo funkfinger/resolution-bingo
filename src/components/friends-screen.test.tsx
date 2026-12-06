@@ -16,10 +16,10 @@ import {
 import { announce, notNow } from '@/notifications/notifications';
 import { clearDestination, openDestination } from '@/notifications/opened';
 import { clearInvite, offerInvite, waitingInvite } from '@/friends/invited';
+import { INVITE_COPY } from './invite-dialog';
 
 import {
   FriendsScreen,
-  INVITE_FILLED,
   INVITE_WAITING,
   UNNAMED_FRIEND,
   friendsMessage,
@@ -448,54 +448,113 @@ describe('removing a friend from their card', () => {
 describe('an invite link', () => {
   const THEIRS = 'ZZ99ZZ99ZZ';
   const box = () => screen.getByLabelText("Friend's invite code");
+  const dialog = () => screen.queryByLabelText(INVITE_COPY.title);
+  const inDialog = () => within(screen.getByLabelText(INVITE_COPY.title));
 
-  it('puts the friend’s code in the box and says what to do next', async () => {
+  it('opens a dialog of its own with the friend’s code, and adds nobody yet', async () => {
     offerInvite(THEIRS);
     await renderReady();
-    expect(box().props.value).toBe('ZZ99Z Z99ZZ');
-    expect(screen.getByText(INVITE_FILLED)).toBeOnTheScreen();
+    expect(inDialog().getByText('ZZ99Z Z99ZZ')).toBeOnTheScreen();
+    expect(inDialog().getByText(INVITE_COPY.about)).toBeOnTheScreen();
     expect(accept).not.toHaveBeenCalled();
+    // The box down the page is left alone.
+    expect(box().props.value).toBe('');
   });
 
-  it('is forgotten once the code is in the box', async () => {
+  it('is forgotten once the dialog has it', async () => {
     offerInvite(THEIRS);
     await renderReady();
     expect(waitingInvite()).toBeNull();
   });
 
-  it('adds the friend with one tap', async () => {
+  it('adds the friend with one tap, shuts, and celebrates', async () => {
     accept.mockResolvedValue({ kind: 'friends', friendId: 'ada' });
     offerInvite(THEIRS);
     const user = await renderReady();
     load.mockResolvedValue(withAda);
-    await user.press(screen.getByRole('button', { name: 'Add friend' }));
-    expect(accept).toHaveBeenCalledWith(client, 'ZZ99Z Z99ZZ');
+    await user.press(inDialog().getByRole('button', { name: INVITE_COPY.add }));
+    expect(accept).toHaveBeenCalledWith(client, THEIRS);
     expect(await screen.findByText('You and Ada are friends now! 🎉')).toBeOnTheScreen();
-    expect(box().props.value).toBe('');
+    expect(dialog()).toBeNull();
+    expect(announce).toHaveBeenCalledWith(client, { kind: 'friend', other: 'ada' });
+  });
+
+  it('shuts on "Not now" and adds nobody', async () => {
+    offerInvite(THEIRS);
+    const user = await renderReady();
+    await user.press(inDialog().getByRole('button', { name: INVITE_COPY.notNow }));
+    expect(dialog()).toBeNull();
+    expect(accept).not.toHaveBeenCalled();
+  });
+
+  it('says so in the dialog when the code matches nobody, with only Close left', async () => {
+    accept.mockResolvedValue({ kind: 'unknown-code' });
+    offerInvite(THEIRS);
+    const user = await renderReady();
+    await user.press(inDialog().getByRole('button', { name: INVITE_COPY.add }));
+    expect(await inDialog().findByText(/doesn't match anyone yet/)).toBeOnTheScreen();
+    expect(inDialog().queryByRole('button', { name: INVITE_COPY.add })).toBeNull();
+    await user.press(inDialog().getByRole('button', { name: INVITE_COPY.close }));
+    expect(dialog()).toBeNull();
+  });
+
+  it('says so when it is my own link', async () => {
+    accept.mockResolvedValue({ kind: 'own-code' });
+    offerInvite(THEIRS);
+    const user = await renderReady();
+    await user.press(inDialog().getByRole('button', { name: INVITE_COPY.add }));
+    expect(await inDialog().findByText(/a friend who needs to tap this link/)).toBeOnTheScreen();
+  });
+
+  it('is relaxed in the dialog about a friend I already have', async () => {
+    load.mockResolvedValue(withAda);
+    accept.mockResolvedValue({ kind: 'friends', friendId: 'ada' });
+    offerInvite(THEIRS);
+    const user = await renderReady();
+    await user.press(inDialog().getByRole('button', { name: INVITE_COPY.add }));
+    expect(
+      await inDialog().findByText('You and Ada are already friends. Nothing more to do!'),
+    ).toBeOnTheScreen();
+    expect(announce).not.toHaveBeenCalled();
+  });
+
+  it('says so in the dialog when the server cannot be reached, and can be shut', async () => {
+    accept.mockRejectedValue(new Error('offline'));
+    offerInvite(THEIRS);
+    const user = await renderReady();
+    await user.press(inDialog().getByRole('button', { name: INVITE_COPY.add }));
+    expect(await inDialog().findByText(/couldn't reach the server/)).toBeOnTheScreen();
   });
 
   it('arrives while the screen is open', async () => {
     await renderReady();
     await act(() => offerInvite(THEIRS));
-    expect(box().props.value).toBe('ZZ99Z Z99ZZ');
-    expect(screen.getByText(INVITE_FILLED)).toBeOnTheScreen();
+    expect(inDialog().getByText('ZZ99Z Z99ZZ')).toBeOnTheScreen();
   });
 
-  it('fills the box again when the same link is tapped again', async () => {
+  it('opens again when the same link is tapped again', async () => {
     offerInvite(THEIRS);
     const user = await renderReady();
-    await user.clear(box());
+    await user.press(inDialog().getByRole('button', { name: INVITE_COPY.notNow }));
     await act(() => offerInvite(THEIRS));
-    expect(box().props.value).toBe('ZZ99Z Z99ZZ');
+    expect(inDialog().getByText('ZZ99Z Z99ZZ')).toBeOnTheScreen();
   });
 
-  it('brings the box forward when a friend’s card is open', async () => {
+  it('comes forward over a friend’s card that was open', async () => {
     load.mockResolvedValue(withAda);
     loadBoard.mockResolvedValue({ id: 'board-ada', board: createBoard() });
     const user = await renderReady();
     await user.press(screen.getByRole('button', { name: /Ada/ }));
     await act(() => offerInvite(THEIRS));
-    expect(box().props.value).toBe('ZZ99Z Z99ZZ');
+    expect(inDialog().getByText('ZZ99Z Z99ZZ')).toBeOnTheScreen();
+  });
+
+  it('leaves a code typed in the box alone', async () => {
+    const user = await renderReady();
+    await user.type(box(), 'QQ11Q');
+    await act(() => offerInvite(THEIRS));
+    await user.press(inDialog().getByRole('button', { name: INVITE_COPY.notNow }));
+    expect(box().props.value).toBe('QQ11Q');
   });
 
   it('waits for someone who is not connected yet, and tells them so', async () => {

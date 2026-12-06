@@ -1,9 +1,15 @@
 # Links that open the app
 
-**Status:** building (2026-12-06). The first slice, an invite link, is built
-in the app and tested against fakes. Nothing has opened the app from a link
-yet: the web half (a file and a page on `bingo.funkfinger.com`) is drafted in
-the site's repository and not published.
+**Status:** building (2026-12-06). The first slice, an invite link, is merged
+and published to build 17, and the web half (the association file and the
+`/invite` page on `bingo.funkfinger.com`) is live; Apple's servers hold the
+file. On Jay's phone that day the app's own scheme
+(`resolutionbingo://invite#<code>`) opened Friends with the code in the box:
+the part after the `#` does reach the app. Not yet shown: a web link opening
+the app, the `/invite` page in a browser, and "Share my code" sending the
+link. Jay's notes from that test are built, not yet seen on a phone: the code
+comes up in a dialog of its own, and an address with no screen never shows
+"Unmatched Route".
 
 ## Who and why
 
@@ -16,14 +22,22 @@ type".
 ## Stories
 
 - "Share my code" sends a message with a link as well as the code.
-- My friend taps the link. If they have the app, it opens on Friends with my
-  code already in the box and a line saying so. They tap "Add friend".
-- If they aren't connected yet, Friends says the code is waiting, and it is
-  filled in once they've connected (while the app stays open).
+- My friend taps the link. If they have the app, it opens on Friends with a
+  dialog over it: "A friend invited you!", my code, and "Add friend" or "Not
+  now". (First built as the code filled into the box; Jay, 2026-12-06: that
+  is too far down the page, and a direct link should be its own dialog.)
+- A new friend shuts the dialog and is celebrated as any new friend is.
+  Anything else (a code that matches nobody, a friend already, my own link,
+  no connection) is said in the dialog, with "Close".
+- If they aren't connected yet, Friends says the invite is waiting, and the
+  dialog comes up once they've connected (while the app stays open).
 - If they don't have the app, the link opens a page that says what it is,
   shows the code, and links to the App Store. After installing, tapping the
   link again opens the app with the code in.
-- Tapping the same link twice does no harm: the code is in the box again.
+- Tapping the same link twice does no harm: the dialog opens again.
+- An address the app has no screen for never shows the router's "Unmatched
+  Route" page (Jay saw it on 2026-12-06, on a copy of the app from before
+  links): an invite link goes to Friends, anything else to the board.
 
 ## What done looks like (first slice)
 
@@ -34,7 +48,7 @@ type".
 - The app's own scheme works the same way without the web:
   `resolutionbingo://invite#AB12CD34EF`. Useful for trying it on a phone
   before the web half is live.
-- The link never adds a friend by itself. It fills the box; the person taps.
+- The link never adds a friend by itself. It opens the dialog; the person taps.
 - The code is held in memory until the Friends screen has taken it, and
   nowhere else (`src/friends/invited.ts`).
 - Any other address on `bingo.funkfinger.com` that reaches the app goes to
@@ -50,8 +64,10 @@ type".
 - `src/app/+native-intent.ts`: Expo Router's hook for incoming addresses;
   one line that calls `systemPath`.
 - `src/friends/invited.ts`: the code that is waiting.
-- `src/components/friends-screen.tsx`: takes the waiting code into the box
-  and says "Your friend's code is in. Tap Add friend and you're set!".
+- `src/components/friends-screen.tsx`: takes the waiting code and opens
+  `src/components/invite-dialog.tsx` with it.
+- `src/app/+not-found.tsx`: where the router sends an address with no
+  screen; it asks `placeFor` and goes there.
 
 ### The web (in `funkfinger-site`, `bingo-share/`)
 - `/.well-known/apple-app-site-association`: tells iOS that
@@ -79,8 +95,8 @@ type".
 
 ## To decide
 
-1. Fill the box and let the friend tap "Add friend" (assumed), or add the
-   friend straight away?
+1. A dialog with "Add friend" (Jay, 2026-12-06, in place of filling the
+   box). Still assumed: the link never adds the friend straight away.
 2. Share links open in the browser even with the app installed (assumed), or
    should the app show a shared card?
 3. The words of the share message: "Be my friend on Funkfinger Bingo! Tap
