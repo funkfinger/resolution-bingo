@@ -1,5 +1,5 @@
 import { render, screen, userEvent, within } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { type Square } from '@/board/board';
@@ -117,7 +117,36 @@ describe('SquareDetails', () => {
       expect(order.indexOf('square-details-more')).toBeGreaterThan(
         order.indexOf('square-details-status'),
       );
-      expect(order.indexOf('square-details-more')).toBe(order.length - 2);
+      expect(order.indexOf('square-details-more')).toBe(order.length - 1);
+    });
+  });
+
+  describe('when there is more than the screen holds', () => {
+    it('scrolls the goal, the status and what else there is', async () => {
+      await renderDetails({ children: <Text>Something more</Text> });
+      const scroll = within(screen.getByTestId('square-details-scroll'));
+      expect(scroll.getByTestId('square-details-goal')).toBeOnTheScreen();
+      expect(scroll.getByTestId('square-details-status')).toBeOnTheScreen();
+      expect(scroll.getByText('Something more')).toBeOnTheScreen();
+    });
+
+    it('keeps the actions out of the scrolling part, so they stay in reach', async () => {
+      await renderDetails();
+      const scroll = within(screen.getByTestId('square-details-scroll'));
+      expect(scroll.queryByRole('button')).toBeNull();
+      const actions = within(screen.getByTestId('square-details-actions'));
+      expect(actions.getByRole('button', { name: 'Close' })).toBeOnTheScreen();
+      expect(actions.getByRole('button', { name: 'Edit' })).toBeOnTheScreen();
+    });
+
+    it('stops above the bottom of the screen', async () => {
+      await render(
+        <SafeAreaInsetsContext.Provider value={{ top: 59, right: 0, bottom: 34, left: 0 }}>
+          <SquareDetails square={todo} index={0} onClose={jest.fn()} />
+        </SafeAreaInsetsContext.Provider>,
+      );
+      const top = StyleSheet.flatten(screen.getByTestId('square-details-top').props.style);
+      expect(top.paddingBottom).toBe(34 + 16);
     });
   });
 

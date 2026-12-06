@@ -29,4 +29,11 @@ describe('ActionButton', () => {
     );
     expect(look().height).toBe(52);
   });
+
+  it('centres each line of a label that wraps', async () => {
+    await render(<ActionButton label="Make a new link" kind="outlined" onPress={jest.fn()} />);
+    expect(StyleSheet.flatten(screen.getByText('Make a new link').props.style).textAlign).toBe(
+      'center',
+    );
+  });
 });

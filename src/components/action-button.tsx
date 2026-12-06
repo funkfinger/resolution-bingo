@@ -40,5 +40,13 @@ export function ActionButton({ label, kind, onPress, style }: Props) {
 const styles = StyleSheet.create({
   button: { height: 48, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.8 },
-  label: { fontFamily: fonts.bold, fontSize: 17, letterSpacing: 1.7, textTransform: 'uppercase' },
+  // Centred in itself too: a label that wraps to two lines is as wide as the
+  // button, so centring the box alone leaves its lines at the left.
+  label: {
+    fontFamily: fonts.bold,
+    fontSize: 17,
+    letterSpacing: 1.7,
+    textTransform: 'uppercase',
+    textAlign: 'center',
+  },
 });

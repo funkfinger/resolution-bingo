@@ -108,6 +108,14 @@ place it was taken (Expo's page says so; nobody has looked at a file); how
 the page looks, since the browser preview would not draw the details page
 when this was built. The layout and words are Claude's.
 
+Layout, from Jay's phone on build 17 (2026-12-06, a 320-point-wide screen):
+an upright photo sat at the left and pushed "Edit" and "Close" off the bottom.
+Now the photo sits in the middle, and the details are never taller than the
+screen: the goal, the done line, the photo and the cheers scroll, and the
+buttons stay under them (`SquareDetails`). Seen in a browser, where a photo
+is drawn full width and cropped rather than narrowed, so the centring itself
+has not been seen; not yet on a phone.
+
 Left for later: replacing in one step; staying on the details after "Mark
 done" so the photo can go on next; a goal undone on another device leaves its
 photo on this phone's list, hidden.
