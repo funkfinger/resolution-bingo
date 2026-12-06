@@ -67,6 +67,9 @@ Stories for each feature are in `features/`.
 
 Proposed, not designed or started. In no agreed order.
 
+- [Version 1.1](features/version-1.1.md): the next native build, planned
+  2026-12-05: the photo, haptics, a rating prompt, sharing the card as a
+  picture, sound, links that open the app, and crash reporting.
 - Order set on 2026-12-03: emoji cheers, then push notifications for them
   ([Friends](features/friends.md)), then the photo.
 - [Square details](features/square-details.md), the rest: a photo as proof of

@@ -53,7 +53,7 @@ Stories and slices are in `features/square-details.md`. The details page (hold a
 - Should tapping outside the page close it? Today only "Close" does (and the back button on Android).
 - When a photo can be added, marking done from the details should probably stay on the page so the photo can go on next. Then where does the BINGO! sign show?
 - The photo comes after cheers and notifications (Jay, 2026-12-03). What it costs is written up in `features/square-details.md`, "The photo: what is known".
-- Photo: taken there and then with the camera, picked from the library, or either? Either way it is a native package, so a new TestFlight build.
+- Photo: camera or library, either (assumed 2026-12-05, see decisions). A native package, so it comes with 1.1.
 - A photo friends can see needs a way to report it and block the person (Apple), like comments would have. Phone-only photos don't. Which first?
 - Where are photos stored and who sees them? On the phone only is the smallest step; in the account means Supabase Storage, access rules ("you and your friends") with tests, a size limit, and deleting them with the account.
 - One photo per square, or several? Can it be replaced or removed? What happens to it when the goal is marked not done or reworded?
@@ -146,3 +146,16 @@ See decisions and `features/delete-account.md`.
 - **To do, not started (Jay, 2026-12-05):** rehearse a restore. A restore from `scripts/backup-db.sh`'s copy has never been tried. Load one into a scratch Postgres, check it against the live row counts, and correct the steps in `docs/release.md` ("Backups") from what happened. Not urgent while there are no real users, but it has to be done before the copies are counted on. Still to settle: whether it becomes a regular rehearsal, and how often.
 - Copies are only taken by hand, before a migration. Daily copies need either Supabase's paid plan or a scheduled dump to a private bucket in Jay's AWS account. Jay to choose.
 - The copies on the Mac are not encrypted beyond the disk's own encryption.
+
+## Version 1.1 (2026-12-05)
+
+The plan is `features/version-1.1.md`.
+
+- Sounds: made, bought or found, and their licence.
+- Crash reporting: which Sentry plan, and whether a person can turn it off. How it works with over-the-air updates has not been read up.
+- What a friend's notification says when a goal is finished with a photo.
+- Any words at the moment of adding a photo with other people in it.
+- Supabase's free plan's storage limit against what photos need. The paid plan would also give daily backups (see "Backups").
+- Whether "Associated Domains" needs the provisioning profile made again.
+- The store name: "Funkfinger Resolution Bingo" or as it is (`app-store/README.md`, "The store name"). Jay to decide when he submits 1.0.1.
+

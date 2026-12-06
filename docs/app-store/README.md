@@ -91,3 +91,39 @@ Known going in: build 10's built-in code is from before the Apple token change
 (`docs/features/delete-account.md`), so on a first launch "Delete my account" removes the
 account without telling Apple. From the second launch the over-the-air update is running
 and it does. Jay chose to submit build 10 rather than wait for a new build.
+
+## The store name
+
+The listing as read from App Store Connect on 2026-12-05 (English, U.S.):
+
+- Name: `Funkfinger Bingo` (16 of 30 characters)
+- Subtitle: `A bingo card for your year` (26 of 30)
+- Keywords: `resolution,goals,new year,bucket list,habit,tracker,fun,challenge,2027,card,planner` (83 of 100)
+
+"resolution" is already a keyword, so a search for "resolution bingo" has
+both words to match today. Whether it finds the app, and how high, has not
+been tried.
+
+Jay asked (2026-12-05) what it would take to be called "Funkfinger
+Resolution Bingo", for search. Prepared, not decided and not entered:
+
+- **The store name only (recommended).** Name: `Funkfinger Resolution Bingo`
+  (27 of 30). It is a field in App Store Connect, apart from the name built
+  into the app, so no code and no build. The name can only be edited on a
+  new version and is reviewed with it; 1.0.1 (build 16) has not been
+  submitted, so it can go with that. The home screen and the app's own words
+  stay "Funkfinger Bingo".
+- **Keywords, if the name changes.** A word in the name need not be repeated
+  in the keywords, so "resolution" there could make room for others. A
+  start: `goals,new year,bucket list,habit,tracker,fun,challenge,2027,card,planner,friends,yearly,resolutions`
+  (99 of 100). Not checked against how Apple treats plurals.
+- **In the app as well.** `expo.name` in `app.json` and `APP_NAME` in
+  `src/app-name.ts` (a test keeps them together). `app.json` is part of the
+  native side, so it belongs in the 1.1 native pull request
+  (`docs/features/version-1.1.md`) or not at all. The home screen shows about
+  twelve characters under the icon, so the longer name would be cut short
+  there.
+
+Entering any of it is Jay's, in App Store Connect, when he submits. Write
+here what was entered.
+

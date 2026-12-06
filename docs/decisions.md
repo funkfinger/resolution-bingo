@@ -1171,3 +1171,44 @@ question. It is listed under "Backups" in `docs/open-questions.md` until it is.
 **Why:** Jay, 2026-12-05: there are no users or real data yet, so nothing is
 at risk today and it does not jump the queue, but a copy nobody has restored
 from is not a backup, and "we need to make that a thing".
+
+## 2026-12-05 — What goes into version 1.1, and how it is built
+**Decision:** 1.1 is the next native build (`docs/features/version-1.1.md`). In it:
+the camera and photo library for a photo on a done goal, haptics, Apple's
+rating prompt, sharing the card as a picture, sound, links that open the app,
+and crash reporting. The native side goes in as one pull request and one
+build; the features that use it follow over the air.
+**Why:** Jay named camera, image upload and haptics as what comes next, and
+chose every extra offered (2026-12-05). A native change costs a build, a trip
+through App Review and a cut-off for phones on the build before, so what is
+wanted soon goes in together. Features after, because only the packages need
+the build, and small pull requests are easier to check than one large one.
+Crash reporting sends details of a person's phone to another company, so the
+privacy policy changes before it is switched on.
+
+## 2026-12-05 — A photo is seen by friends, printed, and shared only if the owner says so
+**Decision:** A photo on a done goal is kept in the account. Friends see it
+on the card. It is on the printed card. On a share link it shows only when
+the owner turns photos on for that link; off to start.
+**Why:** Jay, 2026-12-05: "Friends see it, and it is available on the print
+and web share", then "owner turns them on" for the share link. A share link
+is public to anyone who has it, and the page shows no name, dates or cheers
+by design; photos often have faces and places in them, other people's too.
+Assumed by Claude and not objected to, so open to change: one photo per goal,
+replaceable and removable; from the camera or the library; removed if the
+goal is marked not done; where it was taken is stripped before it is sent.
+
+## 2026-12-05 — Photos go in Supabase Storage; the database stays where it is
+**Decision:** Photos are kept in Supabase Storage, behind one module in the
+app so nothing else knows where the files live. The database is not moved to
+AWS.
+**Why:** Jay asked whether to bring everything onto AWS, since AWS would grow
+with photos (2026-12-05). Supabase's storage uses the same sign-in and the
+same kind of access rule as the tables, so "you and your friends can see this
+photo" is one more rule with one more test. On AWS every photo view would
+need new code in between to check friendship. Moving the database would mean
+rebuilding sign-in, the access rules and the five functions, not only the
+data. AWS today holds the website, the share page and the report email, none
+of it people's data. If photos outgrow Supabase, the one module is what
+changes.
+

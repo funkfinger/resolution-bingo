@@ -50,6 +50,26 @@ What it costs, so the slices can be chosen with open eyes:
   reports. This is the burden avoided by choosing emoji over comments; a
   phone-only photo does not have it.
 
+## The photo: decided (2026-12-05)
+
+From planning version 1.1 (`version-1.1.md`, `../decisions.md`):
+
+- The photo is kept in the account, in Supabase Storage. Friends see it on
+  the card. Phone-only is skipped as a stopping place.
+- It is on the printed card (`src/board/board-print.ts`) and on the share
+  page (the site's repository).
+- On a share link, photos show only when the owner turns them on for that
+  link. Off to start.
+- Assumed, open to change: one photo per goal, replaceable and removable;
+  camera or library; removed if the goal is marked not done; where it was
+  taken stripped before sending.
+
+Slices, in order: take and shrink a photo; keep it in the account (a bucket,
+"you and your friends" rules with tests, a size limit); show it on a friend's
+card; Report covers a photo; deleting the account removes the files; the
+printed card; the share page with its switch. The privacy policy and the App
+Privacy answers change with the second slice.
+
 ## Not decided
 
 Also in `../open-questions.md`, under "Square details".
