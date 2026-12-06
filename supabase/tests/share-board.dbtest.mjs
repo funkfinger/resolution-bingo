@@ -95,6 +95,7 @@ describe('a share link', () => {
           { position: 1, title: 'Learn to juggle', done: true, is_free: false },
           { position: 12, title: '', done: false, is_free: true },
         ],
+        photos: [],
       });
     });
 
@@ -119,7 +120,7 @@ describe('a share link', () => {
         (await q('insert into public.boards (year) values (2027) returning id')).rows[0].id,
       );
       const id = await share(stranger, empty);
-      assert.deepEqual(await shared(null, id), { title: '', year: 2027, squares: [] });
+      assert.deepEqual(await shared(null, id), { title: '', year: 2027, squares: [], photos: [] });
     });
 
     it('says nothing of who made it, when, or who cheered', async () => {
@@ -182,6 +183,139 @@ describe('a share link', () => {
       await stop(ana, anaBoard);
       assert.equal(await shared(null, anaId), null);
       assert.equal((await shared(null, benId)).squares[0].title, 'Try pottery');
+    });
+  });
+
+  describe('with photos', () => {
+    const link = async (who, board) =>
+      (await db.as(who, (q) => q('select public.my_board_link($1) as link', [board]))).rows[0].link;
+    const setPhotos = async (who, board, shown) =>
+      (await db.as(who, (q) => q('select public.set_my_share_photos($1, $2) as now', [board, shown])))
+        .rows[0].now;
+    /** What the `shared-photo` function asks, with the server's own role. */
+    const photoFile = async (id, square) =>
+      (await db.asServer((q) => q('select public.shared_photo($1, $2) as name', [id, square]))).rows[0]
+        .name;
+    const file = (owner, board, square) => `${owner}/${board}/${square}.jpg`;
+    const addPhoto = (owner, board, square) =>
+      db.as(owner, (q) =>
+        q(`insert into storage.objects (bucket_id, name) values ('photos', $1)`, [
+          file(owner, board, square),
+        ]),
+      );
+
+    // Ana has a photo on her done goal (1) and one kept for a goal not done (0).
+    beforeEach(async () => {
+      await addPhoto(ana, anaBoard, 1);
+      await addPhoto(ana, anaBoard, 0);
+    });
+
+    it('shows none until its owner says so', async () => {
+      const id = await share(ana, anaBoard);
+      assert.deepEqual(await link(ana, anaBoard), { share_id: id, photos: false });
+      assert.deepEqual((await shared(null, id)).photos, []);
+      assert.equal(await photoFile(id, 1), null);
+    });
+
+    it('shows the photo on a done goal once turned on, and no other', async () => {
+      const id = await share(ana, anaBoard);
+      assert.equal(await setPhotos(ana, anaBoard, true), true);
+      assert.deepEqual(await link(ana, anaBoard), { share_id: id, photos: true });
+      assert.deepEqual((await shared(null, id)).photos, [1]);
+      assert.equal(await photoFile(id, 1), file(ana, anaBoard, 1));
+      // Kept for a goal that isn't done: hidden here as everywhere.
+      assert.equal(await photoFile(id, 0), null);
+      // Squares with no file, and places that aren't on a card.
+      for (const square of [2, 12, 24, 25, -1, null]) {
+        assert.equal(await photoFile(id, square), null);
+      }
+    });
+
+    it('still gives away no ids to the page', async () => {
+      const id = await share(ana, anaBoard);
+      await setPhotos(ana, anaBoard, true);
+      const answer = JSON.stringify(await shared(null, id));
+      for (const secret of [ana, anaBoard, '.jpg']) {
+        assert.equal(answer.includes(secret), false, `the answer gives away ${secret}`);
+      }
+    });
+
+    it('stops showing them when turned off again', async () => {
+      const id = await share(ana, anaBoard);
+      await setPhotos(ana, anaBoard, true);
+      assert.equal(await setPhotos(ana, anaBoard, false), false);
+      assert.deepEqual((await shared(null, id)).photos, []);
+      assert.equal(await photoFile(id, 1), null);
+    });
+
+    it('stops showing one when its goal is no longer done', async () => {
+      const id = await share(ana, anaBoard);
+      await setPhotos(ana, anaBoard, true);
+      await db.as(ana, (q) =>
+        q('update public.squares set completed_at = null where board_id = $1 and position = 1', [
+          anaBoard,
+        ]),
+      );
+      assert.deepEqual((await shared(null, id)).photos, []);
+      assert.equal(await photoFile(id, 1), null);
+    });
+
+    it('keeps the choice for a new link, and the old link shows nothing', async () => {
+      const old = await share(ana, anaBoard);
+      await setPhotos(ana, anaBoard, true);
+      const fresh = await share(ana, anaBoard);
+      assert.equal(await photoFile(old, 1), null);
+      assert.equal(await photoFile(fresh, 1), file(ana, anaBoard, 1));
+    });
+
+    it('starts off again for a link made after sharing was stopped', async () => {
+      const old = await share(ana, anaBoard);
+      await setPhotos(ana, anaBoard, true);
+      await stop(ana, anaBoard);
+      assert.equal(await photoFile(old, 1), null);
+      const fresh = await share(ana, anaBoard);
+      assert.deepEqual((await shared(null, fresh)).photos, []);
+      assert.equal(await photoFile(fresh, 1), null);
+    });
+
+    it('has nothing to set on a board that is not shared', async () => {
+      assert.equal(await setPhotos(ana, anaBoard, true), null);
+      assert.equal(await link(ana, anaBoard), null);
+    });
+
+    it('cannot be turned on by anyone but the owner', async () => {
+      const id = await share(ana, anaBoard);
+      assert.equal(await setPhotos(ben, anaBoard, true), null);
+      assert.equal(await setPhotos(stranger, anaBoard, true), null);
+      await denied(setPhotos(null, anaBoard, true));
+      assert.deepEqual((await shared(null, id)).photos, []);
+    });
+
+    it('does not tell anyone else the link', async () => {
+      await share(ana, anaBoard);
+      assert.equal(await link(ben, anaBoard), null);
+      assert.equal(await link(stranger, anaBoard), null);
+      await denied(link(null, anaBoard));
+    });
+
+    it('shows only the shared board\'s photos', async () => {
+      await db.as(ben, (q) =>
+        q('update public.squares set completed_at = now() where board_id = $1', [benBoard]),
+      );
+      await addPhoto(ben, benBoard, 0);
+      const id = await share(ana, anaBoard);
+      await setPhotos(ana, anaBoard, true);
+      assert.equal(await photoFile(id, 0), null);
+      const benId = await share(ben, benBoard);
+      assert.equal(await photoFile(benId, 0), null);
+    });
+
+    it('names a file to the server only', async () => {
+      const id = await share(ana, anaBoard);
+      await setPhotos(ana, anaBoard, true);
+      for (const who of [ana, ben, stranger, null]) {
+        await denied(db.as(who, (q) => q('select public.shared_photo($1, 1)', [id])));
+      }
     });
   });
 

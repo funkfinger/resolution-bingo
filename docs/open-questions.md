@@ -28,6 +28,7 @@ Stories are in `features/new-board-onboarding.md`.
 
 ## Tapping a square
 - Decided 2026-12-03: a tap shows details, a hold daubs (see decisions). Not yet seen on a device: is the hold easy to find, and is 500ms (the system's default) the right length?
+- Hold to daub will probably go away (Jay, 2026-12-06): he wants the photo offered as soon as a goal is set to done, and the hold finishes a goal without showing the details, where the photo is. Finishing would then be a tap and "Mark done" on the details, which stay open with the photo offered. Jay, the same day: the daub and the celebration (the BINGO! sign, the dauber drop) happen once the details are closed. Not decided, not built. Still to settle: what the card shows while the details are open over a goal just marked done; whether builds on 1.0 lose the hold too (`release/1.0`) or only 1.1. Words that teach the hold and would change: the introduction (`src/intro/intro.ts`), the hint under the card, the review notes (three places), the App Store screenshots and the support page.
 - The App Store description, screenshots' captions and the support page may still say a tap marks a goal done. Check them before the next submission.
 
 ## Invite-code privacy (pull request 42)
@@ -51,7 +52,7 @@ Stories and slices are in `features/square-details.md`. The details page (hold a
 - Guessed for the first slice (see decisions); say if any should change: holding an empty square opens the editor; a free square gets details with Edit and no "Mark done"; marking done from the details closes them; Save or Cancel in the editor goes back to the board, not to the details; a goal not done reads "Not done yet".
 - The date follows the phone's language and region ("December 3" or "3 December"), with no time of day. Fine?
 - Should tapping outside the page close it? Today only "Close" does (and the back button on Android).
-- When a photo can be added, marking done from the details should probably stay on the page so the photo can go on next. Then where does the BINGO! sign show?
+- When a photo can be added, marking done from the details should probably stay on the page so the photo can go on next. Then where does the BINGO! sign show? Jay, 2026-12-06: once the details are closed (see "Tapping a square").
 - The photo comes after cheers and notifications (Jay, 2026-12-03). What it costs is written up in `features/square-details.md`, "The photo: what is known".
 - Photo: camera or library, either (assumed 2026-12-05, see decisions). A native package, so it comes with 1.1.
 - A photo friends can see needs a way to report it and block the person (Apple), like comments would have. Phone-only photos don't. Which first?
@@ -100,6 +101,7 @@ Stories are in `features/share-board.md`; its "To decide" list has the answers a
 - Nobody has made a link from a phone yet, so no real card has been opened at `bingo.funkfinger.com`.
 - The page's fonts are about 400 KB, served as they come from the font packages. Convert them to the smaller web format?
 - The page's tests have no CI while it lives in `funkfinger-site`.
+- Photos on a shared card (2026-12-06, `features/share-board.md`): the switch's words; whether "Make a new link" keeps the choice (assumed yes); whether a browser may keep a picture for five minutes after the switch goes off (assumed yes). The `shared-photo` function is the first that answers someone not signed in: nothing limits how often it is asked, beyond what Supabase does itself.
 
 ## Friends
 - Reports (`private.reports`): Jay hears of one by email (`report-email`, see decisions): live since 2026-12-04 through Amazon SES, which the privacy policy names. Apple expects reports acted on within a day. SES is in its sandbox, which is enough while the one recipient is a verified address; changing `REPORT_EMAIL_TO` means verifying the new address first. How long are they kept? The privacy policy (2026-12-04) says a report's copy of someone's name and goals is kept "until we have dealt with it", so a handled report has to be deleted, by hand for now.

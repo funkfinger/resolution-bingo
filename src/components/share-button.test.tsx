@@ -2,7 +2,13 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { render, screen, userEvent } from '@testing-library/react-native';
 import { Share } from 'react-native';
 
-import { loadShare, makeShare, stopShare, type ShareState } from '@/share/share-remote';
+import {
+  loadShare,
+  makeShare,
+  setSharePhotos,
+  stopShare,
+  type ShareState,
+} from '@/share/share-remote';
 
 import { SHARE_COPY, ShareButton } from './share-button';
 
@@ -10,19 +16,23 @@ jest.mock('@/share/share-remote', () => ({
   ...jest.requireActual<typeof import('@/share/share-remote')>('@/share/share-remote'),
   loadShare: jest.fn(),
   makeShare: jest.fn(),
+  setSharePhotos: jest.fn(),
   stopShare: jest.fn(),
 }));
 
 const load = jest.mocked(loadShare);
 const make = jest.mocked(makeShare);
 const stop = jest.mocked(stopShare);
+const setPhotos = jest.mocked(setSharePhotos);
 const client = {} as SupabaseClient;
 
 const ID = 'Ab3_dE-6hI9kLmN2pQr5tU';
 const NEW_ID = 'Zz9_yX-8wV7uTsR6qPo5nM';
 const LINK = `https://bingo.funkfinger.com/${ID}`;
 const off: ShareState = { status: 'off', boardId: 'board-1' };
-const on: ShareState = { status: 'on', boardId: 'board-1', shareId: ID };
+const on: ShareState = { status: 'on', boardId: 'board-1', shareId: ID, photos: false };
+const withPhotos: ShareState = { ...on, photos: true };
+const photoSwitch = () => screen.getByRole('switch', { name: SHARE_COPY.photos });
 
 let share: jest.SpyInstance;
 const user = userEvent.setup();
@@ -194,6 +204,84 @@ describe('a shared card', () => {
     await open(on);
     await press(SHARE_COPY.close);
     expect(screen.queryByText(LINK)).toBeNull();
+  });
+});
+
+describe('photos on a shared card', () => {
+  it('are off for a link just made, and the sheet says who would see them', async () => {
+    make.mockResolvedValue(ID);
+    await open(off);
+    await press(SHARE_COPY.make);
+    await screen.findByText(LINK);
+    expect(photoSwitch()).not.toBeChecked();
+    expect(screen.getByText(SHARE_COPY.photosOff)).toBeOnTheScreen();
+    expect(screen.getByText(SHARE_COPY.photosNote)).toBeOnTheScreen();
+  });
+
+  it('are not offered before there is a link', async () => {
+    await open(off);
+    await screen.findByText(SHARE_COPY.off);
+    expect(screen.queryByRole('switch')).toBeNull();
+  });
+
+  it('show as on when the server says so', async () => {
+    await open(withPhotos);
+    await screen.findByText(LINK);
+    expect(photoSwitch()).toBeChecked();
+    expect(screen.getByText(SHARE_COPY.photosOn)).toBeOnTheScreen();
+  });
+
+  it('turn on when the switch is pressed', async () => {
+    setPhotos.mockResolvedValue(true);
+    await open(on);
+    await screen.findByText(LINK);
+    await user.press(photoSwitch());
+    expect(setPhotos).toHaveBeenCalledWith(client, 'board-1', true);
+    await screen.findByText(SHARE_COPY.photosOn);
+    expect(photoSwitch()).toBeChecked();
+    expect(screen.getByText(LINK)).toBeOnTheScreen();
+  });
+
+  it('turn off again', async () => {
+    setPhotos.mockResolvedValue(false);
+    await open(withPhotos);
+    await screen.findByText(LINK);
+    await user.press(photoSwitch());
+    expect(setPhotos).toHaveBeenCalledWith(client, 'board-1', false);
+    await screen.findByText(SHARE_COPY.photosOff);
+    expect(photoSwitch()).not.toBeChecked();
+  });
+
+  it('stay as they were, and the sheet says so, when the change did not get through', async () => {
+    setPhotos.mockRejectedValue(new Error('offline'));
+    await open(on);
+    await screen.findByText(LINK);
+    await user.press(photoSwitch());
+    expect(await screen.findByText(SHARE_COPY.failed)).toBeOnTheScreen();
+    expect(photoSwitch()).not.toBeChecked();
+  });
+
+  it('keep their choice when a new link is made', async () => {
+    make.mockResolvedValue(NEW_ID);
+    await open(withPhotos);
+    await screen.findByText(LINK);
+    await press(SHARE_COPY.renew);
+    await press(SHARE_COPY.renew);
+    await screen.findByText(`https://bingo.funkfinger.com/${NEW_ID}`);
+    expect(photoSwitch()).toBeChecked();
+  });
+
+  it('are off again for a link made after sharing was stopped', async () => {
+    stop.mockResolvedValue();
+    make.mockResolvedValue(NEW_ID);
+    await open(withPhotos);
+    await screen.findByText(LINK);
+    await press(SHARE_COPY.stop);
+    await press(SHARE_COPY.stop);
+    await screen.findByText(SHARE_COPY.off);
+    await press(SHARE_COPY.make);
+    await screen.findByText(`https://bingo.funkfinger.com/${NEW_ID}`);
+    expect(photoSwitch()).not.toBeChecked();
   });
 });
 

@@ -1,6 +1,13 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { loadShare, makeShare, shareLink, shareMessage, stopShare } from './share-remote';
+import {
+  loadShare,
+  makeShare,
+  setSharePhotos,
+  shareLink,
+  shareMessage,
+  stopShare,
+} from './share-remote';
 
 const ID = 'Ab3_dE-6hI9kLmN2pQr5tU';
 
@@ -49,16 +56,40 @@ describe('loadShare', () => {
       ['owner_id', 'me'],
       ['year', 2027],
     ]);
-    expect(rpcCalls).toEqual([['my_board_share', { board: 'board-1' }]]);
+    expect(rpcCalls).toEqual([['my_board_link', { board: 'board-1' }]]);
   });
 
   it('says the card is shared, with its id', async () => {
-    const { client } = fakeClient(found, { my_board_share: { data: ID, error: null } });
+    const { client } = fakeClient(found, {
+      my_board_link: { data: { share_id: ID, photos: false }, error: null },
+    });
     expect(await loadShare(client, 'me', 2027)).toEqual({
       status: 'on',
       boardId: 'board-1',
       shareId: ID,
+      photos: false,
     });
+  });
+
+  it('says when the link shows photos', async () => {
+    const { client } = fakeClient(found, {
+      my_board_link: { data: { share_id: ID, photos: true }, error: null },
+    });
+    expect(await loadShare(client, 'me', 2027)).toMatchObject({ status: 'on', photos: true });
+  });
+
+  it('takes anything but a plain yes as no photos', async () => {
+    const { client } = fakeClient(found, {
+      my_board_link: { data: { share_id: ID, photos: 'yes' }, error: null },
+    });
+    expect(await loadShare(client, 'me', 2027)).toMatchObject({ status: 'on', photos: false });
+  });
+
+  it('says the card is not shared when the answer has no link in it', async () => {
+    const { client } = fakeClient(found, {
+      my_board_link: { data: { share_id: '', photos: true }, error: null },
+    });
+    expect(await loadShare(client, 'me', 2027)).toEqual({ status: 'off', boardId: 'board-1' });
   });
 
   it('says the card is not shared', async () => {
@@ -79,7 +110,7 @@ describe('loadShare', () => {
 
   it('throws when the link cannot be read', async () => {
     const { client } = fakeClient(found, {
-      my_board_share: { data: null, error: new Error('offline') },
+      my_board_link: { data: null, error: new Error('offline') },
     });
     await expect(loadShare(client, 'me', 2027)).rejects.toThrow('offline');
   });
@@ -117,5 +148,35 @@ describe('stopShare', () => {
       stop_sharing_my_board: { data: null, error: new Error('offline') },
     });
     await expect(stopShare(client, 'board-1')).rejects.toThrow('offline');
+  });
+});
+
+describe('setSharePhotos', () => {
+  it('asks the server to show photos on that board’s link, and returns what it now is', async () => {
+    const { client, rpcCalls } = fakeClient(found, {
+      set_my_share_photos: { data: true, error: null },
+    });
+    expect(await setSharePhotos(client, 'board-1', true)).toBe(true);
+    expect(rpcCalls).toEqual([['set_my_share_photos', { board: 'board-1', shown: true }]]);
+  });
+
+  it('asks the server to hide them', async () => {
+    const { client, rpcCalls } = fakeClient(found, {
+      set_my_share_photos: { data: false, error: null },
+    });
+    expect(await setSharePhotos(client, 'board-1', false)).toBe(false);
+    expect(rpcCalls).toEqual([['set_my_share_photos', { board: 'board-1', shown: false }]]);
+  });
+
+  it('throws when the card is not shared', async () => {
+    const { client } = fakeClient(found);
+    await expect(setSharePhotos(client, 'board-1', true)).rejects.toThrow('The card is not shared');
+  });
+
+  it('throws when the server cannot be reached', async () => {
+    const { client } = fakeClient(found, {
+      set_my_share_photos: { data: null, error: new Error('offline') },
+    });
+    await expect(setSharePhotos(client, 'board-1', true)).rejects.toThrow('offline');
   });
 });

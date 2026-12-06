@@ -3,13 +3,14 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { SHARE_SITE } from '@/links';
 
 /**
- * Whether my card has a share link. `no-board` is a card that has not reached
- * the server yet: there is nothing there to share.
+ * Whether my card has a share link, and whether the link shows my photos.
+ * `no-board` is a card that has not reached the server yet: there is nothing
+ * there to share.
  */
 export type ShareState =
   | { status: 'no-board' }
   | { status: 'off'; boardId: string }
-  | { status: 'on'; boardId: string; shareId: string };
+  | { status: 'on'; boardId: string; shareId: string; photos: boolean };
 
 /** The address that shows a shared card to anyone who has it. */
 export function shareLink(shareId: string): string {
@@ -41,10 +42,11 @@ export async function loadShare(
   if (!found.data) return { status: 'no-board' };
   const boardId = (found.data as { id: string }).id;
 
-  const { data, error } = await client.rpc('my_board_share', { board: boardId });
+  const { data, error } = await client.rpc('my_board_link', { board: boardId });
   if (error) throw error;
-  return typeof data === 'string' && data !== ''
-    ? { status: 'on', boardId, shareId: data }
+  const link = data as { share_id?: unknown; photos?: unknown } | null;
+  return typeof link?.share_id === 'string' && link.share_id !== ''
+    ? { status: 'on', boardId, shareId: link.share_id, photos: link.photos === true }
     : { status: 'off', boardId };
 }
 
@@ -63,4 +65,19 @@ export async function makeShare(client: SupabaseClient, boardId: string): Promis
 export async function stopShare(client: SupabaseClient, boardId: string): Promise<void> {
   const { error } = await client.rpc('stop_sharing_my_board', { board: boardId });
   if (error) throw error;
+}
+
+/**
+ * Turns photos on or off for my card's link, and returns what the server now
+ * has. Throws when the card isn't shared: there is no link to set it on.
+ */
+export async function setSharePhotos(
+  client: SupabaseClient,
+  boardId: string,
+  shown: boolean,
+): Promise<boolean> {
+  const { data, error } = await client.rpc('set_my_share_photos', { board: boardId, shown });
+  if (error) throw error;
+  if (typeof data !== 'boolean') throw new Error('The card is not shared');
+  return data;
 }
