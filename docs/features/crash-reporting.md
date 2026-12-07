@@ -1,7 +1,8 @@
 # Crash reporting
 
 Status: written 2026-12-06, tested against a fake. The privacy policy change was published
-the same day (Jay's yes), so this can merge. No report has been sent or seen.
+the same day (Jay's yes), and this was merged and published to build 17 that night
+(`4e3a8c1`). No report has been sent or seen.
 
 When the app crashes on someone's phone, nobody tells us. This sends a report
 to Sentry so the problem can be found and fixed. Crashes and errors only
@@ -62,10 +63,12 @@ settings above are what cover it.
 
 ## Only Jay can do
 
-- In Sentry: project settings, Security & Privacy, turn on "Prevent Storing of IP
-  Addresses". The policy says the service is told not to keep it.
-- In GitHub: add the repository secret `SENTRY_AUTH_TOKEN` (an organisation token
-  that can upload source maps). Never in a file or a chat.
+- Done 2026-12-06, by Jay's word (not looked at by Claude): in Sentry, project
+  settings, Security & Privacy, "Prevent Storing of IP Addresses" is on. The policy
+  says the service is told not to keep it.
+- Done 2026-12-06: the GitHub repository secret `SENTRY_AUTH_TOKEN` (an organisation
+  token, a new one for GitHub). Its name is in the repository's secret list; the
+  step has not yet run with it.
 - In App Store Connect, App Privacy: add Diagnostics, Crash Data, for App
   Functionality, not linked to the person, not used for tracking
   (`docs/app-store/README.md`).
