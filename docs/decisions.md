@@ -1332,3 +1332,19 @@ goal was the moment the photo was furthest away. One way to finish a goal is
 also less to teach: the introduction and the hint each lose a gesture. The
 cost: daubing is two taps and a close where it was one hold. Only on 1.1;
 builds on 1.0 keep the hold until they are replaced.
+
+## 2026-12-06: Friends hear of a finished goal when its details close, photo in words
+
+The notification for a finished goal (and a bingo it made) is asked for when
+the goal's details close, not when "Mark done" is pressed, and says "with a
+photo!" if one was added. The picture itself is not in the notification.
+Jay chose both on 2026-12-06 ("the goal one waits until the details close",
+"text now").
+**Why:** The news went out the moment a goal was daubed, before a photo could
+exist, so it could never mention one. Waiting for the close costs a few
+seconds and makes one notification say everything. The picture inside the
+notification needs native code and a link to a private photo passing through
+Expo and Apple; the words need neither, and reach build 17 over the air. The
+app says whether there is a photo and the server believes it: it changes only
+the sender's own words. The cost: a goal whose details are never closed
+(the app is killed first) is not announced.

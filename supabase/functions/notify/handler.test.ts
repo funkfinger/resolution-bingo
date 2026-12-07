@@ -316,6 +316,28 @@ describe('a finished goal', () => {
       data: { kind: 'goal', friend: FRIEND },
     });
   });
+
+  it('says so when the app says the goal has a photo', async () => {
+    const network = networkWith({
+      kind: 'goal',
+      name: 'Pat',
+      goal: 'Fly a kite',
+      friend: FRIEND,
+      tokens: ['phone-1'],
+    });
+    await handle(
+      request({ kind: 'goal', board: BOARD, square: 7, photo: true }),
+      withKey(),
+      network.fetcher,
+    );
+    // The database is asked the same thing: a photo only changes the words.
+    expect(bodyOf(network.sent('/rest/v1/rpc/claim_notice')[0])).not.toHaveProperty('photo');
+    expect(bodyOf(network.sent('/push/send')[0])[0]).toMatchObject({
+      title: 'Pat finished a goal, with a photo!',
+      body: 'Fly a kite',
+      data: { kind: 'goal', friend: FRIEND },
+    });
+  });
 });
 
 describe('readAsked', () => {
@@ -333,7 +355,18 @@ describe('readAsked', () => {
       kind: 'goal',
       board: BOARD,
       square: 24,
+      photo: false,
     });
+    expect(readAsked({ kind: 'goal', board: BOARD, square: 24, photo: true })).toMatchObject({
+      photo: true,
+    });
+    // Anything but a plain yes is a no; a cheer has no such thing.
+    expect(readAsked({ kind: 'goal', board: BOARD, square: 24, photo: 'yes' })).toMatchObject({
+      photo: false,
+    });
+    expect(readAsked({ kind: 'cheer', board: BOARD, square: 0, photo: true })).not.toHaveProperty(
+      'photo',
+    );
     expect(readAsked({ kind: 'goal', board: BOARD })).toBeNull();
     expect(readAsked({ kind: 'goal', board: BOARD, square: 25 })).toBeNull();
     expect(readAsked({ kind: 'bingo', board: BOARD })).toEqual({
@@ -358,6 +391,14 @@ describe('wordsFor', () => {
       body: 'Fly a kite',
       data: { kind: 'goal', friend: FRIEND },
     });
+    expect(
+      wordsFor({ kind: 'goal', name: 'Pat', goal: 'Fly a kite', friend: FRIEND, tokens: [] }, true)
+        .title,
+    ).toBe('Pat finished a goal, with a photo!');
+    // A photo is only ever said of a goal.
+    expect(wordsFor({ kind: 'bingo', name: 'Pat', friend: FRIEND, tokens: [] }, true).title).toBe(
+      'Pat got a BINGO!',
+    );
     expect(wordsFor({ kind: 'bingo', name: 'Pat', friend: FRIEND, tokens: [] })).toEqual({
       title: 'Pat got a BINGO!',
       body: 'Go and cheer them on.',

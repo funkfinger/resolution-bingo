@@ -31,7 +31,7 @@ function fakeServer(initial: [number, Square][] = []) {
     name.title = title;
   });
   const announceBingo = jest.fn(async () => {});
-  const announceGoal = jest.fn(async (_position: number) => {});
+  const announceGoal = jest.fn(async (_position: number, _photo?: boolean) => {});
   const open = jest.fn(async (): Promise<RemoteBoard> => ({
     squares: new Map(saved),
     title: name.title,
@@ -356,13 +356,75 @@ describe('telling friends about a bingo', () => {
     expect(server.announceGoal).not.toHaveBeenCalled();
 
     await act(async () => result.current.toggle(9));
-    await settled(() => expect(server.announceGoal).toHaveBeenCalledWith(9));
+    await settled(() => expect(server.announceGoal).toHaveBeenCalledWith(9, false));
     expect(server.announceGoal).toHaveBeenCalledTimes(1);
 
     // Taking the daub back says nothing more.
     await act(async () => result.current.toggle(9));
     await settled(() => expect(server.saved.get(9)?.completedAt).toBeNull());
     expect(server.announceGoal).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits to tell friends about a goal done quietly, then says whether it has a photo', async () => {
+    const server = fakeServer();
+    const { result } = await mount('me', server.open);
+    await act(async () => result.current.setTitle(9, 'Swim'));
+    await act(async () => result.current.toggle(9, true));
+    await settled(() => expect(server.saved.get(9)?.completedAt).not.toBeNull());
+    await settled(async () => expect((await loadSyncState()).pending).toEqual([]));
+    expect(server.announceGoal).not.toHaveBeenCalled();
+
+    await act(async () => result.current.tellFriends(9, true));
+    expect(server.announceGoal).toHaveBeenCalledWith(9, true);
+    // Once: letting go of it again says nothing more.
+    await act(async () => result.current.tellFriends(9, true));
+    expect(server.announceGoal).toHaveBeenCalledTimes(1);
+  });
+
+  it('tells friends when the goal reaches the server, if it was let go before then', async () => {
+    const server = fakeServer();
+    const { result } = await mount('me', server.open);
+    await act(async () => result.current.setTitle(9, 'Swim'));
+    await settled(() => expect(server.saved.get(9)?.title).toBe('Swim'));
+    let arrive: () => void = () => {};
+    server.saveSquare.mockImplementationOnce(
+      () => new Promise<void>((resolve) => (arrive = resolve)),
+    );
+    await act(async () => result.current.toggle(9, true));
+    await act(async () => result.current.tellFriends(9, true));
+    expect(server.announceGoal).not.toHaveBeenCalled();
+
+    await act(async () => arrive());
+    await settled(() => expect(server.announceGoal).toHaveBeenCalledWith(9, true));
+    expect(server.announceGoal).toHaveBeenCalledTimes(1);
+  });
+
+  it('holds a bingo back with the goal that finished it', async () => {
+    const server = fakeServer([0, 1, 2, 3].map((position) => [position, done]));
+    const { result } = await mount('me', server.open);
+    await settled(() => expect(result.current.board?.squares[3].completedAt).not.toBeNull());
+    await act(async () => result.current.setTitle(4, 'Nap'));
+    await settled(() => expect(server.saved.get(4)?.title).toBe('Nap'));
+
+    await act(async () => result.current.toggle(4, true));
+    await settled(() => expect(server.saved.get(4)?.completedAt).not.toBeNull());
+    await settled(async () => expect((await loadSyncState()).pending).toEqual([]));
+    expect(server.announceBingo).not.toHaveBeenCalled();
+
+    await act(async () => result.current.tellFriends(4, false));
+    expect(server.announceGoal).toHaveBeenCalledWith(4, false);
+    expect(server.announceBingo).toHaveBeenCalledTimes(1);
+  });
+
+  it('says nothing for a goal done quietly and taken straight back', async () => {
+    const server = fakeServer();
+    const { result } = await mount('me', server.open);
+    await act(async () => result.current.setTitle(9, 'Swim'));
+    await act(async () => result.current.toggle(9, true));
+    await act(async () => result.current.toggle(9));
+    await settled(() => expect(server.saved.get(9)?.completedAt).toBeNull());
+    await act(async () => result.current.tellFriends(9, false));
+    expect(server.announceGoal).not.toHaveBeenCalled();
   });
 
   it('says nothing when the goal could not be sent', async () => {

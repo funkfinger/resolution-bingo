@@ -34,6 +34,9 @@ When a build is made, give those lines its number and date.
   its details stay open so you can add a photo straight away, and the daub
   and any BINGO! are waiting on your card when you close them. Needs the 1.1
   build (17); earlier builds keep the hold.
+- Friends hear about a goal you've finished when you close its details, and
+  if you added a photo the notification says so: "finished a goal, with a
+  photo!" Tapping it opens your card, where the photo is.
 
 ### Fixed
 - Un-daubing a goal no longer throws its photo away. The photo is kept, out

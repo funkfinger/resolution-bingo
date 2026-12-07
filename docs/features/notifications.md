@@ -39,6 +39,12 @@ because I have been away.
 - **A friend's finished goal.** When a friend daubs a goal done I hear which
   one: "Pat finished a goal!" / "Fly a kite". If that goal made a bingo or
   filled the card, I hear the bingo or the blackout instead, not both.
+- **With the photo, in words (2026-12-06).** A goal is marked done from its
+  details, which stay open for a photo. Friends are told when the details
+  close, not before, and if a photo was added the words say so: "Pat finished
+  a goal, with a photo!" Tapping it opens Pat's card, where the photo is. The
+  app tells `notify` whether there is a photo; only the words change with it,
+  so its word is taken. A bingo that goal finished waits with it.
 - **Friend by friend.** In the friends table, under each friend's name,
   three switches: Goals, Bingos, Blackouts. All on to start with. I can hear
   every goal from one friend and only bingos from another. They show once
@@ -180,6 +186,13 @@ change before this ships** (`docs/website-handoff.md`,
 - Expo's "enhanced security" access token for sending. Without it, anyone
   who learned a push token could send to it; tokens never leave the server.
 - A badge count on the app's icon, sounds of our own, Android.
+- The photo itself in the notification. On an iPhone that needs a
+  notification service extension, which is native code and so a new build,
+  and the server would put a short-lived link to a private photo in what
+  passes through Expo and Apple (a privacy policy line). For the next native
+  build, if wanted.
+- A notification for a photo added later to a goal that was already
+  announced: one notification per square still holds.
 
 ## Open
 
@@ -191,3 +204,5 @@ change before this ships** (`docs/website-handoff.md`,
 - A goal whose words are changed after it was announced is not announced
   again when done under its new name: one notification per square, for good.
 - The words for a finished goal, and the look of the switches, are Claude's.
+- If the app is closed while a goal's details are still open after "Mark
+  done", friends are not told about that goal at all.
