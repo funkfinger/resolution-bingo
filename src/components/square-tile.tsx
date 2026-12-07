@@ -35,7 +35,6 @@ type Props = {
   cheers?: number;
   /** Given on the real board; left out, the square is only a picture. */
   onPress?: () => void;
-  onLongPress?: () => void;
   accessibilityLabel?: string;
   accessibilityHint?: string;
   /** Names the square and its blot for tests: `square-3`, `blot-3`. */
@@ -61,7 +60,6 @@ export function SquareTile({
   still = false,
   cheers = 0,
   onPress,
-  onLongPress,
   accessibilityLabel,
   accessibilityHint,
   testIDs = false,
@@ -76,7 +74,7 @@ export function SquareTile({
   const ink = inBingo ? palette.bingoText : palette.squareText;
   const turn = blotRotation(index);
   // The goal is fitted to the box, so it keeps its size here; it can be read
-  // at any text size in the square's details (hold the square).
+  // at any text size in the square's details (tap the square).
   const goalText = {
     allowFontScaling: false,
     numberOfLines: fit.lines,
@@ -163,7 +161,6 @@ export function SquareTile({
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
       onPress={onPress}
-      onLongPress={onLongPress}
       style={({ pressed }) => [
         styles.square,
         { backgroundColor: pressed ? palette.squarePressed : rest },

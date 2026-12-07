@@ -258,7 +258,6 @@ export function FriendBoard({
         bingoSquares={bingoSquares}
         cheerCounts={cheerCounts(cheers, board)}
         onPressSquare={show}
-        onLongPressSquare={show}
       />
 
       <Text style={[styles.hint, { color: palette.textMuted }]}>

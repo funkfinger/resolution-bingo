@@ -48,7 +48,7 @@ Stories for each feature are in `features/`.
   friend's board, cheer their squares. Status: building (invite codes and a
   read-only friend's board and emoji cheers done).
 - [Board title](features/board-title.md): name your board. Status: built.
-- [Square details](features/square-details.md): hold a square to see its
+- [Square details](features/square-details.md): tap a square to see its
   goal in full and when it was done, and edit it from there. Status: building
   (the details page is done; the rest is in the backlog below).
 - [Print your board](features/print-board.md): print the card, or save it as
@@ -62,7 +62,7 @@ Stories for each feature are in `features/`.
   from a phone).
 - [The card as a picture](features/card-picture.md): send a picture of my
   card with the phone's share sheet, no account needed. Status: building
-  (first slice built; not yet tried on a phone).
+  (first slice built; it worked on Jay's phone, 2026-12-06).
 - [Delete my account](features/delete-account.md): remove the account and
   everything in it, for good. Status: built; worked on a TestFlight build (2026-12-01).
 

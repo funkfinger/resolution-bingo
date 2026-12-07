@@ -14,7 +14,6 @@ type Props = {
   /** How many cheers each square has, by index. Squares left out have none. */
   cheerCounts?: ReadonlyMap<number, number>;
   onPressSquare: (index: number) => void;
-  onLongPressSquare: (index: number) => void;
 };
 
 /** The little card beside each number: 5 cells of 5pt, in a 1pt border. */
@@ -70,7 +69,6 @@ export function BoardList({
   bingoSquares,
   cheerCounts,
   onPressSquare,
-  onLongPressSquare,
 }: Props) {
   const palette = usePalette();
 
@@ -94,7 +92,6 @@ export function BoardList({
               accessibilityLabel={squareLabel(index, square, cheerCounts?.get(index))}
               accessibilityHint={squareHint(square)}
               onPress={() => onPressSquare(index)}
-              onLongPress={() => onLongPressSquare(index)}
               style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
               <View
                 testID={`row-number-${index}`}

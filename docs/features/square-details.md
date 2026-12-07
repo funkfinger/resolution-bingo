@@ -18,8 +18,9 @@ are dropped (see decisions), so "comment" below no longer applies.
 
 - **A details page for each square.** When I tap a square I see its details, not
   the editor. From the details I can edit the goal (the editor as it is
-  today). Holding a goal marks it done; a tap never does (2026-12-03, see
-  decisions; until then a tap daubed and a hold showed details).
+  today). "Mark done" is in the details; a tap on the card never marks
+  anything by itself, and there is no hold (2026-12-06, see decisions; from
+  2026-12-03 a hold daubed, and before that a tap did).
 - **A photo as proof.** When I've done a goal I can add a photo from the
   camera to show it. It is on the square's details. Nobody has to add one.
 - **Friends on the details page.** My friends can like a square and leave a
@@ -314,16 +315,18 @@ Also in `../open-questions.md`, under "Square details".
   and when ("Done today", "Done yesterday", "Done on December 3"; the date is
   written the way the phone writes dates).
 - Three actions: "Mark done" or "Not done yet", "Edit" and "Close".
-  - "Mark done" / "Not done yet" does what holding the square does,
-    celebration included, and goes back to the board so the daub and any
-    BINGO! sign are seen.
+  - "Mark done" daubs the goal and stays in the details, where a photo of it
+    is offered straight away. A BINGO! sign it earned waits until the details
+    close, so it is seen over the card. "Not done yet" takes the daub back and
+    goes back to the board; a sign earned and taken back in one visit is
+    never shown.
   - "Edit" opens the goal editor as it is today. Save or Cancel there goes
     back to the board.
-- Holding a goal daubs it done, or takes the daub back.
-- Tapping or holding an empty square opens the editor: there is nothing to show.
-- Tapping or holding a free square opens details that say what a free square
+- There is no hold (2026-12-06): holding a square does what a tap does.
+- Tapping an empty square opens the editor: there is nothing to show.
+- Tapping a free square opens details that say what a free square
   is, with "Edit" and "Close" and no "Mark done".
-- The hint under the board reads "Tap a goal for details. Hold to daub it
+- The hint under the board reads "Tap a goal to see it, and to daub it
   done." Screen-reader hints say the same.
 - The page has one place for what comes later (the photo, friends' likes and
   comments): `SquareDetails` draws its `children` between the status and the

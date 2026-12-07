@@ -1,7 +1,8 @@
 # The card as a picture
 
-Status: first slice built (2026-12-06). Tested against a fake, and the picture
-seen from an iPhone simulator. Not yet tried on a phone.
+Status: first slice built, merged and published to build 17 (2026-12-06).
+Jay tried it on his phone that day: "seems to work well". Not looked at: an
+iPad, and the app in dark.
 
 ## Who and why
 
