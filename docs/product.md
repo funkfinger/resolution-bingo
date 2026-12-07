@@ -89,5 +89,12 @@ Proposed, not designed or started. In no agreed order.
   again with the same Apple ID doesn't let them straight back in. Not
   designed: what is kept to recognise them (it would outlive a deleted
   account, so the privacy policy changes), and what the person is told.
+- Pick a name (Jay, 2026-12-06): choose or change the name friends see,
+  on Account. Apple hands over a name only on the first sign-in, and only if
+  the person allows it, so many accounts have none: a friend then shows as
+  "A friend", and Jay can't tell who has joined either. Not designed: whether
+  it is asked for at sign-in or only offered on Account, what a name may be,
+  and whether the report email and notifications use it at once
+  ([Friends](features/friends.md), "Tidying up").
 - Goal text inside the daub: when a square is daubed, give its text enough
   padding that the words sit inside the blot instead of running past its edges.
