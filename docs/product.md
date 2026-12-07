@@ -89,6 +89,11 @@ Proposed, not designed or started. In no agreed order.
   again with the same Apple ID doesn't let them straight back in. Not
   designed: what is kept to recognise them (it would outlive a deleted
   account, so the privacy policy changes), and what the person is told.
+- A bingo that feels bigger (Jay, 2026-12-06): the daub's tap and drop
+  feel good on a phone, but a bingo should be more prominent than its one
+  medium tap, and a blackout more again (not yet felt on a phone). Not
+  designed: a pattern of taps, timing with the sign, or the rest of the
+  celebration (`docs/features/haptics.md`).
 - Pick a name (Jay, 2026-12-06): choose or change the name friends see,
   on Account. Apple hands over a name only on the first sign-in, and only if
   the person allows it, so many accounts have none: a friend then shows as
