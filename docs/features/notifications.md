@@ -196,7 +196,8 @@ change before this ships** (`docs/website-handoff.md`,
 
 ## A picture in the notification
 
-Status: the phone's half is written (2026-12-06), for build 19 (1.2.0). The
+Status: the phone's half is in build 19 (1.2.0), built and uploaded to
+TestFlight on 2026-12-07. The
 server's half is not designed. Until it is, nothing changes for anyone: every
 notification still arrives in words.
 
@@ -228,8 +229,9 @@ part of the fingerprint, so a change to it asks for a new version and build.
 
 Tested: `scripts/notification-service-check.sh` on a Mac (it compiles for iOS
 16.4; which addresses it takes; what counts as a picture), and
-`src/release/notification-target.test.ts` for the wiring. Not shown: that it
-builds and signs in a real build, and a picture on a real notification. iOS only
+`src/release/notification-target.test.ts` for the wiring. Build 19 has it inside
+(`PlugIns/NotificationService.appex`, signed with its own profile, read from
+the `.ipa`). Not shown: a picture on a real notification. iOS only
 runs the extension for a notification marked `mutableContent`, which `notify`
 does not set yet.
 

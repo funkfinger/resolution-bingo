@@ -322,23 +322,25 @@ From build 19 the app has a second signed piece inside it, the notification
 service extension (`targets/notification-service/`, bundle id
 `com.funkfinger.bingo.notifications`). It needs its own App ID and provisioning
 profile in the Apple account. EAS makes both, but only when asked by a person:
-a `--non-interactive` build stops if they are missing. Once, before the first
-1.2.0 build, Jay runs
+a `--non-interactive` build stops if they are missing. Jay set them up on
+2026-12-06 with
 
 ```bash
 npx eas-cli@latest credentials --platform ios
 ```
 
-chooses the production profile, and lets it set up the `NotificationService`
-target (signing in to Apple when asked). Not done yet (2026-12-06), so no build
-with the extension has been made, and that it compiles and signs in a real
-build is unproven.
+(production profile, "Build Credentials", "All"): the bundle id was registered,
+the distribution certificate reused, and a profile made for the extension. The
+first two tries failed at the Apple sign-in ("The first argument must be of
+type string ... Received undefined"); it went through after removing the
+expired saved session (`rm -rf ~/.app-store/auth`) and running with
+`EXPO_NO_KEYCHAIN=1`. Build 19 was then built on `mac-ai.local` the same
+night: the extension compiled and signed with its own profile.
 
 `app.json` has no `ios.appleTeamId` (Jay, 2026-12-06: it does not belong in a
 public repository). The targets plugin warns about that when the project is
-generated; EAS sets each target's team and profile when it signs. If the first
-1.2.0 build fails to sign the extension for want of a team, give the team id to
-the build from outside the repository, not in `app.json`.
+generated; EAS sets each target's team and profile when it signs, and build 19
+signed without it.
 
 When its Swift changes, run `scripts/notification-service-check.sh` on a Mac:
 CI is on Linux and cannot. `fingerprint.config.js` counts `targets/` in the

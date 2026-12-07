@@ -10,13 +10,18 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+## 1.2.0, build 19 (2026-12-07, TestFlight)
+
+The build meant for the App Store, in place of 1.1.0. Everything in build 18 is built in,
+with the two lines below.
+
 ### New
 - A bingo or a blackout gets a round of applause, with the sign. Silent when your phone is
-  on silent. Needs a 1.1 build (17 or 18).
+  on silent. People on builds 17 and 18 have it over the air.
 
 ### Behind the scenes
-- The next build (1.2.0) can show a picture on a notification. Nothing sends one yet;
-  a friend's photo in the notification comes later, with no new build.
+- The app can show a picture on a notification. Nothing sends one yet; a friend's photo in
+  the notification comes later, with no new build.
 
 ## 1.1.0, build 18 (2026-12-06, TestFlight)
 
