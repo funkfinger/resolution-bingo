@@ -45,6 +45,9 @@ because I have been away.
   a goal, with a photo!" Tapping it opens Pat's card, where the photo is. The
   app tells `notify` whether there is a photo; only the words change with it,
   so its word is taken. A bingo that goal finished waits with it.
+  Merged and published to build 17 on 2026-12-06, with `notify` redeployed
+  the same day (it answers 401 to someone not signed in). Tested against
+  fakes only: no such notification has been sent or received.
 - **Friend by friend.** In the friends table, under each friend's name,
   three switches: Goals, Bingos, Blackouts. All on to start with. I can hear
   every goal from one friend and only bingos from another. They show once

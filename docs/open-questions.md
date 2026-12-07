@@ -27,7 +27,7 @@ Stories are in `features/new-board-onboarding.md`.
 - Still to design: the Friends screen and first launch.
 
 ## Tapping a square
-- Decided 2026-12-06: the hold is gone (see decisions). Finishing a goal is a tap, then "Mark done" in its details, which stay open with the photo offered; the BINGO! sign waits until they close. Built for 1.1 only: builds on 1.0 (`release/1.0`) keep the hold until 1.1 replaces them, assumed. Not yet seen on a phone. To look at: the card already shows the daub behind the open details (there is no dauber drop yet to save for the close); "Not done yet" is the first button once a goal is done, where "Close" might read better.
+- Decided 2026-12-06: the hold is gone (see decisions). Finishing a goal is a tap, then "Mark done" in its details, which stay open with the photo offered; the BINGO! sign waits until they close. Built for 1.1 only: builds on 1.0 (`release/1.0`) keep the hold until 1.1 replaces them, assumed. Merged and published to build 17 on 2026-12-06, and seen in a browser; not yet seen on a phone. To look at: the card already shows the daub behind the open details (there is no dauber drop yet to save for the close); "Not done yet" is the first button once a goal is done, where "Close" might read better.
 - Words that still teach the hold, to change before 1.1 is submitted: the review notes (`docs/app-store/review-notes.md`, three places, written for 1.0.1 where the hold still works), the App Store screenshots (the hint under the card is in them) and the support page on funkfinger.com.
 - The App Store description, screenshots' captions and the support page may still say a tap marks a goal done. Check them before the next submission.
 
@@ -41,7 +41,7 @@ Merged, and its migration (`20261203030000`) applied, on 2026-12-03. It closes t
 Decided 2026-12-03 (see decisions); detail in `features/notifications.md`. The server half (migration `20261203040000`, the `notify` function) was applied and deployed on 2026-12-03; it has sent nothing yet. The app half is built and tested against fakes; it has not run on a phone.
 - The words are drafted in `supabase/functions/notify/handler.ts` (`wordsFor`); Design has not seen them.
 - Worked on Jay's phone with build 13 (2026-12-03): allowing push (a token reached the server), `notify` claiming his cheer and seven bingo lines (so the server's key is set), a cheer notification arriving, and a tap on it opening that goal's details. That cheer was added by hand as Pat and sent through Expo by a script, because Pat cannot sign in.
-- A finished goal's notification waits for its details to close and says "with a photo!" (2026-12-06, see decisions). Written; `notify` needs deploying. The words are Claude's. The picture itself in the notification is for a native build, if wanted.
+- A finished goal's notification waits for its details to close and says "with a photo!" (2026-12-06, see decisions). Merged, published to build 17 and `notify` deployed the same day; none has been sent or received. The words are Claude's. The picture itself in the notification is for a native build, if wanted.
 - Not shown yet: `notify` itself sending to a phone (it needs a second real person), a tap opening a friend's card, a bingo and a new-friend notification, and the switch on Account turning them off.
 - While the app is open a notification shows as a quiet banner. Should a cheer also refresh the counts at once?
 - Does a person with several friends want every friend's every bingo?

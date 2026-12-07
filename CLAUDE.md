@@ -181,9 +181,9 @@ Connect!) was taken out on 2026-12-04; starting a card over waits for archiving 
 Tapping a goal or a free square opens its details (`SquareDetails`: the goal in full, when it
 was done, "Mark done" / "Not done yet", "Edit", "Close"); the editor is reached from there, or by
 tapping an empty square. There is no hold (decided 2026-12-06, `docs/decisions.md`): "Mark done" keeps the details open with the
-photo offered, and a sign it earned plays when they close. Tested against fakes; not yet seen on a phone. Friends are told about that goal when the details
-close (`tellFriends` in `useBoard`), and `notify` says "with a photo!" when the app says there is one; written 2026-12-06, tested
-against fakes, and `notify` is not redeployed until Jay says (`docs/features/notifications.md`). A new card starts with its middle square free
+photo offered, and a sign it earned plays when they close. Merged and published to build 17 on 2026-12-06; seen in a browser, not yet on a phone. Friends are told about that goal when the details
+close (`tellFriends` in `useBoard`), and `notify` says "with a photo!" when the app says there is one; merged and published 2026-12-06, with `notify`
+redeployed that day (it answers 401 to someone not signed in). Tested against fakes only: no such notification has been sent or received (`docs/features/notifications.md`). A new card starts with its middle square free
 (`createStarterBoard`; `createBoard` is the blank one for filling from the server). Seen in a simulator only, and not designed. Its photo and its friends' likes
 and comments are not started (`docs/features/square-details.md`).
 Print your board (`docs/features/print-board.md`): a printer button in the board's header opens
