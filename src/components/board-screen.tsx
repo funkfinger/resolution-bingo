@@ -38,6 +38,7 @@ import { type Camera } from '@/photo/camera';
 import { usePhotos } from '@/photo/use-photos';
 import { askForRating } from '@/rating/rating';
 import { deviceReviews, type Reviews } from '@/rating/reviews';
+import { deviceSounds, type Sounds } from '@/sound/sounds';
 import { fonts, usePalette } from '@/theme';
 
 /**
@@ -60,12 +61,15 @@ type Props = {
   haptics?: Haptics;
   /** Tests pass a fake, to see whether a rating was asked for. */
   reviews?: Reviews;
+  /** Tests pass a fake, to see what was heard. */
+  sounds?: Sounds;
 };
 
 export function BoardScreen({
   camera,
   haptics = deviceHaptics,
   reviews = deviceReviews,
+  sounds = deviceSounds,
 }: Props = {}) {
   const palette = usePalette();
   const wide = useBoardMargin();
@@ -125,9 +129,10 @@ export function BoardScreen({
     // Friends hear of a goal just done now, and whether it got a photo.
     if (showing !== null) tellFriends(showing, photos[showing] !== undefined);
     if (fresh !== null) {
-      // The daub lands: seen on the card (the list has no blot to drop) and felt.
+      // The daub lands: seen on the card (the list has no blot to drop), felt and heard.
       if (view === 'grid') setLanding(fresh);
       haptics.daub();
+      sounds.daub();
       if (earned !== null) {
         const feel = earned === 'BLACKOUT!' ? haptics.blackout : haptics.bingo;
         if (signTap.current !== null) clearTimeout(signTap.current);

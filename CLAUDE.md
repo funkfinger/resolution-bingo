@@ -80,6 +80,9 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
   The phone's copy is the working copy (`docs/features/square-details.md`).
 - `src/haptics/` — taps felt in the hand. `haptics.ts` is the only file that talks to `expo-haptics`
   (everything else takes a `Haptics`, so tests pass a fake; `docs/features/haptics.md`).
+- `src/sound/` — sounds. `sounds.ts` is the only file that talks to `expo-audio` (everything else takes a
+  `Sounds`). The files are in `assets/sounds/`; each one's source and licence goes in `docs/features/sound.md`
+  before it is committed.
 - `src/rating/` — asking for an App Store rating after a bingo. `reviews.ts` is the only file that talks to
   `expo-store-review` (everything else takes a `Reviews`); `rating.ts` is when to ask (`docs/features/rating-prompt.md`).
 - `src/notifications/` — push notifications about friends. `push.ts` is the only file that talks to
@@ -285,6 +288,7 @@ Links that open the app (`docs/features/links.md`), first slice, 2026-12-06: an 
 The card as a picture (`docs/features/card-picture.md`), first slice, 2026-12-06: the share button under the card asks "A picture" or "A link"; a picture is the card drawn again out of sight (`src/components/card-picture.tsx`, the board's own pieces) and handed to the phone's share sheet as a PNG (`src/share/picture.ts`). No sign-in, nothing sent to the server. Merged and published to build 17 that day, and it worked on Jay's phone. Not looked at: an iPad, dark. No photos in it, and it follows the app's light or dark.
 Haptics and the dauber drop (`docs/features/haptics.md`), first slice, 2026-12-06: when a goal just marked done goes back to the card, its blot drops onto the square (`src/components/landing-blot.tsx`) with a light tap; a bingo adds a medium one and a blackout a success one. Until the details close, the card behind them shows the goal not done. Tested against a fake; not felt on a phone. Ink specks, the mustard sweep and the bounce are not built.
 The rating prompt (`docs/features/rating-prompt.md`), 2026-12-06: when a BINGO! or BLACKOUT! sign has finished, the app asks for Apple's rating prompt, at most once every 120 days on a phone. Tested against a fake only. It cannot show in TestFlight, so it will first be seen when 1.1 is on the App Store.
+Sound (`docs/features/sound.md`), first slice, 2026-12-06: the daub lands with a thump (`assets/sounds/daub.wav`, public domain, chosen by Jay), silent on a silent phone and mixed with whatever is playing. Tested against a fake; not heard on a phone. No sound for a bingo or blackout yet, and no switch in the app.
 Tags and release branches (2026-12-05, `docs/release.md`): builds 13, 15, 16 and 17 are tagged, CI publishes from `release/**` as well as
 main and checks the recorded fingerprint. `release/1.0` was cut from `2d30b61` on 2026-12-05 and its first push published to the 1.0
 runtime; the ruleset covers `release/**`. A fix for 1.0.x goes to main first, then to `release/1.0`; that has not been done yet.
