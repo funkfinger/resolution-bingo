@@ -100,9 +100,8 @@ Read from App Store Connect on 2026-12-05:
   has not been answered. Until Jay answers it, the app is not offered in the EU. The answer
   is a legal statement about him, so it is his to give.
 
-Version 1.0.1 (build 16) was prepared on 2026-12-05. Read from App Store Connect on
-2026-12-06: Apple has approved it and it is "Pending Developer Release", Jay's to release or
-cancel. A 1.1.0 version cannot be created until then. The steps are in the `prepare-store-version` skill. Entered that
+Version 1.0.1 (build 16) was prepared on 2026-12-05. Apple approved it, and Jay
+released it on 2026-12-06 (his word; not read back from App Store Connect). The steps are in the `prepare-store-version` skill. Entered that
 day and read back after a reload:
 
 - Build: 16 (1.0.1).
@@ -128,7 +127,9 @@ Version 1.2.0 (build 19, not yet made) is next for the store, in place of 1.1.0
   link that opens the app. Your printed card shows your photos too."
 - Review notes: `review-notes.md`, "Version 1.2.0".
 - Screenshots: the 2026-12-06 set above.
-- Before "Add for Review": App Privacy needs "Crash Data" and "Photos or Videos".
+- App Privacy: Jay added "Crash Data" (app functionality, not linked to the person) and
+  "Photos or Videos" (app functionality, linked) and published them on 2026-12-06. Not read
+  back by Claude.
 - The public support page does not mention the hold (read 2026-12-06), so it needs no change.
 
 Known going in: build 10's built-in code is from before the Apple token change
