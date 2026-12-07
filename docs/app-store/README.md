@@ -119,6 +119,18 @@ day and read back after a reload:
 - Not there: the screen recording sent with 1.0. An attachment does not carry to a new
   version, and Apple has not asked for one this time.
 
+Version 1.2.0 (build 19, not yet made) is next for the store, in place of 1.1.0
+(`docs/decisions.md`, 2026-12-06). Drafted on 2026-12-06, not entered and not read by Jay:
+
+- What's New: "Add a photo to a goal you've done, and see your friends' photos on their
+  cards. Marking a goal done is now a button on the goal, with a satisfying thump, and a
+  bingo gets a round of applause. Send your card as a picture, or invite a friend with a
+  link that opens the app. Your printed card shows your photos too."
+- Review notes: `review-notes.md`, "Version 1.2.0".
+- Screenshots: the 2026-12-06 set above.
+- Before "Add for Review": App Privacy needs "Crash Data" and "Photos or Videos".
+- The public support page does not mention the hold (read 2026-12-06), so it needs no change.
+
 Known going in: build 10's built-in code is from before the Apple token change
 (`docs/features/delete-account.md`), so on a first launch "Delete my account" removes the
 account without telling Apple. From the second launch the over-the-air update is running
