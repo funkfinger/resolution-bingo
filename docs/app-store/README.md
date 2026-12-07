@@ -5,11 +5,11 @@
 `screenshots/` holds the iPhone screenshots for the product page (1206 × 2622, the
 "iPhone with Dynamic Island (medium display)" slot) and `screenshots/ipad/` the iPad ones
 (2064 × 2752, the "iPad 13\" display" slot). PNG with no alpha channel. Both sets were
-retaken on 2026-12-05 from `main` (`8bfad17`) and uploaded to version 1.0.1 in App Store
-Connect that day, in place of the 2026-12-01 set that 1.0 was approved with. The new set
-shows the share button under the card and the hint "Tap a goal for details. Hold to daub it
-done." On the iPad the BINGO! shot was made with "Mark done", since the simulator would not
-take a hold.
+retaken on 2026-12-06 from `main` (`939ff7f`, the commit build 18 was made from) for version
+1.1.0. Jay has seen them; they have not been uploaded, since there is no 1.1.0 version in App
+Store Connect yet. They show the card without the hold: the hint reads "Tap a goal for
+details.", and a goal is marked done from its details. No shot shows a photo on a goal. The
+set before this one (2026-12-05, `8bfad17`, in git history) is what version 1.0.1 has.
 
 | File | Shows |
 |---|---|
@@ -100,8 +100,9 @@ Read from App Store Connect on 2026-12-05:
   has not been answered. Until Jay answers it, the app is not offered in the EU. The answer
   is a legal statement about him, so it is his to give.
 
-Version 1.0.1 (build 16) was prepared on 2026-12-05 and has not been submitted; "Add for
-Review" is Jay's to press. The steps are in the `prepare-store-version` skill. Entered that
+Version 1.0.1 (build 16) was prepared on 2026-12-05. Read from App Store Connect on
+2026-12-06: Apple has approved it and it is "Pending Developer Release", Jay's to release or
+cancel. A 1.1.0 version cannot be created until then. The steps are in the `prepare-store-version` skill. Entered that
 day and read back after a reload:
 
 - Build: 16 (1.0.1).
