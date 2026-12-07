@@ -37,6 +37,9 @@ When a build is made, give those lines its number and date.
 - A goal's photo sits in the middle of its details, and "Edit" and "Close"
   stay in reach: when there's more than the screen holds, the part above
   them scrolls.
+- On Friends, "Goals", "Bingos" and "Blackouts" under a friend's name stay
+  on one row, on a narrow screen or at a large text size too. "Tell me:" has
+  the line above them.
 
 ## 1.1.0, build 17 (2026-12-05, TestFlight)
 
