@@ -10,6 +10,13 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+Nothing yet.
+
+## 1.1.0, build 18 (2026-12-06, TestFlight)
+
+The 1.1 build meant for the App Store: everything below is built in, so it is
+there from the first open. People on build 17 already have all of it over the air.
+
 ### New
 - Add a photo to a goal you've done: take one or choose one, from the goal's
   details. Needs the 1.1 build (17).
