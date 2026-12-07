@@ -189,13 +189,58 @@ change before this ships** (`docs/website-handoff.md`,
 - Expo's "enhanced security" access token for sending. Without it, anyone
   who learned a push token could send to it; tokens never leave the server.
 - A badge count on the app's icon, sounds of our own, Android.
-- The photo itself in the notification. On an iPhone that needs a
-  notification service extension, which is native code and so a new build,
-  and the server would put a short-lived link to a private photo in what
-  passes through Expo and Apple (a privacy policy line). For the next native
-  build, if wanted.
+- Sending the photo in the notification. The phone's half is built in (below);
+  the server does not send a picture's address yet.
 - A notification for a photo added later to a goal that was already
   announced: one notification per square still holds.
+
+## A picture in the notification
+
+Status: the phone's half is written (2026-12-06), for build 19 (1.2.0). The
+server's half is not designed. Until it is, nothing changes for anyone: every
+notification still arrives in words.
+
+Jay asked for it to be built in ahead of the feature (2026-12-06,
+`docs/decisions.md`), so that the photo can be switched on later from the
+server and over the air, with no further build or App Review.
+
+### What is in the build
+
+A notification service extension (`targets/notification-service/`): a small
+second program inside the app that iOS runs when a notification arrives, before
+showing it. It is added to the Xcode project by `@bacons/apple-targets`, the
+way Expo's own example does it (expo/expo pull request 36202, linked from
+Expo's "Send notifications" page).
+
+- It looks for a picture's address where Expo's push service puts one
+  (`body._richContent.image`, from `richContent: { image }` when sending).
+- The address must be `https`. The file must come back as a JPEG or a PNG.
+- It downloads the picture once and hands it to iOS, which shows it small on
+  the notification and full size when the notification is pressed and held.
+- No address, a refusal, a slow network, something that is not a picture: the
+  notification is shown as it came. It can only add a picture, never lose a
+  notification.
+- It keeps nothing, sends nothing else, and shares nothing with the app (no app
+  group, no entitlements).
+
+Its Swift cannot arrive over the air. `fingerprint.config.js` makes the folder
+part of the fingerprint, so a change to it asks for a new version and build.
+
+Tested: `scripts/notification-service-check.sh` on a Mac (it compiles for iOS
+16.4; which addresses it takes; what counts as a picture), and
+`src/release/notification-target.test.ts` for the wiring. Not shown: that it
+builds and signs in a real build, and a picture on a real notification. iOS only
+runs the extension for a notification marked `mutableContent`, which `notify`
+does not set yet.
+
+### Still to design, before any picture is sent
+
+- Photos are in a private bucket. `notify` would make a short-lived signed
+  address for the one photo and put it in the notification, so it passes
+  through Expo's and Apple's servers. **The privacy policy changes first.**
+- How long the address lasts (a phone that is off gets the notification late).
+- Whether the per-friend switches cover it, or a photo gets its own.
+- `notify` sets `richContent` and `mutableContent`; nothing in the app changes.
 
 ## Open
 

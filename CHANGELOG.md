@@ -14,6 +14,10 @@ When a build is made, give those lines its number and date.
 - A bingo or a blackout gets a round of applause, with the sign. Silent when your phone is
   on silent. Needs a 1.1 build (17 or 18).
 
+### Behind the scenes
+- The next build (1.2.0) can show a picture on a notification. Nothing sends one yet;
+  a friend's photo in the notification comes later, with no new build.
+
 ## 1.1.0, build 18 (2026-12-06, TestFlight)
 
 The 1.1 build meant for the App Store: everything below is built in, so it is

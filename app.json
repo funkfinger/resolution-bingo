@@ -2,7 +2,7 @@
   "expo": {
     "name": "Funkfinger Bingo",
     "slug": "resolution-bingo",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "resolutionbingo",
@@ -67,7 +67,8 @@
           "organization": "jay-wiggins",
           "project": "resolution-bingo"
         }
-      ]
+      ],
+      "@bacons/apple-targets"
     ],
     "experiments": {
       "typedRoutes": true,

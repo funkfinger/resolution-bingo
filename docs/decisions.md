@@ -1384,3 +1384,23 @@ other, and most of the app works signed out. With nothing personal in a
 report, a switch would protect little and is one more thing on Account. The
 "for everyone" and "no switch" are Claude's choices in carrying that out; Jay
 sees them in the policy wording before it is published.
+
+## 2026-12-06: The notification picture's native half goes in before the feature, as 1.2.0
+
+**Decision:** The next store build carries a notification service extension
+that can put a picture on a notification, although nothing sends a picture
+yet. It is build 19, version 1.2.0; 1.1.0 (builds 17 and 18) is not submitted.
+
+**Why:** Jay, after seeing a mock-up: "let's build it in and then I can release
+it knowing that we'll be adding this in the near future." The extension is
+native code, so adding it later would cost another build and another App
+Review for this alone. It is plumbing, like the eight packages that went into
+build 17 before their features: it does nothing until the server sends a
+picture's address, and that waits for its own design and a privacy policy
+change (`docs/features/notifications.md`, "A picture in the notification").
+This is not a feature switched off for review: there is nothing to show a
+reviewer until the server's half exists. The version is 1.2.0 because the
+rule is that the second number goes up whenever the native side changes
+(2026-12-05), and 1.1.0 already names builds 17 and 18. `@bacons/apple-targets`
+and the choice to count `targets/` in the fingerprint are Claude's.
+
