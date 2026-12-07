@@ -9,8 +9,16 @@
  * tokens of the phones to tell, and this sends through Expo's push service.
  *
  * `claim_notice` hands out push tokens, so only the server's own role may
- * call it; this is the one function here that uses that role, and it uses it
- * for nothing else. A token never goes back to the app or into the logs.
+ * call it. A token never goes back to the app or into the logs.
+ *
+ * A finished goal with a photo carries the photo: an address for that one
+ * file that stops working after `PICTURE_SECONDS`, made with the server's
+ * role (the bucket is private). It goes only to the friends being told, who
+ * can see the photo on the card anyway, but it passes through Expo's and
+ * Apple's servers on the way, which the privacy policy says. The phone's
+ * notification service extension fetches it (`docs/features/notifications.md`,
+ * "A picture in the notification"). No picture is never a reason to say
+ * nothing: the words go as they always did.
  *
  * Best effort: the cheer, the friendship and the bingo have already
  * happened. If this fails, nobody is told and nothing retries.
@@ -22,6 +30,54 @@ import { type Env, type Fetch, json, reason, rpc, signedInCaller } from '../_sha
 export const EXPO_PUSH = 'https://exp.host/--/api/v2/push/send';
 /** The most messages Expo takes in one request. */
 const BATCH = 100;
+
+/** How long a photo's address in a notification works: a day. */
+export const PICTURE_SECONDS = 24 * 60 * 60;
+/**
+ * The photo goes up from the phone while the details are closing, so it may
+ * arrive a moment after this is asked. How often to look, and how long between.
+ */
+export const PICTURE_TRIES = 3;
+export const PICTURE_WAIT_MS = 2000;
+
+export type Pause = (ms: number) => Promise<void>;
+const sleep: Pause = (ms) => new Promise((done) => setTimeout(done, ms));
+
+type Server = { url: string; headers: Record<string, string> };
+
+/**
+ * An address for the photo on one of the caller's own squares, or null when
+ * there is none to be had. The file's place is worked out here from who is
+ * calling, never taken from the app (`photoPath` in `src/photo/photo-store.ts`).
+ */
+export async function pictureFor(
+  server: Server,
+  owner: string,
+  board: string,
+  square: number,
+  fetcher: Fetch,
+  pause: Pause,
+): Promise<string | null> {
+  const file = `photos/${owner}/${board}/${square}.jpg`;
+  for (let tried = 1; tried <= PICTURE_TRIES; tried += 1) {
+    const signed = await fetcher(`${server.url}/storage/v1/object/sign/${file}`, {
+      method: 'POST',
+      headers: { ...server.headers, 'content-type': 'application/json' },
+      body: JSON.stringify({ expiresIn: PICTURE_SECONDS }),
+    });
+    if (signed.ok) {
+      const { signedURL: path } = (await signed.json()) as { signedURL?: unknown };
+      if (typeof path !== 'string' || !path.startsWith('/')) return null;
+      const address = `${server.url}/storage/v1${path}`;
+      // The phone takes nothing but https.
+      return address.startsWith('https://') ? address : null;
+    }
+    // Not there (yet): 400 or 404. Anything else will not get better by waiting.
+    if (signed.status !== 400 && signed.status !== 404) return null;
+    if (tried < PICTURE_TRIES) await pause(PICTURE_WAIT_MS);
+  }
+  return null;
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const uuid = (value: unknown) => (typeof value === 'string' && UUID.test(value) ? value : null);
@@ -114,7 +170,9 @@ type Ticket = { status?: string; details?: { error?: string } };
  * Sends the words to each phone. Answers how many Expo took, and the tokens
  * it says are no longer registered.
  */
-async function send(tokens: string[], words: Words, fetcher: Fetch) {
+async function send(tokens: string[], words: Words, picture: string | null, fetcher: Fetch) {
+  // iOS runs the app's extension, which fetches the picture, only when asked to.
+  const extra = picture ? { richContent: { image: picture }, mutableContent: true } : {};
   let taken = 0;
   const gone: string[] = [];
   for (let at = 0; at < tokens.length; at += BATCH) {
@@ -125,7 +183,7 @@ async function send(tokens: string[], words: Words, fetcher: Fetch) {
         'content-type': 'application/json',
         accept: 'application/json',
       },
-      body: JSON.stringify(batch.map((to) => ({ to, sound: 'default', ...words }))),
+      body: JSON.stringify(batch.map((to) => ({ to, sound: 'default', ...words, ...extra }))),
     });
     if (!sent.ok) throw new Error(`The push service refused (${sent.status})`);
     const { data } = (await sent.json()) as { data?: Ticket[] };
@@ -137,7 +195,12 @@ async function send(tokens: string[], words: Words, fetcher: Fetch) {
   return { taken, gone };
 }
 
-export async function handle(request: Request, env: Env, fetcher: Fetch): Promise<Response> {
+export async function handle(
+  request: Request,
+  env: Env,
+  fetcher: Fetch,
+  pause: Pause = sleep,
+): Promise<Response> {
   const caller = await signedInCaller(request, env, fetcher);
   if (caller instanceof Response) return caller;
 
@@ -181,12 +244,20 @@ export async function handle(request: Request, env: Env, fetcher: Fetch): Promis
     }
 
     const photo = asked.kind === 'goal' && asked.photo;
-    const { taken, gone } = await send(notice.tokens, wordsFor(notice, photo), fetcher);
+    // Only a goal's own news carries its photo; a bingo or blackout is words.
+    const picture =
+      photo && notice.kind === 'goal'
+        ? await pictureFor(server, caller.id, asked.board, asked.square, fetcher, pause).catch(
+            () => null,
+          )
+        : null;
+    const { taken, gone } = await send(notice.tokens, wordsFor(notice, photo), picture, fetcher);
     for (const token of gone) {
       await rpc(server, 'forget_push_token', { token }, fetcher).catch(() => {});
     }
     console.log(
       `Told: ${notice.kind} to ${taken} of ${notice.tokens.length} phones` +
+        (picture ? ', with its photo' : photo ? ', photo not found' : '') +
         (gone.length > 0 ? `, ${gone.length} forgotten` : ''),
     );
     return json(200, { told: taken });

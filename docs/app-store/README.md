@@ -119,8 +119,8 @@ day and read back after a reload:
 
 Version 1.2.0 (build 19) was prepared on 2026-12-07, in place of 1.1.0
 (`docs/decisions.md`, 2026-12-06). Jay had created the version; he asked for the rest to be
-entered. Jay submitted it to App Review from his computer on 2026-12-07 (his word, not read
-back from App Store Connect); Apple has not answered. Entered that day and read back after a
+entered. Jay submitted it to App Review from his computer on 2026-12-07 (read back that
+day: "Waiting for Review"); Apple has not answered. Entered that day and read back after a
 reload:
 
 - Build: 19 (1.2.0).
