@@ -11,12 +11,19 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { BuildNoteGate } from '@/components/build-note-gate';
+import { startCrashReporting } from '@/crash/crash';
 import { IntroGate } from '@/components/intro-gate';
 import { AppMenu, type MenuRoute } from '@/components/menu-bar';
 import { useIntro } from '@/intro/use-intro';
 import { useNotificationsAtStart } from '@/notifications/use-at-start';
 import { useResetEpoch } from '@/reset';
 import { useAppearance } from '@/use-appearance';
+
+// First, so a crash while starting is reported too. Off while developing.
+startCrashReporting();
+
+// A screen that breaks while drawing is reported, then shown the router's "try again".
+export { CrashBoundary as ErrorBoundary } from '@/components/crash-boundary';
 
 // Keep the splash screen up until the fonts are in, so the card never shows
 // in the system font first. The names here are the ones in `fonts` (theme.ts).

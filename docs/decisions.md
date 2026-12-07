@@ -1370,3 +1370,17 @@ over music or a podcast without stopping it. There is no switch in the app.
 **Why:** Jay's answer when asked (2026-12-06). A thump from a phone set to
 silent would be a surprise in the wrong room, and a bingo card is no reason to
 stop someone's music. The phone's own switch is the one people already know.
+
+## 2026-12-06 — Crash reports are sent whether or not someone is signed in, with no switch
+
+**Decision:** Crash reporting starts when the app does, for everyone, and there
+is no setting to turn it off. A report carries nothing that says who the
+person is (`docs/features/crash-reporting.md`). The privacy policy's "nothing
+leaves your phone" without an account becomes "your card stays on your phone".
+
+**Why:** Jay asked for crash reporting and the policy change together
+(2026-12-06). A crash before or without sign-in is as much worth fixing as any
+other, and most of the app works signed out. With nothing personal in a
+report, a switch would protect little and is one more thing on Account. The
+"for everyone" and "no switch" are Claude's choices in carrying that out; Jay
+sees them in the policy wording before it is published.

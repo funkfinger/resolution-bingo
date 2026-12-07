@@ -36,6 +36,9 @@ When a build is made, give those lines its number and date.
   Not in TestFlight copies.
 - The dauber has a sound: a soft thump as the daub lands. Silent when your
   phone is on silent, and it won't stop your music. Needs the 1.1 build (17).
+- If the app crashes, it now sends us a report so we can fix it. The report
+  doesn't say who you are or what's on your card; the privacy policy says
+  what's in it. Needs the 1.1 build (17).
 
 ### Changed
 - Holding a goal no longer daubs it. Tap the goal and choose "Mark done":

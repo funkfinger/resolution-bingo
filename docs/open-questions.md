@@ -160,7 +160,7 @@ See decisions and `features/delete-account.md`.
 The plan is `features/version-1.1.md`.
 
 - Sounds: made, bought or found, and their licence.
-- Crash reporting: which Sentry plan, and whether a person can turn it off. How it works with over-the-air updates has not been read up.
+- Crash reporting (`docs/features/crash-reporting.md`, written 2026-12-06): which Sentry plan; whether a person should be able to turn it off (there is no switch); a way to send a test report from a phone. Source maps for over-the-air updates go up from CI once `SENTRY_AUTH_TOKEN` is a GitHub secret; that step has never run with a token.
 - What a friend's notification says when a goal is finished with a photo.
 - Any words at the moment of adding a photo with other people in it.
 - Supabase's free plan's storage limit against what photos need. The paid plan would also give daily backups (see "Backups").

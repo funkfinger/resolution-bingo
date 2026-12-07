@@ -24,3 +24,9 @@ jest.mock('expo-audio', () => ({
   createAudioPlayer: jest.fn(() => ({ seekTo: jest.fn(async () => {}), play: jest.fn() })),
   setAudioModeAsync: jest.fn(async () => {}),
 }));
+
+// Tests report no crashes to anyone. A test that cares looks at these.
+jest.mock('@sentry/react-native', () => ({
+  init: jest.fn(),
+  captureException: jest.fn(),
+}));
