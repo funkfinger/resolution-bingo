@@ -1,9 +1,54 @@
 # App Review notes
 
-Two sets of notes: the ones on version 1.0.1 now, and the ones that went back to Apple with
-1.0. Pat's invite code goes where `<CODE>` is. The code is not kept in this repository, which
+Three sets of notes: a draft for version 1.2.0, the ones on version 1.0.1 now, and the ones
+that went back to Apple with 1.0. Pat's invite code goes where `<CODE>` is. The code is not kept in this repository, which
 is public; the `prepare-store-version` skill says how to carry it from the field without
 reading it, and how to check it against the database.
+
+## Version 1.2.0: the Notes field (draft)
+
+Drafted by Claude on 2026-12-06 for build 19. Not read by Jay, not entered: there is no
+1.2.0 version in App Store Connect yet. Framed as what has changed since 1.0.1, the last
+approved version; if Jay cancels 1.0.1 instead of releasing it, reframe it against 1.0 and
+fold in the 1.0.1 notes below. Check before entering: that Pat's kite is still on a goal and
+which goal it is on, and the month 1.0.1 was approved.
+
+```text
+Funkfinger Bingo 1.2.0. These notes say what has changed since version 1.0.1 (build 16), which was approved in December 2026, and then what has not.
+
+NATIVE CODE
+New in this version: the camera and photo library (asked for only when the person adds a photo), haptics, sound, the share sheet for a picture, Apple's rating prompt, universal links for bingo.funkfinger.com, Sentry for crash reports, and a notification service extension.
+
+NEW SINCE 1.0.1
+1. A photo on a finished goal. Tap a goal, "Mark done", then take or choose a photo. It is made small on the phone. When the person is signed in it is kept in their account, in private storage.
+2. Friends see that photo on the person's card. Nobody else does, unless the owner turns on "Show my photos" for their own share link. That is off to start.
+3. Marking a goal done is now a button on the goal's details ("Mark done" / "Not done yet"). There is no press and hold any more.
+4. Send your card as a picture: the share button under the card, "A picture". Made on the phone; nothing is sent to us.
+5. An invite link (bingo.funkfinger.com/invite) opens the app on Friends with the friend's code filled in.
+6. A daub lands with a small tap and a thump, and a bingo with applause. Sounds are silent when the phone is on silent.
+7. After a BINGO! the app may ask for Apple's rating prompt (SKStoreReviewController), at most once in 120 days.
+8. The printed card shows the photo on a finished goal.
+9. Crash reports. If the app crashes it sends Sentry a report: the error, the app's version, and the model of phone and iOS version. No name, account, goals, photos or IP address; no screenshots, sessions or performance data.
+10. The notification service extension can put a picture on a notification that carries the https address of one. Our server does not send any yet, so today every notification arrives in words, as before.
+
+WHAT THAT CHANGES IN OUR EARLIER ANSWERS
+- User-generated content now includes photos, seen by friends (and on a share link only if its owner turns that on). "Report" under a friend's card has "A photo"; we look within 24 hours and remove content and accounts that break the terms.
+- Account deletion also removes the person's photos.
+- Outside services, added: Sentry (crash reports only). Still Sign in with Apple, Supabase, Expo and Amazon Web Services. Still no analytics, advertising or tracking.
+- The privacy policy (https://www.funkfinger.com/bingo/privacy/) and terms were updated for photos and crash reports.
+
+UNCHANGED
+- Purpose: a bingo card of fun things you want to do this year, 24 goals and a free square. For adults and teenagers, alone or with a few friends. Free, with no ads, purchases or subscriptions.
+- No account is needed. The app opens on an introduction, then your card. Tap an empty square to write a goal; tap a goal for its details.
+- Friends are optional: menu, "Connect!", Sign in with Apple. Any Apple ID works; there is no other sign-in and no demo account.
+- To see a friend's card, open Friends and type <CODE> where it asks for a friend's invite code. That is our test account, "Pat Pretend (test)". Pat's "Fly a kite on a windy beach" goal has a photo (a drawing of a kite). Tap a goal on Pat's card to send a cheer.
+- Under a friend's card: "Report", and "Remove friend", which ends the friendship for both people and gives you a new invite code.
+- Menu, Account, "Delete my account" removes the account and everything in it, tells Apple to revoke Sign in with Apple, and clears the phone.
+- Notifications are optional, asked for only after you have a friend, never marketing, and can be turned off in Account.
+- No regional differences. No regulated or third-party content.
+
+Contact: info@funkfinger.com
+```
 
 ## Version 1.0.1: the Notes field
 

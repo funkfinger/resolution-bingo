@@ -100,9 +100,8 @@ Read from App Store Connect on 2026-12-05:
   has not been answered. Until Jay answers it, the app is not offered in the EU. The answer
   is a legal statement about him, so it is his to give.
 
-Version 1.0.1 (build 16) was prepared on 2026-12-05. Read from App Store Connect on
-2026-12-06: Apple has approved it and it is "Pending Developer Release", Jay's to release or
-cancel. A 1.1.0 version cannot be created until then. The steps are in the `prepare-store-version` skill. Entered that
+Version 1.0.1 (build 16) was prepared on 2026-12-05. Apple approved it, and Jay
+released it on 2026-12-06 (his word; not read back from App Store Connect). The steps are in the `prepare-store-version` skill. Entered that
 day and read back after a reload:
 
 - Build: 16 (1.0.1).
@@ -118,6 +117,20 @@ day and read back after a reload:
   Release is still manual, "Sign-in required" is off.
 - Not there: the screen recording sent with 1.0. An attachment does not carry to a new
   version, and Apple has not asked for one this time.
+
+Version 1.2.0 (build 19, not yet made) is next for the store, in place of 1.1.0
+(`docs/decisions.md`, 2026-12-06). Drafted on 2026-12-06, not entered and not read by Jay:
+
+- What's New: "Add a photo to a goal you've done, and see your friends' photos on their
+  cards. Marking a goal done is now a button on the goal, with a satisfying thump, and a
+  bingo gets a round of applause. Send your card as a picture, or invite a friend with a
+  link that opens the app. Your printed card shows your photos too."
+- Review notes: `review-notes.md`, "Version 1.2.0".
+- Screenshots: the 2026-12-06 set above.
+- App Privacy: Jay added "Crash Data" (app functionality, not linked to the person) and
+  "Photos or Videos" (app functionality, linked) and published them on 2026-12-06. Not read
+  back by Claude.
+- The public support page does not mention the hold (read 2026-12-06), so it needs no change.
 
 Known going in: build 10's built-in code is from before the Apple token change
 (`docs/features/delete-account.md`), so on a first launch "Delete my account" removes the
