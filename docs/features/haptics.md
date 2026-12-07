@@ -1,6 +1,6 @@
 # Haptics and the dauber drop
 
-Status: first slice built 2026-12-06, tested against a fake; not yet felt on a phone.
+Status: first slice built 2026-12-06, merged and published to build 17 the same day. On Jay's phone that night the daub's tap and the drop looked and felt good; the bingo tap wants to be stronger, and a blackout has not been felt.
 
 Finishing a goal should feel like bringing a dauber down on a card. The look and
 the three haptics are in `docs/design/design-spec.md`, "Celebrations".
@@ -36,7 +36,9 @@ the three haptics are in `docs/design/design-spec.md`, "Celebrations".
 - [x] Light tap and a dropping blot when a goal just done goes back to the card.
 - [x] Medium tap with a bingo, success with a blackout.
 - [x] Reduced motion: fade only.
-- [ ] Felt on a phone (build 17).
+- [x] The daub felt on a phone (build 17, Jay, 2026-12-06).
+- [ ] A bingo that feels like more than a daub (backlog, `docs/product.md`).
+- [ ] A blackout felt on a phone.
 
 ## Not in this slice
 
