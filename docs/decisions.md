@@ -1348,3 +1348,16 @@ Expo and Apple; the words need neither, and reach build 17 over the air. The
 app says whether there is a photo and the server believes it: it changes only
 the sender's own words. The cost: a goal whose details are never closed
 (the app is killed first) is not announced.
+
+## 2026-12-06: A rating is asked for when a bingo's sign has finished, at most every 120 days
+
+**Decision:** The app asks for Apple's rating prompt when a BINGO! or BLACKOUT!
+sign has finished playing, and a phone asks at most once every 120 days. No
+screen of our own first ("Are you enjoying it?"), and no asking at any other moment.
+
+**Why:** Jay put the rating prompt "after a bingo" in the 1.1 order. A bingo is
+the app's happiest moment and nothing is in progress once the sign has gone.
+Apple shows the prompt at most three times a year and may ignore any ask; 120
+days apart keeps those three for three different good moments. A screen of our
+own in front of it would be a nag, and Apple's guidelines discourage it. The
+120 days is Claude's choice, not something Jay picked.

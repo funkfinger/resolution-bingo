@@ -36,6 +36,8 @@ import { useBoardMargin } from '@/layout';
 import { clearDestination, useDestination } from '@/notifications/opened';
 import { type Camera } from '@/photo/camera';
 import { usePhotos } from '@/photo/use-photos';
+import { askForRating } from '@/rating/rating';
+import { deviceReviews, type Reviews } from '@/rating/reviews';
 import { fonts, usePalette } from '@/theme';
 
 /**
@@ -56,9 +58,15 @@ type Props = {
   camera?: Camera;
   /** Tests pass a fake, to see what was felt. */
   haptics?: Haptics;
+  /** Tests pass a fake, to see whether a rating was asked for. */
+  reviews?: Reviews;
 };
 
-export function BoardScreen({ camera, haptics = deviceHaptics }: Props = {}) {
+export function BoardScreen({
+  camera,
+  haptics = deviceHaptics,
+  reviews = deviceReviews,
+}: Props = {}) {
   const palette = usePalette();
   const wide = useBoardMargin();
   const userId = useUserId(supabase);
@@ -151,7 +159,15 @@ export function BoardScreen({ camera, haptics = deviceHaptics }: Props = {}) {
   const counts = cheerCounts(friendsCheers.cheers, board);
 
   const sign = celebration !== null && (
-    <BingoSign key={celebration.id} text={celebration.text} onDone={() => setCelebration(null)} />
+    <BingoSign
+      key={celebration.id}
+      text={celebration.text}
+      onDone={() => {
+        setCelebration(null);
+        // The sign has had its moment: now, sometimes, Apple's "rate this app?".
+        void askForRating(reviews);
+      }}
+    />
   );
 
   return (

@@ -9,6 +9,7 @@ import { INTRO_STORAGE_KEY } from '@/intro/intro';
 import { NOTIFICATIONS_STORAGE_KEY, forgetThisPhone } from '@/notifications/notifications';
 import { PHOTOS_STORAGE_KEY } from '@/photo/photo';
 import { PHOTO_SYNC_STORAGE_KEY } from '@/photo/photo-sync';
+import { RATING_STORAGE_KEY } from '@/rating/rating';
 import { BUILD_NOTE_STORAGE_KEY } from '@/release/build-note';
 
 /**
@@ -25,6 +26,7 @@ export const DEVICE_KEYS = [
   BUILD_NOTE_STORAGE_KEY,
   PHOTOS_STORAGE_KEY,
   PHOTO_SYNC_STORAGE_KEY,
+  RATING_STORAGE_KEY,
 ] as const;
 
 let epoch = 0;
