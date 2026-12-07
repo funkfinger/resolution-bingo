@@ -67,8 +67,8 @@ settings above are what cover it.
   settings, Security & Privacy, "Prevent Storing of IP Addresses" is on. The policy
   says the service is told not to keep it.
 - Done 2026-12-06: the GitHub repository secret `SENTRY_AUTH_TOKEN` (an organisation
-  token, a new one for GitHub). Its name is in the repository's secret list; the
-  step has not yet run with it.
+  token, a new one for GitHub). Its name is in the repository's secret list, and the
+  step first ran with it on `939ff7f`: "Uploaded bundles and sourcemaps to Sentry successfully".
 - In App Store Connect, App Privacy: add Diagnostics, Crash Data, for App
   Functionality, not linked to the person, not used for tracking
   (`docs/app-store/README.md`).
@@ -80,13 +80,13 @@ settings above are what cover it.
 - [x] A screen that breaks while drawing is reported.
 - [x] The privacy policy change published (2026-12-06; read back from both addresses).
 - [ ] A report seen in Sentry from a phone, with nothing in it that shouldn't be.
-- [ ] Source maps arriving from CI, and a report readable back to the code.
+- [x] Source maps arriving from CI (2026-12-06, by the step's own report).
+- [ ] A report readable back to the code.
 
 ## Not checked
 
 - What a report from a real phone actually holds. Read the first one closely.
 - Whether Sentry received build 17's symbols (`version-1.1.md`).
-- The source map step: it has never run with a token.
 - There is no way yet to send a test report from a phone; the first real error will be the test.
 
 ## Not in this slice
