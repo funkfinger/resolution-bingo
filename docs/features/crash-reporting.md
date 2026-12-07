@@ -1,7 +1,7 @@
 # Crash reporting
 
-Status: written 2026-12-06, tested against a fake. Not merged until the privacy policy
-change is published. No report has been sent or seen.
+Status: written 2026-12-06, tested against a fake. The privacy policy change was published
+the same day (Jay's yes), so this can merge. No report has been sent or seen.
 
 When the app crashes on someone's phone, nobody tells us. This sends a report
 to Sentry so the problem can be found and fixed. Crashes and errors only
@@ -62,7 +62,6 @@ settings above are what cover it.
 
 ## Only Jay can do
 
-- Say yes to the privacy policy wording, and to publishing it. Policy first, then this merges.
 - In Sentry: project settings, Security & Privacy, turn on "Prevent Storing of IP
   Addresses". The policy says the service is told not to keep it.
 - In GitHub: add the repository secret `SENTRY_AUTH_TOKEN` (an organisation token
@@ -76,7 +75,7 @@ settings above are what cover it.
 - [x] Started at launch in a built copy; off in development and on the web.
 - [x] The settings that keep a report anonymous are pinned by tests.
 - [x] A screen that breaks while drawing is reported.
-- [ ] The privacy policy change published.
+- [x] The privacy policy change published (2026-12-06; read back from both addresses).
 - [ ] A report seen in Sentry from a phone, with nothing in it that shouldn't be.
 - [ ] Source maps arriving from CI, and a report readable back to the code.
 

@@ -67,7 +67,7 @@ for the new fingerprint. If the app's own name is ever to change
    6. The rating prompt, after a bingo (`rating-prompt.md`). Built
       2026-12-06.
    7. Crash reporting switched on, with the privacy policy change
-      (`crash-reporting.md`). Written 2026-12-06; waits for the policy.
+      (`crash-reporting.md`). Written 2026-12-06; the policy was published that day.
 5. **Submit 1.1** when the photo is done.
 
 A fix wanted on 1.0 as well goes to main first, then to `release/1.0`.
