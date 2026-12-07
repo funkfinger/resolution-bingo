@@ -66,7 +66,8 @@ for the new fingerprint. If the app's own name is ever to change
    5. Sound (`sound.md`). The dauber's thump built 2026-12-06.
    6. The rating prompt, after a bingo (`rating-prompt.md`). Built
       2026-12-06.
-   7. Crash reporting switched on, with the privacy policy change.
+   7. Crash reporting switched on, with the privacy policy change
+      (`crash-reporting.md`). Written 2026-12-06; the policy was published that day.
 5. **Submit 1.1** when the photo is done.
 
 A fix wanted on 1.0 as well goes to main first, then to `release/1.0`.
@@ -171,7 +172,8 @@ request); the yes to the ruleset change.
 Also in `../open-questions.md`, "Version 1.1".
 
 - Sounds: made, bought or found, and their licence.
-- Crash reporting: which plan, and whether a person can turn it off.
+- Crash reporting: which plan. There is no switch to turn it off (2026-12-06,
+  `crash-reporting.md`); Jay has not been asked whether he wants one.
 - What a friend's notification says when a goal is finished with a photo.
   Showing the photo inside the notification needs a second native target and
   is not in this build.

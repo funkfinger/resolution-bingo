@@ -240,6 +240,14 @@ Run from an agent, the CLI refuses to change the real project until the
 command is repeated with `--yes`. That flag is the owner's confirmation: an
 agent asks first, every time.
 
+## Crash reports' source maps
+
+CI's publish job sends each update's source maps to Sentry after `eas update`, so a crash
+report can be read back to the code. It needs the GitHub repository secret
+`SENTRY_AUTH_TOKEN` (Jay's to create and set; never in a file or a chat). Without it the
+step says it was skipped and the publish still succeeds. The same token on the Mac that
+makes a build (`~/.sentryclirc`) is what uploads a build's symbols.
+
 ## Backups
 
 Supabase keeps no backups of this project (read with `supabase backups list

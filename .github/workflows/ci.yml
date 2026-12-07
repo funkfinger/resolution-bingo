@@ -109,3 +109,19 @@ jobs:
           export EXPO_PUBLIC_UPDATE_NUMBER="$(git rev-list --count HEAD)"
           eas update --channel production --environment production --platform ios \
             --message "$(printf '%s' "$MESSAGE" | head -n 1)" --non-interactive
+      # So a crash report from this update can be read back to the code
+      # (docs/features/crash-reporting.md). The update is already out by now:
+      # a failure here must not fail the publish.
+      - name: Send source maps to Sentry
+        if: steps.eas.outputs.ready == 'true'
+        continue-on-error: true
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: jay-wiggins
+          SENTRY_PROJECT: resolution-bingo
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+            echo "::notice::Skipped: the SENTRY_AUTH_TOKEN secret is not set. See docs/release.md."
+            exit 0
+          fi
+          npx sentry-expo-upload-sourcemaps dist

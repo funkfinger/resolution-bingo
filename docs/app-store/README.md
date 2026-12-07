@@ -64,6 +64,11 @@ App Privacy category and are in the policy only.
 If the app starts collecting anything else (a photo on a square, analytics),
 update the policy and these answers in the same pull request.
 
+Coming with crash reporting (`../features/crash-reporting.md`; not entered, and not true
+until that pull request is merged): Diagnostics, Crash Data: a report when the app crashes
+or hits an error. Not linked to the person, for app functionality, not used for tracking.
+The "no crash reporting" line above goes then.
+
 Coming with photos in the account (`../features/square-details.md`, slice 2; not entered,
 and not true until that migration is applied): User Content, Photos or Videos: a photo
 added to a done goal. Linked to the person, for app functionality, not used for tracking.
