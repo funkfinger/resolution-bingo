@@ -1,12 +1,24 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { useContext, useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { useContext, useEffect, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  Modal,
+  Platform,
+  Pressable,
+  Share,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
-import { boardYear } from '@/board/board';
+import { boardYear, type Board } from '@/board/board';
 import { ActionButton } from '@/components/action-button';
+import { CardPicture } from '@/components/card-picture';
 import { useWideMargin } from '@/layout';
+import { devicePicture, type Picture, type Shown } from '@/share/picture';
 import {
   loadShare,
   makeShare,
@@ -21,6 +33,10 @@ import { fonts, usePalette } from '@/theme';
 /** The sheet's words. */
 export const SHARE_COPY = {
   title: 'Share your card',
+  ask: 'Send a picture of it, or a link that shows it in a browser?',
+  picture: 'A picture',
+  link: 'A link',
+  pictureFailed: 'We couldn’t make the picture just now. Give it another go in a moment.',
   off:
     'Make a link, and anyone who has it can see your card in a browser: your goals, ' +
     'what you’ve done and your bingos. They don’t need the app or an account.',
@@ -56,25 +72,69 @@ type Props = {
   client: SupabaseClient | null;
   /** null when not signed in. */
   userId: string | null;
+  /** The card, for its picture. */
+  board: Board;
+  /** The board's name as shown in the header, default included. */
+  title: string;
+  /** Tests pass a fake. */
+  picture?: Picture;
 };
 
 /**
- * The share button under the card. It opens a sheet that makes a link to the
- * card as a web page, sends it, replaces it or turns it off
- * (`docs/features/share-board.md`).
+ * The share button under the card. It asks which: a picture of the card, sent
+ * with the phone's share sheet (`docs/features/card-picture.md`), or a link.
+ * The link has a sheet that makes one to the card as a web page, sends it,
+ * replaces it or turns it off (`docs/features/share-board.md`).
  */
-export function ShareButton({ client, userId }: Props) {
+export function ShareButton({ client, userId, board, title, picture = devicePicture }: Props) {
   const palette = usePalette();
   const [open, setOpen] = useState(false);
-  if (client === null) return null;
+  // The card is drawn out of sight while its picture is taken.
+  const [making, setMaking] = useState(false);
+  const shot = useRef<Shown>(null);
+  const taking = useRef(false);
+  // A browser can't take the picture. A link needs a server.
+  const pictures = Platform.OS !== 'web';
+  if (client === null && !pictures) return null;
+
+  const onPress = () => {
+    if (!pictures) setOpen(true);
+    else if (client === null) setMaking(true);
+    else {
+      Alert.alert(SHARE_COPY.title, SHARE_COPY.ask, [
+        { text: SHARE_COPY.picture, onPress: () => setMaking(true) },
+        { text: SHARE_COPY.link, onPress: () => setOpen(true) },
+        { text: SHARE_COPY.notNow, style: 'cancel' },
+      ]);
+    }
+  };
+  /** Once the card is laid out: takes its picture and opens the share sheet with it. */
+  const sendPicture = async () => {
+    if (taking.current) return;
+    taking.current = true;
+    let uri: string | null = null;
+    try {
+      uri = await picture.take(shot);
+    } catch {
+      Alert.alert(SHARE_COPY.title, SHARE_COPY.pictureFailed);
+    }
+    // Closing the share sheet without sending is fine.
+    if (uri !== null) await picture.send(uri).catch(() => {});
+    taking.current = false;
+    setMaking(false);
+  };
 
   return (
     <>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Share your card"
-        accessibilityHint="Makes a link that shows your card in a browser"
-        onPress={() => setOpen(true)}
+        accessibilityHint={
+          pictures
+            ? 'Sends a picture of your card, or makes a link that shows it in a browser'
+            : 'Makes a link that shows your card in a browser'
+        }
+        onPress={onPress}
         style={({ pressed }) => [
           styles.button,
           { backgroundColor: palette.square, borderColor: palette.squareBorder },
@@ -91,7 +151,14 @@ export function ShareButton({ client, userId }: Props) {
           />
         </Svg>
       </Pressable>
-      {open && <ShareSheet client={client} userId={userId} onClose={() => setOpen(false)} />}
+      {making && (
+        <View pointerEvents="none" style={styles.outOfSight}>
+          <CardPicture ref={shot} board={board} title={title} onLayout={() => void sendPicture()} />
+        </View>
+      )}
+      {open && client !== null && (
+        <ShareSheet client={client} userId={userId} onClose={() => setOpen(false)} />
+      )}
     </>
   );
 }
@@ -366,6 +433,8 @@ const styles = StyleSheet.create({
   // As the print button beside it: as tall as the Board / List switch, the same 2pt rule.
   button: { width: 48, height: 48, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.7 },
+  // Drawn, so a picture can be taken of it, but off the side of the screen.
+  outOfSight: { position: 'absolute', left: -10000, top: 0 },
   backdrop: { flex: 1 },
   top: { flex: 1 },
   card: { borderWidth: 4 },

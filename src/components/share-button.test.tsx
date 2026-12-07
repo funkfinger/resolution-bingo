@@ -1,6 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { render, screen, userEvent } from '@testing-library/react-native';
-import { Share } from 'react-native';
+import { act, fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { Alert, Platform, Share, type AlertButton } from 'react-native';
+
+import { createStarterBoard, setSquareTitle, toggleSquare } from '@/board/board';
+import type { Picture } from '@/share/picture';
 
 import {
   loadShare,
@@ -26,6 +29,12 @@ const stop = jest.mocked(stopShare);
 const setPhotos = jest.mocked(setSharePhotos);
 const client = {} as SupabaseClient;
 
+const TITLE = 'My Goals 2027';
+const board = toggleSquare(setSquareTitle(createStarterBoard(), 0, 'Try pottery'), 0);
+const FILE = 'file:///tmp/card.png';
+const picture = { take: jest.fn(), send: jest.fn() } satisfies Picture;
+const hidden = { includeHiddenElements: true };
+
 const ID = 'Ab3_dE-6hI9kLmN2pQr5tU';
 const NEW_ID = 'Zz9_yX-8wV7uTsR6qPo5nM';
 const LINK = `https://bingo.funkfinger.com/${ID}`;
@@ -35,42 +44,157 @@ const withPhotos: ShareState = { ...on, photos: true };
 const photoSwitch = () => screen.getByRole('switch', { name: SHARE_COPY.photos });
 
 let share: jest.SpyInstance;
+let alert: jest.SpyInstance;
 const user = userEvent.setup();
 const press = (name: string) => user.press(screen.getByRole('button', { name }));
 
 beforeEach(() => {
   jest.clearAllMocks();
   share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction', activityType: undefined });
+  alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  picture.take.mockResolvedValue(FILE);
+  picture.send.mockResolvedValue(undefined);
 });
 
 afterEach(() => {
   share.mockRestore();
+  alert.mockRestore();
 });
 
-/** Draws the button and opens its sheet. */
+const button = (with_: SupabaseClient | null, userId: string | null) => (
+  <ShareButton client={with_} userId={userId} board={board} title={TITLE} picture={picture} />
+);
+
+/** Presses the answer with these words on the question the button asked. */
+async function answer(text: string) {
+  const [, , buttons] = alert.mock.calls[0] as [string, string, AlertButton[]];
+  const chosen = buttons.find((each) => each.text === text);
+  await act(async () => chosen?.onPress?.());
+}
+
+/** Draws the button and opens the link's sheet. */
 async function open(state: ShareState | Error, userId: string | null = 'me') {
   if (state instanceof Error) load.mockRejectedValue(state);
   else load.mockResolvedValue(state);
-  await render(<ShareButton client={client} userId={userId} />);
+  await render(button(client, userId));
   await press('Share your card');
+  await answer(SHARE_COPY.link);
 }
 
-describe('ShareButton', () => {
-  it('is not drawn when there is no server to share from', async () => {
-    await render(<ShareButton client={null} userId={null} />);
-    expect(screen.queryByRole('button', { name: 'Share your card' })).toBeNull();
-  });
+/** The card drawn out of sight has been laid out, so its picture can be taken. */
+const laidOut = () => fireEvent(screen.getByTestId('card-picture', hidden), 'layout');
 
+describe('ShareButton', () => {
   it('asks the server nothing until it is pressed', async () => {
-    await render(<ShareButton client={client} userId="me" />);
+    await render(button(client, 'me'));
     expect(load).not.toHaveBeenCalled();
     expect(screen.queryByText(SHARE_COPY.title)).toBeNull();
+  });
+
+  it('asks which: a picture or a link', async () => {
+    await render(button(client, 'me'));
+    await press('Share your card');
+    const [title, words, buttons] = alert.mock.calls[0] as [string, string, AlertButton[]];
+    expect([title, words]).toEqual([SHARE_COPY.title, SHARE_COPY.ask]);
+    expect(buttons.map((each) => each.text)).toEqual([
+      SHARE_COPY.picture,
+      SHARE_COPY.link,
+      SHARE_COPY.notNow,
+    ]);
+    expect(load).not.toHaveBeenCalled();
+    expect(picture.take).not.toHaveBeenCalled();
   });
 
   it('opens the sheet and asks how things stand for my card this board year', async () => {
     await open(off);
     expect(await screen.findByText(SHARE_COPY.off)).toBeOnTheScreen();
     expect(load).toHaveBeenCalledWith(client, 'me', expect.any(Number));
+  });
+});
+
+describe('a picture of the card', () => {
+  it('draws the card out of sight, takes its picture and opens the share sheet', async () => {
+    await render(button(client, 'me'));
+    await press('Share your card');
+    expect(screen.queryByTestId('card-picture', hidden)).toBeNull();
+    await answer(SHARE_COPY.picture);
+    expect(screen.getByText(TITLE, hidden)).toBeOnTheScreen();
+    // Not until there is something to take a picture of.
+    expect(picture.take).not.toHaveBeenCalled();
+    await laidOut();
+    await waitFor(() => expect(picture.send).toHaveBeenCalledWith(FILE));
+    expect(picture.take).toHaveBeenCalledTimes(1);
+    // And the card is put away again.
+    await waitFor(() => expect(screen.queryByTestId('card-picture', hidden)).toBeNull());
+    expect(load).not.toHaveBeenCalled();
+  });
+
+  it('takes one picture however often the card is laid out', async () => {
+    await render(button(client, 'me'));
+    await press('Share your card');
+    await answer(SHARE_COPY.picture);
+    // The first picture is still being taken when the card is laid out again.
+    let taken: (uri: string) => void = () => {};
+    picture.take.mockReturnValue(new Promise<string>((resolve) => (taken = resolve)));
+    await laidOut();
+    await laidOut();
+    await act(async () => taken(FILE));
+    await waitFor(() => expect(picture.send).toHaveBeenCalledTimes(1));
+    expect(picture.take).toHaveBeenCalledTimes(1);
+  });
+
+  it('needs no server and no sign-in: with neither it is the only thing to share', async () => {
+    await render(button(null, null));
+    await press('Share your card');
+    expect(alert).not.toHaveBeenCalled();
+    await laidOut();
+    await waitFor(() => expect(picture.send).toHaveBeenCalledWith(FILE));
+  });
+
+  it('says so when the picture could not be made, and sends nothing', async () => {
+    picture.take.mockRejectedValue(new Error('no picture'));
+    await render(button(client, 'me'));
+    await press('Share your card');
+    await answer(SHARE_COPY.picture);
+    await laidOut();
+    await waitFor(() =>
+      expect(alert).toHaveBeenLastCalledWith(SHARE_COPY.title, SHARE_COPY.pictureFailed),
+    );
+    expect(picture.send).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.queryByTestId('card-picture', hidden)).toBeNull());
+  });
+
+  it('says nothing when the share sheet is closed without sending', async () => {
+    picture.send.mockRejectedValue(new Error('closed'));
+    await render(button(client, 'me'));
+    await press('Share your card');
+    await answer(SHARE_COPY.picture);
+    await laidOut();
+    await waitFor(() => expect(screen.queryByTestId('card-picture', hidden)).toBeNull());
+    expect(alert).toHaveBeenCalledTimes(1); // the question, and nothing after it
+  });
+});
+
+describe('in a browser', () => {
+  const real = Platform.OS;
+  beforeEach(() => {
+    Platform.OS = 'web';
+  });
+  afterEach(() => {
+    Platform.OS = real;
+  });
+
+  it('goes straight to the link: a browser cannot take the picture', async () => {
+    load.mockResolvedValue(off);
+    await render(button(client, 'me'));
+    await press('Share your card');
+    expect(alert).not.toHaveBeenCalled();
+    expect(await screen.findByText(SHARE_COPY.off)).toBeOnTheScreen();
+  });
+
+  it('is not there without a server', async () => {
+    await render(button(null, null));
+    expect(screen.queryByRole('button', { name: 'Share your card' })).toBeNull();
   });
 });
 

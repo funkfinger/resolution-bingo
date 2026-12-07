@@ -29,6 +29,8 @@ type Props = {
   friend?: boolean;
   /** Just the paper and the blot, for cards too small to read. */
   bare?: boolean;
+  /** An empty square is left blank, with no plus: there is nothing to add in a picture. */
+  still?: boolean;
   /** How many friends have cheered this square; a small count in its corner. */
   cheers?: number;
   /** Given on the real board; left out, the square is only a picture. */
@@ -56,6 +58,7 @@ export function SquareTile({
   inBingo = false,
   friend = false,
   bare = false,
+  still = false,
   cheers = 0,
   onPress,
   onLongPress,
@@ -101,9 +104,9 @@ export function SquareTile({
 
   const face = bare ? (
     done && <View style={blot} />
-  ) : empty && friend ? null : empty ? (
+  ) : empty && (friend || still) ? null : empty ? (
     // The plus invites a goal; on a friend's card there is nothing to add.
-    <View style={styles.plus}>
+    <View testID="plus" style={styles.plus}>
       <View style={[styles.plusAcross, { backgroundColor: palette.squareEmptyText }]} />
       <View style={[styles.plusDown, { backgroundColor: palette.squareEmptyText }]} />
     </View>

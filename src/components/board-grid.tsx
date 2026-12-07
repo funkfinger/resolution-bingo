@@ -124,10 +124,14 @@ type PieceProps = {
   width: number;
   /** Every square is part of a completed line. */
   bingo?: boolean;
+  /** Or only these, by index: a whole card with its finished lines. */
+  bingoSquares?: ReadonlySet<number>;
   /** A friend's card: the blots are blue. */
   friend?: boolean;
   /** No goals, plus signs or stars: only paper and blots. */
   bare?: boolean;
+  /** Empty squares are left blank: a picture to send, with nothing to add. */
+  still?: boolean;
 };
 
 /**
@@ -135,7 +139,16 @@ type PieceProps = {
  * squares as the board, at any number of columns. Pictures of the board (the
  * introduction) are made of these, so they change when the board does.
  */
-export function CardPiece({ squares, columns, width, bingo, friend, bare }: PieceProps) {
+export function CardPiece({
+  squares,
+  columns,
+  width,
+  bingo,
+  bingoSquares,
+  friend,
+  bare,
+  still,
+}: PieceProps) {
   const palette = usePalette();
   const rows = rowsOf(squares, columns);
   const { card, square } = cardLayout({ columns, rows: rows.length, width });
@@ -159,9 +172,10 @@ export function CardPiece({ squares, columns, width, bingo, friend, bare }: Piec
               square={item}
               size={square}
               index={r * columns + c}
-              inBingo={bingo}
+              inBingo={bingo || bingoSquares?.has(r * columns + c)}
               friend={friend}
               bare={bare}
+              still={still}
             />
           ))}
         </View>
