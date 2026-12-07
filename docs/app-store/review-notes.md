@@ -9,7 +9,7 @@ reading it, and how to check it against the database.
 
 Entered in App Store Connect on 2026-12-07 (3,729 characters with the code), drafted by
 Claude on 2026-12-06 and shown to Jay before it went in. Framed as what has changed since
-1.0.1, the last approved version. Not submitted yet.
+1.0.1, the last approved version. Jay submitted the version on 2026-12-07 (his word).
 
 ```text
 Funkfinger Bingo 1.2.0. These notes say what has changed since version 1.0.1 (build 16), which was approved in December 2026, and then what has not.
@@ -52,7 +52,7 @@ Contact: info@funkfinger.com
 
 Entered in App Store Connect on 2026-12-05 (3,518 characters with the code; the field takes
 4,000), written by Claude and read by Jay. Framed, as Jay asked, as what has changed since
-the last approved version, then what has not. Not submitted yet.
+the last approved version, then what has not. Approved; Jay released 1.0.1 on 2026-12-06.
 
 ```text
 Funkfinger Bingo 1.0.1. These notes say what has changed since version 1.0 (build 13), which was approved on 5 December 2026, and then what has not.
