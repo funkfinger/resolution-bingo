@@ -1,17 +1,15 @@
 # App Review notes
 
-Three sets of notes: a draft for version 1.2.0, the ones on version 1.0.1 now, and the ones
+Three sets of notes: the ones on version 1.2.0 now, the ones that went with 1.0.1, and the ones
 that went back to Apple with 1.0. Pat's invite code goes where `<CODE>` is. The code is not kept in this repository, which
 is public; the `prepare-store-version` skill says how to carry it from the field without
 reading it, and how to check it against the database.
 
-## Version 1.2.0: the Notes field (draft)
+## Version 1.2.0: the Notes field
 
-Drafted by Claude on 2026-12-06 for build 19. Not read by Jay, not entered: there is no
-1.2.0 version in App Store Connect yet. Framed as what has changed since 1.0.1, the last
-approved version; if Jay cancels 1.0.1 instead of releasing it, reframe it against 1.0 and
-fold in the 1.0.1 notes below. Check before entering: that Pat's kite is still on a goal and
-which goal it is on, and the month 1.0.1 was approved.
+Entered in App Store Connect on 2026-12-07 (3,729 characters with the code), drafted by
+Claude on 2026-12-06 and shown to Jay before it went in. Framed as what has changed since
+1.0.1, the last approved version. Not submitted yet.
 
 ```text
 Funkfinger Bingo 1.2.0. These notes say what has changed since version 1.0.1 (build 16), which was approved in December 2026, and then what has not.
