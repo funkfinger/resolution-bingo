@@ -163,7 +163,10 @@ change before this ships** (`docs/website-handoff.md`,
 - The switches are in `FriendsTable` (`src/components/friends-table.tsx`);
   the choices are read and saved by `src/notifications/notice-choices.ts`
   (`my_notice_choices`, `set_notice_choice`). A change shows at once and is
-  put back if the server did not take it. A tapped goal notification opens
+  put back if the server did not take it. The three sit on one row under
+  "Tell me:" and never wrap: they share the row's width, and on a narrow
+  screen (320pt, Display Zoom) or at a large text size the words get smaller
+  instead (Jay's TestFlight note on build 17, 2026-12-06). A tapped goal notification opens
   that friend's card.
 - In a browser there is nothing to turn on, and nothing is shown.
 
