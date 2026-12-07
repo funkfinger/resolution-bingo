@@ -27,7 +27,7 @@ function titled(count: number, done: number[] = []): Board {
 
 let felt: string[];
 let heard: string[];
-const sounds = { daub: () => heard.push('thump') };
+const sounds = { daub: () => heard.push('thump'), yay: () => heard.push('yay') };
 const haptics: Haptics = {
   daub: () => felt.push('daub'),
   bingo: () => felt.push('bingo'),
@@ -146,8 +146,8 @@ describe('a sign that is earned', () => {
     await press(user, 'Close');
     expect(felt).toEqual(['daub']);
     await waitFor(() => expect(felt).toEqual(['daub', 'bingo']));
-    // One thump for the daub; the sign has no sound of its own yet.
-    expect(heard).toEqual(['thump']);
+    // A thump for the daub, then a cheer with the sign.
+    expect(heard).toEqual(['thump', 'yay']);
     expect(screen.getByText(/5 of 25 done • 1 bingo/)).toBeOnTheScreen();
   });
 
@@ -158,6 +158,7 @@ describe('a sign that is earned', () => {
     await press(user, 'Mark done');
     await press(user, 'Close');
     await waitFor(() => expect(felt).toEqual(['daub', 'blackout']));
+    expect(heard).toEqual(['thump', 'yay']);
   });
 
   it('gives nothing more if the screen has gone by then', async () => {
@@ -168,5 +169,6 @@ describe('a sign that is earned', () => {
     await screen.unmount();
     await new Promise((done) => setTimeout(done, 400));
     expect(felt).toEqual(['daub']);
+    expect(heard).toEqual(['thump']);
   });
 });

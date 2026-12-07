@@ -136,7 +136,11 @@ export function BoardScreen({
       if (earned !== null) {
         const feel = earned === 'BLACKOUT!' ? haptics.blackout : haptics.bingo;
         if (signTap.current !== null) clearTimeout(signTap.current);
-        signTap.current = setTimeout(feel, SIGN_HAPTIC_MS);
+        // The sign's tap and its cheer come together, a moment after the daub's.
+        signTap.current = setTimeout(() => {
+          feel();
+          sounds.yay();
+        }, SIGN_HAPTIC_MS);
       }
     }
     setFresh(null);

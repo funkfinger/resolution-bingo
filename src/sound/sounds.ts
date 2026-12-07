@@ -7,43 +7,53 @@ import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-aud
 export type Sounds = {
   /** The dauber coming down on a square. */
   daub: () => void;
+  /** A cheer, for a bingo or a blackout. */
+  yay: () => void;
 };
 
-/**
- * `assets/sounds/daub.wav`: the second thump of "Thump Sound Effects" by Sound
- * Effects For All, public domain (CC0 1.0), `docs/features/sound.md`.
- */
-const DAUB = require('../../assets/sounds/daub.wav');
+/** Where each file came from and its licence: `docs/features/sound.md`. */
+const FILES = {
+  daub: require('../../assets/sounds/daub.wav'),
+  yay: require('../../assets/sounds/yay.wav'),
+};
 
-let daub: AudioPlayer | null = null;
+type Name = keyof typeof FILES;
 
-/** Made at the first thump and kept: making one takes longer than a thump should wait. */
-function daubPlayer(): AudioPlayer {
-  if (daub === null) {
+const players: Partial<Record<Name, AudioPlayer>> = {};
+let modeSet = false;
+
+/** Made the first time its sound is wanted and kept: making one takes longer than a sound should wait. */
+function playerFor(name: Name): AudioPlayer {
+  if (!modeSet) {
+    modeSet = true;
     // A silent phone stays silent, and whatever is playing keeps playing.
     setAudioModeAsync({ playsInSilentMode: false, interruptionMode: 'mixWithOthers' }).catch(
       () => {},
     );
-    daub = createAudioPlayer(DAUB);
   }
-  return daub;
+  return (players[name] ??= createAudioPlayer(FILES[name]));
+}
+
+function play(name: Name): void {
+  // A sound is never worth an error: a phone that can't play it stays quiet.
+  try {
+    const player = playerFor(name);
+    player
+      .seekTo(0)
+      .catch(() => {})
+      .then(() => player.play())
+      .catch(() => {});
+  } catch {}
 }
 
 export const deviceSounds: Sounds = {
-  daub: () => {
-    // A sound is never worth an error: a phone that can't play it stays quiet.
-    try {
-      const player = daubPlayer();
-      player
-        .seekTo(0)
-        .catch(() => {})
-        .then(() => player.play())
-        .catch(() => {});
-    } catch {}
-  },
+  daub: () => play('daub'),
+  yay: () => play('yay'),
 };
 
-/** Forgets the player, so a test starts from nothing. */
+/** Forgets the players, so a test starts from nothing. */
 export function forgetSoundsForTest(): void {
-  daub = null;
+  delete players.daub;
+  delete players.yay;
+  modeSet = false;
 }
