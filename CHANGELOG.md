@@ -10,7 +10,9 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
-Nothing yet.
+### New
+- A bingo or a blackout gets a round of applause, with the sign. Silent when your phone is
+  on silent. Needs a 1.1 build (17 or 18).
 
 ## 1.1.0, build 18 (2026-12-06, TestFlight)
 

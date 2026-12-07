@@ -44,6 +44,20 @@ describe('deviceSounds', () => {
     });
   });
 
+  it('plays the cheer from its own file', async () => {
+    const made = player();
+    deviceSounds.yay();
+    await settle();
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(made.play).toHaveBeenCalledTimes(1);
+
+    deviceSounds.daub();
+    await settle();
+    // A second player for the second sound; the audio mode is set only once.
+    expect(create).toHaveBeenCalledTimes(2);
+    expect(setMode).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps one player for every thump', async () => {
     const made = player();
     deviceSounds.daub();
