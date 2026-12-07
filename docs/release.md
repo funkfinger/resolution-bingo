@@ -334,6 +334,12 @@ target (signing in to Apple when asked). Not done yet (2026-12-06), so no build
 with the extension has been made, and that it compiles and signs in a real
 build is unproven.
 
+`app.json` has no `ios.appleTeamId` (Jay, 2026-12-06: it does not belong in a
+public repository). The targets plugin warns about that when the project is
+generated; EAS sets each target's team and profile when it signs. If the first
+1.2.0 build fails to sign the extension for want of a team, give the team id to
+the build from outside the repository, not in `app.json`.
+
 When its Swift changes, run `scripts/notification-service-check.sh` on a Mac:
 CI is on Linux and cannot. `fingerprint.config.js` counts `targets/` in the
 fingerprint, so such a change also needs a new version and a new build.

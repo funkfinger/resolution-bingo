@@ -16,8 +16,7 @@
       "usesAppleSignIn": true,
       "associatedDomains": [
         "applinks:bingo.funkfinger.com"
-      ],
-      "appleTeamId": "4C84FEF592"
+      ]
     },
     "android": {
       "adaptiveIcon": {

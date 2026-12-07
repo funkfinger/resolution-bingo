@@ -13,7 +13,12 @@ const expo = require('../../app.json').expo;
 describe('the notification service extension', () => {
   it('is added to the build by the targets plugin', () => {
     expect(expo.plugins).toContain('@bacons/apple-targets');
-    expect(expo.ios.appleTeamId).toMatch(/^[A-Z0-9]{10}$/);
+  });
+
+  it('keeps the Apple team id out of the repository', () => {
+    // EAS gives each target its team and profile when it signs the build.
+    expect(expo.ios.appleTeamId).toBeUndefined();
+    expect(JSON.stringify(expo.plugins)).not.toMatch(/appleTeamId/);
   });
 
   it('is a notification service under the app’s own bundle id', () => {
