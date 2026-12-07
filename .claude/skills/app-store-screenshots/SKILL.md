@@ -28,7 +28,7 @@ Files go in `docs/app-store/screenshots/` (iPhone) and `docs/app-store/screensho
 |---|---|---|
 | `01-splash.png` | The introduction's splash | First screen after seeding |
 | `02-fill-your-card.png` | Introduction: "Fill your card" | Tap Next |
-| `03-board.png` | The board with two bingos | After the BINGO! sign has gone |
+| `03-board.png` | The board with two bingos | After the BINGO! sign has gone (so take it after 04) |
 | `04-bingo.png` | The BINGO! sign and confetti | Tap "Swim in the sea" (row 3, column 5), "Mark done", then "Close" during a burst |
 | `05-list.png` | The list view | Tap List |
 | `06-goal-editor.png` | The goal editor with "Give me an idea" | Tap "See a comet", tap Edit |
@@ -68,7 +68,14 @@ Upload order on the product page: 03, 04, 02, 05, 08, 06, 07, 01.
 - `xcrun simctl openurl` and `xcrun simctl ui ... appearance` can hang on the iPad simulator.
   The app often opened anyway. Shut the simulator down and boot it again; the seeded board
   survives. The simulator tool's `set_appearance` also sets dark.
-- After "Edit" on the details page the editor takes a second to appear.
+- After "Edit" on the details page the editor takes a second to appear, and once took five
+  to seven. Take a screenshot to check before going on.
+- When the BINGO! sign has gone, the app asks for a rating, and in Expo Go Apple's prompt
+  shows ("Enjoying Expo Go?"). Press "Not Now" before taking 03.
+- The first tap after closing a goal's details is sometimes swallowed. Check with a
+  screenshot and tap again.
+- The 9:41 status bar stays on the simulator afterwards. Put it back with
+  `xcrun simctl status_bar <udid> clear`.
 - `xcrun simctl io screenshot` sometimes draws the Dynamic Island and sometimes not. Either is
   accepted.
 - Seeding replaces whatever board was on that simulator. If the person has been testing there,
