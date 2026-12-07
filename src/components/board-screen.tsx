@@ -174,7 +174,12 @@ export function BoardScreen({ camera }: Props = {}) {
             title={board.title ?? defaultBoardTitle()}
             photos={photos}
           />
-          <ShareButton client={supabase} userId={userId} />
+          <ShareButton
+            client={supabase}
+            userId={userId}
+            board={board}
+            title={board.title ?? defaultBoardTitle()}
+          />
         </View>
       </View>
 

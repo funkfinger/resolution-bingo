@@ -60,6 +60,9 @@ Stories for each feature are in `features/`.
   anyone, in a browser, with no account. Status: building (server piece,
   the page live at `bingo.funkfinger.com`; the app's button not yet tried
   from a phone).
+- [The card as a picture](features/card-picture.md): send a picture of my
+  card with the phone's share sheet, no account needed. Status: building
+  (first slice built; not yet tried on a phone).
 - [Delete my account](features/delete-account.md): remove the account and
   everything in it, for good. Status: built; worked on a TestFlight build (2026-12-01).
 

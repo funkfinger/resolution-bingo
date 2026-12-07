@@ -25,6 +25,9 @@ When a build is made, give those lines its number and date.
 - "Share my code" sends a link too. A friend with the app taps it and your
   code comes up ready to add; a friend without it gets a page with the code
   and where to get the app. Needs the 1.1 build (17).
+- Send your card as a picture: the share button under your card now asks
+  "A picture" or "A link". A picture goes wherever your phone's share sheet
+  does, and you don't need to be signed in. Needs the 1.1 build (17).
 
 ### Fixed
 - Un-daubing a goal no longer throws its photo away. The photo is kept, out

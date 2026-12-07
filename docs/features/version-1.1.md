@@ -59,7 +59,8 @@ for the new fingerprint. If the app's own name is ever to change
    1. The photo, in slices (`square-details.md`).
    2. Links that open the app, including an invite link that adds the friend
       with no code to type.
-   3. Share the card as a picture.
+   3. Share the card as a picture (`card-picture.md`). First slice built
+      2026-12-06.
    4. Haptics, with the dauber drop.
    5. Sound.
    6. The rating prompt, after a bingo.

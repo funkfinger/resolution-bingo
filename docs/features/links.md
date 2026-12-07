@@ -5,11 +5,13 @@ and published to build 17, and the web half (the association file and the
 `/invite` page on `bingo.funkfinger.com`) is live; Apple's servers hold the
 file. On Jay's phone that day the app's own scheme
 (`resolutionbingo://invite#<code>`) opened Friends with the code in the box:
-the part after the `#` does reach the app. Not yet shown: a web link opening
-the app, the `/invite` page in a browser, and "Share my code" sending the
-link. Jay's notes from that test are built, not yet seen on a phone: the code
-comes up in a dialog of its own, and an address with no screen never shows
-"Unmatched Route".
+the part after the `#` does reach the app. Jay's notes from that test were
+built and merged the same day: the code comes up in a dialog of its own, and
+an address with no screen never shows "Unmatched Route". With that on his
+phone Jay tried again and said both links work: the web link
+(`https://bingo.funkfinger.com/invite#<code>`) opens the app, and so does the
+app's own scheme. Not yet shown: the `/invite` page in a browser (a phone
+without the app), "Share my code" sending the link, and two real people.
 
 ## Who and why
 

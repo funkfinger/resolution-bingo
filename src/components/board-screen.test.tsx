@@ -93,8 +93,8 @@ describe('BoardScreen', () => {
 
   it('shows an empty card with a free middle square on first launch', async () => {
     await renderWith();
-    // 25 squares, the board's title and the print button.
-    expect(screen.getAllByRole('button')).toHaveLength(27);
+    // 25 squares, the board’s title, the print button and the share button.
+    expect(screen.getAllByRole('button')).toHaveLength(28);
     expect(screen.getByText(/0 of 24 done/)).toBeOnTheScreen();
     expect(screen.getByLabelText('Square 1, empty')).toBeOnTheScreen();
     expect(screen.getByLabelText('Square 13, free')).toBeOnTheScreen();
@@ -348,8 +348,8 @@ describe('BoardScreen', () => {
       await user.press(screen.getByLabelText('Show as a list'));
       expect(screen.getByTestId('board-list')).toBeOnTheScreen();
       expect(screen.queryByTestId('square-0')).not.toBeOnTheScreen();
-      // 25 squares and the board's title.
-      expect(screen.getAllByRole('button')).toHaveLength(27);
+      // 25 rows, the board’s title, the print button and the share button.
+      expect(screen.getAllByRole('button')).toHaveLength(28);
       expect(screen.getByRole('tab', { name: 'Show as a list' })).toBeSelected();
 
       await user.press(screen.getByLabelText('Show as a board'));

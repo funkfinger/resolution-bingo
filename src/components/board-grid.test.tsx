@@ -249,6 +249,19 @@ describe('CardPiece', () => {
     expect(screen.queryByText('Nap')).not.toBeOnTheScreen();
   });
 
+  it('marks only the squares on a finished line, when told which', async () => {
+    await render(
+      <CardPiece squares={squares} columns={2} width={200} bingoSquares={new Set([1])} />,
+    );
+    // Mustard behind a square on a line, and its words heavier.
+    expect(look(screen.getByText('Nap', hidden))).toMatchObject({
+      fontFamily: 'BarlowCondensed_600SemiBold',
+    });
+    expect(look(screen.getAllByText('See a comet', hidden)[0])).toMatchObject({
+      fontFamily: 'BarlowCondensed_700Bold',
+    });
+  });
+
   it('keeps its squares square at any number of columns', async () => {
     await render(<CardPiece squares={squares} columns={4} width={200} />);
     // One row of four: 8pt of rule outside, three 3pt rules between.
