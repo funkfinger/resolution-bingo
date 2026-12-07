@@ -180,8 +180,8 @@ An introduction (a splash and four screens) shows on first open. "Reset app" (Ac
 Connect!) was taken out on 2026-12-04; starting a card over waits for archiving or deleting a board.
 Tapping a goal or a free square opens its details (`SquareDetails`: the goal in full, when it
 was done, "Mark done" / "Not done yet", "Edit", "Close"); the editor is reached from there, or by
-tapping an empty square. Holding a goal daubs it done or takes the daub back; a tap never changes
-anything (decided 2026-12-03, replacing tap-to-daub). A new card starts with its middle square free
+tapping an empty square. There is no hold (decided 2026-12-06, `docs/decisions.md`): "Mark done" keeps the details open with the
+photo offered, and a sign it earned plays when they close. Tested against fakes; not yet seen on a phone. A new card starts with its middle square free
 (`createStarterBoard`; `createBoard` is the blank one for filling from the server). Seen in a simulator only, and not designed. Its photo and its friends' likes
 and comments are not started (`docs/features/square-details.md`).
 Print your board (`docs/features/print-board.md`): a printer button in the board's header opens
@@ -276,7 +276,7 @@ only function someone not signed in can call, and it answers an unknown id with 
 shared, after one call to the real server; a real card has been seen only against a stand-in server. The app's share button
 (under the card, beside print) is built and tested against fakes only; nobody has made a link from a phone.
 Links that open the app (`docs/features/links.md`), first slice, 2026-12-06: an invite link (`https://bingo.funkfinger.com/invite#<code>`, or `resolutionbingo://invite#<code>`) opens Friends with the code filled in, and "Share my code" sends it. Merged and published, with the web half live (the association file, answered from a `.json` twin, and the `/invite` page). On Jay's phone that day the app's own scheme opened Friends with the code in the box. Since then, merged and published the same day: the code comes up in its own dialog (`src/components/invite-dialog.tsx`), and an address with no screen goes to Friends or the board (`src/app/+not-found.tsx`), never "Unmatched Route". With that on his phone Jay said both links work: the web link opens the app, and so does the app's own scheme. Not shown: the `/invite` page on a phone without the app.
-The card as a picture (`docs/features/card-picture.md`), first slice, 2026-12-06: the share button under the card asks "A picture" or "A link"; a picture is the card drawn again out of sight (`src/components/card-picture.tsx`, the board's own pieces) and handed to the phone's share sheet as a PNG (`src/share/picture.ts`). No sign-in, nothing sent to the server. Tested against a fake, and the picture seen from an iPhone simulator in Expo Go; not tried on a phone. No photos in it, and it follows the app's light or dark.
+The card as a picture (`docs/features/card-picture.md`), first slice, 2026-12-06: the share button under the card asks "A picture" or "A link"; a picture is the card drawn again out of sight (`src/components/card-picture.tsx`, the board's own pieces) and handed to the phone's share sheet as a PNG (`src/share/picture.ts`). No sign-in, nothing sent to the server. Merged and published to build 17 that day, and it worked on Jay's phone. Not looked at: an iPad, dark. No photos in it, and it follows the app's light or dark.
 Tags and release branches (2026-12-05, `docs/release.md`): builds 13, 15, 16 and 17 are tagged, CI publishes from `release/**` as well as
 main and checks the recorded fingerprint. `release/1.0` was cut from `2d30b61` on 2026-12-05 and its first push published to the 1.0
 runtime; the ruleset covers `release/**`. A fix for 1.0.x goes to main first, then to `release/1.0`; that has not been done yet.

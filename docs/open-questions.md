@@ -27,8 +27,8 @@ Stories are in `features/new-board-onboarding.md`.
 - Still to design: the Friends screen and first launch.
 
 ## Tapping a square
-- Decided 2026-12-03: a tap shows details, a hold daubs (see decisions). Not yet seen on a device: is the hold easy to find, and is 500ms (the system's default) the right length?
-- Hold to daub will probably go away (Jay, 2026-12-06): he wants the photo offered as soon as a goal is set to done, and the hold finishes a goal without showing the details, where the photo is. Finishing would then be a tap and "Mark done" on the details, which stay open with the photo offered. Jay, the same day: the daub and the celebration (the BINGO! sign, the dauber drop) happen once the details are closed. Not decided, not built. Still to settle: what the card shows while the details are open over a goal just marked done; whether builds on 1.0 lose the hold too (`release/1.0`) or only 1.1. Words that teach the hold and would change: the introduction (`src/intro/intro.ts`), the hint under the card, the review notes (three places), the App Store screenshots and the support page.
+- Decided 2026-12-06: the hold is gone (see decisions). Finishing a goal is a tap, then "Mark done" in its details, which stay open with the photo offered; the BINGO! sign waits until they close. Built for 1.1 only: builds on 1.0 (`release/1.0`) keep the hold until 1.1 replaces them, assumed. Not yet seen on a phone. To look at: the card already shows the daub behind the open details (there is no dauber drop yet to save for the close); "Not done yet" is the first button once a goal is done, where "Close" might read better.
+- Words that still teach the hold, to change before 1.1 is submitted: the review notes (`docs/app-store/review-notes.md`, three places, written for 1.0.1 where the hold still works), the App Store screenshots (the hint under the card is in them) and the support page on funkfinger.com.
 - The App Store description, screenshots' captions and the support page may still say a tap marks a goal done. Check them before the next submission.
 
 ## Invite-code privacy (pull request 42)
@@ -47,9 +47,9 @@ Decided 2026-12-03 (see decisions); detail in `features/notifications.md`. The s
 - The privacy policy says a push token is kept per phone (published 2026-12-04). The App Privacy answers in App Store Connect still need the Device ID line (`app-store/README.md`).
 
 ## Square details
-Stories and slices are in `features/square-details.md`. The details page (hold a square) is built; the photo and friends' likes and comments are not.
+Stories and slices are in `features/square-details.md`. The details page (tap a square) is built; the photo and friends' likes and comments are not.
 - The details page was built without a design: layout and wording are Claude's, on the goal editor's ruled card. It needs a look, in both themes.
-- Guessed for the first slice (see decisions); say if any should change: holding an empty square opens the editor; a free square gets details with Edit and no "Mark done"; marking done from the details closes them; Save or Cancel in the editor goes back to the board, not to the details; a goal not done reads "Not done yet".
+- Guessed for the first slice (see decisions); say if any should change: holding an empty square opens the editor; a free square gets details with Edit and no "Mark done"; marking done from the details keeps them open for the photo (2026-12-06; until then it closed them); Save or Cancel in the editor goes back to the board, not to the details; a goal not done reads "Not done yet".
 - The date follows the phone's language and region ("December 3" or "3 December"), with no time of day. Fine?
 - Should tapping outside the page close it? Today only "Close" does (and the back button on Android).
 - When a photo can be added, marking done from the details should probably stay on the page so the photo can go on next. Then where does the BINGO! sign show? Jay, 2026-12-06: once the details are closed (see "Tapping a square").

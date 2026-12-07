@@ -11,7 +11,6 @@ type Props = {
   /** Indexes of squares that are part of a completed line. */
   bingoSquares: ReadonlySet<number>;
   onPressSquare: (index: number) => void;
-  onLongPressSquare: (index: number) => void;
   /** A friend's card: daubed in blue, to look at and not to change. */
   friend?: boolean;
   /** How many cheers each square has, by index. Squares left out have none. */
@@ -33,8 +32,8 @@ export function squareHint(square: Square): string {
   if (isFree(square)) return 'Tap for details';
   if (square.title === '') return 'Tap to add a goal';
   return isCompleted(square)
-    ? 'Tap for details, hold to mark not done'
-    : 'Tap for details, hold to mark done';
+    ? 'Tap for details, or to mark it not done'
+    : 'Tap for details, or to mark it done';
 }
 
 /** On a friend's card nothing changes; a goal or a free square opens its details. */
@@ -61,7 +60,6 @@ export function BoardGrid({
   board,
   bingoSquares,
   onPressSquare,
-  onLongPressSquare,
   friend = false,
   cheerCounts,
   children,
@@ -104,7 +102,6 @@ export function BoardGrid({
                     accessibilityLabel={squareLabel(index, item, cheerCounts?.get(index))}
                     accessibilityHint={friend ? friendSquareHint(item) : squareHint(item)}
                     onPress={() => onPressSquare(index)}
-                    onLongPress={() => onLongPressSquare(index)}
                   />
                 );
               })}

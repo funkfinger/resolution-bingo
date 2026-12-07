@@ -101,7 +101,7 @@ Dynamic Type recommendation (not yet reviewed with Jay): square text stays fitte
   - Light: paper-coloured letters, red 4pt offset shadow plus 2pt outline.
   - Dark: green (`background`) letters, cream offset shadow and outline.
 - Sub-line under the banner, e.g. `MY YEAR • 2027 • 7 DONE • 1 BINGO`. The done count excludes free squares.
-- Below the card: the hint "Tap a goal for details. Hold to daub it done." (2026-12-03, when a tap stopped daubing; before that "Tap a goal to daub it done. Hold for details."), then the Board / List switch and the print button. There is no bingo message under the board; a bingo is announced by a sign over the board (see Celebrations) and counted in the sub-line.
+- Below the card: the hint "Tap a goal to see it, and to daub it done." (2026-12-06, when the hold went; from 2026-12-03 "Tap a goal for details. Hold to daub it done.", when a tap stopped daubing; before that "Tap a goal to daub it done. Hold for details."), then the Board / List switch and the print button. There is no bingo message under the board; a bingo is announced by a sign over the board (see Celebrations) and counted in the sub-line.
 
 ## Square states
 
@@ -244,7 +244,7 @@ Four screens with the same layout, top to bottom: "Skip" at the top right; a 300
 | # | Headline | Body | Illustration |
 |---|---|---|---|
 | 1 | Fill your card | Twenty-five squares for things you'd enjoy this year. Big, small or silly. Stuck on one? Ask for an idea, or make it a free square. | A 3 by 2 piece of the grid: goals, one empty square, one free square |
-| 2 | Did the thing? Daub it. | Hold a square when you've done it. There are no deadlines and nothing to keep up with. Your card waits for you. | Three squares in a row, the middle one daubed |
+| 2 | Did the thing? Daub it. | Tap a square and mark it done. There are no deadlines and nothing to keep up with. Your card waits for you. | Three squares in a row, the middle one daubed |
 | 3 | Five in a row is a bingo | Across, down or corner to corner. Free squares count. Fill the whole card and that's a blackout. | A completed line of five with the BINGO! sign tilted over it |
 | 4 | Better with friends | Connect to keep your card safe on all your devices, see friends' cards and cheer each other on. Or skip it. Your card works fine without. | Two small cards side by side, one in `friendInk`, with a cheer pill |
 

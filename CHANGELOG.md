@@ -29,6 +29,12 @@ When a build is made, give those lines its number and date.
   "A picture" or "A link". A picture goes wherever your phone's share sheet
   does, and you don't need to be signed in. Needs the 1.1 build (17).
 
+### Changed
+- Holding a goal no longer daubs it. Tap the goal and choose "Mark done":
+  its details stay open so you can add a photo straight away, and the daub
+  and any BINGO! are waiting on your card when you close them. Needs the 1.1
+  build (17); earlier builds keep the hold.
+
 ### Fixed
 - Un-daubing a goal no longer throws its photo away. The photo is kept, out
   of sight, and comes back when you daub the goal done again.

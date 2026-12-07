@@ -21,16 +21,14 @@ function sampleBoard(): Board {
 
 async function renderList(board: Board, bingoSquares: number[] = []) {
   const onPressSquare = jest.fn();
-  const onLongPressSquare = jest.fn();
   await render(
     <BoardList
       board={board}
       bingoSquares={new Set(bingoSquares)}
       onPressSquare={onPressSquare}
-      onLongPressSquare={onLongPressSquare}
     />,
   );
-  return { user: userEvent.setup(), onPressSquare, onLongPressSquare };
+  return { user: userEvent.setup(), onPressSquare };
 }
 
 /** The background of a row's number tile. */
@@ -41,8 +39,8 @@ function tile(index: number): unknown {
 describe('squareHint', () => {
   it('says what a tap does for each kind of square', () => {
     const board = sampleBoard();
-    expect(squareHint(board.squares[0])).toBe('Tap for details, hold to mark done');
-    expect(squareHint(board.squares[1])).toBe('Tap for details, hold to mark not done');
+    expect(squareHint(board.squares[0])).toBe('Tap for details, or to mark it done');
+    expect(squareHint(board.squares[1])).toBe('Tap for details, or to mark it not done');
     expect(squareHint(board.squares[2])).toBe('Tap for details');
     expect(squareHint(board.squares[3])).toBe('Tap to add a goal');
   });
@@ -78,7 +76,6 @@ describe('BoardList', () => {
         bingoSquares={new Set()}
         cheerCounts={new Map([[1, 2]])}
         onPressSquare={jest.fn()}
-        onLongPressSquare={jest.fn()}
       />,
     );
     expect(screen.getAllByTestId('cheer-pill')).toHaveLength(1);
@@ -137,15 +134,14 @@ describe('BoardList', () => {
     }
   });
 
-  it('reports a tap and a hold with the square index', async () => {
-    const { user, onPressSquare, onLongPressSquare } = await renderList(sampleBoard());
+  it('reports a tap with the square index, and a hold is a tap', async () => {
+    const { user, onPressSquare } = await renderList(sampleBoard());
     await user.press(screen.getByLabelText('Square 4, empty'));
-    expect(onPressSquare).toHaveBeenCalledWith(3);
-    expect(onLongPressSquare).not.toHaveBeenCalled();
+    expect(onPressSquare).toHaveBeenLastCalledWith(3);
 
     await user.longPress(screen.getByLabelText('Square 1, Try pottery, to do'));
-    expect(onLongPressSquare).toHaveBeenCalledWith(0);
-    expect(onPressSquare).toHaveBeenCalledTimes(1);
+    expect(onPressSquare).toHaveBeenLastCalledWith(0);
+    expect(onPressSquare).toHaveBeenCalledTimes(2);
   });
 
   it('scrolls', async () => {

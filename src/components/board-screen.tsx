@@ -73,6 +73,8 @@ export function BoardScreen({ camera }: Props = {}) {
   };
   // `id` makes each celebration a new sign, so two in a row both play.
   const [celebration, setCelebration] = useState<{ id: number; text: Celebration } | null>(null);
+  // A sign earned in a goal's details waits until they close: it plays over the card.
+  const [earned, setEarned] = useState<Celebration | null>(null);
 
   if (board === null || view === null) {
     return (
@@ -88,20 +90,19 @@ export function BoardScreen({ camera }: Props = {}) {
     goals: goalCount(board),
     bingos: bingos.length,
   });
-  /** Marks a goal done or not done, with the sign if that finishes something. */
-  const toggleGoal = (index: number) => {
-    const text = celebrationFor(board, index);
-    if (text !== null) setCelebration({ id: (celebration?.id ?? 0) + 1, text });
-    // A goal's photo stays when it is marked not done: it is only drawn on a
-    // goal that is done, so it is hidden until then and back when it is done again.
-    toggle(index);
+  /** Leaves a goal's details for the card, where a sign it earned now plays. */
+  const leaveDetails = () => {
+    if (earned !== null) setCelebration({ id: (celebration?.id ?? 0) + 1, text: earned });
+    setEarned(null);
+    setShowing(null);
   };
   // The grid and the list are two views of one board, so they share these.
   const squares = {
     board,
     bingoSquares: new Set(bingos.flat()),
-    // A tap never changes anything: a goal or a free square opens its
-    // details (where "Mark done" is), an empty square opens the editor.
+    // A tap never changes anything by itself: a goal or a free square opens
+    // its details (where "Mark done" is), an empty square opens the editor.
+    // There is nothing else to do to a square; holding one is a tap.
     onPressSquare: (index: number) => {
       const square = board.squares[index];
       if (square.title === '' && !isFree(square)) setEditing(index);
@@ -110,14 +111,6 @@ export function BoardScreen({ camera }: Props = {}) {
         // A friend may have cheered since the board was opened.
         friendsCheers.refresh();
       }
-    },
-    // Holding a goal daubs it, or takes the daub back: deliberate, so a
-    // stray touch can't mark a goal done. Other squares do what a tap does.
-    onLongPressSquare: (index: number) => {
-      const square = board.squares[index];
-      if (isFree(square)) setShowing(index);
-      else if (square.title === '') setEditing(index);
-      else toggleGoal(index);
     },
   };
   const counts = cheerCounts(friendsCheers.cheers, board);
@@ -164,7 +157,7 @@ export function BoardScreen({ camera }: Props = {}) {
 
       <View style={styles.footer}>
         <Text style={[styles.hint, { color: palette.textMuted }]}>
-          Tap a goal for details. Hold to daub it done.
+          Tap a goal to see it, and to daub it done.
         </Text>
         {/* Under the card and its hint: these change how the card is seen, not the card. */}
         <View testID="board-controls" style={styles.controls}>
@@ -188,16 +181,27 @@ export function BoardScreen({ camera }: Props = {}) {
           square={board.squares[showing]}
           index={showing}
           inBingo={squares.bingoSquares.has(showing)}
-          // Back to the board, so the daub and any sign are seen.
           onToggleDone={() => {
-            toggleGoal(showing);
-            setShowing(null);
+            const wasDone = isCompleted(board.squares[showing]);
+            const text = celebrationFor(board, showing);
+            // A goal's photo stays when it is marked not done: it is only drawn on a
+            // goal that is done, so it is hidden until then and back when it is done again.
+            toggle(showing);
+            if (wasDone) {
+              // Back to the board, where the daub is seen to go.
+              setEarned(null);
+              setShowing(null);
+            } else {
+              // The details stay: this is where a photo of it is offered. The
+              // daub shows on the square's picture, and any sign waits for the card.
+              setEarned(text);
+            }
           }}
           onEdit={() => {
             setEditing(showing);
-            setShowing(null);
+            leaveDetails();
           }}
-          onClose={() => setShowing(null)}>
+          onClose={leaveDetails}>
           {isCompleted(board.squares[showing]) || counts.has(showing) ? (
             <>
               {isCompleted(board.squares[showing]) && (

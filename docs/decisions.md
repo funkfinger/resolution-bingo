@@ -1316,3 +1316,19 @@ link or replacing it takes effect at once. The cost: a third function with
 the server's role, the first that answers someone not signed in, and one
 request per photo on top of the page's single call. Nothing of ours limits
 how often it is asked.
+
+## 2026-12-06: No hold. A goal is marked done from its details
+
+Holding a goal no longer daubs it. A tap opens the goal's details, "Mark
+done" is there, and the details stay open afterwards with the photo offered.
+A BINGO! or BLACKOUT! sign earned there plays when the details close. "Not
+done yet" goes back to the board as before. Holding a square now does what a
+tap does. Jay, 2026-12-06: the hold "is nice, but it's not great with the
+photo evidence part". Replaces the 2026-12-03 decision (a tap shows details,
+a hold daubs).
+**Why:** The hold finished a goal without ever showing the details, which is
+the only place a photo can be added, so the moment someone is proudest of a
+goal was the moment the photo was furthest away. One way to finish a goal is
+also less to teach: the introduction and the hint each lose a gesture. The
+cost: daubing is two taps and a close where it was one hold. Only on 1.1;
+builds on 1.0 keep the hold until they are replaced.

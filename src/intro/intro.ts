@@ -22,7 +22,7 @@ const FILL: IntroPage = {
 const DAUB: IntroPage = {
   picture: 'daub',
   headline: 'Did the thing? Daub it.',
-  body: 'Hold a square when you’ve done it. There are no deadlines and nothing to keep up with. Your card waits for you.',
+  body: 'Tap a square and mark it done. There are no deadlines and nothing to keep up with. Your card waits for you.',
 };
 const BINGO: IntroPage = {
   picture: 'bingo',

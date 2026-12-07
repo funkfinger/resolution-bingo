@@ -25,25 +25,23 @@ function sample(): Board {
 
 async function renderGrid(bingoSquares: number[] = []) {
   const onPressSquare = jest.fn();
-  const onLongPressSquare = jest.fn();
   await render(
     <BoardGrid
       board={sample()}
       bingoSquares={new Set(bingoSquares)}
       onPressSquare={onPressSquare}
-      onLongPressSquare={onLongPressSquare}
     >
       <Text>over the card</Text>
     </BoardGrid>,
   );
-  return { onPressSquare, onLongPressSquare, user: userEvent.setup() };
+  return { onPressSquare, user: userEvent.setup() };
 }
 
 describe('squareLabel and squareHint', () => {
   const board = sample();
   it.each([
-    [0, 'Square 1, Fly a kite, to do', 'Tap for details, hold to mark done'],
-    [2, 'Square 3, Go bowling, done', 'Tap for details, hold to mark not done'],
+    [0, 'Square 1, Fly a kite, to do', 'Tap for details, or to mark it done'],
+    [2, 'Square 3, Go bowling, done', 'Tap for details, or to mark it not done'],
     [3, 'Square 4, free', 'Tap for details'],
     [4, 'Square 5, empty', 'Tap to add a goal'],
   ])('describe square %i', (index, label, hint) => {
@@ -162,12 +160,13 @@ describe('BoardGrid', () => {
     expect(screen.getByTestId('blot-2')).toBeOnTheScreen();
   });
 
-  it('reports taps and holds by square', async () => {
-    const { onPressSquare, onLongPressSquare, user } = await renderGrid();
+  it('reports taps by square, and a hold is a tap', async () => {
+    const { onPressSquare, user } = await renderGrid();
     await user.press(screen.getByLabelText('Square 5, empty'));
+    expect(onPressSquare).toHaveBeenLastCalledWith(4);
     await user.longPress(screen.getByLabelText('Square 1, Fly a kite, to do'));
-    expect(onPressSquare).toHaveBeenCalledWith(4);
-    expect(onLongPressSquare).toHaveBeenCalledWith(0);
+    expect(onPressSquare).toHaveBeenLastCalledWith(0);
+    expect(onPressSquare).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -188,7 +187,6 @@ describe('cheers on a card', () => {
         bingoSquares={new Set()}
         cheerCounts={new Map([[2, 3]])}
         onPressSquare={jest.fn()}
-        onLongPressSquare={jest.fn()}
       />,
     );
     expect(screen.getAllByTestId('cheer-pill')).toHaveLength(1);
@@ -209,7 +207,6 @@ describe("a friend's card", () => {
     board: sample(),
     bingoSquares: new Set<number>(),
     onPressSquare: jest.fn(),
-    onLongPressSquare: jest.fn(),
   });
 
   it('has a plus on an empty square of my own card', async () => {
