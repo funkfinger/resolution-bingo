@@ -1361,3 +1361,12 @@ Apple shows the prompt at most three times a year and may ignore any ask; 120
 days apart keeps those three for three different good moments. A screen of our
 own in front of it would be a nag, and Apple's guidelines discourage it. The
 120 days is Claude's choice, not something Jay picked.
+
+## 2026-12-06: Sounds follow the silent switch and mix with other audio
+
+**Decision:** The app's sounds are not heard on a silent phone, and they play
+over music or a podcast without stopping it. There is no switch in the app.
+
+**Why:** Jay's answer when asked (2026-12-06). A thump from a phone set to
+silent would be a surprise in the wrong room, and a bingo card is no reason to
+stop someone's music. The phone's own switch is the one people already know.

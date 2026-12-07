@@ -17,3 +17,10 @@ jest.mock('expo-notifications', () => ({
   clearLastNotificationResponse: jest.fn(),
   addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
 }));
+
+// Tests have no speaker. By default a sound plays into nothing; a test that
+// cares sets its own player or passes a fake `Sounds`.
+jest.mock('expo-audio', () => ({
+  createAudioPlayer: jest.fn(() => ({ seekTo: jest.fn(async () => {}), play: jest.fn() })),
+  setAudioModeAsync: jest.fn(async () => {}),
+}));

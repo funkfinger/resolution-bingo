@@ -26,6 +26,8 @@ function titled(count: number, done: number[] = []): Board {
 }
 
 let felt: string[];
+let heard: string[];
+const sounds = { daub: () => heard.push('thump') };
 const haptics: Haptics = {
   daub: () => felt.push('daub'),
   bingo: () => felt.push('bingo'),
@@ -34,7 +36,7 @@ const haptics: Haptics = {
 
 async function renderWith(board: Board) {
   await saveBoard(board);
-  await render(<BoardScreen haptics={haptics} />);
+  await render(<BoardScreen haptics={haptics} sounds={sounds} />);
   await screen.findByLabelText('My bingo board');
   return userEvent.setup();
 }
@@ -45,6 +47,7 @@ const press = (user: ReturnType<typeof userEvent.setup>, name: string) =>
 
 beforeEach(async () => {
   felt = [];
+  heard = [];
   await AsyncStorage.clear();
 });
 
@@ -59,6 +62,7 @@ describe('the daub landing', () => {
     expect(screen.queryByTestId('blot-0', hidden)).toBeNull();
     expect(screen.getByText(/0 of 25 done/, hidden)).toBeTruthy();
     expect(felt).toEqual([]);
+    expect(heard).toEqual([]);
 
     await press(user, 'Close');
     expect(screen.getByText(/1 of 25 done/)).toBeOnTheScreen();
@@ -66,6 +70,7 @@ describe('the daub landing', () => {
     const blot = StyleSheet.flatten(screen.getByTestId('blot-0').props.style);
     expect(blot.opacity).toBe(0);
     expect(felt).toEqual(['daub']);
+    expect(heard).toEqual(['thump']);
   });
 
   it('settles into a blot like any other', async () => {
@@ -97,6 +102,7 @@ describe('the daub landing', () => {
     await user.press(screen.getByTestId('square-1'));
     await press(user, 'Close');
     expect(felt).toEqual([]);
+    expect(heard).toEqual([]);
     // A blot that was there is not dropped again.
     expect(StyleSheet.flatten(screen.getByTestId('blot-1').props.style).opacity).toBeUndefined();
   });
@@ -106,6 +112,7 @@ describe('the daub landing', () => {
     await user.press(screen.getByTestId('square-1'));
     await press(user, 'Not done yet');
     expect(felt).toEqual([]);
+    expect(heard).toEqual([]);
     expect(screen.queryByTestId('blot-1')).toBeNull();
   });
 
@@ -139,6 +146,8 @@ describe('a sign that is earned', () => {
     await press(user, 'Close');
     expect(felt).toEqual(['daub']);
     await waitFor(() => expect(felt).toEqual(['daub', 'bingo']));
+    // One thump for the daub; the sign has no sound of its own yet.
+    expect(heard).toEqual(['thump']);
     expect(screen.getByText(/5 of 25 done • 1 bingo/)).toBeOnTheScreen();
   });
 
