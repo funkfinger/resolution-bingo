@@ -78,6 +78,8 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
   file that knows where the account's photos live (a private Storage bucket; everything else takes a
   `PhotoStore`); `photo-sync.ts` decides what waits to go up or come off; `use-photos.ts` the hook.
   The phone's copy is the working copy (`docs/features/square-details.md`).
+- `src/haptics/` — taps felt in the hand. `haptics.ts` is the only file that talks to `expo-haptics`
+  (everything else takes a `Haptics`, so tests pass a fake; `docs/features/haptics.md`).
 - `src/notifications/` — push notifications about friends. `push.ts` is the only file that talks to
   `expo-notifications` (everything else takes a `Push`, so tests pass a fake); `notifications.ts` is the
   choice kept on the phone, handing the token over and taking it back, `announce` (asks the `notify`
@@ -175,7 +177,7 @@ people trading codes, and signing out, have not been checked on a device.
 The visual style is built for the board (grid and list), the goal editor,
 the bottom menu and the Connect! and Account screens; the Friends screen
 still has the old type. Of the celebrations, only the BINGO! / BLACKOUT! sign
-with confetti is built; the dauber drop, the mustard sweep and haptics are not.
+with confetti, the dauber drop and haptics are built; the mustard sweep is not.
 An introduction (a splash and four screens) shows on first open. "Reset app" (Account and
 Connect!) was taken out on 2026-12-04; starting a card over waits for archiving or deleting a board.
 Tapping a goal or a free square opens its details (`SquareDetails`: the goal in full, when it
@@ -279,6 +281,7 @@ shared, after one call to the real server; a real card has been seen only agains
 (under the card, beside print) is built and tested against fakes only; nobody has made a link from a phone.
 Links that open the app (`docs/features/links.md`), first slice, 2026-12-06: an invite link (`https://bingo.funkfinger.com/invite#<code>`, or `resolutionbingo://invite#<code>`) opens Friends with the code filled in, and "Share my code" sends it. Merged and published, with the web half live (the association file, answered from a `.json` twin, and the `/invite` page). On Jay's phone that day the app's own scheme opened Friends with the code in the box. Since then, merged and published the same day: the code comes up in its own dialog (`src/components/invite-dialog.tsx`), and an address with no screen goes to Friends or the board (`src/app/+not-found.tsx`), never "Unmatched Route". With that on his phone Jay said both links work: the web link opens the app, and so does the app's own scheme. Not shown: the `/invite` page on a phone without the app.
 The card as a picture (`docs/features/card-picture.md`), first slice, 2026-12-06: the share button under the card asks "A picture" or "A link"; a picture is the card drawn again out of sight (`src/components/card-picture.tsx`, the board's own pieces) and handed to the phone's share sheet as a PNG (`src/share/picture.ts`). No sign-in, nothing sent to the server. Merged and published to build 17 that day, and it worked on Jay's phone. Not looked at: an iPad, dark. No photos in it, and it follows the app's light or dark.
+Haptics and the dauber drop (`docs/features/haptics.md`), first slice, 2026-12-06: when a goal just marked done goes back to the card, its blot drops onto the square (`src/components/landing-blot.tsx`) with a light tap; a bingo adds a medium one and a blackout a success one. Until the details close, the card behind them shows the goal not done. Tested against a fake; not felt on a phone. Ink specks, the mustard sweep and the bounce are not built.
 Tags and release branches (2026-12-05, `docs/release.md`): builds 13, 15, 16 and 17 are tagged, CI publishes from `release/**` as well as
 main and checks the recorded fingerprint. `release/1.0` was cut from `2d30b61` on 2026-12-05 and its first push published to the 1.0
 runtime; the ruleset covers `release/**`. A fix for 1.0.x goes to main first, then to `release/1.0`; that has not been done yet.

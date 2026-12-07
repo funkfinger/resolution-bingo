@@ -28,6 +28,9 @@ When a build is made, give those lines its number and date.
 - Send your card as a picture: the share button under your card now asks
   "A picture" or "A link". A picture goes wherever your phone's share sheet
   does, and you don't need to be signed in. Needs the 1.1 build (17).
+- Finishing a goal has some weight to it: when you close the goal, the daub
+  drops onto its square and you feel a tap. A bingo gets a second, stronger
+  one. Needs the 1.1 build (17), and an iPhone to feel it.
 
 ### Changed
 - Holding a goal no longer daubs it. Tap the goal and choose "Mark done":

@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { isCompleted, isFree, type Square } from '@/board/board';
 import { CheerPill } from '@/components/cheer-pill';
+import { LandingBlot, SittingBlot } from '@/components/landing-blot';
 import { NauticalStar } from '@/components/nautical-star';
 import type { Size } from '@/components/card-layout';
 import {
@@ -31,6 +32,12 @@ type Props = {
   bare?: boolean;
   /** An empty square is left blank, with no plus: there is nothing to add in a picture. */
   still?: boolean;
+  /**
+   * The goal has just been done: its blot drops onto the square instead of
+   * simply being there. `onLanded` says when it has settled.
+   */
+  landing?: boolean;
+  onLanded?: () => void;
   /** How many friends have cheered this square; a small count in its corner. */
   cheers?: number;
   /** Given on the real board; left out, the square is only a picture. */
@@ -58,6 +65,8 @@ export function SquareTile({
   friend = false,
   bare = false,
   still = false,
+  landing = false,
+  onLanded,
   cheers = 0,
   onPress,
   accessibilityLabel,
@@ -100,6 +109,9 @@ export function SquareTile({
     },
   ];
 
+  // A blot that is arriving drops in; one that was already there just is.
+  const Blot = landing ? LandingBlot : SittingBlot;
+
   const face = bare ? (
     done && <View style={blot} />
   ) : empty && (friend || still) ? null : empty ? (
@@ -125,7 +137,11 @@ export function SquareTile({
         // its edge. The goal is printed twice: in ink on the square, and
         // again in the blot's text colour, clipped to the blot. It reads on
         // both sides of the edge.
-        <View testID={testIDs ? `blot-${index}` : undefined} style={blot}>
+        <Blot
+          turn={turn}
+          onLanded={onLanded}
+          testID={testIDs ? `blot-${index}` : undefined}
+          style={blot}>
           <View
             style={[
               styles.blotText,
@@ -135,7 +151,7 @@ export function SquareTile({
               {square.title}
             </Text>
           </View>
-        </View>
+        </Blot>
       )}
     </>
   );
