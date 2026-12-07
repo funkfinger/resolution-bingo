@@ -6,8 +6,7 @@
 "iPhone with Dynamic Island (medium display)" slot) and `screenshots/ipad/` the iPad ones
 (2064 × 2752, the "iPad 13\" display" slot). PNG with no alpha channel. Both sets were
 retaken on 2026-12-06 from `main` (`939ff7f`, the commit build 18 was made from) for version
-1.1.0. Jay has seen them; they have not been uploaded, since there is no 1.1.0 version in App
-Store Connect yet. They show the card without the hold: the hint reads "Tap a goal for
+1.1.0. Jay has seen them, and they were uploaded to version 1.2.0 on 2026-12-07. They show the card without the hold: the hint reads "Tap a goal for
 details.", and a goal is marked done from its details. No shot shows a photo on a goal. The
 set before this one (2026-12-05, `8bfad17`, in git history) is what version 1.0.1 has.
 
@@ -118,19 +117,27 @@ day and read back after a reload:
 - Not there: the screen recording sent with 1.0. An attachment does not carry to a new
   version, and Apple has not asked for one this time.
 
-Version 1.2.0 (build 19, not yet made) is next for the store, in place of 1.1.0
-(`docs/decisions.md`, 2026-12-06). Drafted on 2026-12-06, not entered and not read by Jay:
+Version 1.2.0 (build 19) was prepared on 2026-12-07, in place of 1.1.0
+(`docs/decisions.md`, 2026-12-06). Jay had created the version; he asked for the rest to be
+entered. Not submitted: "Add for Review" is his to press. Entered that day and read back
+after a reload:
 
+- Build: 19 (1.2.0).
 - What's New: "Add a photo to a goal you've done, and see your friends' photos on their
   cards. Marking a goal done is now a button on the goal, with a satisfying thump, and a
   bingo gets a round of applause. Send your card as a picture, or invite a friend with a
   link that opens the app. Your printed card shows your photos too."
-- Review notes: `review-notes.md`, "Version 1.2.0".
-- Screenshots: the 2026-12-06 set above.
+- Review notes: `review-notes.md`, "Version 1.2.0" (3,729 characters with the code). The
+  invite code in them matches Pat's in the database (compared by fingerprint), and the kite
+  is on Pat's "Fly a kite on a windy beach" (read from the database).
+- Screenshots: the 2026-12-06 set, eight for iPhone and eight for iPad, in place of the
+  1.0.1 set, which was removed from this version (it stays in the Asset Library).
+- Left as they were: name, subtitle, keywords, description, promotional text, price and
+  availability. Release is manual, "Sign-in required" is off. No attachment.
 - App Privacy: Jay added "Crash Data" (app functionality, not linked to the person) and
   "Photos or Videos" (app functionality, linked) and published them on 2026-12-06. Not read
   back by Claude.
-- The public support page does not mention the hold (read 2026-12-06), so it needs no change.
+- The public support page does not mention the hold (read 2026-12-06), so it needed no change.
 
 Known going in: build 10's built-in code is from before the Apple token change
 (`docs/features/delete-account.md`), so on a first launch "Delete my account" removes the
