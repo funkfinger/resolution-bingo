@@ -63,8 +63,9 @@ for the new fingerprint. If the app's own name is ever to change
       2026-12-06.
    4. Haptics, with the dauber drop (`haptics.md`). First slice built
       2026-12-06.
-   5. Sound.
-   6. The rating prompt, after a bingo.
+   5. Sound (`sound.md`). The dauber's thump built 2026-12-06.
+   6. The rating prompt, after a bingo (`rating-prompt.md`). Built
+      2026-12-06.
    7. Crash reporting switched on, with the privacy policy change.
 5. **Submit 1.1** when the photo is done.
 

@@ -31,6 +31,11 @@ When a build is made, give those lines its number and date.
 - Finishing a goal has some weight to it: when you close the goal, the daub
   drops onto its square and you feel a tap. A bingo gets a second, stronger
   one. Needs the 1.1 build (17), and an iPhone to feel it.
+- After a bingo, once the sign has gone, your phone may ask if you'd like to
+  rate the app. It's Apple's own question, it's rare, and "Not Now" is fine.
+  Not in TestFlight copies.
+- The dauber has a sound: a soft thump as the daub lands. Silent when your
+  phone is on silent, and it won't stop your music. Needs the 1.1 build (17).
 
 ### Changed
 - Holding a goal no longer daubs it. Tap the goal and choose "Mark done":
