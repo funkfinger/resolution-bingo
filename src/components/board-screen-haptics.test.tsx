@@ -1,0 +1,163 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { render, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
+
+import { createBoard, setSquareTitle, toggleSquare, type Board } from '@/board/board';
+import { saveBoard } from '@/board/board-storage';
+import { saveBoardView } from '@/board/board-view';
+import { type Haptics } from '@/haptics/haptics';
+
+import { BoardScreen } from './board-screen';
+
+jest.mock('@/components/bingo-sign', () => {
+  const { createElement } = jest.requireActual<typeof import('react')>('react');
+  const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
+  return {
+    BingoSign: ({ text, onDone }: { text: string; onDone: () => void }) =>
+      createElement(Text, { onPress: onDone, testID: 'sign' }, text),
+  };
+});
+
+function titled(count: number, done: number[] = []): Board {
+  let board = createBoard();
+  for (let i = 0; i < count; i++) board = setSquareTitle(board, i, `Goal ${i + 1}`);
+  for (const i of done) board = toggleSquare(board, i);
+  return board;
+}
+
+let felt: string[];
+const haptics: Haptics = {
+  daub: () => felt.push('daub'),
+  bingo: () => felt.push('bingo'),
+  blackout: () => felt.push('blackout'),
+};
+
+async function renderWith(board: Board) {
+  await saveBoard(board);
+  await render(<BoardScreen haptics={haptics} />);
+  await screen.findByLabelText('My bingo board');
+  return userEvent.setup();
+}
+
+const hidden = { includeHiddenElements: true };
+const press = (user: ReturnType<typeof userEvent.setup>, name: string) =>
+  user.press(screen.getByRole('button', { name }));
+
+beforeEach(async () => {
+  felt = [];
+  await AsyncStorage.clear();
+});
+
+describe('the daub landing', () => {
+  it('waits for the details to close: the card behind them is not daubed yet', async () => {
+    const user = await renderWith(titled(5));
+    await user.press(screen.getByTestId('square-0'));
+    await press(user, 'Mark done');
+
+    // The goal is done (its details say so), but nothing has landed on the card.
+    expect(screen.getByRole('button', { name: 'Not done yet' })).toBeOnTheScreen();
+    expect(screen.queryByTestId('blot-0', hidden)).toBeNull();
+    expect(screen.getByText(/0 of 25 done/, hidden)).toBeTruthy();
+    expect(felt).toEqual([]);
+
+    await press(user, 'Close');
+    expect(screen.getByText(/1 of 25 done/)).toBeOnTheScreen();
+    // The blot arrives: out of sight and too big, then dropping in.
+    const blot = StyleSheet.flatten(screen.getByTestId('blot-0').props.style);
+    expect(blot.opacity).toBe(0);
+    expect(felt).toEqual(['daub']);
+  });
+
+  it('settles into a blot like any other', async () => {
+    const user = await renderWith(titled(5, [1]));
+    await user.press(screen.getByTestId('square-0'));
+    await press(user, 'Mark done');
+    await press(user, 'Close');
+    const settled = () => StyleSheet.flatten(screen.getByTestId('blot-0').props.style);
+    await waitFor(() => expect(settled().opacity).toBeUndefined(), { timeout: 4000 });
+    expect(settled().transform).toEqual(
+      StyleSheet.flatten(screen.getByTestId('blot-1').props.style).transform.map((part: object) =>
+        'rotate' in part ? { rotate: expect.any(String) } : part,
+      ),
+    );
+  });
+
+  it('is felt when "Edit" closes the details too', async () => {
+    const user = await renderWith(titled(5));
+    await user.press(screen.getByTestId('square-0'));
+    await press(user, 'Mark done');
+    await press(user, 'Edit');
+    expect(felt).toEqual(['daub']);
+  });
+
+  it('is not felt for looking at a goal, or at one already done', async () => {
+    const user = await renderWith(titled(5, [1]));
+    await user.press(screen.getByTestId('square-0'));
+    await press(user, 'Close');
+    await user.press(screen.getByTestId('square-1'));
+    await press(user, 'Close');
+    expect(felt).toEqual([]);
+    // A blot that was there is not dropped again.
+    expect(StyleSheet.flatten(screen.getByTestId('blot-1').props.style).opacity).toBeUndefined();
+  });
+
+  it('is not felt when the daub is taken back', async () => {
+    const user = await renderWith(titled(5, [1]));
+    await user.press(screen.getByTestId('square-1'));
+    await press(user, 'Not done yet');
+    expect(felt).toEqual([]);
+    expect(screen.queryByTestId('blot-1')).toBeNull();
+  });
+
+  it('is not felt for a goal marked done and straight back', async () => {
+    const user = await renderWith(titled(5));
+    await user.press(screen.getByTestId('square-0'));
+    await press(user, 'Mark done');
+    await press(user, 'Not done yet');
+    expect(felt).toEqual([]);
+    expect(screen.queryByTestId('blot-0')).toBeNull();
+    expect(screen.getByText(/0 of 25 done/)).toBeOnTheScreen();
+  });
+
+  it('is felt in the list as well, where there is no blot to drop', async () => {
+    await saveBoardView('list');
+    const user = await renderWith(titled(5));
+    await user.press(screen.getByTestId('row-0'));
+    await press(user, 'Mark done');
+    await press(user, 'Close');
+    expect(felt).toEqual(['daub']);
+  });
+});
+
+describe('a sign that is earned', () => {
+  it('gives a second, stronger tap for a bingo, a moment after the daub', async () => {
+    const user = await renderWith(titled(5, [0, 1, 2, 3]));
+    await user.press(screen.getByTestId('square-4'));
+    await press(user, 'Mark done');
+    // The line is not drawn on the card, nor counted, until the daub lands.
+    expect(screen.getByText(/4 of 25 done$/, hidden)).toBeTruthy();
+    await press(user, 'Close');
+    expect(felt).toEqual(['daub']);
+    await waitFor(() => expect(felt).toEqual(['daub', 'bingo']));
+    expect(screen.getByText(/5 of 25 done • 1 bingo/)).toBeOnTheScreen();
+  });
+
+  it('gives the success one for a blackout', async () => {
+    const all = Array.from({ length: 24 }, (_, i) => i);
+    const user = await renderWith(titled(25, all));
+    await user.press(screen.getByTestId('square-24'));
+    await press(user, 'Mark done');
+    await press(user, 'Close');
+    await waitFor(() => expect(felt).toEqual(['daub', 'blackout']));
+  });
+
+  it('gives nothing more if the screen has gone by then', async () => {
+    const user = await renderWith(titled(5, [0, 1, 2, 3]));
+    await user.press(screen.getByTestId('square-4'));
+    await press(user, 'Mark done');
+    await press(user, 'Close');
+    await screen.unmount();
+    await new Promise((done) => setTimeout(done, 400));
+    expect(felt).toEqual(['daub']);
+  });
+});

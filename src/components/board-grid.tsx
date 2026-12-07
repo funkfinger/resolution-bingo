@@ -15,6 +15,10 @@ type Props = {
   friend?: boolean;
   /** How many cheers each square has, by index. Squares left out have none. */
   cheerCounts?: ReadonlyMap<number, number>;
+  /** The square whose goal has just been done: its blot drops in. */
+  landing?: number | null;
+  /** That blot has settled. */
+  onLanded?: () => void;
   /** Drawn over the card and no bigger than it: the BINGO! sign. */
   children?: ReactNode;
 };
@@ -62,6 +66,8 @@ export function BoardGrid({
   onPressSquare,
   friend = false,
   cheerCounts,
+  landing = null,
+  onLanded,
   children,
 }: Props) {
   const palette = usePalette();
@@ -98,6 +104,8 @@ export function BoardGrid({
                     index={index}
                     inBingo={bingoSquares.has(index)}
                     friend={friend}
+                    landing={landing === index}
+                    onLanded={landing === index ? onLanded : undefined}
                     cheers={cheerCounts?.get(index)}
                     accessibilityLabel={squareLabel(index, item, cheerCounts?.get(index))}
                     accessibilityHint={friend ? friendSquareHint(item) : squareHint(item)}

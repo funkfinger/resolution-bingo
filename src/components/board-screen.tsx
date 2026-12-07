@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -31,6 +31,7 @@ import { SquarePhoto } from '@/components/square-photo';
 import { ViewSwitch } from '@/components/view-switch';
 import { cheerCounts, cheersAt } from '@/friends/cheers-remote';
 import { useMyCheers } from '@/friends/use-my-cheers';
+import { deviceHaptics, type Haptics } from '@/haptics/haptics';
 import { useBoardMargin } from '@/layout';
 import { clearDestination, useDestination } from '@/notifications/opened';
 import { type Camera } from '@/photo/camera';
@@ -47,12 +48,17 @@ export function celebrationFor(board: Board, index: number): Celebration | null 
   return findBingos(next).length > findBingos(board).length ? 'BINGO!' : null;
 }
 
+/** How long after the daub's tap the tap for a sign comes, so they are felt as two. */
+export const SIGN_HAPTIC_MS = 300;
+
 type Props = {
   /** Tests pass a fake camera. */
   camera?: Camera;
+  /** Tests pass a fake, to see what was felt. */
+  haptics?: Haptics;
 };
 
-export function BoardScreen({ camera }: Props = {}) {
+export function BoardScreen({ camera, haptics = deviceHaptics }: Props = {}) {
   const palette = usePalette();
   const wide = useBoardMargin();
   const userId = useUserId(supabase);
@@ -75,6 +81,19 @@ export function BoardScreen({ camera }: Props = {}) {
   const [celebration, setCelebration] = useState<{ id: number; text: Celebration } | null>(null);
   // A sign earned in a goal's details waits until they close: it plays over the card.
   const [earned, setEarned] = useState<Celebration | null>(null);
+  // A goal marked done whose details are still open. The card behind them
+  // shows it not done yet, so the daub is seen to land when they close.
+  const [fresh, setFresh] = useState<number | null>(null);
+  // The square whose blot is dropping onto the card.
+  const [landing, setLanding] = useState<number | null>(null);
+  // The tap for a sign comes a moment after the daub's.
+  const signTap = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (signTap.current !== null) clearTimeout(signTap.current);
+    },
+    [],
+  );
 
   if (board === null || view === null) {
     return (
@@ -84,23 +103,37 @@ export function BoardScreen({ camera }: Props = {}) {
     );
   }
 
-  const bingos = findBingos(board);
+  // The card as it is drawn: without a daub that hasn't landed yet.
+  const shown =
+    fresh !== null && isCompleted(board.squares[fresh]) ? toggleSquare(board, fresh) : board;
+  const bingos = findBingos(shown);
   const progress = progressLine({
-    done: completedCount(board),
-    goals: goalCount(board),
+    done: completedCount(shown),
+    goals: goalCount(shown),
     bingos: bingos.length,
   });
   /** Leaves a goal's details for the card, where a sign it earned now plays. */
   const leaveDetails = () => {
     // Friends hear of a goal just done now, and whether it got a photo.
     if (showing !== null) tellFriends(showing, photos[showing] !== undefined);
+    if (fresh !== null) {
+      // The daub lands: seen on the card (the list has no blot to drop) and felt.
+      if (view === 'grid') setLanding(fresh);
+      haptics.daub();
+      if (earned !== null) {
+        const feel = earned === 'BLACKOUT!' ? haptics.blackout : haptics.bingo;
+        if (signTap.current !== null) clearTimeout(signTap.current);
+        signTap.current = setTimeout(feel, SIGN_HAPTIC_MS);
+      }
+    }
+    setFresh(null);
     if (earned !== null) setCelebration({ id: (celebration?.id ?? 0) + 1, text: earned });
     setEarned(null);
     setShowing(null);
   };
   // The grid and the list are two views of one board, so they share these.
   const squares = {
-    board,
+    board: shown,
     bingoSquares: new Set(bingos.flat()),
     // A tap never changes anything by itself: a goal or a free square opens
     // its details (where "Mark done" is), an empty square opens the editor.
@@ -152,7 +185,11 @@ export function BoardScreen({ camera }: Props = {}) {
           {sign}
         </View>
       ) : (
-        <BoardGrid {...squares} cheerCounts={counts}>
+        <BoardGrid
+          {...squares}
+          cheerCounts={counts}
+          landing={landing}
+          onLanded={() => setLanding(null)}>
           {sign}
         </BoardGrid>
       )}
@@ -182,7 +219,7 @@ export function BoardScreen({ camera }: Props = {}) {
         <SquareDetails
           square={board.squares[showing]}
           index={showing}
-          inBingo={squares.bingoSquares.has(showing)}
+          inBingo={findBingos(board).flat().includes(showing)}
           onToggleDone={() => {
             const wasDone = isCompleted(board.squares[showing]);
             const text = celebrationFor(board, showing);
@@ -193,11 +230,13 @@ export function BoardScreen({ camera }: Props = {}) {
             if (wasDone) {
               // Back to the board, where the daub is seen to go.
               setEarned(null);
+              setFresh(null);
               setShowing(null);
             } else {
               // The details stay: this is where a photo of it is offered. The
               // daub shows on the square's picture, and any sign waits for the card.
               setEarned(text);
+              setFresh(showing);
             }
           }}
           onEdit={() => {

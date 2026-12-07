@@ -61,7 +61,8 @@ for the new fingerprint. If the app's own name is ever to change
       with no code to type.
    3. Share the card as a picture (`card-picture.md`). First slice built
       2026-12-06.
-   4. Haptics, with the dauber drop.
+   4. Haptics, with the dauber drop (`haptics.md`). First slice built
+      2026-12-06.
    5. Sound.
    6. The rating prompt, after a bingo.
    7. Crash reporting switched on, with the privacy policy change.
