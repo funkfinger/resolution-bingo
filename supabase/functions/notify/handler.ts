@@ -2,8 +2,8 @@
  * Tells people's phones about something a friend just did.
  *
  * The app calls this after a cheer is sent, a code is accepted or a goal is
- * daubed, saying what happened: `cheer` (board, square), `friend` (the other
- * person), `goal` (my board, square) or `bingo` (my board). This checks who is calling, then asks the
+ * done, saying what happened: `cheer` (board, square), `friend` (the other
+ * person), `goal` (my board, square, and whether it has a photo) or `bingo` (my board). This checks who is calling, then asks the
  * database (`claim_notice`) whether it is true and whether it has been said
  * before. The database answers with the facts for the words and the push
  * tokens of the phones to tell, and this sends through Expo's push service.
@@ -29,7 +29,7 @@ const uuid = (value: unknown) => (typeof value === 'string' && UUID.test(value) 
 type Asked =
   | { kind: 'cheer'; board: string; square: number }
   | { kind: 'friend'; other: string }
-  | { kind: 'goal'; board: string; square: number }
+  | { kind: 'goal'; board: string; square: number; photo: boolean }
   | { kind: 'bingo'; board: string };
 
 /** What the app is saying happened, or null if it makes no sense. */
@@ -41,7 +41,9 @@ export function readAsked(body: unknown): Asked | null {
     const square = said.square;
     if (!board || typeof square !== 'number' || !Number.isInteger(square)) return null;
     if (square < 0 || square > 24) return null;
-    return { kind: said.kind, board, square };
+    if (said.kind === 'cheer') return { kind: 'cheer', board, square };
+    // Only the words change with this, so the app's word is taken for it.
+    return { kind: 'goal', board, square, photo: said.photo === true };
   }
   if (said.kind === 'friend') return other ? { kind: 'friend', other } : null;
   if (said.kind === 'bingo') return board ? { kind: 'bingo', board } : null;
@@ -67,9 +69,10 @@ export type Words = {
 
 /**
  * The words on the phone, and what the app needs to open the right place
- * when it is tapped. Celebrating, never nagging.
+ * when it is tapped. Celebrating, never nagging. `photo`: the goal has a
+ * photo, as the app said when it asked.
  */
-export function wordsFor(notice: Notice): Words {
+export function wordsFor(notice: Notice, photo = false): Words {
   const name = notice.name.trim() === '' ? 'A friend' : notice.name.trim();
   switch (notice.kind) {
     case 'cheer':
@@ -86,7 +89,7 @@ export function wordsFor(notice: Notice): Words {
       };
     case 'goal':
       return {
-        title: `${name} finished a goal!`,
+        title: photo ? `${name} finished a goal, with a photo!` : `${name} finished a goal!`,
         body: notice.goal ?? '',
         data: { kind: 'goal', friend: notice.friend },
       };
@@ -177,7 +180,8 @@ export async function handle(request: Request, env: Env, fetcher: Fetch): Promis
       return json(200, { told: 0 });
     }
 
-    const { taken, gone } = await send(notice.tokens, wordsFor(notice), fetcher);
+    const photo = asked.kind === 'goal' && asked.photo;
+    const { taken, gone } = await send(notice.tokens, wordsFor(notice, photo), fetcher);
     for (const token of gone) {
       await rpc(server, 'forget_push_token', { token }, fetcher).catch(() => {});
     }

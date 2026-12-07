@@ -122,7 +122,8 @@ export async function keepFresh(client: SupabaseClient, push: Push): Promise<voi
 export type Happened =
   | { kind: 'cheer'; board: string; square: number }
   | { kind: 'friend'; other: string }
-  | { kind: 'goal'; board: string; square: number }
+  /** `photo`: the goal has a photo, so the words can say so. */
+  | { kind: 'goal'; board: string; square: number; photo?: boolean }
   | { kind: 'bingo'; board: string };
 
 /**

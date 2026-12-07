@@ -18,7 +18,16 @@ export type UseBoard = {
   /** null until the saved board has loaded. */
   board: Board | null;
   setTitle: (index: number, title: string) => void;
-  toggle: (index: number) => void;
+  /**
+   * Marks a goal done, or not done if it was. With `quiet`, friends are not
+   * told a goal is done until `tellFriends`: its details are still open.
+   */
+  toggle: (index: number, quiet?: boolean) => void;
+  /**
+   * The person has finished with a goal marked done quietly: friends may hear
+   * of it now, and whether it has a photo. Nothing happens for any other square.
+   */
+  tellFriends: (index: number, photo: boolean) => void;
   setFree: (index: number, free: boolean) => void;
   /** Names the board; an empty name goes back to the default. */
   rename: (title: string) => void;
@@ -48,6 +57,23 @@ export function useBoard(
   const sending = useRef<Promise<void>>(Promise.resolve());
   // Who is signed in right now; null when nobody is, or the board is not loaded.
   const who = useRef<string | null>(null);
+  // Goals done quietly: friends hear once the person has finished with them.
+  // `reached` are those already on the server; `pictured` those let go before
+  // they got there, with whether they had a photo.
+  const quiet = useRef(new Set<number>());
+  const reached = useRef(new Set<number>());
+  const pictured = useRef(new Map<number, boolean>());
+
+  /** Asks the server to tell friends about a goal that is done and saved, and any line it finished. */
+  const tell = useCallback((target: RemoteBoard, position: number, photo: boolean) => {
+    void target.announceGoal(position, photo);
+    // The whole card on the server and a line finished: the server works out
+    // whether any line is news.
+    const current = latest.current;
+    if (current !== null && sync.current.pending.length === 0 && findBingos(current).length > 0) {
+      void target.announceBingo();
+    }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -81,20 +107,19 @@ export function useBoard(
         pending: sync.current.pending.filter((p) => p !== position),
       };
       await saveSyncState(sync.current);
-      // A goal that is done has reached the server: friends may hear of it. The
-      // server says it once, and not at all for one done long ago.
-      if (isCompleted(square)) void target.announceGoal(position);
-      // A goal just done, the whole card now on the server, and a line finished:
-      // friends may hear of it. The server works out whether any line is news.
-      if (
-        isCompleted(square) &&
-        sync.current.pending.length === 0 &&
-        findBingos(current).length > 0
-      ) {
-        void target.announceBingo();
+      if (!isCompleted(square)) return;
+      // A goal that is done has reached the server: friends may hear of it,
+      // unless its details are still open. The server says it once, and not
+      // at all for one done long ago.
+      if (quiet.current.has(position)) {
+        reached.current.add(position);
+        return;
       }
+      const photo = pictured.current.get(position) ?? false;
+      pictured.current.delete(position);
+      tell(target, position, photo);
     });
-  }, []);
+  }, [tell]);
 
   const sendTitle = useCallback(() => {
     sending.current = sending.current.then(async () => {
@@ -182,8 +207,32 @@ export function useBoard(
     [update],
   );
   const toggle = useCallback(
-    (index: number) => update(index, (b) => toggleSquare(b, index)),
+    (index: number, later = false) => {
+      // Whatever was waiting for this square is out of date either way.
+      quiet.current.delete(index);
+      reached.current.delete(index);
+      pictured.current.delete(index);
+      const current = latest.current;
+      if (later && current !== null && !isCompleted(current.squares[index])) {
+        quiet.current.add(index);
+      }
+      update(index, (b) => toggleSquare(b, index));
+    },
     [update],
+  );
+
+  const tellFriends = useCallback(
+    (index: number, photo: boolean) => {
+      if (!quiet.current.delete(index)) return;
+      const target = remote.current;
+      if (reached.current.delete(index)) {
+        if (target !== null) tell(target, index, photo);
+      } else {
+        // Not on the server yet: said when it gets there.
+        pictured.current.set(index, photo);
+      }
+    },
+    [tell],
   );
 
   const setFree = useCallback(
@@ -207,5 +256,5 @@ export function useBoard(
     [sendTitle],
   );
 
-  return { board, setTitle, toggle, setFree, rename };
+  return { board, setTitle, toggle, tellFriends, setFree, rename };
 }

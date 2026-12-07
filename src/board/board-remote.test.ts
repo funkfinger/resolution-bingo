@@ -212,7 +212,11 @@ describe('announceGoal', () => {
 
     await board.announceGoal(7);
     expect(invoke).toHaveBeenCalledWith('notify', {
-      body: { kind: 'goal', board: expect.any(String), square: 7 },
+      body: { kind: 'goal', board: expect.any(String), square: 7, photo: false },
+    });
+    await board.announceGoal(7, true);
+    expect(invoke).toHaveBeenLastCalledWith('notify', {
+      body: { kind: 'goal', board: expect.any(String), square: 7, photo: true },
     });
 
     invoke.mockRejectedValueOnce(new Error('offline'));

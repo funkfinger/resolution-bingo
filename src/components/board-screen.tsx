@@ -56,7 +56,7 @@ export function BoardScreen({ camera }: Props = {}) {
   const palette = usePalette();
   const wide = useBoardMargin();
   const userId = useUserId(supabase);
-  const { board, setTitle, toggle, setFree, rename } = useBoard(userId);
+  const { board, setTitle, toggle, tellFriends, setFree, rename } = useBoard(userId);
   const { view, setView } = useBoardView();
   // What friends have left on my squares. Empty unless signed in and reachable.
   const friendsCheers = useMyCheers(supabase, userId);
@@ -92,6 +92,8 @@ export function BoardScreen({ camera }: Props = {}) {
   });
   /** Leaves a goal's details for the card, where a sign it earned now plays. */
   const leaveDetails = () => {
+    // Friends hear of a goal just done now, and whether it got a photo.
+    if (showing !== null) tellFriends(showing, photos[showing] !== undefined);
     if (earned !== null) setCelebration({ id: (celebration?.id ?? 0) + 1, text: earned });
     setEarned(null);
     setShowing(null);
@@ -186,7 +188,8 @@ export function BoardScreen({ camera }: Props = {}) {
             const text = celebrationFor(board, showing);
             // A goal's photo stays when it is marked not done: it is only drawn on a
             // goal that is done, so it is hidden until then and back when it is done again.
-            toggle(showing);
+            // Friends are told when the details close, not before: there may be a photo to come.
+            toggle(showing, !wasDone);
             if (wasDone) {
               // Back to the board, where the daub is seen to go.
               setEarned(null);
