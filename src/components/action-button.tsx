@@ -4,7 +4,7 @@ import { fonts, usePalette } from '@/theme';
 
 type Props = {
   label: string;
-  /** Filled is the main action; outlined is the quieter one beside it. */
+  /** Filled is the main action; outlined is the quieter one beside it. Both have the rule. */
   kind: 'filled' | 'outlined';
   onPress: () => void;
   /** Nothing to do yet (a box still empty, a send on its way): faded, and a press does nothing. */
@@ -26,7 +26,8 @@ export function ActionButton({ label, kind, onPress, disabled = false, style }: 
       style={({ pressed }) => [
         styles.button,
         filled
-          ? { borderColor: palette.accent, backgroundColor: palette.accent }
+          ? // The rule goes round the main action too, as round a chosen segment.
+            { borderColor: palette.squareBorder, backgroundColor: palette.accent }
           : {
               borderColor: palette.squareBorder,
               backgroundColor: pressed ? palette.squarePressed : palette.background,
