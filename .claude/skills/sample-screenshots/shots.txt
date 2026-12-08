@@ -1,0 +1,9 @@
+# One screenshot per line: a file name, then what to show (see SKILL.md, "What a line can ask for").
+friends-three-light.png          n=3&scheme=light
+friends-three-dark.png           n=3&scheme=dark
+friends-none-light.png           n=0&scheme=light
+friends-none-dark.png            n=0&scheme=dark
+friends-code-typed-light.png     n=3&scheme=light&type=ZZ99Z Z99ZZ
+friends-hear-the-cheers-light.png n=3&scheme=light&push=1
+account-light.png                page=account&scheme=light&push=1
+account-dark.png                 page=account&scheme=dark&push=1
