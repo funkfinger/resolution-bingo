@@ -198,9 +198,10 @@ change before this ships** (`docs/website-handoff.md`,
 
 Status: the phone's half is in build 19 (1.2.0), built and uploaded to
 TestFlight on 2026-12-07. The server's half is written (2026-12-07, below) and
-tested against a fake Storage only. It is **not deployed**: until the privacy
-policy has changed and `notify` is deployed, every notification still arrives
-in words. Nobody has seen a picture on a real notification.
+tested against a fake Storage only. The privacy policy change was published on
+2026-12-07 (read back from the live page). `notify` is **not deployed**: until
+it is, every notification still arrives in words. Nobody has seen a picture on
+a real notification.
 
 Jay asked for it to be built in ahead of the feature (2026-12-06,
 `docs/decisions.md`), so that the photo can be switched on later from the
@@ -268,14 +269,15 @@ there is no migration.
 - The address is never logged. Each call's line says "with its photo" or
   "photo not found".
 
-Claude's choices, for Jay to confirm: one day, no new switch, goal news only.
+One day, no new switch and goal news only were Claude's choices; Jay agreed on
+2026-12-07 (`docs/decisions.md`).
 
 Not shown, and only a phone can show it: that Storage refuses an address for
 a file that is not there (the retry depends on it), that the address answers
 with a JPEG the extension takes, and the picture on a notification.
 
-To roll out (`release-server-change`): the privacy policy first, then deploy
-`notify`, then merge.
+To roll out (`release-server-change`): the privacy policy first (done), then
+deploy `notify`, then merge.
 
 ## Open
 
