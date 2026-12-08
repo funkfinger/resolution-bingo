@@ -188,7 +188,7 @@ same code twice, his own code, a wrong code and the share sheet. Two real
 people trading codes, and signing out, have not been checked on a device.
 The visual style is built for the board (grid and list), the goal editor,
 the bottom menu and the Connect! and Account screens; the Friends screen
-still has the old type. Of the celebrations, only the BINGO! / BLACKOUT! sign
+followed on 2026-12-08 (laid out like Account; seen in a browser with made-up friends, not on a phone), and every button has the rule round it, the filled one too (`docs/design/design-spec.md`). Of the celebrations, only the BINGO! / BLACKOUT! sign
 with confetti, the dauber drop and haptics are built; the mustard sweep is not.
 An introduction (a splash and four screens) shows on first open. "Reset app" (Account and
 Connect!) was taken out on 2026-12-04; starting a card over waits for archiving or deleting a board.
