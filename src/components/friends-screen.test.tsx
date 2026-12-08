@@ -1,7 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { act, render, screen, userEvent, within } from '@testing-library/react-native';
-import { Alert, Keyboard, Share, StyleSheet, type AlertButton } from 'react-native';
+import {
+  Alert,
+  AppState,
+  Keyboard,
+  Share,
+  StyleSheet,
+  type AlertButton,
+  type AppStateStatus,
+} from 'react-native';
 
 import { useAccount } from '@/account/use-user-id';
 import { createBoard, setSquareTitle } from '@/board/board';
@@ -61,6 +69,8 @@ const withAda: MyFriends = {
 };
 
 let share: jest.SpyInstance;
+// What listens for the app coming back to the front.
+let heard: ((state: AppStateStatus) => void)[];
 
 beforeEach(async () => {
   jest.clearAllMocks();
@@ -70,6 +80,11 @@ beforeEach(async () => {
   clearInvite();
   account.mockReturnValue('me');
   load.mockResolvedValue(alone);
+  heard = [];
+  jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
+    heard.push(listener as (state: AppStateStatus) => void);
+    return { remove: () => {} } as unknown as ReturnType<typeof AppState.addEventListener>;
+  });
   share = jest
     .spyOn(Share, 'share')
     .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
@@ -371,6 +386,79 @@ describe('FriendsScreen', () => {
     openDestination({ screen: 'friends', friend: 'someone-else' });
     await renderReady();
     expect(screen.getByRole('button', { name: 'Ada' })).toBeOnTheScreen();
+  });
+
+  it('reads the list again for a tapped notification about a friend made since', async () => {
+    loadBoard.mockResolvedValue({ id: 'b1', board: setSquareTitle(createBoard(), 0, 'Fly a kite') });
+    await renderReady();
+    expect(screen.queryByRole('button', { name: 'Ada' })).not.toBeOnTheScreen();
+
+    // Ada typed my code on her phone; hers says so, and I tap it.
+    load.mockResolvedValue(withAda);
+    await act(async () => openDestination({ screen: 'friends', friend: 'ada' }));
+    expect(await screen.findByText('Fly a kite')).toBeOnTheScreen();
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it('reads the list once when it opens from a tapped notification', async () => {
+    load.mockResolvedValue(withAda);
+    loadBoard.mockResolvedValue({ id: 'b1', board: createBoard() });
+    openDestination({ screen: 'friends', friend: 'ada' });
+    await render(<FriendsScreen client={client} />);
+    await screen.findByRole('button', { name: 'Back to friends' });
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads a friend's card again when a notification about it is tapped while it is open", async () => {
+    load.mockResolvedValue(withAda);
+    loadBoard.mockResolvedValue({ id: 'b1', board: setSquareTitle(createBoard(), 0, 'Fly a kite') });
+    const user = await renderReady();
+    await user.press(screen.getByRole('button', { name: 'Ada' }));
+    expect(await screen.findByText('Fly a kite')).toBeOnTheScreen();
+
+    loadBoard.mockResolvedValue({ id: 'b1', board: setSquareTitle(createBoard(), 0, 'See a comet') });
+    await act(async () => openDestination({ screen: 'friends', friend: 'ada' }));
+    expect(await screen.findByText('See a comet')).toBeOnTheScreen();
+  });
+
+  it("leaves one friend's card for another's when their notification is tapped", async () => {
+    load.mockResolvedValue({
+      code: 'AB12CD34EF',
+      friends: [
+        { id: 'ada', name: 'Ada' },
+        { id: 'bo', name: 'Bo' },
+      ],
+    });
+    loadBoard.mockImplementation(async (_client, friend) => ({
+      id: `board-${friend}`,
+      board: setSquareTitle(createBoard(), 0, friend === 'bo' ? 'Bake bread' : 'Fly a kite'),
+    }));
+    const user = await renderReady();
+    await user.press(screen.getByRole('button', { name: 'Ada' }));
+    expect(await screen.findByText('Fly a kite')).toBeOnTheScreen();
+
+    await act(async () => openDestination({ screen: 'friends', friend: 'bo' }));
+    expect(await screen.findByText('Bake bread')).toBeOnTheScreen();
+  });
+
+  describe('coming back to the front', () => {
+    it('reads the list again, so a friend made meanwhile is there', async () => {
+      await renderReady();
+      load.mockResolvedValue(withAda);
+      await act(async () => heard.forEach((listener) => listener('background')));
+      expect(load).toHaveBeenCalledTimes(1);
+      await act(async () => heard.forEach((listener) => listener('active')));
+      expect(await screen.findByRole('button', { name: 'Ada' })).toBeOnTheScreen();
+    });
+
+    it('keeps the list on the screen when it cannot be read again', async () => {
+      load.mockResolvedValue(withAda);
+      await renderReady();
+      load.mockRejectedValue(new Error('offline'));
+      await act(async () => heard.forEach((listener) => listener('active')));
+      expect(load).toHaveBeenCalledTimes(2);
+      expect(screen.getByRole('button', { name: 'Ada' })).toBeOnTheScreen();
+    });
   });
 
   it('still celebrates when the list cannot be refreshed afterwards', async () => {

@@ -164,7 +164,11 @@ change before this ships** (`docs/website-handoff.md`,
   just done has reached the server, every change is in, and the card has a
   line. The server decides whether any of it is news.
 - A tap goes to the board with that goal's details open, or to Friends with
-  that friend's card open (`opened.ts`). While the app is open a
+  that friend's card open (`opened.ts`). A tap for Friends reads the list of
+  friends again, and a card already open is read again too: Jay's first real
+  new-friend notification (2026-12-08) opened Friends with a list read before
+  the friendship, so nothing happened until the app was quit. Friends also
+  reads its list whenever the app comes back to the front. While the app is open a
   notification shows as a quiet banner: no sound, no badge.
 - A goal that is done is announced each time its square reaches the server
   (`announceGoal` in `board-remote.ts`, from `use-board.ts`); the server
