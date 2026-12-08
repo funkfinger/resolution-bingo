@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- TEMPORARY, never committed: the app in a phone-sized frame at the window's top left.
+     Chrome will not lay a window out narrower than 500px, so the phone is an iframe. -->
+<body style="margin:0;background:#888">
+<iframe id="f" style="border:0;width:390px;height:844px;display:block;position:fixed;left:0;top:0"></iframe>
+<script>
+const f = document.getElementById('f');
+const q = new URLSearchParams(location.search);
+const w = Number(q.get('w')), h = Number(q.get('h'));
+if (w) f.style.width = w + 'px';
+if (h) f.style.height = h + 'px';
+f.src = '/' + (q.get('page') || 'friends') + location.search;
+// type=<text> types into the screen's first box, the way a person would.
+if (q.get('type')) {
+  const t = setInterval(() => {
+    const box = f.contentDocument && f.contentDocument.querySelector('input');
+    if (!box) return;
+    clearInterval(t);
+    const set = Object.getOwnPropertyDescriptor(f.contentWindow.HTMLInputElement.prototype, 'value').set;
+    set.call(box, q.get('type'));
+    box.dispatchEvent(new f.contentWindow.Event('input', { bubbles: true }));
+  }, 200);
+}
+</script>
+</body>

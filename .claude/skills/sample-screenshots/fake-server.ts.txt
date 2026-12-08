@@ -1,0 +1,29 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+// TEMPORARY, never committed: a made-up server, to look at screens in a browser.
+// Copied to src/zz-fake.ts by the sample-screenshots skill and deleted afterwards.
+// The names and the invite code are invented. Add rows or answers here for a new state.
+export function fake(friends: number): SupabaseClient {
+  const rows = [
+    { id: 'a', display_name: 'Pat Pretend' },
+    { id: 'b', display_name: 'Ada Lovelace' },
+    { id: 'c', display_name: 'Grace Hopper' },
+  ].slice(0, friends);
+  return {
+    auth: {
+      onAuthStateChange: (cb: (e: string, s: unknown) => void) => {
+        setTimeout(() => cb('INITIAL_SESSION', { user: { id: 'me' } }), 0);
+        return { data: { subscription: { unsubscribe() {} } } };
+      },
+      startAutoRefresh: async () => {},
+      stopAutoRefresh: async () => {},
+    },
+    rpc: async (name: string) =>
+      name === 'my_friend_code' ? { data: 'AB12CD34EF', error: null } : { data: [], error: null },
+    from: () => ({ select: () => ({ neq: async () => ({ data: rows, error: null }) }) }),
+    functions: { invoke: async () => ({}) },
+  } as unknown as SupabaseClient;
+}
+
+// One of each, made once: a new client on every render would restart the screen's effects.
+export const clients = [fake(0), fake(1), fake(2), fake(3)];

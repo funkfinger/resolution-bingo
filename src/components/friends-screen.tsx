@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  AppState,
   Keyboard,
   ScrollView,
   Share,
@@ -94,6 +95,9 @@ export function FriendsScreen({ client = supabase }: Props) {
   const [viewing, setViewing] = useState<Friend | null>(null);
   // A tapped notification about a friend opens their card.
   const destination = useDestination();
+  // The last tap acted on, and how many there have been: each one reads the list again.
+  const [sought, setSought] = useState(destination);
+  const [taps, setTaps] = useState(0);
   // A code an invite link carried, waiting to be shown, and the one already taken from it.
   const invite = useInvite();
   const [taken, setTaken] = useState<string | null>(null);
@@ -112,13 +116,33 @@ export function FriendsScreen({ client = supabase }: Props) {
         if (!cancelled) setLoaded({ status: 'ready', mine });
       },
       () => {
-        if (!cancelled) setLoaded({ status: 'failed' });
+        // A list already on the screen stays: a failed refresh only means it is behind.
+        if (!cancelled) setLoaded((was) => (was.status === 'ready' ? was : { status: 'failed' }));
       },
     );
     return () => {
       cancelled = true;
     };
   }, [client, userId, attempt]);
+
+  // Back at the front, a friend may have joined since: read the list again.
+  useEffect(() => {
+    const appState = AppState.addEventListener('change', (state) => {
+      if (state === 'active') setAttempt((current) => current + 1);
+    });
+    return () => appState.remove();
+  }, []);
+
+  // A tapped notification is news this screen may not have: a friend made a minute ago is not
+  // in a list read before that. Read it again, and let the tap choose the card over one open.
+  if (destination !== sought) {
+    setSought(destination);
+    if (destination?.screen === 'friends') {
+      setAttempt(attempt + 1);
+      setTaps(taps + 1);
+      setViewing(null);
+    }
+  }
 
   const frame = (body: React.ReactNode) => (
     <SafeAreaView
@@ -194,6 +218,8 @@ export function FriendsScreen({ client = supabase }: Props) {
   if (open !== null) {
     return (
       <FriendBoard
+        // A new card for each tap, so one already open is read again.
+        key={`${open.id}:${taps}`}
         client={client}
         userId={userId}
         friend={open}
