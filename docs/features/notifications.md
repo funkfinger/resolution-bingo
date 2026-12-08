@@ -199,9 +199,10 @@ change before this ships** (`docs/website-handoff.md`,
 Status: the phone's half is in build 19 (1.2.0), built and uploaded to
 TestFlight on 2026-12-07. The server's half is written (2026-12-07, below) and
 tested against a fake Storage only. The privacy policy change was published on
-2026-12-07 (read back from the live page). `notify` is **not deployed**: until
-it is, every notification still arrives in words. Nobody has seen a picture on
-a real notification.
+2026-12-07 (read back from the live page), then `notify` was deployed and the
+change merged the same day. `notify` answers 401 to someone not signed in. It
+has not been asked about a goal with a photo since: nobody has seen a picture
+on a real notification.
 
 Jay asked for it to be built in ahead of the feature (2026-12-06,
 `docs/decisions.md`), so that the photo can be switched on later from the
@@ -237,7 +238,7 @@ the `.ipa`). Not shown: a picture on a real notification. iOS only
 runs the extension for a notification marked `mutableContent`, which `notify`
 does not set yet.
 
-### The server's half (written 2026-12-07, not deployed)
+### The server's half (deployed 2026-12-07)
 
 When the app says a finished goal has a photo, `notify` asks Storage for an
 address for that one file and sends it with the words (`pictureFor` in
@@ -276,8 +277,9 @@ Not shown, and only a phone can show it: that Storage refuses an address for
 a file that is not there (the retry depends on it), that the address answers
 with a JPEG the extension takes, and the picture on a notification.
 
-To roll out (`release-server-change`): the privacy policy first (done), then
-deploy `notify`, then merge.
+Rolled out on 2026-12-07 in that order: the privacy policy, `notify`, the
+merge. A friend on a build before 19 has no extension: their notification
+comes in words, and the picture appears once they update.
 
 ## Open
 
