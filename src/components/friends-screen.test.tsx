@@ -20,6 +20,7 @@ import { INVITE_COPY } from './invite-dialog';
 import { fonts, lightPalette } from '@/theme';
 
 import {
+  CODE_PLACEHOLDER,
   FriendsScreen,
   INVITE_WAITING,
   UNNAMED_FRIEND,
@@ -433,9 +434,53 @@ describe('the look of Friends', () => {
       fontFamily: fonts.display,
       color: lightPalette.accent,
     });
-    for (const id of ['section-friends', 'section-code', 'section-add']) {
-      expect(screen.getByTestId(id)).toHaveStyle({ backgroundColor: lightPalette.background });
+    for (const id of ['section-code', 'section-add']) {
+      const box = StyleSheet.flatten(screen.getByTestId(id).props.style);
+      // Square, with the rule that is round every button.
+      expect(box).toMatchObject({
+        backgroundColor: lightPalette.background,
+        borderWidth: 3,
+        borderColor: lightPalette.squareBorder,
+      });
+      expect(box.borderRadius).toBeUndefined();
     }
+  });
+
+  it('stands the table of friends on the page, with no box round it', async () => {
+    load.mockResolvedValue(withAda);
+    await renderReady();
+    const friends = screen.getByTestId('section-friends');
+    expect(friends).toContainElement(screen.getByRole('button', { name: 'Ada' }));
+    const style = StyleSheet.flatten(friends.props.style);
+    expect(style.backgroundColor).toBeUndefined();
+    expect(style.borderWidth).toBeUndefined();
+  });
+
+  it('keeps a box for "Nobody here yet", so the words are on paper', async () => {
+    await renderReady();
+    const friends = screen.getByTestId('section-friends');
+    expect(friends).toContainElement(screen.getByText(/Nobody here yet/));
+    expect(friends).toHaveStyle({ backgroundColor: lightPalette.background, borderWidth: 3 });
+  });
+
+  it('asks for a code in words, never with a made-up code that looks typed', async () => {
+    await renderReady();
+    const box = screen.getByLabelText("Friend's invite code");
+    expect(box.props.placeholder).toBe(CODE_PLACEHOLDER);
+    expect(CODE_PLACEHOLDER).not.toMatch(/\d/);
+    expect(box.props.placeholderTextColor).toBe(lightPalette.textMuted);
+  });
+
+  it('outlines "Add friend", faded on paper until there is a code to send', async () => {
+    const user = await renderReady();
+    const add = () => StyleSheet.flatten(screen.getByRole('button', { name: 'Add friend' }).props.style);
+    expect(add()).toMatchObject({
+      backgroundColor: lightPalette.background,
+      borderColor: lightPalette.squareBorder,
+      opacity: 0.5,
+    });
+    await user.type(screen.getByLabelText("Friend's invite code"), 'ZZ99YX88WW');
+    expect(add().opacity).not.toBe(0.5);
   });
 
   it('sets its words in the app’s faces, never a weight of the phone’s own', async () => {

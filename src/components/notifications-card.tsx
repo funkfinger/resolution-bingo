@@ -35,7 +35,7 @@ export function NotificationsCard({ client, push }: Props) {
 
   return (
     <SectionBox testID="section-notifications">
-      <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
+      <Text accessibilityRole="header" style={[styles.title, { color: palette.squareText }]}>
         {NOTIFICATIONS_CARD_COPY.title}
       </Text>
       <Text style={[styles.about, { color: palette.text }]}>{NOTIFICATIONS_CARD_COPY.about}</Text>
@@ -63,7 +63,8 @@ export function NotificationsCard({ client, push }: Props) {
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fonts.bold, fontSize: 22 },
+  // The small caps label of the other sections on Friends.
+  title: { fontFamily: fonts.bold, fontSize: 13, letterSpacing: 1.8, textTransform: 'uppercase' },
   about: { fontFamily: fonts.body, fontSize: 18, lineHeight: 22 },
   buttons: { flexDirection: 'row', gap: 12, marginTop: 4 },
   button: { flex: 1 },

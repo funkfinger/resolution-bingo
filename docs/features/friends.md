@@ -71,6 +71,25 @@ made-up server (light and dark, a phone's width, with and without friends);
 not on a phone, not on an iPad, not at a larger text size, and the per-friend
 switches were not seen (a browser has no notifications).
 
+Changed the same day from the design session's spec (GitHub issue 120,
+`docs/design/handoff-2026-12-08/friends-page-spec.md` once that pull request is
+in), on Jay's yes:
+
+- `SectionBox` is square with the 3pt `squareBorder` rule, the one round every
+  button. It is shared, so Account's boxes changed with it.
+- With friends, "Your friends" is its label and the table standing on the
+  page: the table has the card's rule already, and a box round it was a frame
+  in a frame. With nobody yet, the sentence keeps a box, so it is on paper.
+- "Hear the cheers?" is the small caps label of the other sections.
+- "Add friend" is outlined; "Share my code" is the one filled button always on
+  the page. Faded, it is a pale rule and label on paper (filled, it was salmon).
+- The box for a code says "Type their code" in `textMuted`, where it had a
+  made-up code that looked typed.
+
+The spec left three details to Jay; these are the choices built, his to change:
+the small label on the notifications prompt, the placeholder's words, and the
+box kept for the empty state.
+
 ## After cheers: notifications (not designed, not started)
 
 Jay, 2026-12-03: reactions bring in push notifications, and the photo on a

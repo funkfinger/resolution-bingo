@@ -10,6 +10,8 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+- Friends and Account: each section's box is square with a red rule round it, like the buttons. On Friends your friends' table stands on the page by itself, "Add friend" is an outlined button, and the box for a code says "Type their code".
+
 - The Friends screen now looks like the rest of the app: the same boxes, lettering and buttons as Account. Every button has a rule round it.
 
 - A link to your card now shares the photos on goals you've done unless you switch them off; the switch reads "Share my photos".
