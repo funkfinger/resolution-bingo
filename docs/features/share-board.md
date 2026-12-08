@@ -181,8 +181,8 @@ only when the card's owner turns them on for that link. Off to start.
 
 Changed on 2026-12-08 (Jay, `docs/decisions.md`): a new link starts with photos
 **on**, and the switch reads "Share my photos". The sheet says so before the
-link is made. Written, not merged: the privacy policy and terms say "starts
-off" and "Show my photos", and change first. The server still starts a link
+link is made. The privacy policy and terms were published first and the
+change merged, all on 2026-12-08; not seen on a phone. The server still starts a link
 without photos (so a copy of the app that doesn't know better never shares them
 unasked); the app turns them on straight after making a first link, and if
 that doesn't get through the link is there without photos and the switch says

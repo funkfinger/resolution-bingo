@@ -10,7 +10,9 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
-- A link to your card now shares the photos on goals you've done unless you switch them off; the switch reads "Share my photos". (Written, not out yet.)
+- The Friends screen now looks like the rest of the app: the same boxes, lettering and buttons as Account. Every button has a rule round it.
+
+- A link to your card now shares the photos on goals you've done unless you switch them off; the switch reads "Share my photos".
 
 - A friend's finished goal arrives with its photo on the notification, when they added one. (Switched on from the server on 2026-12-07. The friend's phone needs build 19 or later; older ones get the words.)
 
