@@ -10,6 +10,8 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+- Friends and Account: each section's box is square with a red rule round it, like the buttons. On Friends your friends' table stands on the page by itself, "Add friend" is an outlined button, and the box for a code says "Type their code".
+
 - Tapping a notification about a friend now opens their card even when they became your friend a moment ago: Friends reads its list again on a tap and whenever the app comes back to the front. Before, a new friend showed only after quitting the app.
 
 - The Friends screen now looks like the rest of the app: the same boxes, lettering and buttons as Account. Every button has a rule round it.

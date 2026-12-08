@@ -68,6 +68,9 @@ export function removedMessage(friend: Friend): string {
   return `${friend.name || 'They'} won’t see your card any more. Your invite code is new.`;
 }
 
+/** What the box for a friend's code says while it is empty. */
+export const CODE_PLACEHOLDER = 'Type their code';
+
 type Props = {
   /** null when no backend is configured. Tests pass a fake. */
   client?: SupabaseClient | null;
@@ -285,6 +288,15 @@ export function FriendsScreen({ client = supabase }: Props) {
     }
   };
 
+  const yourFriends = (
+    <Text
+      accessibilityRole="header"
+      style={[styles.label, styles.shrink, { color: palette.squareText }]}
+    >
+      Your friends
+    </Text>
+  );
+
   return frame(
     <ScrollView
       testID="friends-scroll"
@@ -296,25 +308,25 @@ export function FriendsScreen({ client = supabase }: Props) {
       automaticallyAdjustKeyboardInsets
       keyboardDismissMode="interactive"
     >
-      <SectionBox testID="section-friends">
-        <View style={styles.labelRow}>
-          <Text
-            accessibilityRole="header"
-            style={[styles.label, styles.shrink, { color: palette.squareText }]}
-          >
-            Your friends
-          </Text>
-          {/* For someone who said "Not now" to notifications: a quiet way back. */}
-          {friends.length > 0 && <NotificationsButton client={client} />}
-        </View>
-        {friends.length === 0 ? (
+      {friends.length === 0 ? (
+        <SectionBox testID="section-friends">
+          {yourFriends}
           <Text style={[styles.body, { color: palette.text }]}>
             Nobody here yet. Swap codes with someone you&apos;d like cheering you on.
           </Text>
-        ) : (
+        </SectionBox>
+      ) : (
+        // The table has the card's rule round it already, so it stands on the page by itself:
+        // a box round it would be a frame in a frame.
+        <View testID="section-friends" style={styles.onThePage}>
+          <View style={styles.labelRow}>
+            {yourFriends}
+            {/* For someone who said "Not now" to notifications: a quiet way back. */}
+            <NotificationsButton client={client} />
+          </View>
           <FriendsTable client={client} friends={friends} onOpen={setViewing} />
-        )}
-      </SectionBox>
+        </View>
+      )}
       {friends.length > 0 && added === null && <NotificationsCard client={client} />}
       <SectionBox testID="section-code">
         <Text style={[styles.label, { color: palette.squareText }]}>Your invite code</Text>
@@ -355,8 +367,9 @@ export function FriendsScreen({ client = supabase }: Props) {
           onSubmitEditing={() => {
             if (canSend) void send();
           }}
-          placeholder="AB12C D34EF"
-          placeholderTextColor={palette.squareEmptyText}
+          // Words, not an example: a made-up code in the box reads as one already typed.
+          placeholder={CODE_PLACEHOLDER}
+          placeholderTextColor={palette.textMuted}
           autoCapitalize="characters"
           autoCorrect={false}
           maxLength={20}
@@ -366,7 +379,9 @@ export function FriendsScreen({ client = supabase }: Props) {
         />
         <ActionButton
           label={sending ? 'Adding…' : 'Add friend'}
-          kind="filled"
+          // "Share my code" is the one filled button always on the page. Outlined, this one
+          // fades to a pale rule on paper while there is no code to send.
+          kind="outlined"
           disabled={!canSend}
           onPress={() => void send()}
         />
@@ -407,6 +422,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   shrink: { flexShrink: 1 },
+  onThePage: { gap: 8 },
   body: { fontFamily: fonts.body, fontSize: 19, lineHeight: 24 },
   // As the code in the invite dialog.
   code: { fontFamily: fonts.display, fontSize: 34, letterSpacing: 2 },
