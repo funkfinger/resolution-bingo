@@ -89,6 +89,11 @@ Proposed, not designed or started. In no agreed order.
   again with the same Apple ID doesn't let them straight back in. Not
   designed: what is kept to recognise them (it would outlive a deleted
   account, so the privacy policy changes), and what the person is told.
+- Tap to copy (Jay, 2026-12-08): tap a share link or the invite code to
+  copy it. It needs a clipboard package (`expo-clipboard`), which is native
+  code, so it cannot arrive over the air. Jay: it waits until there is other
+  native work to go in the same build. Until then the link can be pressed and
+  held, and the share sheet has Copy.
 - A bingo that feels bigger (Jay, 2026-12-06): the daub's tap and drop
   feel good on a phone, but a bingo should be more prominent than its one
   medium tap, and a blackout more again (not yet felt on a phone). Not
