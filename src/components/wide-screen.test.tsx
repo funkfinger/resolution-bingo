@@ -117,7 +117,7 @@ describe('the other screens on an iPad', () => {
 
   it('holds Friends to the column', async () => {
     await render(<FriendsScreen client={null} />);
-    expect(sidePadding(screen.getByRole('header', { name: 'Friends' }))).toBe(16 + 197);
+    expect(sidePadding(screen.getByRole('header', { name: 'Friends' }))).toBe(21 + 197);
   });
 
   it('keeps the menu’s items under the column while the bar runs edge to edge', async () => {

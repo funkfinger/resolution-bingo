@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { ActionButton } from '@/components/action-button';
+import { SectionBox } from '@/components/section-box';
 import type { Push } from '@/notifications/push';
 import { useNotifications } from '@/notifications/use-notifications';
 import { fonts, usePalette } from '@/theme';
@@ -33,9 +34,7 @@ export function NotificationsCard({ client, push }: Props) {
   if (notifications.state !== 'unasked') return null;
 
   return (
-    <View
-      style={[styles.card, { backgroundColor: palette.square, borderColor: palette.squareBorder }]}
-    >
+    <SectionBox testID="section-notifications">
       <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
         {NOTIFICATIONS_CARD_COPY.title}
       </Text>
@@ -59,14 +58,13 @@ export function NotificationsCard({ client, push }: Props) {
           {NOTIFICATIONS_CARD_COPY.failed}
         </Text>
       )}
-    </View>
+    </SectionBox>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: 16, padding: 16, gap: 12 },
   title: { fontFamily: fonts.bold, fontSize: 22 },
   about: { fontFamily: fonts.body, fontSize: 18, lineHeight: 22 },
-  buttons: { flexDirection: 'row', gap: 12 },
+  buttons: { flexDirection: 'row', gap: 12, marginTop: 4 },
   button: { flex: 1 },
 });

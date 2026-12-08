@@ -7,17 +7,21 @@ type Props = {
   /** Filled is the main action; outlined is the quieter one beside it. */
   kind: 'filled' | 'outlined';
   onPress: () => void;
+  /** Nothing to do yet (a box still empty, a send on its way): faded, and a press does nothing. */
+  disabled?: boolean;
   /** Layout only (flex, a taller height): the look is not for callers to change. */
   style?: StyleProp<ViewStyle>;
 };
 
 /** The app's button: a square-cornered block, 48pt tall unless told otherwise. */
-export function ActionButton({ label, kind, onPress, style }: Props) {
+export function ActionButton({ label, kind, onPress, disabled = false, style }: Props) {
   const palette = usePalette();
   const filled = kind === 'filled';
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={disabled ? { disabled } : undefined}
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
@@ -28,6 +32,7 @@ export function ActionButton({ label, kind, onPress, style }: Props) {
               backgroundColor: pressed ? palette.squarePressed : palette.background,
             },
         filled && pressed && styles.pressed,
+        disabled && styles.disabled,
         style,
       ]}>
       <Text style={[styles.label, { color: filled ? palette.accentText : palette.squareText }]}>
@@ -40,6 +45,7 @@ export function ActionButton({ label, kind, onPress, style }: Props) {
 const styles = StyleSheet.create({
   button: { height: 48, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.8 },
+  disabled: { opacity: 0.5 },
   // Centred in itself too: a label that wraps to two lines is as wide as the
   // button, so centring the box alone leaves its lines at the left.
   label: {

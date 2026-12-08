@@ -30,6 +30,16 @@ describe('ActionButton', () => {
     expect(look().height).toBe(52);
   });
 
+  it('fades and does nothing while there is nothing to do', async () => {
+    const onPress = jest.fn();
+    await render(<ActionButton label="Go" kind="filled" onPress={onPress} disabled />);
+    const button = screen.getByRole('button', { name: 'Go' });
+    expect(button).toBeDisabled();
+    expect(look().opacity).toBe(0.5);
+    await userEvent.setup().press(button);
+    expect(onPress).not.toHaveBeenCalled();
+  });
+
   it('centres each line of a label that wraps', async () => {
     await render(<ActionButton label="Make a new link" kind="outlined" onPress={jest.fn()} />);
     expect(StyleSheet.flatten(screen.getByText('Make a new link').props.style).textAlign).toBe(
