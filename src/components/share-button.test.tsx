@@ -223,6 +223,7 @@ describe('a card that is not shared', () => {
 
   it('makes a link and shows it', async () => {
     make.mockResolvedValue(ID);
+    setPhotos.mockResolvedValue(true);
     await open(off);
     await press(SHARE_COPY.make);
     expect(make).toHaveBeenCalledWith(client, 'board-1');
@@ -332,14 +333,44 @@ describe('a shared card', () => {
 });
 
 describe('photos on a shared card', () => {
-  it('are off for a link just made, and the sheet says who would see them', async () => {
+  it('are on for a link just made, and the sheet says who sees them', async () => {
     make.mockResolvedValue(ID);
+    setPhotos.mockResolvedValue(true);
+    await open(off);
+    await press(SHARE_COPY.make);
+    await screen.findByText(LINK);
+    expect(make).toHaveBeenCalledWith(client, 'board-1');
+    expect(setPhotos).toHaveBeenCalledWith(client, 'board-1', true);
+    expect(photoSwitch()).toBeChecked();
+    expect(screen.getByText(SHARE_COPY.photosOn)).toBeOnTheScreen();
+    expect(screen.getByText(SHARE_COPY.photosNote)).toBeOnTheScreen();
+  });
+
+  it('says so before the link is made, and how to switch them off', async () => {
+    await open(off);
+    await screen.findByText(SHARE_COPY.off);
+    expect(SHARE_COPY.offMore).toContain('with the photos on goals you’ve done');
+    expect(SHARE_COPY.offMore).toContain('switch the photos off');
+    expect(screen.getByText(SHARE_COPY.offMore)).toBeOnTheScreen();
+    expect(SHARE_COPY.photos).toBe('Share my photos');
+  });
+
+  it('are shown as off, with the link still made, when turning them on did not get through', async () => {
+    make.mockResolvedValue(ID);
+    setPhotos.mockRejectedValue(new Error('offline'));
     await open(off);
     await press(SHARE_COPY.make);
     await screen.findByText(LINK);
     expect(photoSwitch()).not.toBeChecked();
     expect(screen.getByText(SHARE_COPY.photosOff)).toBeOnTheScreen();
-    expect(screen.getByText(SHARE_COPY.photosNote)).toBeOnTheScreen();
+  });
+
+  it('are not turned on when the link could not be made', async () => {
+    make.mockRejectedValue(new Error('offline'));
+    await open(off);
+    await press(SHARE_COPY.make);
+    await screen.findByText(SHARE_COPY.failed);
+    expect(setPhotos).not.toHaveBeenCalled();
   });
 
   it('are not offered before there is a link', async () => {
@@ -395,17 +426,19 @@ describe('photos on a shared card', () => {
     expect(photoSwitch()).toBeChecked();
   });
 
-  it('are off again for a link made after sharing was stopped', async () => {
+  it('are on again for a link made after sharing was stopped, whatever they were', async () => {
     stop.mockResolvedValue();
     make.mockResolvedValue(NEW_ID);
-    await open(withPhotos);
+    setPhotos.mockResolvedValue(true);
+    await open(on);
     await screen.findByText(LINK);
     await press(SHARE_COPY.stop);
     await press(SHARE_COPY.stop);
     await screen.findByText(SHARE_COPY.off);
     await press(SHARE_COPY.make);
     await screen.findByText(`https://bingo.funkfinger.com/${NEW_ID}`);
-    expect(photoSwitch()).not.toBeChecked();
+    expect(setPhotos).toHaveBeenCalledWith(client, 'board-1', true);
+    expect(photoSwitch()).toBeChecked();
   });
 });
 

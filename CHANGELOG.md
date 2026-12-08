@@ -10,6 +10,8 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+- A link to your card now shares the photos on goals you've done unless you switch them off; the switch reads "Share my photos". (Written, not out yet.)
+
 - A friend's finished goal arrives with its photo on the notification, when they added one. (Switched on from the server on 2026-12-07. The friend's phone needs build 19 or later; older ones get the words.)
 
 ## 1.2.0, build 19 (2026-12-07, TestFlight)

@@ -41,16 +41,16 @@ export const SHARE_COPY = {
     'Make a link, and anyone who has it can see your card in a browser: your goals, ' +
     'what you’ve done and your bingos. They don’t need the app or an account.',
   offMore:
-    'It shows your card as it is, goals you add later included. It doesn’t show your ' +
-    'name, your friends or their cheers, or your photos unless you say so. You can turn ' +
-    'it off whenever you like.',
+    'It shows your card as it is, goals you add later included, with the photos on ' +
+    'goals you’ve done. You can switch the photos off once the link is made. It doesn’t ' +
+    'show your name, your friends or their cheers. You can turn it off whenever you like.',
   make: 'Make a link',
   notNow: 'Not now',
   on: 'Your card is shared. Anyone with this link can see it.',
-  photos: 'Show my photos',
+  photos: 'Share my photos',
   photosOn: 'On',
   photosOff: 'Off',
-  photosNote: 'Anyone who has the link will see the photos on goals you’ve done.',
+  photosNote: 'On: anyone who has the link sees the photos on goals you’ve done.',
   send: 'Send link',
   renew: 'Make a new link',
   stop: 'Stop sharing',
@@ -220,7 +220,7 @@ export function ShareSheet({ client, userId, onClose }: SheetProps) {
       },
     );
   };
-  // A first link shows no photos. A new link for a shared card keeps the choice.
+  // A new link for a shared card keeps its choice about photos.
   const make = (boardId: string, photos: boolean) =>
     change(async () => ({
       status: 'on',
@@ -228,6 +228,15 @@ export function ShareSheet({ client, userId, onClose }: SheetProps) {
       shareId: await makeShare(client, boardId),
       photos,
     }));
+  // A first link shares the photos, as the sheet said before it was made. The
+  // server starts a link without them, so they are turned on straight after;
+  // if that doesn't get through the link is there, without photos, and says so.
+  const makeFirst = (boardId: string) =>
+    change(async () => {
+      const shareId = await makeShare(client, boardId);
+      const photos = await setSharePhotos(client, boardId, true).catch(() => false);
+      return { status: 'on', boardId, shareId, photos };
+    });
   const showPhotos = (shared: ShareState & { status: 'on' }, shown: boolean) =>
     change(async () => ({
       ...shared,
@@ -286,7 +295,7 @@ export function ShareSheet({ client, userId, onClose }: SheetProps) {
       <>
         {words(SHARE_COPY.off)}
         {words(SHARE_COPY.offMore)}
-        <ActionButton label={SHARE_COPY.make} kind="filled" onPress={() => make(boardId, false)} />
+        <ActionButton label={SHARE_COPY.make} kind="filled" onPress={() => makeFirst(boardId)} />
         <ActionButton label={SHARE_COPY.notNow} kind="outlined" onPress={onClose} />
       </>
     );
