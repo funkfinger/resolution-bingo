@@ -10,6 +10,8 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+- A friend's finished goal arrives with its photo on the notification, when they added one. (Written, not switched on yet: it waits for the privacy policy and a server change. Needs build 19 or later.)
+
 ## 1.2.0, build 19 (2026-12-07, TestFlight)
 
 The build meant for the App Store, in place of 1.1.0. Everything in build 18 is built in,

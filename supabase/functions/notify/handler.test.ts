@@ -1,5 +1,15 @@
 import { SUPABASE, env, fakeNetwork, request } from '../_shared/testing';
-import { EXPO_PUSH, type Notice, handle, readAsked, wordsFor } from './handler';
+import {
+  EXPO_PUSH,
+  type Notice,
+  type Pause,
+  PICTURE_SECONDS,
+  PICTURE_TRIES,
+  PICTURE_WAIT_MS,
+  handle,
+  readAsked,
+  wordsFor,
+} from './handler';
 
 const BOARD = '11111111-1111-4111-8111-111111111111';
 const FRIEND = '22222222-2222-4222-8222-222222222222';
@@ -27,6 +37,7 @@ const networkWith = (notice: Notice | null, answers: Record<string, () => Respon
     ...answers,
   });
 const bodyOf = (call: { init?: RequestInit }) => JSON.parse(call.init?.body as string);
+const noWait: Pause = async () => {};
 
 let logged: jest.SpyInstance;
 let noted: jest.SpyInstance;
@@ -329,6 +340,7 @@ describe('a finished goal', () => {
       request({ kind: 'goal', board: BOARD, square: 7, photo: true }),
       withKey(),
       network.fetcher,
+      noWait,
     );
     // The database is asked the same thing: a photo only changes the words.
     expect(bodyOf(network.sent('/rest/v1/rpc/claim_notice')[0])).not.toHaveProperty('photo');
@@ -337,6 +349,168 @@ describe('a finished goal', () => {
       body: 'Fly a kite',
       data: { kind: 'goal', friend: FRIEND },
     });
+  });
+});
+
+describe('the photo in the notification', () => {
+  const goalNotice: Notice = {
+    kind: 'goal',
+    name: 'Pat',
+    goal: 'Fly a kite',
+    friend: FRIEND,
+    tokens: ['phone-1', 'phone-2'],
+  };
+  // Where the caller's own photo for that square lives, and what Storage answers.
+  const SIGN = `/storage/v1/object/sign/photos/user-1/${BOARD}/7.jpg`;
+  const SIGNED = `/object/sign/photos/user-1/${BOARD}/7.jpg?token=abc`;
+  const signed = () => Response.json({ signedURL: SIGNED });
+  const missing = () => Response.json({ error: 'not_found' }, { status: 400 });
+  const ask = (
+    network: ReturnType<typeof networkWith>,
+    body: unknown = { kind: 'goal', board: BOARD, square: 7, photo: true },
+    pause: Pause = noWait,
+  ) => handle(request(body), withKey(), network.fetcher, pause);
+  const message = (network: ReturnType<typeof networkWith>) =>
+    bodyOf(network.sent('/push/send')[0])[0];
+
+  it('puts a one-day address for the photo on every phone told, and asks iOS to fetch it', async () => {
+    const network = networkWith(goalNotice, { [SIGN]: signed });
+    const response = await ask(network);
+
+    expect(await response.json()).toEqual({ told: 2 });
+    const asked = network.sent(SIGN)[0];
+    expect(asked.url).toBe(`${SUPABASE}${SIGN}`);
+    expect(asked.init?.method).toBe('POST');
+    expect(asked.init?.headers).toMatchObject({ authorization: `Bearer ${SERVER_KEY}` });
+    expect(bodyOf(asked)).toEqual({ expiresIn: PICTURE_SECONDS });
+    expect(PICTURE_SECONDS).toBe(86400);
+
+    for (const sent of bodyOf(network.sent('/push/send')[0])) {
+      expect(sent).toMatchObject({
+        title: 'Pat finished a goal, with a photo!',
+        richContent: { image: `${SUPABASE}/storage/v1${SIGNED}` },
+        mutableContent: true,
+      });
+    }
+    expect(noted).toHaveBeenCalledWith('Told: goal to 2 of 2 phones, with its photo');
+  });
+
+  it('works out the file from who is calling, whatever else the app sends', async () => {
+    const network = networkWith(goalNotice, { [SIGN]: signed });
+    await ask(network, {
+      kind: 'goal',
+      board: BOARD,
+      square: 7,
+      photo: true,
+      owner: FRIEND,
+      path: `${FRIEND}/${BOARD}/7.jpg`,
+    });
+    expect(network.calls.filter((call) => call.url.includes('/storage/'))).toHaveLength(1);
+    expect(network.sent(SIGN)).toHaveLength(1);
+  });
+
+  it('does not look for a photo the app did not mention', async () => {
+    const network = networkWith(goalNotice, { [SIGN]: signed });
+    await ask(network, { kind: 'goal', board: BOARD, square: 7 });
+    expect(network.sent(SIGN)).toHaveLength(0);
+    expect(message(network)).not.toHaveProperty('richContent');
+    expect(message(network)).not.toHaveProperty('mutableContent');
+  });
+
+  it('does not look when nobody is to be told, or there is nothing to say', async () => {
+    const nobody = networkWith({ ...goalNotice, tokens: [] }, { [SIGN]: signed });
+    await ask(nobody);
+    expect(nobody.sent(SIGN)).toHaveLength(0);
+    const nothing = networkWith(null, { [SIGN]: signed });
+    await ask(nothing);
+    expect(nothing.sent(SIGN)).toHaveLength(0);
+  });
+
+  it('waits for a photo that is still on its way up', async () => {
+    let asked = 0;
+    const waits: number[] = [];
+    const network = networkWith(goalNotice, {
+      [SIGN]: () => ((asked += 1) < PICTURE_TRIES ? missing() : signed()),
+    });
+    await ask(network, undefined, async (ms) => {
+      waits.push(ms);
+    });
+
+    expect(network.sent(SIGN)).toHaveLength(PICTURE_TRIES);
+    expect(waits).toEqual(Array(PICTURE_TRIES - 1).fill(PICTURE_WAIT_MS));
+    expect(message(network).richContent).toEqual({ image: `${SUPABASE}/storage/v1${SIGNED}` });
+  });
+
+  it('sends the words alone when the photo never turns up', async () => {
+    const waits: number[] = [];
+    const network = networkWith(goalNotice, { [SIGN]: missing });
+    const response = await ask(network, undefined, async (ms) => {
+      waits.push(ms);
+    });
+
+    expect(await response.json()).toEqual({ told: 2 });
+    expect(network.sent(SIGN)).toHaveLength(PICTURE_TRIES);
+    // No wait after the last look.
+    expect(waits).toHaveLength(PICTURE_TRIES - 1);
+    expect(message(network)).toMatchObject({ title: 'Pat finished a goal, with a photo!' });
+    expect(message(network)).not.toHaveProperty('richContent');
+    expect(message(network)).not.toHaveProperty('mutableContent');
+    expect(noted).toHaveBeenCalledWith('Told: goal to 2 of 2 phones, photo not found');
+  });
+
+  it.each([
+    ['Storage is broken', () => new Response(null, { status: 500 })],
+    ['Storage answers something else', () => Response.json({ signedURL: 42 })],
+    [
+      'the address is not a path',
+      () => Response.json({ signedURL: 'https://elsewhere.example/x' }),
+    ],
+    [
+      'Storage cannot be reached',
+      () => {
+        throw new Error('offline');
+      },
+    ],
+  ])('sends the words alone, without waiting, when %s', async (_why, answer) => {
+    const waits: number[] = [];
+    const network = networkWith(goalNotice, { [SIGN]: answer });
+    const response = await ask(network, undefined, async (ms) => {
+      waits.push(ms);
+    });
+
+    expect(await response.json()).toEqual({ told: 2 });
+    expect(network.sent(SIGN)).toHaveLength(1);
+    expect(waits).toEqual([]);
+    expect(message(network)).not.toHaveProperty('richContent');
+  });
+
+  it('never sends an address that is not https', async () => {
+    const network = networkWith(goalNotice, { [SIGN]: signed });
+    await handle(
+      request({ kind: 'goal', board: BOARD, square: 7, photo: true }),
+      env({ SUPABASE_URL: 'http://project.example', SUPABASE_SERVICE_ROLE_KEY: SERVER_KEY }),
+      network.fetcher,
+      noWait,
+    );
+    expect(network.sent('/push/send')).toHaveLength(1);
+    expect(message(network)).not.toHaveProperty('richContent');
+  });
+
+  it('keeps a bingo or a blackout to words', async () => {
+    for (const kind of ['bingo', 'blackout'] as const) {
+      const network = networkWith({ ...goalNotice, kind }, { [SIGN]: signed });
+      await ask(network);
+      expect(network.sent(SIGN)).toHaveLength(0);
+      expect(message(network)).not.toHaveProperty('richContent');
+    }
+  });
+
+  it('keeps the address out of the logs', async () => {
+    const network = networkWith(goalNotice, { [SIGN]: signed });
+    await ask(network);
+    const lines = [...noted.mock.calls, ...logged.mock.calls].flat().join(' ');
+    expect(lines).not.toContain('token=');
+    expect(lines).not.toContain('user-1');
   });
 });
 

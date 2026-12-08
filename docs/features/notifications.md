@@ -197,9 +197,11 @@ change before this ships** (`docs/website-handoff.md`,
 ## A picture in the notification
 
 Status: the phone's half is in build 19 (1.2.0), built and uploaded to
-TestFlight on 2026-12-07. The
-server's half is not designed. Until it is, nothing changes for anyone: every
-notification still arrives in words.
+TestFlight on 2026-12-07. The server's half is written (2026-12-07, below) and
+tested against a fake Storage only. The privacy policy change was published on
+2026-12-07 (read back from the live page). `notify` is **not deployed**: until
+it is, every notification still arrives in words. Nobody has seen a picture on
+a real notification.
 
 Jay asked for it to be built in ahead of the feature (2026-12-06,
 `docs/decisions.md`), so that the photo can be switched on later from the
@@ -235,14 +237,47 @@ the `.ipa`). Not shown: a picture on a real notification. iOS only
 runs the extension for a notification marked `mutableContent`, which `notify`
 does not set yet.
 
-### Still to design, before any picture is sent
+### The server's half (written 2026-12-07, not deployed)
 
-- Photos are in a private bucket. `notify` would make a short-lived signed
-  address for the one photo and put it in the notification, so it passes
-  through Expo's and Apple's servers. **The privacy policy changes first.**
-- How long the address lasts (a phone that is off gets the notification late).
-- Whether the per-friend switches cover it, or a photo gets its own.
-- `notify` sets `richContent` and `mutableContent`; nothing in the app changes.
+When the app says a finished goal has a photo, `notify` asks Storage for an
+address for that one file and sends it with the words (`pictureFor` in
+`supabase/functions/notify/handler.ts`). Nothing in the app changes, and
+there is no migration.
+
+- **Which file.** Worked out on the server from who is calling: their own
+  folder, the board and the square (`<caller>/<board>/<square>.jpg`). The app's
+  word is taken only for "there is a photo", never for where it is. The
+  database has already said the board is the caller's and the goal is done.
+- **Who gets it.** Exactly the phones the words go to: friends who have this
+  friend's goals switched on. They can see the photo on the card already, so
+  no new switch. Turning a friend's goals off turns the picture off with it.
+- **How long the address works.** One day (`PICTURE_SECONDS`). A phone that
+  was off for longer gets the words alone. The address passes through Expo's
+  and Apple's servers on its way, which is why **the privacy policy changes
+  before this is deployed**.
+- **A photo still on its way up.** The phone sends the photo as the details
+  close, about when it asks `notify`. `notify` looks up to three times, two
+  seconds apart, then sends the words alone.
+- **Only a goal's own news.** A bingo or blackout is words. A goal that
+  finishes a line is told as a bingo to friends who want bingos, so they get
+  no picture for it.
+- **Never a reason to say nothing.** No photo, Storage down, an address that
+  is not `https`: the notification goes in words, as before.
+- The message carries `richContent: { image }` and `mutableContent: true`,
+  which is what makes iOS run the extension. Builds before 19 have no
+  extension and show the words.
+- The address is never logged. Each call's line says "with its photo" or
+  "photo not found".
+
+One day, no new switch and goal news only were Claude's choices; Jay agreed on
+2026-12-07 (`docs/decisions.md`).
+
+Not shown, and only a phone can show it: that Storage refuses an address for
+a file that is not there (the retry depends on it), that the address answers
+with a JPEG the extension takes, and the picture on a notification.
+
+To roll out (`release-server-change`): the privacy policy first (done), then
+deploy `notify`, then merge.
 
 ## Open
 

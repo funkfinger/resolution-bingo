@@ -1404,3 +1404,15 @@ rule is that the second number goes up whenever the native side changes
 (2026-12-05), and 1.1.0 already names builds 17 and 18. `@bacons/apple-targets`
 and the choice to count `targets/` in the fingerprint are Claude's.
 
+
+## 2026-12-07: A finished goal's photo goes on the notification by a one-day link
+
+Jay: "Yes, publish it", to the privacy policy wording with a one-day address
+and no new switch. `notify` puts an address for the goal's photo on the
+notification, made on the server for the caller's own file. It works for one
+day: long enough for a phone that was off overnight, short enough that a link
+sitting in Expo's or Apple's systems soon opens nothing. It goes to the friends
+who have that friend's goals switched on, who can see the photo on the card
+anyway, so there is no switch of its own. Only a goal's own news carries it; a
+bingo or blackout stays words. The policy was published first, the same day.
+The three choices were Claude's, put to Jay with the wording.
