@@ -1416,3 +1416,15 @@ who have that friend's goals switched on, who can see the photo on the card
 anyway, so there is no switch of its own. Only a goal's own news carries it; a
 bingo or blackout stays words. The policy was published first, the same day.
 The three choices were Claude's, put to Jay with the wording.
+
+## 2026-12-08: A share link shares photos unless they are switched off
+
+Jay: "let's make share photos default to on (and change 'Show' to 'Share')".
+This reverses 2026-12-05's "off to start". A link is for showing the card off,
+and the photos are the best of it; someone who doesn't want them shown has
+the switch. Because it is now the default, the sheet says it before the link
+is made, not only after. How it is done is Claude's: the database default
+stays off and the app turns photos on straight after making a first link, so
+older copies of the app (which say "off" for a new link) and a failed second
+call both err towards not sharing. Existing links keep their setting. The
+privacy policy and terms change before it ships.

@@ -179,13 +179,23 @@ other way round. A link belongs to one board; archiving that board ends it.
 Decided on 2026-12-05 (`square-details.md`): on a share link, photos show
 only when the card's owner turns them on for that link. Off to start.
 
+Changed on 2026-12-08 (Jay, `docs/decisions.md`): a new link starts with photos
+**on**, and the switch reads "Share my photos". The sheet says so before the
+link is made. Written, not merged: the privacy policy and terms say "starts
+off" and "Show my photos", and change first. The server still starts a link
+without photos (so a copy of the app that doesn't know better never shares them
+unasked); the app turns them on straight after making a first link, and if
+that doesn't get through the link is there without photos and the switch says
+off. A link that already exists keeps what it had.
+
 ### Stories
-- My link shows no photos until I say so. In the share sheet, once a link
-  exists, a switch reads "Show my photos" and is off.
-- Turning it on tells me plainly who that is: anyone who has the link.
+- Before I make a link the sheet tells me it shows the photos on goals I've
+  done, and that I can switch them off. Once a link exists, a switch reads
+  "Share my photos" and is on.
+- Under it, plainly, who that is: anyone who has the link.
 - Turning it off takes the photos off the page at once.
 - "Stop sharing" ends the link and the switch with it: a link made later
-  starts with photos off again. "Make a new link" keeps my choice, since it
+  starts with photos on again. "Make a new link" keeps my choice, since it
   is the same card shown the same way.
 - On the page, a done goal with a photo is drawn as on the printed card: the
   photo fills the square, the goal on a band under it. Nothing opens.
