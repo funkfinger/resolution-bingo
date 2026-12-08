@@ -10,7 +10,7 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
-- A friend's finished goal arrives with its photo on the notification, when they added one. (Written, not switched on yet: it waits for the privacy policy and a server change. Needs build 19 or later.)
+- A friend's finished goal arrives with its photo on the notification, when they added one. (Switched on from the server on 2026-12-07. The friend's phone needs build 19 or later; older ones get the words.)
 
 ## 1.2.0, build 19 (2026-12-07, TestFlight)
 
