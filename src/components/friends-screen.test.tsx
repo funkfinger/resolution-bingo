@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { act, render, screen, userEvent, within } from '@testing-library/react-native';
-import { Alert, Keyboard, Share, type AlertButton } from 'react-native';
+import { Alert, Keyboard, Share, StyleSheet, type AlertButton } from 'react-native';
 
 import { useAccount } from '@/account/use-user-id';
 import { createBoard, setSquareTitle } from '@/board/board';
@@ -17,6 +17,7 @@ import { announce, notNow } from '@/notifications/notifications';
 import { clearDestination, openDestination } from '@/notifications/opened';
 import { clearInvite, offerInvite, waitingInvite } from '@/friends/invited';
 import { INVITE_COPY } from './invite-dialog';
+import { fonts, lightPalette } from '@/theme';
 
 import {
   FriendsScreen,
@@ -416,6 +417,62 @@ describe('FriendsScreen', () => {
     load.mockResolvedValue(withAda);
     await user.press(screen.getByRole('button', { name: 'Add friend' }));
     expect((await screen.findAllByText('You and Ada are friends now! 🎉'))[0]).toBeOnTheScreen();
+  });
+});
+
+describe('the look of Friends', () => {
+  const look = (text: string) => StyleSheet.flatten(screen.getByText(text).props.style);
+
+  it('is boxes of paper on the darker page under a slab title, as Account is', async () => {
+    load.mockResolvedValue(withAda);
+    await renderReady();
+    expect(screen.getByTestId('friends-page')).toHaveStyle({
+      backgroundColor: lightPalette.backgroundDeep,
+    });
+    expect(look('Friends')).toMatchObject({
+      fontFamily: fonts.display,
+      color: lightPalette.accent,
+    });
+    for (const id of ['section-friends', 'section-code', 'section-add']) {
+      expect(screen.getByTestId(id)).toHaveStyle({ backgroundColor: lightPalette.background });
+    }
+  });
+
+  it('sets its words in the app’s faces, never a weight of the phone’s own', async () => {
+    load.mockResolvedValue(withAda);
+    await renderReady();
+    for (const text of [
+      'Friends',
+      'Your friends',
+      'Friend',
+      'Ada',
+      'See card ›',
+      'Your invite code',
+      'AB12C D34EF',
+      'Share my code',
+      "Got a friend's code?",
+      'Add friend',
+    ]) {
+      const style = look(text);
+      expect(Object.values(fonts)).toContain(style.fontFamily);
+      expect(style.fontWeight).toBeUndefined();
+    }
+    const box = StyleSheet.flatten(screen.getByLabelText("Friend's invite code").props.style);
+    expect(box.fontFamily).toBe(fonts.semiBold);
+    expect(box.fontWeight).toBeUndefined();
+  });
+
+  it('has the app’s buttons: the code to share filled, across its box', async () => {
+    await renderReady();
+    const button = StyleSheet.flatten(
+      screen.getByRole('button', { name: 'Share my code' }).props.style,
+    );
+    expect(button).toMatchObject({
+      backgroundColor: lightPalette.accent,
+      borderWidth: 3,
+      height: 48,
+    });
+    expect(button.borderRadius).toBeUndefined();
   });
 });
 

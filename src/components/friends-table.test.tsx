@@ -6,9 +6,12 @@ import {
   userEvent,
   waitFor,
 } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { NOTIFICATIONS_STORAGE_KEY } from "@/notifications/notifications";
 import type { Permission, Push } from "@/notifications/push";
+
+import { fonts } from "@/theme";
 
 import { FriendsTable, UNNAMED_FRIEND } from "./friends-table";
 
@@ -112,6 +115,21 @@ describe("FriendsTable", () => {
     expect(
       screen.getByRole("switch", { name: `${UNNAMED_FRIEND}: goals` }),
     ).toBeChecked();
+  });
+
+  it("is set in the app's faces, never a weight of the phone's own", async () => {
+    await renderHearing();
+    const words = ["Friend", "Card", "Ada", "Goals", "Bingos", "Blackouts"];
+    for (const word of words) {
+      const style = StyleSheet.flatten(screen.getAllByText(word)[0].props.style);
+      expect(Object.values(fonts)).toContain(style.fontFamily);
+      expect(style.fontWeight).toBeUndefined();
+    }
+    for (const label of [...screen.getAllByText("See card ›"), ...screen.getAllByText("Tell me:")]) {
+      const style = StyleSheet.flatten(label.props.style);
+      expect(Object.values(fonts)).toContain(style.fontFamily);
+      expect(style.fontWeight).toBeUndefined();
+    }
   });
 
   it("keeps the three switches on one row, each word on one line", async () => {

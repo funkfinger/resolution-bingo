@@ -99,7 +99,7 @@ export function NotificationsDialog({ client, news, push }: Props) {
 }
 
 const styles = StyleSheet.create({
-  inList: { fontSize: 15, fontWeight: '600', textAlign: 'center' },
+  inList: { fontFamily: fonts.semiBold, fontSize: 18, lineHeight: 22 },
   backdrop: { flex: 1, justifyContent: 'center' },
   card: { borderWidth: 4, padding: 20, gap: 12 },
   news: { fontFamily: fonts.body, fontSize: 18, lineHeight: 22 },

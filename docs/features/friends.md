@@ -56,6 +56,21 @@ itself still works without one.
 - Nothing about friends nags, ranks or compares.
 - Someone who never signs in never sees any of it and loses nothing.
 
+## The look (2026-12-08)
+
+Friends is drawn like Account (`docs/design/design-spec.md` has no artboard for
+it, so it follows the screens already built): the darker page, the slab title,
+and a box of paper (`SectionBox`) for each of "Your friends", "Your invite
+code" and "Got a friend's code?", with small caps labels. The code is in the
+slab face, as in the invite dialog. "Share my code", "Add friend" and "Try
+again" are the app's `ActionButton` (which gained `disabled` for "Add friend");
+the box for a friend's code is the goal editor's write-in line. The table, the
+"Hear the cheers?" card and the news of a new friend are in the app's faces.
+Looks only: no words, labels or behaviour changed. Seen in a browser against a
+made-up server (light and dark, a phone's width, with and without friends);
+not on a phone, not on an iPad, not at a larger text size, and the per-friend
+switches were not seen (a browser has no notifications).
+
 ## After cheers: notifications (not designed, not started)
 
 Jay, 2026-12-03: reactions bring in push notifications, and the photo on a
