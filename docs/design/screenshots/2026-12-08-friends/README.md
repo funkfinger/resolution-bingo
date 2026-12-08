@@ -12,5 +12,5 @@ Account, whose boxes changed with it. Taken in a browser at a phone's width (390
 | `friends-hear-the-cheers-light.png` | The "Hear the cheers?" card (runs past the fold) |
 | `account-light.png`, `account-dark.png` | Account |
 
-The grey strip along the bottom of each is the capture's, not the app's. Not shown: the
-bottom menu, the per-friend switches, an iPad, larger text sizes.
+Taken with the `sample-screenshots` skill (`.claude/skills/sample-screenshots/`). Not shown:
+the bottom menu, the per-friend switches, an iPad, larger text sizes.
