@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Keyboard,
-  Pressable,
   ScrollView,
   Share,
   StyleSheet,
@@ -15,11 +14,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { supabase } from '@/account/supabase';
 import { useAccount } from '@/account/use-user-id';
+import { ActionButton } from '@/components/action-button';
 import { FriendBoard } from '@/components/friend-board';
 import { FriendsTable, UNNAMED_FRIEND } from '@/components/friends-table';
 import { NotificationsButton } from '@/components/notifications-button';
 import { NotificationsCard } from '@/components/notifications-card';
 import { NotificationsDialog } from '@/components/notifications-dialog';
+import { SectionBox } from '@/components/section-box';
 import {
   acceptInvite,
   formatInviteCode,
@@ -35,7 +36,7 @@ import { clearDestination, useDestination } from '@/notifications/opened';
 import { inviteLink } from '@/friends/invite-link';
 import { clearInvite, useInvite } from '@/friends/invited';
 import { InviteDialog } from '@/components/invite-dialog';
-import { usePalette } from '@/theme';
+import { fonts, usePalette } from '@/theme';
 
 export { UNNAMED_FRIEND };
 
@@ -119,23 +120,28 @@ export function FriendsScreen({ client = supabase }: Props) {
   const frame = (body: React.ReactNode) => (
     <SafeAreaView
       edges={['top']}
-      style={[styles.screen, { backgroundColor: palette.background, paddingHorizontal: 16 + wide }]}
+      testID="friends-page"
+      style={[
+        styles.screen,
+        // Darker than the paper, as on Account, so each section reads as a box of paper on it.
+        { backgroundColor: palette.backgroundDeep, paddingHorizontal: 21 + wide },
+      ]}
     >
-      <View style={styles.header}>
-        <Text accessibilityRole="header" style={[styles.heading, { color: palette.text }]}>
-          Friends
-        </Text>
-      </View>
+      <Text accessibilityRole="header" style={[styles.title, { color: palette.accent }]}>
+        Friends
+      </Text>
       {body}
     </SafeAreaView>
   );
 
   if (client === null || userId === null) {
     return frame(
-      <Text style={[styles.note, { color: palette.textMuted }]}>
-        Friends are for connected boards. Tap Connect! below to get started.
-        {invite !== null && ` ${INVITE_WAITING}`}
-      </Text>,
+      <SectionBox>
+        <Text style={[styles.body, { color: palette.text }]}>
+          Friends are for connected boards. Tap Connect! below to get started.
+          {invite !== null && ` ${INVITE_WAITING}`}
+        </Text>
+      </SectionBox>,
     );
   }
 
@@ -145,19 +151,17 @@ export function FriendsScreen({ client = supabase }: Props) {
 
   if (loaded.status === 'failed') {
     return frame(
-      <>
-        <Text style={[styles.note, { color: palette.textMuted }]}>{COULD_NOT_REACH}</Text>
-        <Pressable
-          accessibilityRole="button"
-          hitSlop={12}
+      <SectionBox>
+        <Text style={[styles.body, { color: palette.text }]}>{COULD_NOT_REACH}</Text>
+        <ActionButton
+          label="Try again"
+          kind="outlined"
           onPress={() => {
             setLoaded({ status: 'loading' });
             setAttempt(attempt + 1);
           }}
-        >
-          <Text style={[styles.link, { color: palette.accent }]}>Try again</Text>
-        </Pressable>
-      </>,
+        />
+      </SectionBox>,
     );
   }
 
@@ -259,40 +263,35 @@ export function FriendsScreen({ client = supabase }: Props) {
     <ScrollView
       testID="friends-scroll"
       style={styles.scroll}
-      contentContainerStyle={styles.body}
+      contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
       // The box for a friend's code is at the bottom, where the keyboard comes up: iOS makes
       // room for the keyboard and scrolls the box into view above it.
       automaticallyAdjustKeyboardInsets
       keyboardDismissMode="interactive"
     >
-      <View style={styles.section}>
-        <View style={styles.subheadingRow}>
-          <Text accessibilityRole="header" style={[styles.subheading, { color: palette.text }]}>
+      <SectionBox testID="section-friends">
+        <View style={styles.labelRow}>
+          <Text
+            accessibilityRole="header"
+            style={[styles.label, styles.shrink, { color: palette.squareText }]}
+          >
             Your friends
           </Text>
           {/* For someone who said "Not now" to notifications: a quiet way back. */}
           {friends.length > 0 && <NotificationsButton client={client} />}
         </View>
         {friends.length === 0 ? (
-          <Text style={[styles.note, { color: palette.textMuted }]}>
+          <Text style={[styles.body, { color: palette.text }]}>
             Nobody here yet. Swap codes with someone you&apos;d like cheering you on.
           </Text>
         ) : (
           <FriendsTable client={client} friends={friends} onOpen={setViewing} />
         )}
-      </View>
+      </SectionBox>
       {friends.length > 0 && added === null && <NotificationsCard client={client} />}
-      <View
-        style={[
-          styles.card,
-          {
-            backgroundColor: palette.square,
-            borderColor: palette.squareBorder,
-          },
-        ]}
-      >
-        <Text style={[styles.label, { color: palette.textMuted }]}>Your invite code</Text>
+      <SectionBox testID="section-code">
+        <Text style={[styles.label, { color: palette.squareText }]}>Your invite code</Text>
         <Text
           selectable
           // One line whatever the device's text size: a code broken in two reads as two codes.
@@ -304,23 +303,21 @@ export function FriendsScreen({ client = supabase }: Props) {
         >
           {formatInviteCode(code)}
         </Text>
-        <Text style={[styles.note, { color: palette.textMuted }]}>
+        <Text style={[styles.body, { color: palette.text }]}>
           Give this to a friend. When they type it in, you can see each other&apos;s boards.
         </Text>
-        <Pressable
-          accessibilityRole="button"
+        <ActionButton
+          label="Share my code"
+          kind="filled"
           onPress={() => {
             // Closing the share sheet without sending is fine.
             Share.share({ message: shareMessage(code) }).catch(() => {});
           }}
-          style={[styles.button, { backgroundColor: palette.accent }]}
-        >
-          <Text style={[styles.buttonText, { color: palette.accentText }]}>Share my code</Text>
-        </Pressable>
-      </View>
+        />
+      </SectionBox>
 
-      <View style={styles.section}>
-        <Text style={[styles.label, { color: palette.textMuted }]}>Got a friend&apos;s code?</Text>
+      <SectionBox testID="section-add">
+        <Text style={[styles.label, { color: palette.squareText }]}>Got a friend&apos;s code?</Text>
         <TextInput
           accessibilityLabel="Friend's invite code"
           value={typed}
@@ -338,26 +335,15 @@ export function FriendsScreen({ client = supabase }: Props) {
           autoCorrect={false}
           maxLength={20}
           returnKeyType="done"
-          style={[
-            styles.input,
-            {
-              color: palette.text,
-              backgroundColor: palette.square,
-              borderColor: palette.squareBorder,
-            },
-          ]}
+          // The goal editor's write-in line: no box, a rule under the letters.
+          style={[styles.input, { color: palette.text, borderBottomColor: palette.squareBorder }]}
         />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !canSend }}
+        <ActionButton
+          label={sending ? 'Adding…' : 'Add friend'}
+          kind="filled"
           disabled={!canSend}
           onPress={() => void send()}
-          style={[styles.button, { backgroundColor: palette.accent, opacity: canSend ? 1 : 0.5 }]}
-        >
-          <Text style={[styles.buttonText, { color: palette.accentText }]}>
-            {sending ? 'Adding…' : 'Add friend'}
-          </Text>
-        </Pressable>
+        />
         {notice !== null && (
           <Text accessibilityLiveRegion="polite" style={[styles.notice, { color: palette.text }]}>
             {notice}
@@ -376,63 +362,35 @@ export function FriendsScreen({ client = supabase }: Props) {
             }}
           />
         )}
-      </View>
-
+      </SectionBox>
     </ScrollView>,
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, padding: 16, gap: 16, alignItems: 'center' },
-  header: { alignSelf: 'stretch', gap: 8 },
-  heading: { fontSize: 28, fontWeight: '800' },
-  subheading: { fontSize: 20, fontWeight: '700' },
-  subheadingRow: {
+  // As Account: the same margins, title and boxes.
+  screen: { flex: 1, paddingTop: 12, gap: 16 },
+  title: { fontFamily: fonts.display, fontSize: 34 },
+  scroll: { alignSelf: 'stretch' },
+  content: { gap: 12, paddingBottom: 24 },
+  label: { fontFamily: fonts.bold, fontSize: 13, letterSpacing: 1.8, textTransform: 'uppercase' },
+  labelRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: 36,
     gap: 12,
   },
-  scroll: { alignSelf: 'stretch' },
-  body: { gap: 24, paddingBottom: 24 },
-  card: {
-    borderWidth: 1,
-    borderRadius: 16,
-    padding: 16,
-    gap: 12,
-    alignItems: 'center',
-  },
-  section: { gap: 12 },
-  label: {
-    fontSize: 13,
-    fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  code: {
-    fontSize: 32,
-    fontWeight: '800',
-    letterSpacing: 3,
-    fontVariant: ['tabular-nums'],
-  },
-  note: { fontSize: 15, textAlign: 'center' },
-  notice: { fontSize: 15, fontWeight: '600', textAlign: 'center' },
-  link: { fontSize: 15, fontWeight: '600' },
+  shrink: { flexShrink: 1 },
+  body: { fontFamily: fonts.body, fontSize: 19, lineHeight: 24 },
+  // As the code in the invite dialog.
+  code: { fontFamily: fonts.display, fontSize: 34, letterSpacing: 2 },
+  notice: { fontFamily: fonts.semiBold, fontSize: 18, lineHeight: 22 },
   input: {
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 12,
-    fontSize: 20,
-    fontWeight: '600',
+    height: 48,
+    paddingHorizontal: 2,
+    borderBottomWidth: 3,
+    fontFamily: fonts.semiBold,
+    fontSize: 22,
     letterSpacing: 2,
-    textAlign: 'center',
   },
-  button: {
-    borderRadius: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    alignItems: 'center',
-  },
-  buttonText: { fontSize: 16, fontWeight: '700' },
 });

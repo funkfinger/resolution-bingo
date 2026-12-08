@@ -6,7 +6,7 @@ import { NEWS, choiceFor, type News } from "@/notifications/notice-choices";
 import type { Push } from "@/notifications/push";
 import { useNoticeChoices } from "@/notifications/use-notice-choices";
 import { useNotifications } from "@/notifications/use-notifications";
-import { usePalette } from "@/theme";
+import { fonts, usePalette } from "@/theme";
 
 /** What a friend with no name is called in the list. */
 export const UNNAMED_FRIEND = "A friend (no name yet)";
@@ -158,10 +158,10 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   column: {
+    fontFamily: fonts.bold,
     fontSize: 13,
-    fontWeight: "700",
     textTransform: "uppercase",
-    letterSpacing: 1.5,
+    letterSpacing: 1.8,
   },
   name: { flex: 1 },
   row: { borderTopWidth: 3 },
@@ -173,10 +173,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
-  friend: { fontSize: 17 },
-  see: { fontSize: 15, fontWeight: "600" },
+  // As a goal in the list view of the card.
+  friend: { fontFamily: fonts.semiBold, fontSize: 18 },
+  see: { fontFamily: fonts.bold, fontSize: 17 },
   news: { gap: 6, paddingHorizontal: 12, paddingBottom: 12 },
-  tell: { fontSize: 13 },
+  tell: { fontFamily: fonts.body, fontSize: 15 },
   // One row, never two: the three share the table's width, each as wide as
   // its word needs plus an equal share of what is left. On a narrow screen or
   // at a large text size they give way and the words get smaller instead.
@@ -191,8 +192,8 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   chipText: {
-    fontSize: 12,
-    fontWeight: "700",
+    fontFamily: fonts.bold,
+    fontSize: 13,
     textTransform: "uppercase",
     letterSpacing: 0.5,
   },
