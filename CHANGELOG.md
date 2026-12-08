@@ -10,6 +10,8 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+- Tapping a notification about a friend now opens their card even when they became your friend a moment ago: Friends reads its list again on a tap and whenever the app comes back to the front. Before, a new friend showed only after quitting the app.
+
 - The Friends screen now looks like the rest of the app: the same boxes, lettering and buttons as Account. Every button has a rule round it.
 
 - A link to your card now shares the photos on goals you've done unless you switch them off; the switch reads "Share my photos".
