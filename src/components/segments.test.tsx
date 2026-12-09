@@ -1,5 +1,7 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
 
+import { lightPalette } from '@/theme';
+
 import { Segments } from './segments';
 
 const OPTIONS = [
@@ -23,6 +25,16 @@ describe('Segments', () => {
     expect(screen.getByRole('radio', { name: 'The second' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'The first' })).not.toBeChecked();
     expect(screen.getByLabelText('Order')).toBeOnTheScreen();
+  });
+
+  it('fills the chosen one and rests the others on the darker page colour', async () => {
+    await render(<Segments kind="radios" options={OPTIONS} value="b" onChange={jest.fn()} />);
+    expect(screen.getByRole('radio', { name: 'The second' })).toHaveStyle({
+      backgroundColor: lightPalette.accent,
+    });
+    expect(screen.getByRole('radio', { name: 'The first' })).toHaveStyle({
+      backgroundColor: lightPalette.backgroundDeep,
+    });
   });
 
   it('offers its options as tabs, with the current one selected', async () => {

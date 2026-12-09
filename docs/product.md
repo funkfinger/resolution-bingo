@@ -89,6 +89,10 @@ Proposed, not designed or started. In no agreed order.
   again with the same Apple ID doesn't let them straight back in. Not
   designed: what is kept to recognise them (it would outlive a deleted
   account, so the privacy policy changes), and what the person is told.
+- "Square", not "goal" (Jay, 2026-12-08): he prefers "square" as the word for
+  the thing you finish, across the app. Only the notification checkboxes on
+  Friends say it so far ("Alert me when my friend completes a: Square"); the
+  board still says "goal". Renaming everywhere is for later.
 - Tap to copy (Jay, 2026-12-08): tap a share link or the invite code to
   copy it. It needs a clipboard package (`expo-clipboard`), which is native
   code, so it cannot arrive over the air. Jay: it waits until there is other

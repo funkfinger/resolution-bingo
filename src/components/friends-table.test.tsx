@@ -11,9 +11,9 @@ import { StyleSheet } from "react-native";
 import { NOTIFICATIONS_STORAGE_KEY } from "@/notifications/notifications";
 import type { Permission, Push } from "@/notifications/push";
 
-import { fonts } from "@/theme";
+import { fonts, lightPalette } from "@/theme";
 
-import { FriendsTable, UNNAMED_FRIEND } from "./friends-table";
+import { FriendsTable, NEWS_LEAD, UNNAMED_FRIEND } from "./friends-table";
 
 const rpc = jest.fn();
 const client = { rpc } as unknown as SupabaseClient;
@@ -58,7 +58,7 @@ async function renderHearing(onOpen = jest.fn()) {
   );
   await waitFor(() =>
     expect(
-      screen.getByRole("switch", { name: "Ada: goals" }),
+      screen.getByRole("checkbox", { name: "Ada: square" }),
     ).not.toBeChecked(),
   );
   return userEvent.setup();
@@ -71,7 +71,7 @@ beforeEach(async () => {
 });
 
 describe("FriendsTable", () => {
-  it("has a heading row and a row for each friend that opens their card", async () => {
+  it("has a row for each friend that opens their card, and no heading row", async () => {
     const onOpen = jest.fn();
     await render(
       <FriendsTable
@@ -81,15 +81,22 @@ describe("FriendsTable", () => {
         push={phone("undetermined")}
       />,
     );
-    expect(screen.getByText("Friend")).toBeOnTheScreen();
-    expect(screen.getByText("Card")).toBeOnTheScreen();
+    // "Your friends" over the table does a heading's job.
+    expect(screen.queryByText("Friend")).not.toBeOnTheScreen();
+    expect(screen.queryByText("Card")).not.toBeOnTheScreen();
+    // Thin rules: round it, and between friends but not over the first.
+    const table = screen.getByTestId("friends-table");
+    expect(table).toHaveStyle({ borderWidth: 2 });
+    const [first, second] = table.children;
+    expect(first).not.toHaveStyle({ borderTopWidth: 2 });
+    expect(second).toHaveStyle({ borderTopWidth: 2 });
     await userEvent
       .setup()
       .press(screen.getByRole("button", { name: UNNAMED_FRIEND }));
     expect(onOpen).toHaveBeenCalledWith(friends[1]);
   });
 
-  it("has no switches, and asks the server nothing, until notifications are on", async () => {
+  it("has no checkboxes, and asks the server nothing, until notifications are on", async () => {
     const push = phone("undetermined");
     await render(
       <FriendsTable
@@ -100,86 +107,106 @@ describe("FriendsTable", () => {
       />,
     );
     await waitFor(() => expect(push.permission).toHaveBeenCalled());
-    expect(screen.queryByRole("switch")).not.toBeOnTheScreen();
+    expect(screen.queryByRole("checkbox")).not.toBeOnTheScreen();
     expect(rpc).not.toHaveBeenCalled();
   });
 
-  it("shows goals, bingos and blackouts under each name, as the server has them", async () => {
+  it("shows square, bingo and blackout under each name, as the server has them", async () => {
     await renderHearing();
-    expect(screen.getAllByRole("switch")).toHaveLength(6);
-    expect(screen.getByRole("switch", { name: "Ada: bingos" })).toBeChecked();
+    expect(screen.getAllByRole("checkbox")).toHaveLength(6);
+    expect(screen.getByRole("checkbox", { name: "Ada: bingo" })).toBeChecked();
     expect(
-      screen.getByRole("switch", { name: "Ada: blackouts" }),
+      screen.getByRole("checkbox", { name: "Ada: blackout" }),
     ).toBeChecked();
     // Nothing kept for a friend means everything.
     expect(
-      screen.getByRole("switch", { name: `${UNNAMED_FRIEND}: goals` }),
+      screen.getByRole("checkbox", { name: `${UNNAMED_FRIEND}: square` }),
     ).toBeChecked();
   });
 
   it("is set in the app's faces, never a weight of the phone's own", async () => {
     await renderHearing();
-    const words = ["Friend", "Card", "Ada", "Goals", "Bingos", "Blackouts"];
+    const words = ["Ada", "Square", "Bingo", "Blackout"];
     for (const word of words) {
       const style = StyleSheet.flatten(screen.getAllByText(word)[0].props.style);
       expect(Object.values(fonts)).toContain(style.fontFamily);
       expect(style.fontWeight).toBeUndefined();
     }
-    for (const label of [...screen.getAllByText("See card ›"), ...screen.getAllByText("Tell me:")]) {
+    for (const label of [...screen.getAllByText("See card ›"), ...screen.getAllByText(NEWS_LEAD)]) {
       const style = StyleSheet.flatten(label.props.style);
       expect(Object.values(fonts)).toContain(style.fontFamily);
       expect(style.fontWeight).toBeUndefined();
     }
   });
 
-  it("keeps the three switches on one row, each word on one line", async () => {
+  it("keeps the three checkboxes on one row, each word on one line", async () => {
     await renderHearing();
     const row = screen.getByTestId("news-ada");
     expect(row).toHaveStyle({ flexDirection: "row", flexWrap: "nowrap" });
     expect(row.children).toHaveLength(3);
-    for (const word of ["Goals", "Bingos", "Blackouts"]) {
+    for (const word of ["Square", "Bingo", "Blackout"]) {
       for (const label of screen.getAllByText(word)) {
         expect(label.props.numberOfLines).toBe(1);
         expect(label.props.adjustsFontSizeToFit).toBe(true);
       }
     }
-    // "Tell me:" has a line of its own above them, not a place in the row.
-    expect(screen.getAllByText("Tell me:")).toHaveLength(2);
-    expect(row).not.toContainElement(screen.getAllByText("Tell me:")[0]);
+    // The line that reads into them has a line of its own above, not a place in the row.
+    expect(NEWS_LEAD).toBe("Alert me when my friend completes a:");
+    expect(screen.getAllByText(NEWS_LEAD)).toHaveLength(2);
+    expect(row).not.toContainElement(screen.getAllByText(NEWS_LEAD)[0]);
+  });
+
+  it("draws a checkbox as a ruled square: the page colour empty, filled with an X when ticked", async () => {
+    await renderHearing();
+    const empty = screen.getByTestId("box-ada-goals");
+    expect(empty).toHaveStyle({
+      width: 24,
+      height: 24,
+      borderWidth: 3,
+      borderColor: lightPalette.squareBorder,
+      backgroundColor: lightPalette.backgroundDeep,
+    });
+    expect(empty.children).toHaveLength(0);
+    const ticked = screen.getByTestId("box-ada-bingos");
+    expect(ticked).toHaveStyle({ backgroundColor: lightPalette.accent });
+    // Two bars crossed.
+    expect(ticked.children).toHaveLength(2);
+    // Easy to tap, box and word together.
+    expect(screen.getByRole("checkbox", { name: "Ada: bingo" })).toHaveStyle({ minHeight: 44 });
   });
 
   it("turns one kind of news about one friend off and on, and does not open their card", async () => {
     const onOpen = jest.fn();
     const user = await renderHearing(onOpen);
-    await user.press(screen.getByRole("switch", { name: "Ada: bingos" }));
+    await user.press(screen.getByRole("checkbox", { name: "Ada: bingo" }));
     expect(
-      screen.getByRole("switch", { name: "Ada: bingos" }),
+      screen.getByRole("checkbox", { name: "Ada: bingo" }),
     ).not.toBeChecked();
     expect(rpc).toHaveBeenCalledWith("set_notice_choice", {
       friend: "ada",
       news: "bingos",
       wanted: false,
     });
-    await user.press(screen.getByRole("switch", { name: "Ada: goals" }));
-    expect(screen.getByRole("switch", { name: "Ada: goals" })).toBeChecked();
+    await user.press(screen.getByRole("checkbox", { name: "Ada: square" }));
+    expect(screen.getByRole("checkbox", { name: "Ada: square" })).toBeChecked();
     expect(rpc).toHaveBeenCalledWith("set_notice_choice", {
       friend: "ada",
       news: "goals",
       wanted: true,
     });
     expect(
-      screen.getByRole("switch", { name: `${UNNAMED_FRIEND}: bingos` }),
+      screen.getByRole("checkbox", { name: `${UNNAMED_FRIEND}: bingo` }),
     ).toBeChecked();
     expect(onOpen).not.toHaveBeenCalled();
   });
 
-  it("puts a switch back when the server did not take the change", async () => {
+  it("puts a tick back when the server did not take the change", async () => {
     server(() => ({ error: new Error("offline") }));
     const user = await renderHearing();
-    await user.press(screen.getByRole("switch", { name: "Ada: blackouts" }));
+    await user.press(screen.getByRole("checkbox", { name: "Ada: blackout" }));
     await waitFor(() =>
       expect(
-        screen.getByRole("switch", { name: "Ada: blackouts" }),
+        screen.getByRole("checkbox", { name: "Ada: blackout" }),
       ).toBeChecked(),
     );
   });
@@ -199,7 +226,7 @@ describe("FriendsTable", () => {
       />,
     );
     expect(
-      await screen.findByRole("switch", { name: "Ada: goals" }),
+      await screen.findByRole("checkbox", { name: "Ada: square" }),
     ).toBeChecked();
   });
 });

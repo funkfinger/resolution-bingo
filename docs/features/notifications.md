@@ -176,8 +176,11 @@ change before this ships** (`docs/website-handoff.md`,
 - The switches are in `FriendsTable` (`src/components/friends-table.tsx`);
   the choices are read and saved by `src/notifications/notice-choices.ts`
   (`my_notice_choices`, `set_notice_choice`). A change shows at once and is
-  put back if the server did not take it. The three sit on one row under
-  "Tell me:" and never wrap: they share the row's width, and on a narrow
+  put back if the server did not take it. From 2026-12-08 (Jay, in a design
+  session) they are checkboxes: a 24pt ruled square, the darker page colour
+  when empty, filled with an X when ticked, labelled "Square", "Bingo" and
+  "Blackout" under the line "Alert me when my friend completes a:", which
+  reads into each. The three sit on one row and never wrap: on a narrow
   screen (320pt, Display Zoom) or at a large text size the words get smaller
   instead (Jay's TestFlight note on build 17, 2026-12-06). A tapped goal notification opens
   that friend's card.
