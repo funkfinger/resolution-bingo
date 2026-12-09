@@ -1,0 +1,98 @@
+{
+  "size": [
+    1206,
+    2622
+  ],
+  "grounds": {
+    "blue": {
+      "ground": "#1F4E79",
+      "head": "#F3E9D2",
+      "sub": "#F3E9D2"
+    },
+    "red": {
+      "ground": "#B3261E",
+      "head": "#F3E9D2",
+      "sub": "#F3E9D2"
+    },
+    "green": {
+      "ground": "#12332B",
+      "head": "#F0E2C4",
+      "sub": "#C4CDB4"
+    },
+    "mustard": {
+      "ground": "#E9B44C",
+      "head": "#2A1A14",
+      "sub": "#2A1A14"
+    },
+    "cream": {
+      "ground": "#F3E9D2",
+      "head": "#B3261E",
+      "sub": "#2A1A14"
+    }
+  },
+  "shots": [
+    {
+      "out": "1-fun-things",
+      "screen": "03-board",
+      "ground": "blue",
+      "head": "Just the fun things you want to do",
+      "sub": "A bingo card of things you'd love to do this year."
+    },
+    {
+      "out": "2-daub-it-done",
+      "screen": "08-details",
+      "ground": "red",
+      "head": "Daub it done",
+      "sub": "Did the thing? Drop a blot on its square.",
+      "pop": {
+        "from": "03-board",
+        "crop": [
+          706,
+          680,
+          924,
+          954
+        ],
+        "scale": 2.2,
+        "at": [
+          650,
+          1760
+        ]
+      }
+    },
+    {
+      "out": "3-your-people",
+      "screen": "09-friends-standin",
+      "ground": "green",
+      "head": "Share it with your people",
+      "sub": "Friends see your card and cheer you on."
+    },
+    {
+      "out": "4-earn-your-bingos",
+      "screen": "04-bingo",
+      "ground": "mustard",
+      "head": "Earn your bingos",
+      "sub": "Five in a row is a bingo. Fill the card for a blackout."
+    },
+    {
+      "out": "5-share-your-progress",
+      "screen": "07-board-dark",
+      "ground": "cream",
+      "head": "Share your progress",
+      "sub": "Print your card, or send it as a picture or a link.",
+      "pop": {
+        "from": "07-board-dark",
+        "crop": [
+          650,
+          2140,
+          1006,
+          2316
+        ],
+        "scale": 1.9,
+        "at": [
+          300,
+          1960
+        ]
+      }
+    }
+  ]
+}
