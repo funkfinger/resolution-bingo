@@ -21,9 +21,19 @@ Not now: alternating row colours in the friends table. Jay said "not yet".
 - **Other unselected surfaces.** The unselected halves of `Segments` (System / Light / Dark, Off / On) and the off chips in the friends table are still `background`. On Account a tan "Sign out" now sits above cream switch halves. Ask Jay whether they change with the buttons.
 - **Where outlined buttons sit on the page colour.** Anywhere an outlined button is directly on `backgroundDeep` it would now match the page. Check Connect!, the dialogs (which are `background`, so fine) and a friend's card.
 
-## Open: the table's own rules inside a box
+## Round 3, the same evening: the table
 
-With the table in a 2pt box, its 4pt outer and 3pt row rules (K1 in the picture) are heavier than the box round them. K2 gives the table the 2pt rule round and between. K2 sits better in the box; K1 keeps the table looking like the card's list view. Jay has not chosen.
+Jay settled the table's rules and took its header row out. Picture: `friends-round-3.png` (light and dark), which replaces the Friends half of `friends-round-2.png`.
+
+| # | What | From | To | Where |
+|---|---|---|---|---|
+| 7 | The table's header row ("Friend / Card") | A filled row at the top | Removed. The "Your friends" label above does that job | `friends-table.tsx` |
+| 8 | Rule round the table | 4pt | 2pt | `friends-table.tsx` |
+| 9 | Rules between rows | 3pt | 2pt. Jay named only the rule round the table; this follows it so the lines inside are not heavier than the one outside. Say if he wants otherwise | `friends-table.tsx` |
+
+And the weights, in his words: sections 2pt, buttons 3pt. Buttons already have 3pt, so `ActionButton` and `Segments` keep their rule; only the box changes (item 1).
+
+One thing to look at when building: the table's 2pt rule sits 16pt inside the box's 2pt rule, so there are two thin frames. Dropping the table's outer rule and keeping only the lines between friends is an alternative; not asked for.
 
 ## Notifications: what Jay asked for
 
