@@ -4,7 +4,10 @@ import { fonts, usePalette } from '@/theme';
 
 type Props = {
   label: string;
-  /** Filled is the main action; outlined is the quieter one beside it. Both have the rule. */
+  /**
+   * Filled is the main action; outlined is the quieter one beside it. Both have the rule.
+   * Outlined rests on the darker page colour, so it reads as a button on the paper of a box.
+   */
   kind: 'filled' | 'outlined';
   onPress: () => void;
   /** Nothing to do yet (a box still empty, a send on its way): faded, and a press does nothing. */
@@ -30,7 +33,8 @@ export function ActionButton({ label, kind, onPress, disabled = false, style }: 
             { borderColor: palette.squareBorder, backgroundColor: palette.accent }
           : {
               borderColor: palette.squareBorder,
-              backgroundColor: pressed ? palette.squarePressed : palette.background,
+              // Pressed, it lightens to paper: `squarePressed` is all but the resting colour.
+              backgroundColor: pressed ? palette.background : palette.backgroundDeep,
             },
         filled && pressed && styles.pressed,
         disabled && styles.disabled,

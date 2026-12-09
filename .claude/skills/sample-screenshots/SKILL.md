@@ -45,10 +45,11 @@ Each line of the list is a file name, then choices joined with `&`:
 
 | Choice | Means |
 |---|---|
-| `page=friends` or `page=account` | Which screen. Friends if left out |
+| `page=friends`, `page=account` or `page=board` | Which screen. Friends if left out. The board is a new card with nobody signed in: no made-up goals yet |
 | `n=0` to `n=3` | How many friends. Three if left out |
 | `scheme=light` or `scheme=dark` | Light or dark |
 | `push=1` | Pretend a phone never asked about notifications: shows the "Hear the cheers?" card on Friends and the Notifications box on Account. A browser has no notifications, so without it neither shows |
+| `push=on` | Pretend a phone that said yes: the per-friend checkboxes show on Friends, all ticked, and Account's switch is on |
 | `type=ZZ99Z Z99ZZ` | Type that into the screen's first box |
 | `w=`, `h=` | Another size in points, 390 x 844 if left out. Nothing narrower than 290 |
 
@@ -100,6 +101,6 @@ moved on. Update that edit to match; do not loosen the check.
 
 ## What it does not show
 
-The bottom menu, the board, a friend's card, dialogs, the per-friend notification switches,
+The bottom menu, a board with goals on it, a friend's card, dialogs, the per-friend notification switches,
 an iPad, larger text sizes, and anything only a phone draws (the keyboard, the status bar,
 safe areas). Say what was not captured when reporting.

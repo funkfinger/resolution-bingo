@@ -17,7 +17,8 @@ type Props<T extends string> = {
 
 /**
  * A row of square tiles on a backing in the rule colour, like the card, with
- * the chosen one filled. Pressing the chosen one does nothing.
+ * the chosen one filled and the others on the darker page colour, as an outlined
+ * button is. Pressing the chosen one does nothing.
  */
 export function Segments<T extends string>({
   options,
@@ -49,7 +50,7 @@ export function Segments<T extends string>({
             style={({ pressed }) => [
               styles.option,
               fill && styles.fill,
-              { backgroundColor: selected ? palette.accent : palette.square },
+              { backgroundColor: selected ? palette.accent : palette.backgroundDeep },
               pressed && styles.pressed,
             ]}>
             <Text

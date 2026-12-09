@@ -288,15 +288,6 @@ export function FriendsScreen({ client = supabase }: Props) {
     }
   };
 
-  const yourFriends = (
-    <Text
-      accessibilityRole="header"
-      style={[styles.label, styles.shrink, { color: palette.squareText }]}
-    >
-      Your friends
-    </Text>
-  );
-
   return frame(
     <ScrollView
       testID="friends-scroll"
@@ -308,25 +299,27 @@ export function FriendsScreen({ client = supabase }: Props) {
       automaticallyAdjustKeyboardInsets
       keyboardDismissMode="interactive"
     >
-      {friends.length === 0 ? (
-        <SectionBox testID="section-friends">
-          {yourFriends}
+      {/* In a box like every other section: on the page by itself the table looked out of
+          place (Jay, 2026-12-08). Its own rules are thin, so it is not a frame in a frame. */}
+      <SectionBox testID="section-friends">
+        <View style={styles.labelRow}>
+          <Text
+            accessibilityRole="header"
+            style={[styles.label, styles.shrink, { color: palette.squareText }]}
+          >
+            Your friends
+          </Text>
+          {/* For someone who said "Not now" to notifications: a quiet way back. */}
+          {friends.length > 0 && <NotificationsButton client={client} />}
+        </View>
+        {friends.length === 0 ? (
           <Text style={[styles.body, { color: palette.text }]}>
             Nobody here yet. Swap codes with someone you&apos;d like cheering you on.
           </Text>
-        </SectionBox>
-      ) : (
-        // The table has the card's rule round it already, so it stands on the page by itself:
-        // a box round it would be a frame in a frame.
-        <View testID="section-friends" style={styles.onThePage}>
-          <View style={styles.labelRow}>
-            {yourFriends}
-            {/* For someone who said "Not now" to notifications: a quiet way back. */}
-            <NotificationsButton client={client} />
-          </View>
+        ) : (
           <FriendsTable client={client} friends={friends} onOpen={setViewing} />
-        </View>
-      )}
+        )}
+      </SectionBox>
       {friends.length > 0 && added === null && <NotificationsCard client={client} />}
       <SectionBox testID="section-code">
         <Text style={[styles.label, { color: palette.squareText }]}>Your invite code</Text>
@@ -422,10 +415,9 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   shrink: { flexShrink: 1 },
-  onThePage: { gap: 8 },
   body: { fontFamily: fonts.body, fontSize: 19, lineHeight: 24 },
   // As the code in the invite dialog.
-  code: { fontFamily: fonts.display, fontSize: 34, letterSpacing: 2 },
+  code: { fontFamily: fonts.display, fontSize: 34, letterSpacing: 2, textAlign: 'center' },
   notice: { fontFamily: fonts.semiBold, fontSize: 18, lineHeight: 22 },
   input: {
     height: 48,

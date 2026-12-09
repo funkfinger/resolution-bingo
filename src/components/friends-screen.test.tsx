@@ -323,7 +323,7 @@ describe('FriendsScreen', () => {
     expect(screen.queryByText('You and Ada are friends now! 🎉')).not.toBeOnTheScreen();
   });
 
-  it('lists friends in a table with a heading row, and none when there is nobody', async () => {
+  it('lists friends in a table, and none when there is nobody', async () => {
     await renderReady();
     expect(screen.queryByTestId('friends-table')).not.toBeOnTheScreen();
     await screen.unmount();
@@ -337,8 +337,6 @@ describe('FriendsScreen', () => {
     });
     await renderReady();
     const table = within(screen.getByTestId('friends-table'));
-    expect(table.getByText('Friend')).toBeOnTheScreen();
-    expect(table.getByText('Card')).toBeOnTheScreen();
     expect(table.getAllByRole('button').map((row) => row.props.accessibilityLabel)).toEqual([
       'Ada',
       'Bo',
@@ -522,33 +520,36 @@ describe('the look of Friends', () => {
       fontFamily: fonts.display,
       color: lightPalette.accent,
     });
-    for (const id of ['section-code', 'section-add']) {
+    for (const id of ['section-friends', 'section-code', 'section-add']) {
       const box = StyleSheet.flatten(screen.getByTestId(id).props.style);
-      // Square, with the rule that is round every button.
+      // Square, with a thin rule: a button's 3pt stays the heavier line.
       expect(box).toMatchObject({
         backgroundColor: lightPalette.background,
-        borderWidth: 3,
+        borderWidth: 2,
         borderColor: lightPalette.squareBorder,
       });
       expect(box.borderRadius).toBeUndefined();
     }
   });
 
-  it('stands the table of friends on the page, with no box round it', async () => {
+  it('keeps the table of friends in a box, under its label', async () => {
     load.mockResolvedValue(withAda);
     await renderReady();
     const friends = screen.getByTestId('section-friends');
-    expect(friends).toContainElement(screen.getByRole('button', { name: 'Ada' }));
-    const style = StyleSheet.flatten(friends.props.style);
-    expect(style.backgroundColor).toBeUndefined();
-    expect(style.borderWidth).toBeUndefined();
+    expect(friends).toContainElement(screen.getByText('Your friends'));
+    expect(friends).toContainElement(screen.getByTestId('friends-table'));
+  });
+
+  it('centres my invite code in its box', async () => {
+    await renderReady();
+    expect(look('AB12C D34EF').textAlign).toBe('center');
   });
 
   it('keeps a box for "Nobody here yet", so the words are on paper', async () => {
     await renderReady();
     const friends = screen.getByTestId('section-friends');
     expect(friends).toContainElement(screen.getByText(/Nobody here yet/));
-    expect(friends).toHaveStyle({ backgroundColor: lightPalette.background, borderWidth: 3 });
+    expect(friends).toHaveStyle({ backgroundColor: lightPalette.background, borderWidth: 2 });
   });
 
   it('asks for a code in words, never with a made-up code that looks typed', async () => {
@@ -563,7 +564,7 @@ describe('the look of Friends', () => {
     const user = await renderReady();
     const add = () => StyleSheet.flatten(screen.getByRole('button', { name: 'Add friend' }).props.style);
     expect(add()).toMatchObject({
-      backgroundColor: lightPalette.background,
+      backgroundColor: lightPalette.backgroundDeep,
       borderColor: lightPalette.squareBorder,
       opacity: 0.5,
     });
@@ -577,7 +578,6 @@ describe('the look of Friends', () => {
     for (const text of [
       'Friends',
       'Your friends',
-      'Friend',
       'Ada',
       'See card ›',
       'Your invite code',

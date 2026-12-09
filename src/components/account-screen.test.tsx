@@ -99,6 +99,8 @@ describe('AccountScreen', () => {
     const saved = screen.getByTestId('section-saved');
     expect(saved).toHaveStyle({ backgroundColor: lightPalette.background });
     expect(saved).toContainElement(screen.getByRole('button', { name: 'Sign out' }));
+    // A label first, as every other box has.
+    expect(saved).toContainElement(screen.getByText('Signed in'));
     for (const id of ['section-appearance', 'section-delete']) {
       expect(await screen.findByTestId(id)).toHaveStyle({
         backgroundColor: lightPalette.background,

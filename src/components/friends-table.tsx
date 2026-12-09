@@ -13,10 +13,13 @@ export const UNNAMED_FRIEND = "A friend (no name yet)";
 
 /** The words on each switch under a friend's name. */
 export const NEWS_LABELS: Record<News, string> = {
-  goals: "Goals",
-  bingos: "Bingos",
-  blackouts: "Blackouts",
+  goals: "Square",
+  bingos: "Bingo",
+  blackouts: "Blackout",
 };
+
+/** The line above the three, which reads into each: "...completes a: square". */
+export const NEWS_LEAD = "Alert me when my friend completes a:";
 
 type Props = {
   client: SupabaseClient;
@@ -28,11 +31,11 @@ type Props = {
 };
 
 /**
- * My friends as a table ruled like the card: a heading row, then a row for
- * each friend that opens their card. With notifications on for this phone,
- * each row also has three switches under the name: whether to hear of that
- * friend's finished goals, bingos and blackouts. The three sit on one row
- * under "Tell me:" and never wrap.
+ * My friends as a table with thin rules: a row for each friend that opens
+ * their card. It has no heading row: the "Your friends" label over it does
+ * that job. With notifications on for this phone, each row also has three
+ * checkboxes under the name: whether to hear of that friend's finished
+ * squares, bingos and blackouts. The three sit on one row and never wrap.
  */
 export function FriendsTable({ client, friends, onOpen, push }: Props) {
   const palette = usePalette();
@@ -44,22 +47,14 @@ export function FriendsTable({ client, friends, onOpen, push }: Props) {
       testID="friends-table"
       style={[styles.table, { borderColor: palette.squareBorder }]}
     >
-      <View style={[styles.head, { backgroundColor: palette.squareBorder }]}>
-        <Text
-          style={[styles.column, styles.name, { color: palette.background }]}
-        >
-          Friend
-        </Text>
-        <Text style={[styles.column, { color: palette.background }]}>Card</Text>
-      </View>
-      {friends.map((friend) => {
+      {friends.map((friend, index) => {
         const name = friend.name || UNNAMED_FRIEND;
         const choice = choiceFor(choices, friend.id);
         return (
           <View
             key={friend.id}
             style={[
-              styles.row,
+              index > 0 && styles.ruled,
               {
                 borderColor: palette.squareBorder,
                 backgroundColor: palette.square,
@@ -96,41 +91,52 @@ export function FriendsTable({ client, friends, onOpen, push }: Props) {
             {hearing && (
               <View style={styles.news}>
                 <Text style={[styles.tell, { color: palette.textMuted }]}>
-                  Tell me:
+                  {NEWS_LEAD}
                 </Text>
-                <View testID={`news-${friend.id}`} style={styles.chips}>
+                <View testID={`news-${friend.id}`} style={styles.boxes}>
                   {NEWS.map((news) => {
                     const on = choice[news];
                     return (
                       <Pressable
                         key={news}
-                        accessibilityRole="switch"
+                        accessibilityRole="checkbox"
                         accessibilityLabel={`${name}: ${NEWS_LABELS[news].toLowerCase()}`}
                         accessibilityState={{ checked: on }}
-                        hitSlop={6}
                         onPress={() => choose(friend.id, news, !on)}
-                        style={[
-                          styles.chip,
-                          {
-                            borderColor: palette.squareBorder,
-                            backgroundColor: on
-                              ? palette.squareBorder
-                              : palette.background,
-                          },
-                        ]}
+                        style={styles.check}
                       >
+                        <View
+                          testID={`box-${friend.id}-${news}`}
+                          style={[
+                            styles.box,
+                            {
+                              borderColor: palette.squareBorder,
+                              // Empty, it is the darker page colour, as an outlined button.
+                              backgroundColor: on
+                                ? palette.accent
+                                : palette.backgroundDeep,
+                            },
+                          ]}
+                        >
+                          {on &&
+                            (["45deg", "-45deg"] as const).map((turn) => (
+                              <View
+                                key={turn}
+                                style={[
+                                  styles.bar,
+                                  {
+                                    backgroundColor: palette.accentText,
+                                    transform: [{ rotate: turn }],
+                                  },
+                                ]}
+                              />
+                            ))}
+                        </View>
                         <Text
                           numberOfLines={1}
                           adjustsFontSizeToFit
                           minimumFontScale={0.7}
-                          style={[
-                            styles.chipText,
-                            {
-                              color: on
-                                ? palette.background
-                                : palette.textMuted,
-                            },
-                          ]}
+                          style={[styles.checkText, { color: palette.text }]}
                         >
                           {NEWS_LABELS[news]}
                         </Text>
@@ -148,23 +154,11 @@ export function FriendsTable({ client, friends, onOpen, push }: Props) {
 }
 
 const styles = StyleSheet.create({
-  // The card's rules: 4pt around, 3pt between rows.
-  table: { borderWidth: 4 },
-  head: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  column: {
-    fontFamily: fonts.bold,
-    fontSize: 13,
-    textTransform: "uppercase",
-    letterSpacing: 1.8,
-  },
+  // Thin rules, round it and between friends: it sits in a section's box, whose
+  // rule is 2pt too, and a button's 3pt stays the heaviest line on the page.
+  table: { borderWidth: 2 },
   name: { flex: 1 },
-  row: { borderTopWidth: 3 },
+  ruled: { borderTopWidth: 2 },
   open: {
     minHeight: 48,
     flexDirection: "row",
@@ -176,25 +170,33 @@ const styles = StyleSheet.create({
   // As a goal in the list view of the card.
   friend: { fontFamily: fonts.semiBold, fontSize: 18 },
   see: { fontFamily: fonts.bold, fontSize: 17 },
-  news: { gap: 6, paddingHorizontal: 12, paddingBottom: 12 },
+  news: { paddingHorizontal: 12, paddingBottom: 6 },
   tell: { fontFamily: fonts.body, fontSize: 15 },
-  // One row, never two: the three share the table's width, each as wide as
-  // its word needs plus an equal share of what is left. On a narrow screen or
-  // at a large text size they give way and the words get smaller instead.
-  chips: { flexDirection: "row", flexWrap: "nowrap", gap: 6 },
-  chip: {
-    flexGrow: 1,
+  // One row, never two. On a narrow screen or at a large text size the words
+  // get smaller instead.
+  boxes: { flexDirection: "row", flexWrap: "nowrap", gap: 16 },
+  // A box and its word, 44pt tall so the pair is easy to tap.
+  check: {
     flexShrink: 1,
-    minHeight: 32,
+    minHeight: 44,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  // A small square with the button's rule; ticked, it is filled, with an X.
+  box: {
+    width: 24,
+    height: 24,
+    borderWidth: 3,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 8,
-    borderWidth: 2,
   },
-  chipText: {
+  bar: { position: "absolute", width: 20, height: 3 },
+  checkText: {
+    flexShrink: 1,
     fontFamily: fonts.bold,
     fontSize: 13,
     textTransform: "uppercase",
-    letterSpacing: 0.5,
+    letterSpacing: 1.8,
   },
 });

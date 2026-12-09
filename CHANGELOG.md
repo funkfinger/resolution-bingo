@@ -10,6 +10,8 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+- Friends: your friends' table is back in a box, without its heading row. The switches under each friend are now checkboxes, "Square", "Bingo" and "Blackout", under "Alert me when my friend completes a:". Your invite code is centred. Quieter buttons and the unchosen halves of switches are a shade darker than the paper round them, and Account's first box is labelled "Signed in".
+
 - Friends and Account: each section's box is square with a red rule round it, like the buttons. On Friends your friends' table stands on the page by itself, "Add friend" is an outlined button, and the box for a code says "Type their code".
 
 - Tapping a notification about a friend now opens their card even when they became your friend a moment ago: Friends reads its list again on a tap and whenever the app comes back to the front. Before, a new friend showed only after quitting the app.

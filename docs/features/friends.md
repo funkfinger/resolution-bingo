@@ -90,6 +90,26 @@ The spec left three details to Jay; these are the choices built, his to change:
 the small label on the notifications prompt, the placeholder's words, and the
 box kept for the empty state.
 
+Rounds 2 and 3, the same evening (Jay looked at the page as built and chose;
+`docs/design/handoff-2026-12-08/friends-round-2.md` once that pull request is in):
+
+- A section's box has a 2pt rule; a button keeps 3pt, so it is the heavier line.
+- An outlined button rests on `backgroundDeep`, not the paper of its box, and
+  lightens to paper when pressed. The unselected halves of `Segments` do the
+  same, on Account and on the Board / List switch, whose unselected half
+  therefore matches the page behind it and is held by its rule.
+- The invite code is centred.
+- The table is back in a box, with the "Your friends" label inside. That
+  reverses "on the page" above: Jay found it out of place without a container.
+  It has no heading row, and 2pt rules round it and between friends.
+- The per-friend switches are checkboxes (`docs/features/notifications.md`).
+- Account's first box has a label, "Signed in" (the handoff's suggestion).
+
+Seen in a browser with the `sample-screenshots` skill, light and dark
+(`docs/design/screenshots/2026-12-08-friends-round-2/`); not on a phone. Not
+built yet from those rounds: taking out the "Hear the cheers?" card and showing
+the checkboxes before the phone has been asked.
+
 ## After cheers: notifications (not designed, not started)
 
 Jay, 2026-12-03: reactions bring in push notifications, and the photo on a

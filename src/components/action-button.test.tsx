@@ -14,14 +14,15 @@ describe('ActionButton', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('is filled for the main action and paper for the quieter one', async () => {
+  it('is filled for the main action and the darker page colour for the quieter one', async () => {
     const { rerender } = await render(
       <ActionButton label="Go" kind="filled" onPress={jest.fn()} />,
     );
     expect(look().backgroundColor).toBe('#B3261E');
     expect(look().borderColor).toBe('#B3261E');
     await rerender(<ActionButton label="Go" kind="outlined" onPress={jest.fn()} />);
-    expect(look().backgroundColor).toBe('#F3E9D2');
+    // Not the paper of the box it sits in: on that it read as a frame, not a button.
+    expect(look().backgroundColor).toBe('#E4D5B5');
     expect(look().borderColor).toBe('#B3261E');
   });
 

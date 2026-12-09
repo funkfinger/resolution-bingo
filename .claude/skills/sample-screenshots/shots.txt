@@ -5,5 +5,7 @@ friends-none-light.png           n=0&scheme=light
 friends-none-dark.png            n=0&scheme=dark
 friends-code-typed-light.png     n=3&scheme=light&type=ZZ99Z Z99ZZ
 friends-hear-the-cheers-light.png n=3&scheme=light&push=1
+friends-alerts-light.png         n=3&scheme=light&push=on
+friends-alerts-dark.png          n=3&scheme=dark&push=on
 account-light.png                page=account&scheme=light&push=1
 account-dark.png                 page=account&scheme=dark&push=1

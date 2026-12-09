@@ -9,7 +9,9 @@ const q = new URLSearchParams(location.search);
 const w = Number(q.get('w')), h = Number(q.get('h'));
 if (w) f.style.width = w + 'px';
 if (h) f.style.height = h + 'px';
-f.src = '/' + (q.get('page') || 'friends') + location.search;
+// page=board is the app's first screen, which has no name in its address.
+const page = q.get('page') || 'friends';
+f.src = '/' + (page === 'board' ? '' : page) + location.search;
 // type=<text> types into the screen's first box, the way a person would.
 if (q.get('type')) {
   const t = setInterval(() => {

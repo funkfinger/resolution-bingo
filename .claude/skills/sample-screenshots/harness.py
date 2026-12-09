@@ -44,17 +44,18 @@ edits = {
     'src/notifications/push.ts': [
         (
             "const supported = Platform.OS !== 'web';\n",
-            "// TEMPORARY (sample-screenshots): ?push=1 pretends a phone that was never asked.\n"
-            "const pretend =\n"
+            "// TEMPORARY (sample-screenshots): ?push=1 pretends a phone never asked, ?push=on one that said yes.\n"
+            "const pretended =\n"
             "  typeof window !== 'undefined' && window.location\n"
-            "    ? new URLSearchParams(window.location.search).get('push') !== null\n"
-            "    : false;\n"
+            "    ? new URLSearchParams(window.location.search).get('push')\n"
+            "    : null;\n"
+            "const pretend = pretended !== null;\n"
             "const supported = Platform.OS !== 'web';\n",
         ),
         (
             "  supported,\n  async permission() {\n    if (!supported) return 'denied';",
             "  supported: supported || pretend,\n  async permission() {\n"
-            "    if (pretend) return 'undetermined';\n    if (!supported) return 'denied';",
+            "    if (pretend) return pretended === 'on' ? 'granted' : 'undetermined';\n    if (!supported) return 'denied';",
         ),
     ],
 }
@@ -72,6 +73,10 @@ for name, pairs in edits.items():
 changed['src/theme.ts'] += (
     "\nif (typeof window !== 'undefined' && window.localStorage)"
     " window.localStorage.setItem('intro.v1', 'seen');\n"
+    # ?push=on: this phone was asked and said yes, as the app remembers it.
+    "if (typeof window !== 'undefined' && window.localStorage &&"
+    " new URLSearchParams(window.location.search).get('push') === 'on')"
+    " window.localStorage.setItem('notifications.v1', JSON.stringify({ choice: 'on' }));\n"
 )
 
 for name, text in changed.items():

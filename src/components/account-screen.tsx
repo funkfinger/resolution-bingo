@@ -60,6 +60,7 @@ export function AccountScreen({ client = supabase, onLeave }: Props) {
       {client !== null && typeof account === 'string' && (
         <ScrollView contentContainerStyle={styles.content}>
           <SectionBox testID="section-saved">
+            <Text style={[styles.label, { color: palette.squareText }]}>Signed in</Text>
             <Text style={[styles.body, { color: palette.text }]}>
               Your board is saved to your account.
             </Text>
