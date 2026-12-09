@@ -3,11 +3,19 @@ import { useState } from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
 
 import { ActionButton } from '@/components/action-button';
-import { NOTIFICATIONS_CARD_COPY } from '@/components/notifications-card';
 import { useWideMargin } from '@/layout';
 import type { Push } from '@/notifications/push';
 import { useNotifications } from '@/notifications/use-notifications';
 import { fonts, usePalette } from '@/theme';
+
+export const NOTIFICATIONS_ASK_COPY = {
+  title: 'Hear the cheers?',
+  about:
+    'We can tell you when a friend cheers you on, gets a bingo or joins you. Never a reminder, never a nudge.',
+  yes: 'Yes, tell me',
+  no: 'Not now',
+  failed: "That didn't go through. Give it another go in a moment.",
+} as const;
 
 type Props = {
   client: SupabaseClient;
@@ -60,7 +68,7 @@ export function NotificationsDialog({ client, news, push }: Props) {
       >
         <View
           accessibilityViewIsModal
-          accessibilityLabel={NOTIFICATIONS_CARD_COPY.title}
+          accessibilityLabel={NOTIFICATIONS_ASK_COPY.title}
           style={[
             styles.card,
             { backgroundColor: palette.background, borderColor: palette.squareBorder },
@@ -68,20 +76,20 @@ export function NotificationsDialog({ client, news, push }: Props) {
         >
           <Text style={[styles.news, { color: palette.text }]}>{news}</Text>
           <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
-            {NOTIFICATIONS_CARD_COPY.title}
+            {NOTIFICATIONS_ASK_COPY.title}
           </Text>
           <Text style={[styles.about, { color: palette.text }]}>
-            {NOTIFICATIONS_CARD_COPY.about}
+            {NOTIFICATIONS_ASK_COPY.about}
           </Text>
           <View style={styles.buttons}>
             <ActionButton
-              label={NOTIFICATIONS_CARD_COPY.no}
+              label={NOTIFICATIONS_ASK_COPY.no}
               kind="outlined"
               onPress={later}
               style={styles.button}
             />
             <ActionButton
-              label={NOTIFICATIONS_CARD_COPY.yes}
+              label={NOTIFICATIONS_ASK_COPY.yes}
               kind="filled"
               onPress={yes}
               style={styles.button}
@@ -89,7 +97,7 @@ export function NotificationsDialog({ client, news, push }: Props) {
           </View>
           {notifications.failed && (
             <Text accessibilityLiveRegion="polite" style={[styles.about, { color: palette.text }]}>
-              {NOTIFICATIONS_CARD_COPY.failed}
+              {NOTIFICATIONS_ASK_COPY.failed}
             </Text>
           )}
         </View>

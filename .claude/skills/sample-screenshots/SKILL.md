@@ -28,7 +28,8 @@ say so wherever they are shown. The App Store's pictures come from the simulator
 ```
 
 That takes the eight in `shots.txt`: Friends with three friends and with none, light and
-dark; a code typed; the "Hear the cheers?" card; Account, light and dark. For other shots,
+dark; a code typed; the checkboxes before the phone was asked and with notifications on;
+Account, light and dark. For other shots,
 write a list of your own and pass it second:
 
 ```bash
@@ -48,7 +49,7 @@ Each line of the list is a file name, then choices joined with `&`:
 | `page=friends`, `page=account` or `page=board` | Which screen. Friends if left out. The board is a new card with nobody signed in: no made-up goals yet |
 | `n=0` to `n=3` | How many friends. Three if left out |
 | `scheme=light` or `scheme=dark` | Light or dark |
-| `push=1` | Pretend a phone never asked about notifications: shows the "Hear the cheers?" card on Friends and the Notifications box on Account. A browser has no notifications, so without it neither shows |
+| `push=1` | Pretend a phone never asked about notifications: shows the per-friend checkboxes on Friends, empty, and the Notifications box on Account. A browser has no notifications, so without it neither shows |
 | `push=on` | Pretend a phone that said yes: the per-friend checkboxes show on Friends, all ticked, and Account's switch is on |
 | `type=ZZ99Z Z99ZZ` | Type that into the screen's first box |
 | `w=`, `h=` | Another size in points, 390 x 844 if left out. Nothing narrower than 290 |

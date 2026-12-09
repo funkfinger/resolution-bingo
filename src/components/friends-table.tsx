@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { Friend } from "@/friends/friends-remote";
 import { NEWS, choiceFor, type News } from "@/notifications/notice-choices";
@@ -18,6 +19,13 @@ export const NEWS_LABELS: Record<News, string> = {
   blackouts: "Blackout",
 };
 
+/** Said under the table when a tick cannot turn notifications on. */
+export const ALERTS_COPY = {
+  blocked: "Notifications are turned off for this app in the phone’s Settings.",
+  settings: "Open Settings",
+  failed: "That didn't go through. Give it another go in a moment.",
+} as const;
+
 /** The line above the three, which reads into each: "...completes a: square". */
 export const NEWS_LEAD = "Alert me when my friend completes a:";
 
@@ -33,122 +41,167 @@ type Props = {
 /**
  * My friends as a table with thin rules: a row for each friend that opens
  * their card. It has no heading row: the "Your friends" label over it does
- * that job. With notifications on for this phone, each row also has three
- * checkboxes under the name: whether to hear of that friend's finished
- * squares, bingos and blackouts. The three sit on one row and never wrap.
+ * that job. Each row also has three checkboxes under the name: whether to
+ * hear of that friend's finished squares, bingos and blackouts. The three sit
+ * on one row and never wrap.
+ *
+ * The checkboxes are there whether or not this phone has notifications on
+ * (not in a browser, which has none). While they are off, every box is empty
+ * and a tap on any of them turns notifications on: Apple's question comes up
+ * if the phone was never asked, and after a yes everything is ticked, for
+ * every friend, to be unticked as wanted. If the phone's Settings say no, a
+ * tap says so under the table, with the way to Settings.
  */
 export function FriendsTable({ client, friends, onOpen, push }: Props) {
   const palette = usePalette();
-  const hearing = useNotifications(client, push).state === "on";
+  const notifications = useNotifications(client, push);
+  const hearing = notifications.state === "on";
+  const offered =
+    notifications.state !== "loading" && notifications.state !== "unavailable";
+  const blocked = notifications.state === "blocked";
+  // A tick was tried while the phone's Settings say no.
+  const [refused, setRefused] = useState(false);
   const { choices, choose } = useNoticeChoices(client, hearing);
 
   return (
-    <View
-      testID="friends-table"
-      style={[styles.table, { borderColor: palette.squareBorder }]}
-    >
-      {friends.map((friend, index) => {
-        const name = friend.name || UNNAMED_FRIEND;
-        const choice = choiceFor(choices, friend.id);
-        return (
-          <View
-            key={friend.id}
-            style={[
-              index > 0 && styles.ruled,
-              {
-                borderColor: palette.squareBorder,
-                backgroundColor: palette.square,
-              },
-            ]}
-          >
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={name}
-              accessibilityHint="Opens their card"
-              onPress={() => onOpen(friend)}
-              style={({ pressed }) => [
-                styles.open,
-                pressed && { backgroundColor: palette.squarePressed },
+    <View style={styles.all}>
+      <View
+        testID="friends-table"
+        style={[styles.table, { borderColor: palette.squareBorder }]}
+      >
+        {friends.map((friend, index) => {
+          const name = friend.name || UNNAMED_FRIEND;
+          const choice = choiceFor(choices, friend.id);
+          return (
+            <View
+              key={friend.id}
+              style={[
+                index > 0 && styles.ruled,
+                {
+                  borderColor: palette.squareBorder,
+                  backgroundColor: palette.square,
+                },
               ]}
             >
-              <Text
-                numberOfLines={1}
-                style={[
-                  styles.friend,
-                  styles.name,
-                  {
-                    color:
-                      friend.name === "" ? palette.textMuted : palette.text,
-                  },
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={name}
+                accessibilityHint="Opens their card"
+                onPress={() => onOpen(friend)}
+                style={({ pressed }) => [
+                  styles.open,
+                  pressed && { backgroundColor: palette.squarePressed },
                 ]}
               >
-                {name}
-              </Text>
-              <Text style={[styles.see, { color: palette.accent }]}>
-                See card ›
-              </Text>
-            </Pressable>
-            {hearing && (
-              <View style={styles.news}>
-                <Text style={[styles.tell, { color: palette.textMuted }]}>
-                  {NEWS_LEAD}
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    styles.friend,
+                    styles.name,
+                    {
+                      color:
+                        friend.name === "" ? palette.textMuted : palette.text,
+                    },
+                  ]}
+                >
+                  {name}
                 </Text>
-                <View testID={`news-${friend.id}`} style={styles.boxes}>
-                  {NEWS.map((news) => {
-                    const on = choice[news];
-                    return (
-                      <Pressable
-                        key={news}
-                        accessibilityRole="checkbox"
-                        accessibilityLabel={`${name}: ${NEWS_LABELS[news].toLowerCase()}`}
-                        accessibilityState={{ checked: on }}
-                        onPress={() => choose(friend.id, news, !on)}
-                        style={styles.check}
-                      >
-                        <View
-                          testID={`box-${friend.id}-${news}`}
-                          style={[
-                            styles.box,
-                            {
-                              borderColor: palette.squareBorder,
-                              // Empty, it is the darker page colour, as an outlined button.
-                              backgroundColor: on
-                                ? palette.accent
-                                : palette.backgroundDeep,
-                            },
-                          ]}
+                <Text style={[styles.see, { color: palette.accent }]}>
+                  See card ›
+                </Text>
+              </Pressable>
+              {offered && (
+                <View style={styles.news}>
+                  <Text style={[styles.tell, { color: palette.textMuted }]}>
+                    {NEWS_LEAD}
+                  </Text>
+                  <View testID={`news-${friend.id}`} style={styles.boxes}>
+                    {NEWS.map((news) => {
+                      const on = hearing && choice[news];
+                      return (
+                        <Pressable
+                          key={news}
+                          accessibilityRole="checkbox"
+                          accessibilityLabel={`${name}: ${NEWS_LABELS[news].toLowerCase()}`}
+                          accessibilityState={{ checked: on }}
+                          onPress={() => {
+                            if (hearing) choose(friend.id, news, !on);
+                            else if (blocked) setRefused(true);
+                            else notifications.turnOn();
+                          }}
+                          style={styles.check}
                         >
-                          {on &&
-                            (["45deg", "-45deg"] as const).map((turn) => (
-                              <View
-                                key={turn}
-                                style={[
-                                  styles.bar,
-                                  {
-                                    backgroundColor: palette.accentText,
-                                    transform: [{ rotate: turn }],
-                                  },
-                                ]}
-                              />
-                            ))}
-                        </View>
-                        <Text
-                          numberOfLines={1}
-                          adjustsFontSizeToFit
-                          minimumFontScale={0.7}
-                          style={[styles.checkText, { color: palette.text }]}
-                        >
-                          {NEWS_LABELS[news]}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
+                          <View
+                            testID={`box-${friend.id}-${news}`}
+                            style={[
+                              styles.box,
+                              {
+                                borderColor: palette.squareBorder,
+                                // Empty, it is the darker page colour, as an outlined button.
+                                backgroundColor: on
+                                  ? palette.accent
+                                  : palette.backgroundDeep,
+                              },
+                            ]}
+                          >
+                            {on &&
+                              (["45deg", "-45deg"] as const).map((turn) => (
+                                <View
+                                  key={turn}
+                                  style={[
+                                    styles.bar,
+                                    {
+                                      backgroundColor: palette.accentText,
+                                      transform: [{ rotate: turn }],
+                                    },
+                                  ]}
+                                />
+                              ))}
+                          </View>
+                          <Text
+                            numberOfLines={1}
+                            adjustsFontSizeToFit
+                            minimumFontScale={0.7}
+                            style={[styles.checkText, { color: palette.text }]}
+                          >
+                            {NEWS_LABELS[news]}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
                 </View>
-              </View>
-            )}
-          </View>
-        );
-      })}
+              )}
+            </View>
+          );
+        })}
+      </View>
+      {blocked && refused && (
+        <View accessibilityLiveRegion="polite" style={styles.said}>
+          <Text style={[styles.note, { color: palette.text }]}>
+            {ALERTS_COPY.blocked}
+          </Text>
+          <Pressable
+            accessibilityRole="link"
+            hitSlop={12}
+            onPress={() => {
+              Linking.openSettings().catch(() => {});
+            }}
+          >
+            <Text style={[styles.see, { color: palette.accent }]}>
+              {ALERTS_COPY.settings}
+            </Text>
+          </Pressable>
+        </View>
+      )}
+      {!hearing && notifications.failed && (
+        <Text
+          accessibilityLiveRegion="polite"
+          style={[styles.note, { color: palette.text }]}
+        >
+          {ALERTS_COPY.failed}
+        </Text>
+      )}
     </View>
   );
 }
@@ -156,7 +209,10 @@ export function FriendsTable({ client, friends, onOpen, push }: Props) {
 const styles = StyleSheet.create({
   // Thin rules, round it and between friends: it sits in a section's box, whose
   // rule is 2pt too, and a button's 3pt stays the heaviest line on the page.
+  all: { gap: 8 },
   table: { borderWidth: 2 },
+  said: { gap: 4 },
+  note: { fontFamily: fonts.body, fontSize: 17, lineHeight: 21 },
   name: { flex: 1 },
   ruled: { borderTopWidth: 2 },
   open: {

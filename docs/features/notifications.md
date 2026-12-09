@@ -70,6 +70,9 @@ because I have been away.
   `NotificationsDialog`); otherwise the card sits under my friends. After
   a "Not now", a quiet "Hear the cheers" button sits beside "Your friends"
   (`NotificationsButton`), as well as the switch on Account.
+  **Changed 2026-12-08 (Jay):** the card and the button are gone. The
+  checkboxes under each friend are always there, empty until notifications
+  are on, and a tap on one asks. The dialog with a new friend's news stays.
 - One notification per cheer. Changing the emoji on a cheer sends nothing.
   No bundling.
 - Tapping a cheer notification opens that goal's details.
@@ -151,11 +154,18 @@ change before this ships** (`docs/website-handoff.md`,
 - `src/notifications/push.ts` is the only file that touches
   `expo-notifications`. `notifications.ts` holds the choice kept on the phone
   (`notifications.v1`: on, off, or "not now", and the token last handed over).
-- The card (`NotificationsCard`) shows on Friends to someone with a friend who
-  has never answered it. "Yes, tell me" shows Apple's question; "Not now" is
-  remembered, and the switch on Account (`NotificationsSetting`) is then the
-  way in. If the phone's own settings say no, Account says so and links to
-  Settings.
+- Until 2026-12-08 a card (`NotificationsCard`) asked on Friends, with a
+  quiet button after a "Not now". Now the per-friend checkboxes in
+  `FriendsTable` show whenever the phone has notifications at all (never in a
+  browser). While notifications are off (never asked, "not now", or switched
+  off on Account) every box is empty and a tap on any of them turns
+  notifications on: Apple's question if the phone was never asked, and after a
+  yes everything is ticked for every friend, cheers and new friends included,
+  as before. Nothing is saved about the box that was tapped. If the phone's
+  own settings say no, a tap says so under the table and links to Settings,
+  as Account does. The dialog with a new friend's news (`NotificationsDialog`)
+  still asks someone who has never answered; the switch on Account
+  (`NotificationsSetting`) still turns everything off and on.
 - The token is handed over again each time the app opens signed in with
   notifications on, and taken back on "off" and sign out.
   Deleting the account removes it on the server.

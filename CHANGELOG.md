@@ -10,6 +10,8 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+- Friends: the "Hear the cheers?" card is gone. The checkboxes under each friend are always there; ticking one turns notifications on (your phone asks first if it never has), and after a yes you hear about every friend until you untick what you don't want.
+
 - Friends: your friends' table is back in a box, without its heading row. The switches under each friend are now checkboxes, "Square", "Bingo" and "Blackout", under "Alert me when my friend completes a:". Your invite code is centred. Quieter buttons and the unchosen halves of switches are a shade darker than the paper round them, and Account's first box is labelled "Signed in".
 
 - Friends and Account: each section's box is square with a red rule round it, like the buttons. On Friends your friends' table stands on the page by itself, "Add friend" is an outlined button, and the box for a code says "Type their code".

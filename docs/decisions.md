@@ -1428,3 +1428,25 @@ stays off and the app turns photos on straight after making a first link, so
 older copies of the app (which say "off" for a new link) and a failed second
 call both err towards not sharing. Existing links keep their setting. The
 privacy policy and terms change before it ships.
+
+## 2026-12-08: Notifications are asked for from the checkboxes, not a card
+
+Jay, in a design session: the "Hear the cheers" section can go, since once
+notifications are on they can be turned off per person, and the app can ask
+for permission when someone picks squares, bingos or blackouts for a friend.
+So the three checkboxes under each friend always show, empty until this phone
+has notifications on, and a tap on one asks. His answers the same day: after
+a first yes everything is on for every friend ("we default on them getting
+the alerts, and the user can turn them off as needed"), and cheers and
+new-friend notifications come on with it; the switch on Account still turns
+everything off. Claude's, left to it by the handoff: after a "no" to Apple a
+tap says where to turn them on, with a link to Settings, as Account does; the
+quiet "Hear the cheers" button is removed, since the checkboxes do its job;
+the dialog that comes with a new friend's news stays, as the one moment the
+app offers; and a tap while notifications are switched off on Account turns
+them back on. Nothing new is kept or sent, so the privacy policy stands.
+
+The words on the checkboxes are "Square", "Bingo" and "Blackout" under "Alert
+me when my friend completes a:", so each reads "…completes a square". Jay
+prefers "square" to "goal" across the app; renaming the rest is backlog
+(`docs/product.md`).

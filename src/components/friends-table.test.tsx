@@ -6,14 +6,19 @@ import {
   userEvent,
   waitFor,
 } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
+import { Linking, StyleSheet } from "react-native";
 
 import { NOTIFICATIONS_STORAGE_KEY } from "@/notifications/notifications";
 import type { Permission, Push } from "@/notifications/push";
 
 import { fonts, lightPalette } from "@/theme";
 
-import { FriendsTable, NEWS_LEAD, UNNAMED_FRIEND } from "./friends-table";
+import {
+  ALERTS_COPY,
+  FriendsTable,
+  NEWS_LEAD,
+  UNNAMED_FRIEND,
+} from "./friends-table";
 
 const rpc = jest.fn();
 const client = { rpc } as unknown as SupabaseClient;
@@ -96,7 +101,7 @@ describe("FriendsTable", () => {
     expect(onOpen).toHaveBeenCalledWith(friends[1]);
   });
 
-  it("has no checkboxes, and asks the server nothing, until notifications are on", async () => {
+  it("shows the checkboxes empty, and asks the server nothing, before the phone has been asked", async () => {
     const push = phone("undetermined");
     await render(
       <FriendsTable
@@ -106,9 +111,123 @@ describe("FriendsTable", () => {
         push={push}
       />,
     );
-    await waitFor(() => expect(push.permission).toHaveBeenCalled());
-    expect(screen.queryByRole("checkbox")).not.toBeOnTheScreen();
+    expect(await screen.findAllByRole("checkbox")).toHaveLength(6);
+    for (const box of screen.getAllByRole("checkbox")) {
+      expect(box).not.toBeChecked();
+    }
     expect(rpc).not.toHaveBeenCalled();
+    expect(push.ask).not.toHaveBeenCalled();
+  });
+
+  it("asks Apple's question on a tap, and after a yes ticks everything for every friend", async () => {
+    rpc.mockImplementation(async (name: string) =>
+      name === "my_notice_choices"
+        ? { data: [], error: null }
+        : { error: null },
+    );
+    const push: Push = {
+      ...phone("undetermined"),
+      ask: jest.fn(async () => "granted" as const),
+    };
+    await render(
+      <FriendsTable
+        client={client}
+        friends={friends}
+        onOpen={jest.fn()}
+        push={push}
+      />,
+    );
+    await userEvent
+      .setup()
+      .press(await screen.findByRole("checkbox", { name: "Ada: bingo" }));
+    expect(push.ask).toHaveBeenCalledTimes(1);
+    await waitFor(() =>
+      expect(screen.getByRole("checkbox", { name: "Ada: bingo" })).toBeChecked(),
+    );
+    for (const box of screen.getAllByRole("checkbox")) {
+      expect(box).toBeChecked();
+    }
+    // Nothing was saved about the one tapped: a first yes is everything on.
+    expect(rpc).not.toHaveBeenCalledWith("set_notice_choice", expect.anything());
+  });
+
+  it("turns notifications back on from a tap after they were switched off", async () => {
+    await AsyncStorage.setItem(
+      NOTIFICATIONS_STORAGE_KEY,
+      JSON.stringify({ choice: "off" }),
+    );
+    await render(
+      <FriendsTable
+        client={client}
+        friends={friends}
+        onOpen={jest.fn()}
+        push={phone("granted")}
+      />,
+    );
+    const box = await screen.findByRole("checkbox", { name: "Ada: bingo" });
+    expect(box).not.toBeChecked();
+    await userEvent.setup().press(box);
+    await waitFor(() =>
+      expect(screen.getByRole("checkbox", { name: "Ada: bingo" })).toBeChecked(),
+    );
+    // As the server has them: Ada's squares were unticked before.
+    expect(screen.getByRole("checkbox", { name: "Ada: square" })).not.toBeChecked();
+  });
+
+  it("says where to turn them on when the phone's Settings say no, and asks nothing", async () => {
+    const push = phone("denied");
+    const settings = jest.spyOn(Linking, "openSettings").mockResolvedValue();
+    await render(
+      <FriendsTable
+        client={client}
+        friends={friends}
+        onOpen={jest.fn()}
+        push={push}
+      />,
+    );
+    const user = userEvent.setup();
+    expect(screen.queryByText(ALERTS_COPY.blocked)).not.toBeOnTheScreen();
+    await user.press(await screen.findByRole("checkbox", { name: "Ada: square" }));
+    expect(screen.getByText(ALERTS_COPY.blocked)).toBeOnTheScreen();
+    expect(screen.getByRole("checkbox", { name: "Ada: square" })).not.toBeChecked();
+    expect(push.ask).not.toHaveBeenCalled();
+    await user.press(screen.getByRole("link", { name: ALERTS_COPY.settings }));
+    expect(settings).toHaveBeenCalled();
+    settings.mockRestore();
+  });
+
+  it("says so when a yes could not reach the server, and leaves the boxes empty", async () => {
+    rpc.mockResolvedValue({ data: null, error: new Error("offline") });
+    const push: Push = {
+      ...phone("undetermined"),
+      ask: jest.fn(async () => "granted" as const),
+    };
+    await render(
+      <FriendsTable
+        client={client}
+        friends={friends}
+        onOpen={jest.fn()}
+        push={push}
+      />,
+    );
+    await userEvent
+      .setup()
+      .press(await screen.findByRole("checkbox", { name: "Ada: bingo" }));
+    expect(await screen.findByText(ALERTS_COPY.failed)).toBeOnTheScreen();
+    expect(screen.getByRole("checkbox", { name: "Ada: bingo" })).not.toBeChecked();
+  });
+
+  it("has no checkboxes in a browser, which has no notifications", async () => {
+    await render(
+      <FriendsTable
+        client={client}
+        friends={friends}
+        onOpen={jest.fn()}
+        push={{ ...phone("undetermined"), supported: false }}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Ada" })).toBeOnTheScreen();
+    expect(screen.queryByRole("checkbox")).not.toBeOnTheScreen();
   });
 
   it("shows square, bingo and blackout under each name, as the server has them", async () => {
