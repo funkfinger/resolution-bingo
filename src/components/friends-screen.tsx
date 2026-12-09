@@ -9,7 +9,6 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -18,8 +17,6 @@ import { useAccount } from '@/account/use-user-id';
 import { ActionButton } from '@/components/action-button';
 import { FriendBoard } from '@/components/friend-board';
 import { FriendsTable, UNNAMED_FRIEND } from '@/components/friends-table';
-import { NotificationsButton } from '@/components/notifications-button';
-import { NotificationsCard } from '@/components/notifications-card';
 import { NotificationsDialog } from '@/components/notifications-dialog';
 import { SectionBox } from '@/components/section-box';
 import {
@@ -302,16 +299,9 @@ export function FriendsScreen({ client = supabase }: Props) {
       {/* In a box like every other section: on the page by itself the table looked out of
           place (Jay, 2026-12-08). Its own rules are thin, so it is not a frame in a frame. */}
       <SectionBox testID="section-friends">
-        <View style={styles.labelRow}>
-          <Text
-            accessibilityRole="header"
-            style={[styles.label, styles.shrink, { color: palette.squareText }]}
-          >
-            Your friends
-          </Text>
-          {/* For someone who said "Not now" to notifications: a quiet way back. */}
-          {friends.length > 0 && <NotificationsButton client={client} />}
-        </View>
+        <Text accessibilityRole="header" style={[styles.label, { color: palette.squareText }]}>
+          Your friends
+        </Text>
         {friends.length === 0 ? (
           <Text style={[styles.body, { color: palette.text }]}>
             Nobody here yet. Swap codes with someone you&apos;d like cheering you on.
@@ -320,7 +310,6 @@ export function FriendsScreen({ client = supabase }: Props) {
           <FriendsTable client={client} friends={friends} onOpen={setViewing} />
         )}
       </SectionBox>
-      {friends.length > 0 && added === null && <NotificationsCard client={client} />}
       <SectionBox testID="section-code">
         <Text style={[styles.label, { color: palette.squareText }]}>Your invite code</Text>
         <Text
@@ -408,13 +397,6 @@ const styles = StyleSheet.create({
   scroll: { alignSelf: 'stretch' },
   content: { gap: 12, paddingBottom: 24 },
   label: { fontFamily: fonts.bold, fontSize: 13, letterSpacing: 1.8, textTransform: 'uppercase' },
-  labelRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
-  shrink: { flexShrink: 1 },
   body: { fontFamily: fonts.body, fontSize: 19, lineHeight: 24 },
   // As the code in the invite dialog.
   code: { fontFamily: fonts.display, fontSize: 34, letterSpacing: 2, textAlign: 'center' },

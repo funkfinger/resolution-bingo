@@ -5,8 +5,7 @@ import { render, screen, userEvent, waitFor } from '@testing-library/react-nativ
 import { loadChoice, notNow } from '@/notifications/notifications';
 import type { Permission, Push } from '@/notifications/push';
 
-import { NOTIFICATIONS_CARD_COPY } from './notifications-card';
-import { NotificationsDialog } from './notifications-dialog';
+import { NOTIFICATIONS_ASK_COPY, NotificationsDialog } from './notifications-dialog';
 
 const rpc = jest.fn();
 const client = { rpc } as unknown as SupabaseClient;
@@ -33,17 +32,17 @@ describe('NotificationsDialog', () => {
     const push = phone('undetermined');
     await render(<NotificationsDialog client={client} news={null} push={push} />);
     await waitFor(() => expect(push.permission).toHaveBeenCalled());
-    expect(screen.queryByText(NOTIFICATIONS_CARD_COPY.title)).not.toBeOnTheScreen();
+    expect(screen.queryByText(NOTIFICATIONS_ASK_COPY.title)).not.toBeOnTheScreen();
   });
 
   it('asks with the news, and shows Apple\'s question only after a yes', async () => {
     const push = phone('undetermined', 'granted');
     await render(<NotificationsDialog client={client} news={NEWS} push={push} />);
     expect(await screen.findByText(NEWS)).toBeOnTheScreen();
-    expect(screen.getByText(NOTIFICATIONS_CARD_COPY.about)).toBeOnTheScreen();
+    expect(screen.getByText(NOTIFICATIONS_ASK_COPY.about)).toBeOnTheScreen();
     expect(push.ask).not.toHaveBeenCalled();
 
-    await userEvent.setup().press(screen.getByRole('button', { name: NOTIFICATIONS_CARD_COPY.yes }));
+    await userEvent.setup().press(screen.getByRole('button', { name: NOTIFICATIONS_ASK_COPY.yes }));
     await waitFor(() => expect(screen.queryByText(NEWS)).not.toBeOnTheScreen());
     expect(push.ask).toHaveBeenCalledTimes(1);
     expect(rpc).toHaveBeenCalledWith('save_push_token', { token: 'token-1' });
@@ -55,7 +54,7 @@ describe('NotificationsDialog', () => {
     await render(<NotificationsDialog client={client} news={NEWS} push={push} />);
     await userEvent
       .setup()
-      .press(await screen.findByRole('button', { name: NOTIFICATIONS_CARD_COPY.no }));
+      .press(await screen.findByRole('button', { name: NOTIFICATIONS_ASK_COPY.no }));
     expect(screen.queryByText(NEWS)).not.toBeOnTheScreen();
     expect(push.ask).not.toHaveBeenCalled();
     expect(await loadChoice()).toBe('later');
@@ -66,7 +65,7 @@ describe('NotificationsDialog', () => {
     const push = phone('undetermined');
     await render(<NotificationsDialog client={client} news={NEWS} push={push} />);
     expect(await screen.findByText(NEWS)).toBeOnTheScreen();
-    expect(screen.queryByText(NOTIFICATIONS_CARD_COPY.title)).not.toBeOnTheScreen();
+    expect(screen.queryByText(NOTIFICATIONS_ASK_COPY.title)).not.toBeOnTheScreen();
   });
 
   it('says so, and stays open, when a yes cannot reach the server', async () => {
@@ -75,8 +74,8 @@ describe('NotificationsDialog', () => {
     await render(<NotificationsDialog client={client} news={NEWS} push={push} />);
     await userEvent
       .setup()
-      .press(await screen.findByRole('button', { name: NOTIFICATIONS_CARD_COPY.yes }));
-    expect(await screen.findByText(NOTIFICATIONS_CARD_COPY.failed)).toBeOnTheScreen();
+      .press(await screen.findByRole('button', { name: NOTIFICATIONS_ASK_COPY.yes }));
+    expect(await screen.findByText(NOTIFICATIONS_ASK_COPY.failed)).toBeOnTheScreen();
     expect(screen.getByText(NEWS)).toBeOnTheScreen();
   });
 });

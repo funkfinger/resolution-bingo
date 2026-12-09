@@ -281,9 +281,12 @@ describe('FriendsScreen', () => {
     expect(announce).not.toHaveBeenCalled();
   });
 
-  it('asks about notifications once I have a friend, and not before', async () => {
+  it('has no card about notifications: the checkboxes under each friend are the way in', async () => {
+    load.mockResolvedValue(withAda);
     await renderReady();
+    expect(await screen.findByRole('checkbox', { name: 'Ada: square' })).not.toBeChecked();
     expect(screen.queryByText('Hear the cheers?')).not.toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Hear the cheers' })).not.toBeOnTheScreen();
   });
 
   it('asks about notifications in a dialog as part of adding a friend', async () => {
@@ -299,15 +302,13 @@ describe('FriendsScreen', () => {
     expect(screen.getAllByText('You and Ada are friends now! 🎉')).toHaveLength(1);
     expect(within(dialog).getByText('You and Ada are friends now! 🎉')).toBeOnTheScreen();
     expect(dialog).toContainElement(screen.getByRole('button', { name: 'Yes, tell me' }));
-    // Asked once: the card in the list stays away.
-    expect(screen.getAllByText('Hear the cheers?')).toHaveLength(1);
     expect(dismiss).toHaveBeenCalled();
 
     await user.press(screen.getByRole('button', { name: 'Not now' }));
     expect(screen.queryByText('Hear the cheers?')).not.toBeOnTheScreen();
     expect(screen.queryByText('You and Ada are friends now! 🎉')).not.toBeOnTheScreen();
-    // A quiet way back, beside "Your friends".
-    expect(screen.getByRole('button', { name: 'Hear the cheers' })).toBeOnTheScreen();
+    // The way back is the checkboxes under the new friend, empty for now.
+    expect(screen.getByRole('checkbox', { name: 'Ada: bingo' })).not.toBeChecked();
   });
 
   it('says the news in the list to someone who has answered about notifications', async () => {
@@ -343,15 +344,6 @@ describe('FriendsScreen', () => {
     ]);
   });
 
-  it('offers "Hear the cheers" beside my friends after a "Not now", and not before', async () => {
-    load.mockResolvedValue(withAda);
-    const user = await renderReady();
-    expect(screen.queryByRole('button', { name: 'Hear the cheers' })).not.toBeOnTheScreen();
-    // The card's answer reaches the button: they share what the phone knows.
-    await user.press(await screen.findByRole('button', { name: 'Not now' }));
-    expect(screen.getByRole('button', { name: 'Hear the cheers' })).toBeOnTheScreen();
-  });
-
   it('opens no dialog for a code entered twice', async () => {
     load.mockResolvedValue(withAda);
     accept.mockResolvedValue({ kind: 'friends', friendId: 'ada' });
@@ -359,14 +351,6 @@ describe('FriendsScreen', () => {
     await enterCode(user, 'ZZ99YX88WW');
     expect(await screen.findByText(/You and Ada are already friends/)).toBeOnTheScreen();
     expect(screen.queryByLabelText('Hear the cheers?')).not.toBeOnTheScreen();
-    // The card in the list is still there to answer.
-    expect(screen.getAllByText('Hear the cheers?')).toHaveLength(1);
-  });
-
-  it('asks about notifications under my friends', async () => {
-    load.mockResolvedValue(withAda);
-    await renderReady();
-    expect(await screen.findByText('Hear the cheers?')).toBeOnTheScreen();
   });
 
   it("opens a friend's card straight from a tapped notification, then lets go of it", async () => {

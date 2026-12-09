@@ -106,9 +106,13 @@ Rounds 2 and 3, the same evening (Jay looked at the page as built and chose;
 - Account's first box has a label, "Signed in" (the handoff's suggestion).
 
 Seen in a browser with the `sample-screenshots` skill, light and dark
-(`docs/design/screenshots/2026-12-08-friends-round-2/`); not on a phone. Not
-built yet from those rounds: taking out the "Hear the cheers?" card and showing
-the checkboxes before the phone has been asked.
+(`docs/design/screenshots/2026-12-08-friends-round-2/`); not on a phone.
+
+The last of those rounds is behaviour: the "Hear the cheers?" card and the
+quiet button beside "Your friends" are gone, and the checkboxes show before
+the phone has been asked, where a tap asks (`docs/features/notifications.md`,
+`docs/decisions.md`). Tested against a fake phone; Apple's question has not
+been brought up this way on a real one.
 
 ## After cheers: notifications (not designed, not started)
 
