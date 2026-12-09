@@ -1,6 +1,6 @@
 # Screen name
 
-Status: built 2026-12-08, tested against a fake server and seen in a browser with a made-up name. Not merged, not tried from a phone. The privacy policy needs a few words changed first (below).
+Status: built 2026-12-08, tested against a fake server and seen in a browser with a made-up name. Not tried from a phone. The privacy policy change was published on 2026-12-08, before this was merged.
 
 The name friends see: in their friends table, on your card when they open it, in
 a notification about you, and beside your cheers. Until now it was whatever
@@ -33,9 +33,9 @@ or change it. Friends with no name all read "Your friend".
 
 The same thing as before (a name, on the account, seen by friends, in a report
 about you, gone with the account), but now it can be one you typed rather than
-the one Apple shared. The privacy policy says "Your name, if Apple shares it.
-It is the name friends see."; that line has to say you can also type or change
-it on Account, and be published before this is merged.
+the one Apple shared. The privacy policy said "Your name, if Apple shares it";
+since 2026-12-08 it says "Your screen name", that it starts as the name Apple
+shares, and that you can change it on the Account screen.
 
 ## Not in this slice
 

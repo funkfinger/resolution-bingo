@@ -1461,4 +1461,5 @@ Account, second, as a box called "Screen name" (Jay's words); it can be
 changed but not emptied; no server change, since a person could always update
 their own `display_name`; nothing is announced to friends. Asking for a name
 at sign-in when Apple gave none is left for later. The privacy policy's "if
-Apple shares it" has to change before this is merged (`docs/features/screen-name.md`).
+Apple shares it" was changed and published the same day, before the merge
+(`docs/features/screen-name.md`).
