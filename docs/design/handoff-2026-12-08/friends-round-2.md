@@ -31,6 +31,7 @@ Jay settled the table's rules and took its header row out. Picture: `friends-rou
 | 8 | Rule round the table | 4pt | 2pt | `friends-table.tsx` |
 | 9 | Rules between rows | 3pt | 2pt. Jay named only the rule round the table; this follows it so the lines inside are not heavier than the one outside. Say if he wants otherwise | `friends-table.tsx` |
 | 10 | Rule round the Goals, Bingos and Blackouts switches | 2pt | 3pt, as a button | `friends-table.tsx`, `chip` |
+| 11 | The line above the switches | "Tell me:" | "Alert me when my friend completes:" (Jay's words) | `friends-table.tsx` |
 
 And the weights, in his words: sections 2pt, buttons 3pt. Buttons already have 3pt, so `ActionButton` and `Segments` keep their rule; only the box changes (item 1).
 
