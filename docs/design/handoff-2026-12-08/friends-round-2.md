@@ -18,7 +18,7 @@ Not now: alternating row colours in the friends table. Jay said "not yet".
 ## Follows from 2, and needs doing with it
 
 - **Pressed state.** In light, `backgroundDeep` (`#E4D5B5`) and `squarePressed` (`#E6D9BC`) are nearly the same, so a press on an outlined button would show nothing. Suggest pressing goes to `background` (lighter), or use the pressed opacity the filled button has.
-- **Other unselected surfaces.** The unselected halves of `Segments` (System / Light / Dark, Off / On) and the off chips in the friends table are still `background`. On Account a tan "Sign out" now sits above cream switch halves. Ask Jay whether they change with the buttons.
+- **Switch halves: decided.** Jay said yes: the unselected halves of `Segments` (System / Light / Dark, Off / On, Board / List) take `backgroundDeep` too, as the buttons and the empty checkboxes do. `account-round-2.png` shows it on Account. Mind the Board / List switch under the card: it sits straight on the `backgroundDeep` page, so its unselected half will match the page and be held only by its rule. Look at it before shipping; if it reads badly, say so to Jay.
 - **Where outlined buttons sit on the page colour.** Anywhere an outlined button is directly on `backgroundDeep` it would now match the page. Check Connect!, the dialogs (which are `background`, so fine) and a friend's card.
 
 ## Round 3, the same evening: the table
@@ -55,10 +55,15 @@ So:
 
 The pictures show that state: every switch off.
 
-This changes behaviour, not only looks, so read `docs/features/notifications.md` first and put the answers in `docs/decisions.md`. Questions the request leaves open, for Jay:
+This changes behaviour, not only looks, so read `docs/features/notifications.md` first and put the answers in `docs/decisions.md`.
 
-1. **After a yes, what is on?** Today's rule is that everything is on for every friend until switched off. Someone who tapped "Bingos" for one friend would then get goals, bingos and blackouts for all of them. The other reading is that only the tapped switch comes on, which means writing "off" for everything else.
-2. **Cheers and new friends.** The card also covered "a friend cheers you on" and "joins you", which have no per-friend switch. Do they come on with the first yes? The switch on Account already covers turning everything off.
+Answered by Jay on 2026-12-08:
+
+1. **After a yes, everything is on.** His words: "we default on them getting the alerts, and the user can turn them off as needed." So today's rule stays: a first yes turns on squares, bingos and blackouts for every friend, and the boxes show checked. The person unticks what they do not want.
+2. **Cheers and new friends come on with that first yes too.** The switch on Account still turns everything off.
+
+Still for the agent to work out, and to ask Jay about if the answer is not obvious:
+
 3. **After a no.** Apple will not ask twice. A tap then has to say where to turn it on (Settings), as the Account switch does now.
 4. **Leftovers.** `NotificationsButton` ("a quiet way back" after "Not now") and the `NotificationsDialog` shown after adding a friend both lead to the same question. With the switches always there, the button has no job; the dialog may still be worth keeping as the one moment the app offers.
 5. **Height.** Always-on switches make each friend's row about three times taller. Fine for a handful of friends; worth a look at ten.
