@@ -30,8 +30,14 @@ Jay settled the table's rules and took its header row out. Picture: `friends-rou
 | 7 | The table's header row ("Friend / Card") | A filled row at the top | Removed. The "Your friends" label above does that job | `friends-table.tsx` |
 | 8 | Rule round the table | 4pt | 2pt | `friends-table.tsx` |
 | 9 | Rules between rows | 3pt | 2pt. Jay named only the rule round the table; this follows it so the lines inside are not heavier than the one outside. Say if he wants otherwise | `friends-table.tsx` |
-| 10 | Rule round the Goals, Bingos and Blackouts switches | 2pt | 3pt, as a button | `friends-table.tsx`, `chip` |
-| 11 | The line above the switches | "Tell me:" | "Alert me when my friend completes:" (Jay's words) | `friends-table.tsx` |
+| 10 | The three per-friend switches | Three outlined chips in a row, each as wide as its share | Three checkboxes with their labels beside them, in one row | `friends-table.tsx` |
+| 11 | A checkbox | (new) | A 24pt square box with the 3pt `squareBorder` rule. Unchecked: `backgroundDeep`, as an outlined button. Checked: filled `accent` with an X in `accentText` (two 3pt bars crossed corner to corner). Square corners. Tap target at least 44pt with the label | `friends-table.tsx`; worth its own small component if a second place needs one |
+| 12 | Checkbox labels | "Goals", "Bingos", "Blackouts" | "Square", "Bingo", "Blackout", in the small caps `label` style, in `text` | `NEWS_LABELS` |
+| 13 | The line above them | "Tell me:" | "Alert me when my friend completes a:" (Jay's words), so it reads into the three labels | `friends-table.tsx` |
+
+Jay tried a tick, a dauber blot and an X in ink before choosing the filled box with an X. The picture shows a mix of checked and unchecked on purpose; those states are made up.
+
+**Backlog, from Jay, not for now:** he prefers "square" to "goal" as the word for the thing you finish, and thinks it should change elsewhere in the app too. He said that is a backlog item and that this session is about the UI. Add it to the backlog in `docs/product.md`; do not rename anything yet. Until then the two words sit side by side (this row says "Square", the board says "Tap a goal").
 
 And the weights, in his words: sections 2pt, buttons 3pt. Buttons already have 3pt, so `ActionButton` and `Segments` keep their rule; only the box changes (item 1).
 
