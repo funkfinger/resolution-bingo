@@ -10,6 +10,7 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+- Account: a "Screen name" box. It shows the name your friends see, and you can change it, or give yourself one if Apple never shared yours.
 - Friends: the "Hear the cheers?" card is gone. The checkboxes under each friend are always there; ticking one turns notifications on (your phone asks first if it never has), and after a yes you hear about every friend until you untick what you don't want.
 
 - Friends: your friends' table is back in a box, without its heading row. The switches under each friend are now checkboxes, "Square", "Bingo" and "Blackout", under "Alert me when my friend completes a:". Your invite code is centred. Quieter buttons and the unchosen halves of switches are a shade darker than the paper round them, and Account's first box is labelled "Signed in".

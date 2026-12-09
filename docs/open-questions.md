@@ -118,7 +118,6 @@ Stories are in `features/friends.md`. The invite-code screen and a read-only fri
 - My own cheers are not live: they are read when the board opens, when the app comes to the front and when a square's details open. Enough until notifications?
 - A friend's card shows how many cheered, not who. Show names of people who are my friends too?
 - The database still accepts a cheer on a free or empty square; the app never offers one. Add a rule, or leave it?
-- Display names will often be empty: Apple shares a name only on the first sign-in, and only if the person allows it. Friends can't tell unnamed friends apart, and the app has no way to set a name. Probably the next thing to build.
 - The friends list doesn't refresh by itself: if a friend enters my code while I'm on the screen, I see them only after leaving and coming back. Pull to refresh, or realtime?
 - The share text carries no link to get the app.
 

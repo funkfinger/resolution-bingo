@@ -127,6 +127,19 @@ describe('AccountScreen', () => {
     );
     expect(screen.getByRole('button', { name: 'Delete my account' })).toBeOnTheScreen();
     expect(screen.getByText(/everything in it, for good\./)).toBeOnTheScreen();
-    expect(buttons).toHaveLength(2);
+    // Sign out, Save (the screen name), Delete my account.
+    expect(buttons).toHaveLength(3);
+  });
+
+  it('has the screen name friends see, after "Signed in"', async () => {
+    const maybeSingle = jest.fn(async () => ({ data: { display_name: 'Ada' }, error: null }));
+    const named = {
+      auth: { signOut },
+      from: () => ({ select: () => ({ eq: () => ({ maybeSingle }) }) }),
+    } as unknown as SupabaseClient;
+    await render(<AccountScreen client={named} onLeave={jest.fn()} />);
+    expect(await screen.findByLabelText('Screen name')).toHaveDisplayValue('Ada');
+    const sections = screen.getAllByTestId(/^section-/).map((section) => section.props.testID);
+    expect(sections.slice(0, 2)).toEqual(['section-saved', 'section-screen-name']);
   });
 });

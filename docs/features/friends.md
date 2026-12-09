@@ -162,7 +162,6 @@ first. Apple asks for both wherever people see what others wrote.
 
 - Getting a new invite code (`regenerate_friend_code` exists; no button yet).
 - Invite links that open the app with the code filled in.
-- Choosing or changing your display name.
 - Notifications when a friend cheers or gets a bingo.
 - Free-text comments, friend suggestions, contact matching, groups.
 
@@ -193,5 +192,5 @@ Each is useful alone and can ship separately, in roughly this order:
    real server on 2026-12-03: cheers from a throwaway friend showed on his
    board, and he sent, changed and took back cheers on theirs.
    Then a **"friends can see it" / private switch** on a board.
-4. **Tidying up:** remove a friend, get a new code, set my display name.
+4. **Tidying up:** remove a friend, get a new code, set my display name (**built** 2026-12-08, `docs/features/screen-name.md`).
 5. **Invite links** that open the app with the code filled in.
