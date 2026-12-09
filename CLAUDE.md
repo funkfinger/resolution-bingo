@@ -308,3 +308,4 @@ The behaviour from those rounds is built too (`docs/decisions.md`, 2026-12-08): 
 Tags and release branches (2026-12-05, `docs/release.md`): builds 13, 15, 16 and 17 are tagged, CI publishes from `release/**` as well as
 main and checks the recorded fingerprint. `release/1.0` was cut from `2d30b61` on 2026-12-05 and its first push published to the 1.0
 runtime; the ruleset covers `release/**`. A fix for 1.0.x goes to main first, then to `release/1.0`; that has not been done yet.
+A screen name you can edit (`docs/features/screen-name.md`, `src/account/display-name.ts`, `src/components/screen-name.tsx`), 2026-12-08: a box on Account, second, showing the name friends see, with Save. No server change. Tested against a fake and seen in a browser; not tried from a phone. The privacy policy's "Your name, if Apple shares it" must be changed and published before it is merged.

@@ -20,7 +20,14 @@ export function fake(friends: number): SupabaseClient {
     },
     rpc: async (name: string) =>
       name === 'my_friend_code' ? { data: 'AB12CD34EF', error: null } : { data: [], error: null },
-    from: () => ({ select: () => ({ neq: async () => ({ data: rows, error: null }) }) }),
+    from: () => ({
+      select: () => ({
+        neq: async () => ({ data: rows, error: null }),
+        // My own profile: the screen name on Account.
+        eq: () => ({ maybeSingle: async () => ({ data: { display_name: 'Sam Sample' }, error: null }) }),
+      }),
+      update: () => ({ eq: async () => ({ error: null }) }),
+    }),
     functions: { invoke: async () => ({}) },
   } as unknown as SupabaseClient;
 }

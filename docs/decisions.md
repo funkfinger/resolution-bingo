@@ -1450,3 +1450,15 @@ The words on the checkboxes are "Square", "Bingo" and "Blackout" under "Alert
 me when my friend completes a:", so each reads "…completes a square". Jay
 prefers "square" to "goal" across the app; renaming the rest is backlog
 (`docs/product.md`).
+
+## 2026-12-08: A screen name you can edit, on Account
+
+Jay, while making screenshots with the design agent: "we need to … have a
+screen name that you can edit". It answers an open question: Apple shares a
+name only at the first sign-in and only if allowed, so names were often empty
+and friends couldn't tell each other apart. Claude's choices: it lives on
+Account, second, as a box called "Screen name" (Jay's words); it can be
+changed but not emptied; no server change, since a person could always update
+their own `display_name`; nothing is announced to friends. Asking for a name
+at sign-in when Apple gave none is left for later. The privacy policy's "if
+Apple shares it" has to change before this is merged (`docs/features/screen-name.md`).

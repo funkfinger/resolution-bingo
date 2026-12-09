@@ -8,6 +8,7 @@ import { useAccount } from '@/account/use-user-id';
 import { ActionButton } from '@/components/action-button';
 import { DeleteAccount } from '@/components/delete-account';
 import { NotificationsSetting } from '@/components/notifications-setting';
+import { ScreenName } from '@/components/screen-name';
 import { AppVersion } from '@/components/app-version';
 import { SectionBox } from '@/components/section-box';
 import { Segments } from '@/components/segments';
@@ -30,7 +31,7 @@ type Props = {
 };
 
 /**
- * The signed-in person's account: that the board is saved, how the app looks,
+ * The signed-in person's account: that the board is saved, their screen name, how the app looks,
  * signing out, starting this phone over, and deleting the account.
  */
 export function AccountScreen({ client = supabase, onLeave }: Props) {
@@ -70,6 +71,7 @@ export function AccountScreen({ client = supabase, onLeave }: Props) {
               onPress={() => void signOut(client)}
             />
           </SectionBox>
+          <ScreenName client={client} userId={account} />
           {choice !== null && (
             <SectionBox testID="section-appearance">
               <Text style={[styles.label, { color: palette.squareText }]}>Appearance</Text>
