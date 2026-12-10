@@ -1,0 +1,66 @@
+{
+  "devices": {
+    "iphone": {
+      "size": [1206, 2622],
+      "margin": 0.06, "top": 0.045, "head": 0.106, "headLines": 3, "sub": 0.05,
+      "deviceTop": 0.265, "screen": 0.81, "bezel": 0.027, "radius": 0.155, "island": true
+    },
+    "ipad": {
+      "size": [2064, 2752],
+      "margin": 0.06, "top": 0.04, "head": 0.078, "headLines": 2, "sub": 0.036,
+      "deviceTop": 0.215, "screen": 0.8, "bezel": 0.024, "radius": 0.05, "island": false
+    }
+  },
+  "grounds": {
+    "blue": { "ground": "#1F4E79", "head": "#F3E9D2", "sub": "#F3E9D2" },
+    "red": { "ground": "#B3261E", "head": "#F3E9D2", "sub": "#F3E9D2" },
+    "green": { "ground": "#12332B", "head": "#F0E2C4", "sub": "#C4CDB4" },
+    "mustard": { "ground": "#E9B44C", "head": "#2A1A14", "sub": "#2A1A14" },
+    "cream": { "ground": "#F3E9D2", "head": "#B3261E", "sub": "#2A1A14" }
+  },
+  "shots": [
+    {
+      "out": "1-fun-things",
+      "screen": "03-board",
+      "ground": "blue",
+      "head": "Just the fun things you want to do",
+      "sub": "A bingo card of things you'd love to do this year."
+    },
+    {
+      "out": "2-daub-it-done",
+      "screen": "08-details",
+      "ground": "red",
+      "head": "Daub it done",
+      "sub": "Did the thing? Drop a blot on its square.",
+      "pop": {
+        "iphone": { "from": "10-comet-done", "crop": [0.2322, 0.2593, 0.4129, 0.3638], "width": 0.3977, "at": [0.539, 0.6712] },
+        "ipad": { "from": "10-comet-done", "crop": [0.3125, 0.1795, 0.4385, 0.319], "width": 0.24, "at": [0.6, 0.6] }
+      }
+    },
+    {
+      "out": "3-connect-with-your-people",
+      "screen": "09-friends",
+      "ground": "green",
+      "head": "Connect with your people",
+      "sub": "Friends see your card and cheer you on."
+    },
+    {
+      "out": "4-earn-your-bingos",
+      "screen": "04-bingo",
+      "ground": "mustard",
+      "head": "Earn your bingos",
+      "sub": "Five in a row is a bingo. Fill the card for a blackout."
+    },
+    {
+      "out": "5-share-your-progress",
+      "screen": "07-board-dark",
+      "ground": "cream",
+      "head": "Share your progress",
+      "sub": "Print your card, or send it as a picture or a link.",
+      "pop": {
+        "iphone": { "from": "07-board-dark", "crop": [0.539, 0.8162, 0.8342, 0.8833], "width": 0.5609, "at": [0.2488, 0.7475] },
+        "ipad": { "from": "07-board-dark", "crop": [0.51, 0.893, 0.635, 0.937], "width": 0.36, "at": [0.32, 0.76] }
+      }
+    }
+  ]
+}

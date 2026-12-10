@@ -81,6 +81,49 @@ Upload order on the product page: 03, 04, 02, 05, 08, 06, 07, 01.
 - Seeding replaces whatever board was on that simulator. If the person has been testing there,
   copy the `RCTAsyncLocalStorage` folder first and put it back afterwards.
 
+## The captioned set
+
+What goes on the product page since version 1.2.1 is not the raw screenshots but five captioned
+ones made from them: a headline and a line of words over each screen, in a plain device outline,
+on a ground from the app's palette. The look and the words are Jay's, from his design session of
+2026-12-08 (`docs/design/handoff-2026-12-08/store-screenshots/` on that session's branch).
+`captions/compose.py` makes them for iPhone and iPad from `captions/shots.json`:
+
+```bash
+python3 .claude/skills/app-store-screenshots/captions/compose.py .claude/skills/app-store-screenshots/captions/shots.json iphone docs/app-store/screenshots docs/app-store/screenshots/captioned
+```
+```bash
+python3 .claude/skills/app-store-screenshots/captions/compose.py .claude/skills/app-store-screenshots/captions/shots.json ipad docs/app-store/screenshots/ipad docs/app-store/screenshots/ipad/captioned
+```
+
+It needs Python with Pillow (`pip install pillow`, in a virtual environment) and `npm ci` (the
+fonts are the app's own files). Output is the slot's size, RGB, no alpha.
+
+| Captioned file | Raw screenshot | Also |
+|---|---|---|
+| `1-fun-things.png` | `03-board.png` | |
+| `2-daub-it-done.png` | `08-details.png` | The daubed square enlarged, from `10-comet-done.png` |
+| `3-connect-with-your-people.png` | `09-friends.png` | |
+| `4-earn-your-bingos.png` | `04-bingo.png` | |
+| `5-share-your-progress.png` | `07-board-dark.png` | Print and share enlarged |
+
+Two raw screenshots are only for this set:
+
+- `10-comet-done.png`: the board with "See a comet" done, so the enlarged square is the goal
+  whose details are showing. Seed as `shots.sh seed` does, with that square's `completedAt`
+  set and `intro.v1` set to `seen` in the manifest, and take one screenshot of the board.
+- `09-friends.png`: the Friends page with three made-up friends, from the `sample-screenshots`
+  skill, since a simulator has no account: `n=3&scheme=light&push=on` with `w=402&h=874` and
+  `SCALE=3` for iPhone, `w=1032&h=1376` (`SCALE=2`) for iPad. A browser has no status bar, so
+  push the picture down by one (186 pixels on iPhone, 64 on iPad), filling with the page colour.
+
+Every position in `shots.json` is a fraction of a width or height. Where iPhone and iPad lay
+the board out differently, `pop` has a part for each; if the board's layout moves, find the
+crops again and look at the result.
+
+Show the person the set before it goes anywhere. `all-five.png` beside each set is the five
+side by side, small, for that.
+
 ## Uploading through Apple's API (only when asked)
 
 The quicker way, and the one that needs no signed-in browser. First used on 2026-12-09, for
@@ -108,8 +151,11 @@ say-so, after they have seen the pictures, and tell them what went into each slo
 - Apple's reference: "App Asset Library" in the App Store Connect API (`appAssetLibraryImages`,
   `appAssetLibraryPlacements`, `appAssetLibraryPlacementOrderingRequests`). The older
   `appScreenshotSets` calls are deprecated. Read the reference before adding to the script.
-- Proven on 1.2.1: listing, placing from the library, sending one new file, taking pictures
-  off, and ordering. Not tried: the iPad slot, the product page header, a failed upload.
+- Proven on 1.2.1 (2026-12-09): listing, placing from the library, sending new files, taking
+  pictures off, and ordering, on the iPhone and iPad slots. Not tried: the product page header,
+  a failed upload.
+- Give files that replace others a name of their own (`iphone-1-fun-things.png`): the library
+  keeps the old ones, and two pictures with one name can't be told apart there.
 
 ## Uploading in a browser (the older way)
 

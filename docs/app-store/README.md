@@ -23,6 +23,23 @@ set before this one (2026-12-05, `8bfad17`, in git history) is what version 1.0.
 
 Order on the product page: 03, 04, 02, 05, 08, 06, 07, 01.
 
+## The captioned set
+
+`screenshots/captioned/` (iPhone) and `screenshots/ipad/captioned/` (iPad) hold the five
+captioned screenshots made from the raw ones by `captions/compose.py` in the
+`app-store-screenshots` skill; `all-five.png` in each is the five side by side. Made on
+2026-12-09. The words and look are Jay's (design session of 2026-12-08). Differences from the
+five that session made, which are what version 1.2.1's iPhone slot holds: the enlarged square
+on "Daub it done" is now "See a comet", the goal whose details are showing (it was "Kayak a
+lake"; Jay spotted it); the Friends picture is retaken at full size; and there is an iPad set.
+`09-friends.png` and `10-comet-done.png` are raw pictures made only for this set. The other
+raw screenshots are still the 2026-12-06 ones, from before 2026-12-08's button and checkbox
+changes. Jay saw both sets on 2026-12-09 and said to upload them; they went onto version
+1.2.1's iPhone and iPad slots that day through Apple's API, five each, in order, and were read
+back from it. In the Asset Library they are `iphone-1-fun-things.png` and so on, and
+`ipad-…`, so they can be told from the design session's five, which came off the version and
+stay in the library. The 2026-12-06 eight came off the iPad slot and stay there too.
+
 ## Retaking them
 
 Retake them when the look of the board changes. The steps, the sample board and a helper
@@ -152,7 +169,8 @@ session had expired. Not submitted.
   new name because an earlier one with the old headline ("Share it with your people") is
   still in the Asset Library.
 - The 2026-12-06 eight came off this version's iPhone slot and stay in the Asset Library.
-- iPad slot: still the 2026-12-06 eight. There is no captioned iPad set.
+- iPad slot: the 2026-12-06 eight at first; replaced later that day (see "The captioned set").
+- Both slots were replaced later that day by the set made in this repository ("The captioned set").
 - The design session's notes call the five placeholders: the third is a stand-in Friends
   picture, and the screens are from before 2026-12-08's button and checkbox changes.
 - Not touched: the product page header (it reads "funk finger Bingo", from before the name was
