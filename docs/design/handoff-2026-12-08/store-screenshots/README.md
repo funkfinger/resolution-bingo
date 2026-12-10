@@ -11,6 +11,7 @@ Jay wants the App Store screenshots to sell the app, not only show it: a headlin
 | `compose.py` | Turns raw screenshots into the captioned set. Python 3 with Pillow |
 | `shots.json` | The set: for each shot, the raw screenshot, the headline, the line under it, the ground, and an optional piece to enlarge |
 | `set-row.png` | The five as approved, side by side, at a quarter size |
+| `set/` | The five at full size (1206 x 2622), as the script made them on 2026-12-09 from the raw screenshots of that week |
 
 Run from the repository's root, after `npm ci`:
 
@@ -28,7 +29,7 @@ It reads the two fonts from `node_modules/@expo-google-fonts`, the files the app
 |---|---|---|---|
 | 1 | Blue (`friendDone`) | Just the fun things you want to do | The board |
 | 2 | Red (`accent`) | Daub it done | A square's details, with one daubed square enlarged |
-| 3 | Green (dark `background`) | Share it with your people | Friends |
+| 3 | Green (dark `background`) | Connect with your people (changed by Jay on 2026-12-09 from "Share it with your people") | Friends |
 | 4 | Mustard (`bingo`) | Earn your bingos | The BINGO! sign |
 | 5 | Cream (`background`) | Share your progress | The dark board, with print and share enlarged |
 
@@ -64,4 +65,4 @@ Suggested order: the script and the new raw screenshots first, then the screensh
 Put there by the design session through the browser, none of it submitted for review:
 
 - 2026-12-08: `header-logo-bingo-3840x1646.png`, a product page header. It reads "funk finger Bingo", from before the name was settled; a version reading "Resolution Bingo" exists and was not uploaded.
-- 2026-12-08: the five captioned screenshots (`1-fun-things.png` to `5-share-your-progress.png`), in Asset Library as iPhone screenshots. They are placeholders in the sense of the list above.
+- 2026-12-08: the five captioned screenshots (`1-fun-things.png` to `5-share-your-progress.png`), in Asset Library as iPhone screenshots. They are placeholders in the sense of the list above. The third still carries the old headline, "Share it with your people"; the one in `set/` has the new one and has not been uploaded.
