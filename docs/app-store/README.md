@@ -23,6 +23,19 @@ set before this one (2026-12-05, `8bfad17`, in git history) is what version 1.0.
 
 Order on the product page: 03, 04, 02, 05, 08, 06, 07, 01.
 
+## The captioned set
+
+`screenshots/captioned/` (iPhone) and `screenshots/ipad/captioned/` (iPad) hold the five
+captioned screenshots made from the raw ones by `captions/compose.py` in the
+`app-store-screenshots` skill; `all-five.png` in each is the five side by side. Made on
+2026-12-09. The words and look are Jay's (design session of 2026-12-08). Differences from the
+five that session made, which are what version 1.2.1's iPhone slot holds: the enlarged square
+on "Daub it done" is now "See a comet", the goal whose details are showing (it was "Kayak a
+lake"; Jay spotted it); the Friends picture is retaken at full size; and there is an iPad set.
+`09-friends.png` and `10-comet-done.png` are raw pictures made only for this set. The other
+raw screenshots are still the 2026-12-06 ones, from before 2026-12-08's button and checkbox
+changes. Jay has not yet seen this set, and none of it is uploaded.
+
 ## Retaking them
 
 Retake them when the look of the board changes. The steps, the sample board and a helper

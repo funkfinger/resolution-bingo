@@ -10,7 +10,7 @@ ROOT="$(git -C "$HERE" rev-parse --show-toplevel)"
 OUT="${1:?usage: shots.sh <out-dir> [shots-file]}"
 LIST="${2:-$HERE/shots.txt}"
 PORT="${PORT:-8317}"
-SCALE=2
+SCALE="${SCALE:-2}"
 TOUCHED="src/app/friends.tsx src/app/account.tsx src/theme.ts src/notifications/push.ts"
 WORK="$(mktemp -d)"
 
