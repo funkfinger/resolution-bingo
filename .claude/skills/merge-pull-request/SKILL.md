@@ -1,6 +1,7 @@
 ---
 name: merge-pull-request
-description: Merge a pull request in Funkfinger Bingo and confirm it reached people: check CI, merge, update main, and watch the over-the-air publish. Use when asked to "merge", "land" or "ship" a pull request by number. For a pull request that touches supabase/, use release-server-change instead; it ends with these steps.
+description: >-
+  Merge a pull request in Funkfinger Bingo and confirm it reached people: check CI, merge, update main, and watch the over-the-air publish. Use when asked to "merge", "land" or "ship" a pull request by number. For a pull request that touches supabase/, use release-server-change instead; it ends with these steps.
 ---
 
 # Merge a pull request
