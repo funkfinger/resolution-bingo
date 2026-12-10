@@ -1,3 +1,4 @@
+import * as ExpoClipboard from 'expo-clipboard';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { act, fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { Alert, Platform, Share, type AlertButton } from 'react-native';
@@ -14,6 +15,9 @@ import {
 } from '@/share/share-remote';
 
 import { SHARE_COPY, ShareButton } from './share-button';
+
+jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(async () => true) }));
+const setStringAsync = jest.mocked(ExpoClipboard.setStringAsync);
 
 jest.mock('@/share/share-remote', () => ({
   ...jest.requireActual<typeof import('@/share/share-remote')>('@/share/share-remote'),
@@ -251,6 +255,13 @@ describe('a shared card', () => {
   it('shows its link', async () => {
     await open(on);
     expect(await screen.findByText(LINK)).toBeOnTheScreen();
+  });
+
+  it('copies the link when it is tapped', async () => {
+    await open(on);
+    await userEvent.setup().press(await screen.findByRole('button', { name: "Your card's link" }));
+    expect(setStringAsync).toHaveBeenCalledWith(LINK);
+    expect(await screen.findByText('Copied!')).toBeOnTheScreen();
   });
 
   it('sends the link with the share sheet', async () => {

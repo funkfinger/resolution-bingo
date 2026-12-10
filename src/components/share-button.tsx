@@ -15,7 +15,9 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { boardYear, type Board } from '@/board/board';
+import type { Clipboard } from '@/clipboard/clipboard';
 import { ActionButton } from '@/components/action-button';
+import { TapToCopy } from '@/components/tap-to-copy';
 import { CardPicture } from '@/components/card-picture';
 import { useWideMargin } from '@/layout';
 import { devicePicture, type Picture, type Shown } from '@/share/picture';
@@ -171,13 +173,15 @@ type SheetProps = {
   client: SupabaseClient;
   userId: string | null;
   onClose: () => void;
+  /** Tests pass a fake; left out, it is the phone's. */
+  clipboard?: Clipboard;
 };
 
 /**
  * Sharing, as a ruled card over the board like a square's details. Mount it
  * only while it is open: it asks the server how things stand each time.
  */
-export function ShareSheet({ client, userId, onClose }: SheetProps) {
+export function ShareSheet({ client, userId, onClose, clipboard }: SheetProps) {
   const palette = usePalette();
   const insets = useContext(SafeAreaInsetsContext);
   const wide = useWideMargin();
@@ -330,12 +334,16 @@ export function ShareSheet({ client, userId, onClose }: SheetProps) {
     body = (
       <>
         {words(SHARE_COPY.on)}
-        <Text
-          selectable
+        <TapToCopy
+          text={shareLink(shareId)}
           accessibilityLabel="Your card's link"
-          style={[styles.link, { color: palette.squareText, borderColor: palette.squareBorder }]}>
-          {shareLink(shareId)}
-        </Text>
+          clipboard={clipboard}>
+          <Text
+            selectable
+            style={[styles.link, { color: palette.squareText, borderColor: palette.squareBorder }]}>
+            {shareLink(shareId)}
+          </Text>
+        </TapToCopy>
         <ActionButton
           label={SHARE_COPY.send}
           kind="filled"

@@ -152,11 +152,22 @@ describe('FriendsScreen', () => {
     expect(load).toHaveBeenCalledWith(client, 'me');
     expect(screen.getByLabelText('Your invite code: A B 1 2 C D 3 4 E F')).toBeOnTheScreen();
     // One line at any text size: shrunk to fit, never wrapped.
-    expect(screen.getByLabelText('Your invite code: A B 1 2 C D 3 4 E F').props).toMatchObject({
+    expect(screen.getByText('AB12C D34EF').props).toMatchObject({
       numberOfLines: 1,
       adjustsFontSizeToFit: true,
     });
     expect(screen.getByText(/Nobody here yet/)).toBeOnTheScreen();
+  });
+
+  it('copies my code when it is tapped, as it is typed in', async () => {
+    load.mockResolvedValue({ code: 'AB12CD34EF', friends: [] });
+    const copy = jest.fn(async () => true);
+    await render(<FriendsScreen client={client} clipboard={{ copy }} />);
+    await userEvent
+      .setup()
+      .press(await screen.findByRole('button', { name: 'Your invite code: A B 1 2 C D 3 4 E F' }));
+    expect(copy).toHaveBeenCalledWith('AB12CD34EF');
+    expect(await screen.findByText('Copied!')).toBeOnTheScreen();
   });
 
   it("opens a friend's card from the list, and comes back", async () => {

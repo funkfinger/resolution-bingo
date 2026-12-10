@@ -1463,3 +1463,15 @@ their own `display_name`; nothing is announced to friends. Asking for a name
 at sign-in when Apple gave none is left for later. The privacy policy's "if
 Apple shares it" was changed and published the same day, before the merge
 (`docs/features/screen-name.md`).
+
+## 2026-12-09: Tap to copy is built, as the next native change
+
+Jay asked for the clipboard's native code to be in the version he had created
+in App Store Connect ("1.2.1 should have the clipboard native code"). Built
+as `docs/features/tap-to-copy.md`: `expo-clipboard`, write only, on the invite
+code and the share link. By the rule of 2026-12-05 a native change raises the
+second number, and CI refuses it otherwise, so the pull request says 1.3.0.
+Jay, the same day: "you're right about 1.3.0, if we include the new copy
+native code, it should be that". So the next build is 1.3.0 and the rule
+stands. The store version he created as 1.2.1 was renamed to 1.3.0 the same day,
+through Apple's API, on his yes.

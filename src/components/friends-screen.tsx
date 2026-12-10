@@ -19,6 +19,8 @@ import { FriendBoard } from '@/components/friend-board';
 import { FriendsTable, UNNAMED_FRIEND } from '@/components/friends-table';
 import { NotificationsDialog } from '@/components/notifications-dialog';
 import { SectionBox } from '@/components/section-box';
+import { TapToCopy } from '@/components/tap-to-copy';
+import type { Clipboard } from '@/clipboard/clipboard';
 import {
   acceptInvite,
   formatInviteCode,
@@ -71,12 +73,14 @@ export const CODE_PLACEHOLDER = 'Type their code';
 type Props = {
   /** null when no backend is configured. Tests pass a fake. */
   client?: SupabaseClient | null;
+  /** Tests pass a fake; left out, it is the phone's. */
+  clipboard?: Clipboard;
 };
 
 type Loaded = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; mine: MyFriends };
 
 /** My invite code, a box for a friend's code, and my friends. Signed-in people only. */
-export function FriendsScreen({ client = supabase }: Props) {
+export function FriendsScreen({ client = supabase, clipboard }: Props) {
   const palette = usePalette();
   const wide = useWideMargin();
   const userId = useAccount(client);
@@ -312,17 +316,23 @@ export function FriendsScreen({ client = supabase }: Props) {
       </SectionBox>
       <SectionBox testID="section-code">
         <Text style={[styles.label, { color: palette.squareText }]}>Your invite code</Text>
-        <Text
-          selectable
-          // One line whatever the device's text size: a code broken in two reads as two codes.
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.5}
+        <TapToCopy
+          // The code as it is typed in, without the space it is drawn with.
+          text={code}
           accessibilityLabel={`Your invite code: ${code.split('').join(' ')}`}
-          style={[styles.code, { color: palette.text }]}
+          clipboard={clipboard}
         >
-          {formatInviteCode(code)}
-        </Text>
+          <Text
+            selectable
+            // One line whatever the device's text size: a code broken in two reads as two codes.
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.5}
+            style={[styles.code, { color: palette.text }]}
+          >
+            {formatInviteCode(code)}
+          </Text>
+        </TapToCopy>
         <Text style={[styles.body, { color: palette.text }]}>
           Give this to a friend. When they type it in, you can see each other&apos;s boards.
         </Text>
