@@ -1,8 +1,20 @@
 # Alternate app icons
 
-Status: the package is in the 1.3 pull request (2026-12-10), with no icons yet.
+Status: backlog (Jay, 2026-12-10: no compelling reason to change the icon yet). The package
+is in the 1.3 pull request, with no icons.
 
 Jay, 2026-12-10: alternate app icons lead to theming, which is worth looking at.
+
+## The icon today
+
+One icon, `assets/images/icon.png`: a cream slab-serif B with a red drop shadow, on red and
+cream stripes. 1024 × 1024, no transparency. It has no dark or tinted version of its own, so
+iOS dims it on a dark Home Screen and turns it grey and tints it on a tinted one. Drawn on
+2026-12-10 for Jay to check; the dark and tinted versions in the picture are an approximation
+of what iOS does, not read from a phone. At the smallest sizes (Settings, notifications) the
+stripes blur to a pinkish ground, but the B still reads.
+
+![The app icon on light, dark and tinted Home Screens, and at every size iOS shows it](app-icon-today.png)
 
 ## What is decided
 

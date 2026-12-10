@@ -20,8 +20,8 @@ not on the App Store, so the version stays, through TestFlight builds too (`docs
 
 ## Before the build
 
-1. **The icons.** Alternate icons are compiled into the build, so the pictures and their
-   `app.json` entry go in first (`app-icons.md`). Until then the package is in, with no icons.
+1. **The icons.** Backlog (Jay, 2026-12-10): the build goes ahead with the package and no
+   alternate icons. Icons added later need a later build (`app-icons.md`).
 2. **Signing for the widget** (Jay's, once). The widget is a second extension
    (`com.funkfinger.bingo.widgets`), and the app and the widget share an App Group
    (`group.com.funkfinger.bingo`), a new capability on the app too. EAS can register both, but
