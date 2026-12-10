@@ -151,8 +151,11 @@ say-so, after they have seen the pictures, and tell them what went into each slo
 - Apple's reference: "App Asset Library" in the App Store Connect API (`appAssetLibraryImages`,
   `appAssetLibraryPlacements`, `appAssetLibraryPlacementOrderingRequests`). The older
   `appScreenshotSets` calls are deprecated. Read the reference before adding to the script.
-- Proven on 1.2.1: listing, placing from the library, sending one new file, taking pictures
-  off, and ordering. Not tried: the iPad slot, the product page header, a failed upload.
+- Proven on 1.2.1 (2026-12-09): listing, placing from the library, sending new files, taking
+  pictures off, and ordering, on the iPhone and iPad slots. Not tried: the product page header,
+  a failed upload.
+- Give files that replace others a name of their own (`iphone-1-fun-things.png`): the library
+  keeps the old ones, and two pictures with one name can't be told apart there.
 
 ## Uploading in a browser (the older way)
 
