@@ -81,7 +81,37 @@ Upload order on the product page: 03, 04, 02, 05, 08, 06, 07, 01.
 - Seeding replaces whatever board was on that simulator. If the person has been testing there,
   copy the `RCTAsyncLocalStorage` folder first and put it back afterwards.
 
-## Uploading (only when asked)
+## Uploading through Apple's API (only when asked)
+
+The quicker way, and the one that needs no signed-in browser. First used on 2026-12-09, for
+version 1.2.1. It changes the product page, so the same rule holds: only on the person's
+say-so, after they have seen the pictures, and tell them what went into each slot.
+
+```bash
+.claude/skills/app-store-screenshots/store.sh look version:1.2.1
+```
+```bash
+.claude/skills/app-store-screenshots/store.sh place version:1.2.1 group:IPHONE_DYNAMIC_ISLAND_MEDIUM_PROFILE files:one.png,two.png
+```
+
+- `look` changes nothing: it lists each slot's pictures in order. Run it before and after.
+- `place` makes one slot show exactly those files in that order. A file already in the Asset
+  Library (same name and size) is used as it is; a new one is sent first. Pictures not in the
+  list come off the version and stay in the Asset Library.
+- Slots are "placement groups": `IPHONE_DYNAMIC_ISLAND_MEDIUM_PROFILE` (1206 × 2622) and
+  `IPAD_13_PROFILE` (2064 × 2752). `look` prints the names in use. Ten pictures a slot at most.
+- The version must be in "Prepare for Submission"; a live version's pictures can't change.
+- It needs `fastlane` and the App Store Connect key `local-build` uses (`~/.appstoreconnect/`).
+  The script hands the `.p8` to fastlane by path. Never read, print or copy it.
+- A picture can't be replaced in place. Send the new one under a new file name, or `place`
+  will find the old one by name and size and use that.
+- Apple's reference: "App Asset Library" in the App Store Connect API (`appAssetLibraryImages`,
+  `appAssetLibraryPlacements`, `appAssetLibraryPlacementOrderingRequests`). The older
+  `appScreenshotSets` calls are deprecated. Read the reference before adding to the script.
+- Proven on 1.2.1: listing, placing from the library, sending one new file, taking pictures
+  off, and ordering. Not tried: the iPad slot, the product page header, a failed upload.
+
+## Uploading in a browser (the older way)
 
 Uploading changes the product page, so do it only on the person's say-so, after they have seen
 the pictures, and tell them what went into each slot. As the page was on 2026-12-05:
