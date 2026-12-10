@@ -140,6 +140,24 @@ reload:
   back by Claude.
 - The public support page does not mention the hold (read 2026-12-06), so it needed no change.
 
+Version 1.2.1: Jay created it on 2026-12-09 and asked for the captioned screenshots from his
+design session to go on it. Done that day through Apple's API (`store.sh` in the
+`app-store-screenshots` skill) and read back from it; not seen on the page, since the browser's
+session had expired. Not submitted.
+
+- iPhone slot, in order: `1-fun-things.png`, `2-daub-it-done.png`,
+  `3-connect-with-your-people.png`, `4-earn-your-bingos.png`, `5-share-your-progress.png`.
+  The files are `docs/design/handoff-2026-12-08/store-screenshots/set/` on the design
+  session's branch (pull request 121); the third is `3-your-people.png` there, sent under a
+  new name because an earlier one with the old headline ("Share it with your people") is
+  still in the Asset Library.
+- The 2026-12-06 eight came off this version's iPhone slot and stay in the Asset Library.
+- iPad slot: still the 2026-12-06 eight. There is no captioned iPad set.
+- The design session's notes call the five placeholders: the third is a stand-in Friends
+  picture, and the screens are from before 2026-12-08's button and checkbox changes.
+- Not touched: the product page header (it reads "funk finger Bingo", from before the name was
+  settled), the build, What's New, review notes and everything else.
+
 Known going in: build 10's built-in code is from before the Apple token change
 (`docs/features/delete-account.md`), so on a first launch "Delete my account" removes the
 account without telling Apple. From the second launch the over-the-air update is running

@@ -1,0 +1,145 @@
+# Screenshots on a version's product page, through the App Store Connect API
+# (the App Asset Library and its placements). Run with ../store.sh; see the
+# skill's SKILL.md, "Uploading through Apple's API".
+#
+# The key is the one local-build uses: ~/.appstoreconnect/resolution-bingo names
+# it, and the .p8 beside it is handed to fastlane by path. Nothing here reads,
+# prints or copies the key.
+require 'spaceship'
+require 'json'
+require 'net/http'
+
+BUNDLE_ID = 'com.funkfinger.bingo'
+
+def connect
+  conf = File.read(File.expand_path('~/.appstoreconnect/resolution-bingo')).scan(/^(\w+)=(.+)$/).to_h
+  key_id = conf.fetch('ASC_API_KEY_ID').strip
+  Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.create(
+    key_id: key_id,
+    issuer_id: conf.fetch('ASC_API_ISSUER_ID').strip,
+    filepath: File.expand_path("~/.appstoreconnect/private_keys/AuthKey_#{key_id}.p8")
+  )
+  Spaceship::ConnectAPI.client.tunes_request_client
+end
+
+def version_named(app, number)
+  app.get_app_store_versions.find { |v| v.version_string == number } || raise("No version #{number}")
+end
+
+# A slot's placements in the order the store shows them.
+def placed(api, localization_id, group)
+  body = api.get("v1/appStoreVersionLocalizations/#{localization_id}/placements", {
+    'filter[placementType]' => 'APP_SCREENSHOT', 'filter[placementGroup]' => group,
+    sort: 'placementGroupPosition', include: 'image', limit: 50
+  }).body
+  names = (body['included'] || []).to_h { |image| [image['id'], image['attributes']] }
+  body['data'].map do |placement|
+    image = placement['relationships']['image']['data']['id']
+    { id: placement['id'], image: image, name: names[image]['fileName'], size: names[image]['fileSize'] }
+  end
+end
+
+def groups(api, localization_id)
+  api.get("v1/appStoreVersionLocalizations/#{localization_id}/placements", { limit: 200 }).body['data']
+     .select { |p| p['attributes']['placementType'] == 'APP_SCREENSHOT' }
+     .map { |p| p['attributes']['placementGroup'] }.uniq.sort
+end
+
+# Puts a file in the library and waits until it can be placed.
+def upload(api, library_id, path)
+  bytes = File.binread(path)
+  made = api.post('v1/appAssetLibraryImages', { data: {
+    type: 'appAssetLibraryImages',
+    attributes: { fileName: File.basename(path), fileSize: bytes.bytesize,
+                  category: 'APP_SCREENSHOTS_AND_PREVIEWS', referenceName: File.basename(path) },
+    relationships: { assetLibrary: { data: { type: 'appAssetLibraries', id: library_id } } }
+  } }).body['data']
+  made['attributes']['uploadOperations'].each do |part|
+    uri = URI(part['url'])
+    request = Net::HTTP.const_get(part['method'].capitalize).new(uri)
+    part['requestHeaders'].each { |header| request[header['name']] = header['value'] }
+    request.body = bytes.byteslice(part['offset'], part['length'])
+    answer = Net::HTTP.start(uri.host, uri.port, use_ssl: true) { |http| http.request(request) }
+    raise "Sending #{File.basename(path)} failed: #{answer.code}" unless answer.code.to_i < 300
+  end
+  api.patch("v1/appAssetLibraryImages/#{made['id']}",
+            { data: { type: 'appAssetLibraryImages', id: made['id'], attributes: { uploaded: true } } })
+  60.times do
+    now = api.get("v1/appAssetLibraryImages/#{made['id']}").body['data']['attributes']
+    return made['id'] if now['state'] == 'PREPARE_FOR_SUBMISSION'
+    raise "#{File.basename(path)} is #{now['state']}: #{now['stateDetails'].inspect}" unless %w[AWAITING_UPLOAD UPLOAD_COMPLETE].include?(now['state'])
+    sleep 5
+  end
+  raise "#{File.basename(path)} was still processing after five minutes"
+end
+
+desc 'What each slot of a version shows, in order. Changes nothing. version:1.2.1'
+lane :look do |options|
+  api = connect
+  app = Spaceship::ConnectAPI::App.find(BUNDLE_ID)
+  version = version_named(app, options.fetch(:version))
+  UI.message("#{version.version_string}: #{version.app_store_state}")
+  version.get_app_store_version_localizations.each do |localization|
+    groups(api, localization.id).each do |group|
+      UI.message("#{localization.locale} #{group}")
+      placed(api, localization.id, group).each_with_index { |p, i| UI.message("  #{i + 1}. #{p[:name]} (#{p[:size]} bytes)") }
+    end
+  end
+end
+
+desc 'Make one slot show exactly these files, in this order. version:1.2.1 group:IPHONE_DYNAMIC_ISLAND_MEDIUM_PROFILE files:a.png,b.png'
+lane :place do |options|
+  api = connect
+  group = options.fetch(:group)
+  files = options.fetch(:files).split(',').map { |path| File.expand_path(path.strip, ENV.fetch('STORE_CALLED_FROM', Dir.pwd)) }
+  files.each { |path| raise "No file #{path}" unless File.file?(path) }
+  raise 'A slot holds ten screenshots at most' if files.size > 10
+
+  app = Spaceship::ConnectAPI::App.find(BUNDLE_ID)
+  version = version_named(app, options.fetch(:version))
+  raise "#{version.version_string} is #{version.app_store_state}, so its screenshots can't change" unless version.app_store_state == 'PREPARE_FOR_SUBMISSION'
+  localization = version.get_app_store_version_localizations.first
+  library_id = api.get("v1/apps/#{app.id}/assetLibrary").body['data']['id']
+  library = api.get("v1/appAssetLibraries/#{library_id}/images", { limit: 200 }).body['data']
+
+  before = placed(api, localization.id, group)
+  UI.message("Before: #{before.map { |p| p[:name] }.join(', ')}")
+
+  # The same picture is not sent twice: a library file with this name and size is used as it is.
+  images = files.map do |path|
+    have = library.find { |i| i['attributes']['fileName'] == File.basename(path) && i['attributes']['fileSize'] == File.size(path) }
+    next have['id'] if have
+    UI.message("Sending #{File.basename(path)}")
+    upload(api, library_id, path)
+  end
+
+  leaving = before.reject { |p| images.include?(p[:image]) }
+  staying = before - leaving
+  remove = ->(p) { api.delete("v1/appAssetLibraryPlacements/#{p[:id]}"); UI.message("Off the version: #{p[:name]}") }
+  # Room first, from the end: the slot never holds more than ten.
+  leaving.pop(1).each(&remove) while !leaving.empty? && staying.size + leaving.size + (images.size - staying.size) > 10
+
+  ordered = images.map do |image|
+    kept = staying.find { |p| p[:image] == image }
+    next kept[:id] if kept
+    api.post('v1/appAssetLibraryPlacements', { data: {
+      type: 'appAssetLibraryPlacements',
+      attributes: { placementType: 'APP_SCREENSHOT', placementGroup: group },
+      relationships: {
+        image: { data: { type: 'appAssetLibraryImages', id: image } },
+        appStoreVersionLocalization: { data: { type: 'appStoreVersionLocalizations', id: localization.id } }
+      }
+    } }).body['data']['id']
+  end
+  leaving.each(&remove)
+
+  api.post('v1/appAssetLibraryPlacementOrderingRequests', { data: {
+    type: 'appAssetLibraryPlacementOrderingRequests',
+    attributes: { placementGroup: group },
+    relationships: {
+      orderedPlacements: { data: ordered.map { |id| { type: 'appAssetLibraryPlacements', id: id } } },
+      appStoreVersionLocalization: { data: { type: 'appStoreVersionLocalizations', id: localization.id } }
+    }
+  } })
+  UI.message("After: #{placed(api, localization.id, group).map { |p| p[:name] }.join(', ')}")
+end
