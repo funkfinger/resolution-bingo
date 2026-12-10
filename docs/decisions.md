@@ -1473,4 +1473,5 @@ code and the share link. By the rule of 2026-12-05 a native change raises the
 second number, and CI refuses it otherwise, so the pull request says 1.3.0.
 Jay, the same day: "you're right about 1.3.0, if we include the new copy
 native code, it should be that". So the next build is 1.3.0 and the rule
-stands. The store version he created as 1.2.1 has to be renamed.
+stands. The store version he created as 1.2.1 was renamed to 1.3.0 the same day,
+through Apple's API, on his yes.
