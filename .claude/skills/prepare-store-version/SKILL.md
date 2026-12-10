@@ -1,6 +1,7 @@
 ---
 name: prepare-store-version
-description: Get a new version of Funkfinger Bingo ready for App Review in App Store Connect: create the version, choose the build, fill the listing (name, keywords, What's New), rewrite the review notes, replace the screenshots, and record what was entered. Use when asked to "prepare the release", "get the version ready for the store", "update the App Store fields" or "update the review notes". It stops before "Add for Review", which is the person's to press.
+description: >-
+  Get a new version of Funkfinger Bingo ready for App Review in App Store Connect: create the version, choose the build, fill the listing (name, keywords, What's New), rewrite the review notes, replace the screenshots, and record what was entered. Use when asked to "prepare the release", "get the version ready for the store", "update the App Store fields" or "update the review notes". It stops before "Add for Review", which is the person's to press.
 ---
 
 # Prepare a store version
