@@ -10,6 +10,7 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+- Tap to copy: tap your invite code on Friends, or your card's link in the share sheet, and it's copied. Needs the next build from the store.
 - Account: a "Screen name" box. It shows the name your friends see, and you can change it, or give yourself one if Apple never shared yours.
 - Friends: the "Hear the cheers?" card is gone. The checkboxes under each friend are always there; ticking one turns notifications on (your phone asks first if it never has), and after a yes you hear about every friend until you untick what you don't want.
 

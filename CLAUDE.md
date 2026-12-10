@@ -78,6 +78,8 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
   file that knows where the account's photos live (a private Storage bucket; everything else takes a
   `PhotoStore`); `photo-sync.ts` decides what waits to go up or come off; `use-photos.ts` the hook.
   The phone's copy is the working copy (`docs/features/square-details.md`).
+- `src/clipboard/` — copying text. `clipboard.ts` is the only file that talks to `expo-clipboard`
+  (everything else takes a `Clipboard`); write only, the app never reads the clipboard (`docs/features/tap-to-copy.md`).
 - `src/haptics/` — taps felt in the hand. `haptics.ts` is the only file that talks to `expo-haptics`
   (everything else takes a `Haptics`, so tests pass a fake; `docs/features/haptics.md`).
 - `src/crash/` — crash reporting. `crash.ts` is the only file that talks to `@sentry/react-native`. Crashes and
@@ -310,3 +312,4 @@ main and checks the recorded fingerprint. `release/1.0` was cut from `2d30b61` o
 runtime; the ruleset covers `release/**`. A fix for 1.0.x goes to main first, then to `release/1.0`; that has not been done yet.
 A screen name you can edit (`docs/features/screen-name.md`, `src/account/display-name.ts`, `src/components/screen-name.tsx`), 2026-12-08: a box on Account, second, showing the name friends see, with Save. No server change. Tested against a fake and seen in a browser; not tried from a phone. The privacy policy change was published first, the same day ("Your screen name", and a line under Changes).
 Version 1.2.1 exists in App Store Connect (Jay created it, 2026-12-09). Its iPhone screenshots are the five captioned ones from the design session, placed through Apple's API (`.claude/skills/app-store-screenshots/store.sh`, first used that day) and read back from it; iPad still has the 2026-12-06 eight. No build chosen by Claude, nothing else entered, not submitted (`docs/app-store/README.md`).
+Tap to copy (`docs/features/tap-to-copy.md`), 2026-12-09: tapping the invite code on Friends or the card's link in the share sheet copies it. It adds `expo-clipboard`, a native package: fingerprint `3da3d2dc…`, version 1.3.0 by the rule. Tested against a fake only. Once on main, merges stop reaching build 19 (1.2.0). Open: Jay asked for it in "1.2.1", the version he created in App Store Connect; the rule and CI say 1.3.0.
