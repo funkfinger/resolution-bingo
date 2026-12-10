@@ -29,6 +29,11 @@ not on the App Store, so the version stays, through TestFlight builds too (`docs
    2026-12-10**: the group created, the widget's bundle id registered, new profiles for the app
    and the widget, all active.
 3. **A trial build** on `mac-ai.local`, not uploaded, to see the widget extension compile beside the notification extension.
+   **Done 2026-12-10**: build 20 (1.3.0) from `578091b`, 34 MB (build 19 was 25 MB). Read from
+   the `.ipa`: the widget (`com.apple.widgetkit-extension`) and the notification extension are
+   inside, each signed with its own profile; the app and the widget carry the App Group, the
+   notification extension does not; no motion permission sentence. Not uploaded, not tagged,
+   never opened.
 
 ## Checked so far (2026-12-10)
 
