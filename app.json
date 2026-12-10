@@ -68,6 +68,36 @@
           "project": "resolution-bingo"
         }
       ],
+      [
+        "expo-sensors",
+        {
+          "motionPermission": false
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "bundleIdentifier": "com.funkfinger.bingo.widgets",
+          "groupIdentifier": "group.com.funkfinger.bingo",
+          "widgets": [
+            {
+              "name": "MyCard",
+              "displayName": "My card",
+              "description": "Your bingo card, right on your Home Screen.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge",
+                  "accessoryCircular",
+                  "accessoryRectangular",
+                  "accessoryInline"
+                ]
+              }
+            }
+          ]
+        }
+      ],
       "@bacons/apple-targets"
     ],
     "experiments": {

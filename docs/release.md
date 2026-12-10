@@ -35,7 +35,9 @@ rules are in `src/release/native-line.ts`) and fails when:
 - the code's fingerprint is not what the file says (something native changed
   without anyone meaning it to);
 - the file changes on the way into main and the version's second number does
-  not go up in the same pull request;
+  not go up in the same pull request, unless main's version has never been
+  built (no `v<version>-build<n>` tag on GitHub; 2026-12-10): then more native
+  code may join it under the same number;
 - the file changes at all on the way into a `release/x.y` branch.
 
 After a native change that is meant: `node scripts/native-line.mjs --write`,
@@ -47,7 +49,7 @@ and 15 off from updates; that is why the check is run with `node`, not as an
 npm script), any native package, and most of `app.json`. The version number
 itself does not.
 
-**A tag for every store build**, on the commit it was built from:
+**A tag for every store build**, on the commit it was built from (the check above relies on it):
 `v<version>-build<number>`, for example `v1.0.1-build15`. After a build:
 
 ```bash

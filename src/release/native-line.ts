@@ -10,7 +10,16 @@
 export const FINGERPRINT_FILE = 'native-fingerprint.txt';
 
 /** The branch a change is going into, as it stands. */
-export type Base = { branch: string; recorded: string; version: string };
+export type Base = {
+  branch: string;
+  recorded: string;
+  version: string;
+  /**
+   * Whether a store build of the base's version exists (a `v<version>-build<n>`
+   * tag, `docs/release.md`). Until one does, no phone runs that native side.
+   */
+  built: boolean;
+};
 
 export type Facts = {
   /** The fingerprint of the code as it is. */
@@ -43,6 +52,8 @@ function isAhead(version: string, base: string): boolean {
  * - On main, when it changes, the version's second number goes up with it.
  * - On a `release/x.y` branch it never changes, or the branch would publish
  *   updates no phone on that line can receive.
+ * - A version with no build yet may take more native changes under the same
+ *   number: no phone has its native side, so nothing is cut off (2026-12-10).
  *
  * The second number may also go up with no native change (a database change
  * older code cannot live with); that is not this check's business.
@@ -61,10 +72,11 @@ export function problems({ actual, recorded, version, base }: Facts): string[] {
         'A native change belongs on main, in the next version.',
     ];
   }
+  if (!base.built && version === base.version) return [];
   if (!isAhead(version, base.version)) {
     return [
       `The native side changed but the version is still ${version} (${base.branch} has ${base.version}). ` +
-        'Raise the second number of expo.version in app.json in this same pull request.',
+        `Raise the second number of expo.version in app.json in this same pull request (${base.version} has been built).`,
     ];
   }
   return [];

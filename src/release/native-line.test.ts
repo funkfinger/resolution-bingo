@@ -2,7 +2,12 @@ import { line, problems, type Base } from './native-line';
 
 const OLD = 'aaaa';
 const NEW = 'bbbb';
-const main = (recorded: string, version: string): Base => ({ branch: 'main', recorded, version });
+const main = (recorded: string, version: string, built = true): Base => ({
+  branch: 'main',
+  recorded,
+  version,
+  built,
+});
 
 describe('line', () => {
   it('reads the first two numbers of a version', () => {
@@ -61,9 +66,36 @@ describe('problems', () => {
       actual: NEW,
       recorded: NEW,
       version: '1.1.0',
-      base: { branch: 'release/1.0', recorded: OLD, version: '1.0.4' },
+      base: { branch: 'release/1.0', recorded: OLD, version: '1.0.4', built: true },
     });
     expect(problem).toMatch(/release\/1\.0 keeps one native side/);
+  });
+
+  it('lets a version with no build yet take more native changes under the same number', () => {
+    expect(
+      problems({ actual: NEW, recorded: NEW, version: '1.3.0', base: main(OLD, '1.3.0', false) }),
+    ).toEqual([]);
+  });
+
+  it('still wants a new number once that version has been built', () => {
+    const [problem] = problems({
+      actual: NEW,
+      recorded: NEW,
+      version: '1.3.0',
+      base: main(OLD, '1.3.0', true),
+    });
+    expect(problem).toMatch(/still 1\.3\.0/);
+    expect(problem).toMatch(/1\.3\.0 has been built/);
+  });
+
+  it('never lets an unbuilt version go backwards or sideways on a release branch', () => {
+    const [problem] = problems({
+      actual: NEW,
+      recorded: NEW,
+      version: '1.3.0',
+      base: { branch: 'release/1.3', recorded: OLD, version: '1.3.0', built: false },
+    });
+    expect(problem).toMatch(/keeps one native side/);
   });
 
   it('is content with a true file when there is nothing to compare with', () => {

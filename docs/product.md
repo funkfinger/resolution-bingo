@@ -105,5 +105,11 @@ Proposed, not designed or started. In no agreed order.
   it is asked for at sign-in or only offered on Account, what a name may be,
   and whether the report email and notifications use it at once
   ([Friends](features/friends.md), "Tidying up").
+- Print looks (Jay, 2026-12-10): other ways to print the card, beside daubed and clean:
+  high contrast, black and white (ink-saving: outlines, a hatched blot or a stamped X), and
+  more fun (a confetti border, BINGO! stamped across finished lines, photos as Polaroids).
+  JavaScript only (`board-print.ts`), so it can come over the air at any time.
+- Colour themes (Jay, 2026-12-10): card colours beyond light and dark, perhaps chosen with
+  an app icon (`docs/features/app-icons.md`). JavaScript only.
 - Goal text inside the daub: when a square is daubed, give its text enough
   padding that the words sit inside the blot instead of running past its edges.
