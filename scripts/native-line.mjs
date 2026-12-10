@@ -24,11 +24,11 @@ function fingerprint() {
 function readBase(branch) {
   try {
     const show = (path) => run('git', ['show', `origin/${branch}:${path}`]);
-    return {
-      branch,
-      recorded: show(FINGERPRINT_FILE).trim(),
-      version: JSON.parse(show('app.json')).expo.version,
-    };
+    const version = JSON.parse(show('app.json')).expo.version;
+    // A store build is tagged v<version>-build<n> (docs/release.md). Asked of
+    // the remote, since CI's checkout has no tags.
+    const tags = run('git', ['ls-remote', '--tags', 'origin', `refs/tags/v${version}`]);
+    return { branch, recorded: show(FINGERPRINT_FILE).trim(), version, released: tags.trim() !== '' };
   } catch {
     return null; // The base has no fingerprint file yet, or was not fetched.
   }

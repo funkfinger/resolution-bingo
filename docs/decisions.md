@@ -1475,3 +1475,29 @@ Jay, the same day: "you're right about 1.3.0, if we include the new copy
 native code, it should be that". So the next build is 1.3.0 and the rule
 stands. The store version he created as 1.2.1 was renamed to 1.3.0 the same day,
 through Apple's API, on his yes.
+
+## 2026-12-10: Version 1.3 carries four more native packages
+
+Jay asked for all four in 1.3: a Home and Lock Screen widget (`expo-widgets`), an animation
+package (Skia), shake for an idea (`expo-sensors`) and alternate app icons
+(`expo-alternate-app-icons`). Plan: `docs/features/version-1.3.md`.
+
+The version rule of 2026-12-05 would have made this 1.4.0, since main was already 1.3.0 with
+a different native side. Claude's change, with Jay's 1.3.0 decision behind it: a version that
+has never been built may take more native changes under the same number, since no phone has
+its native side. Jay widened it the same day: "I don't care if more goes into 1.3.0 as it's
+not released. If it's already in people's phone (for real, not test flight), then I care if
+the versions get incremented." So the line is the App Store release, not the build: a
+`v<version>` tag, put on when Jay releases a version (`docs/release.md`), which CI asks the
+remote about. TestFlight builds of an unreleased version may be cut off from over-the-air
+updates by a later native change under the same number; that is accepted.
+
+Claude's choices: `expo-widgets` pinned to exactly 58.0.30 (a later one needs a newer
+`@expo/ui`); Skia over Lottie (it draws, Lottie plays an animator's files); the motion
+permission sentence turned off, since shake needs no permission; the widget without a
+built-in starting layout, because of an open Expo issue.
+
+Later the same day Jay backlogged alternate app icons ("I can't think of compelling reasons to
+change it"), and at his yes `expo-alternate-app-icons` came out again: with no icons built in it
+did nothing, and icons need a build of their own anyway. So 1.3 carries three, not four.
+

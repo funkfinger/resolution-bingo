@@ -35,7 +35,10 @@ rules are in `src/release/native-line.ts`) and fails when:
 - the code's fingerprint is not what the file says (something native changed
   without anyone meaning it to);
 - the file changes on the way into main and the version's second number does
-  not go up in the same pull request;
+  not go up in the same pull request, unless main's version has not been
+  released on the App Store (no `v<version>` tag on GitHub; Jay, 2026-12-10):
+  then more native code may join it under the same number, even after
+  TestFlight builds of it;
 - the file changes at all on the way into a `release/x.y` branch.
 
 After a native change that is meant: `node scripts/native-line.mjs --write`,
@@ -47,11 +50,18 @@ and 15 off from updates; that is why the check is run with `node`, not as an
 npm script), any native package, and most of `app.json`. The version number
 itself does not.
 
-**A tag for every store build**, on the commit it was built from:
+**A tag for every store build**, on the commit it was built from (the check above relies on it):
 `v<version>-build<number>`, for example `v1.0.1-build15`. After a build:
 
 ```bash
 git tag -a v1.0.1-build15 <commit> -m "1.0.1, build 15" && git push origin v1.0.1-build15
+```
+
+**A tag for every App Store release** (the check above relies on it): `v<version>`, on the
+same commit as the build that was released, once Jay has released it:
+
+```bash
+git tag -a v1.2.0 v1.2.0-build19^{} -m "1.2.0 on the App Store" && git push origin v1.2.0
 ```
 
 **A branch for the line before.** When the first native change for the next
