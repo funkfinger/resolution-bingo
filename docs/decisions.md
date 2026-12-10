@@ -1471,5 +1471,6 @@ in App Store Connect ("1.2.1 should have the clipboard native code"). Built
 as `docs/features/tap-to-copy.md`: `expo-clipboard`, write only, on the invite
 code and the share link. By the rule of 2026-12-05 a native change raises the
 second number, and CI refuses it otherwise, so the pull request says 1.3.0.
-**Open, Jay's to settle:** rename the store version to 1.3.0, or change the
-rule so 1.2.1 can carry native code. Until then it is not merged.
+Jay, the same day: "you're right about 1.3.0, if we include the new copy
+native code, it should be that". So the next build is 1.3.0 and the rule
+stands. The store version he created as 1.2.1 has to be renamed.

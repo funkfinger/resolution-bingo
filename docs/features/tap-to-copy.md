@@ -32,7 +32,8 @@ over the air until a 1.3.0 build is on phones; a fix for 1.2 would need a `relea
 So it should be merged when a build is about to be made, not before.
 
 Jay asked on 2026-12-09 for this to be in "1.2.1", the version he had created in App Store
-Connect. Open: call the build 1.3.0 and rename that store version, or change the rule.
+Connect, then agreed the same day that with native code in it the version is 1.3.0. The
+store version still says 1.2.1 until it is renamed.
 
 ## Not in this slice
 
