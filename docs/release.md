@@ -347,6 +347,25 @@ expired saved session (`rm -rf ~/.app-store/auth`) and running with
 `EXPO_NO_KEYCHAIN=1`. Build 19 was then built on `mac-ai.local` the same
 night: the extension compiled and signed with its own profile.
 
+### The widget extension and the App Group (from 1.3.0)
+
+1.3.0 adds a third signed piece, the widget extension (`com.funkfinger.bingo.widgets`), and
+an App Group (`group.com.funkfinger.bingo`) shared by the app and the widget. Jay set them up
+on 2026-12-10 the same way, from an up-to-date main after `npm ci` (EAS reads `app.json`'s
+plugins, so it fails with "config --json exited with non-zero code" when packages are
+missing):
+
+```bash
+rm -rf ~/.app-store/auth
+EXPO_NO_KEYCHAIN=1 npx eas-cli@latest credentials --platform ios
+```
+
+It asked for the Apple sign-in first, then "Build Credentials", "All". `credentials` did
+create the App Group ("Synced capability identifiers: Created"), so no build was needed for
+that. The app's old profile was no longer valid (it lacked App Groups) and a new one was
+made; the widget got its own; the notification extension's was kept. All three active,
+on the one distribution certificate.
+
 `app.json` has no `ios.appleTeamId` (Jay, 2026-12-06: it does not belong in a
 public repository). The targets plugin warns about that when the project is
 generated; EAS sets each target's team and profile when it signs, and build 19

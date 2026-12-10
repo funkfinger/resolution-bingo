@@ -25,7 +25,9 @@ not on the App Store, so the version stays, through TestFlight builds too (`docs
    (`com.funkfinger.bingo.widgets`), and the app and the widget share an App Group
    (`group.com.funkfinger.bingo`), a new capability on the app too. EAS can register both, but
    only with an interactive Apple sign-in, so one `npx eas-cli credentials` (or an interactive
-   `eas build`) run by Jay, as for the notification extension (`docs/release.md`).
+   `eas build`) run by Jay, as for the notification extension (`docs/release.md`). **Done
+   2026-12-10**: the group created, the widget's bundle id registered, new profiles for the app
+   and the widget, all active.
 3. **A trial build** on `mac-ai.local`, not uploaded, to see the widget extension compile beside the notification extension.
 
 ## Checked so far (2026-12-10)
