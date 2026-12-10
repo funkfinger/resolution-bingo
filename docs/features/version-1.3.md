@@ -15,8 +15,8 @@ features over the air onto it. Each feature has its own file.
 | Shake for an idea                      | `expo-sensors`                      | `shake-for-an-idea.md`                      |
 | Alternate app icons                    | `expo-alternate-app-icons`          | `app-icons.md`                              |
 
-Version 1.3.0, fingerprint `a0cb757c…`. Main was already 1.3.0 with tap to copy and no 1.3.0
-build existed, so the version stays (`docs/decisions.md`, 2026-12-10).
+Version 1.3.0, fingerprint `a0cb757c…`. Main was already 1.3.0 with tap to copy and 1.3.0 is
+not on the App Store, so the version stays, through TestFlight builds too (`docs/decisions.md`, 2026-12-10).
 
 ## Before the build
 

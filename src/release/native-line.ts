@@ -15,10 +15,10 @@ export type Base = {
   recorded: string;
   version: string;
   /**
-   * Whether a store build of the base's version exists (a `v<version>-build<n>`
-   * tag, `docs/release.md`). Until one does, no phone runs that native side.
+   * Whether the base's version has been released on the App Store (a
+   * `v<version>` tag, `docs/release.md`). Until it is, only testers have it.
    */
-  built: boolean;
+  released: boolean;
 };
 
 export type Facts = {
@@ -52,8 +52,8 @@ function isAhead(version: string, base: string): boolean {
  * - On main, when it changes, the version's second number goes up with it.
  * - On a `release/x.y` branch it never changes, or the branch would publish
  *   updates no phone on that line can receive.
- * - A version with no build yet may take more native changes under the same
- *   number: no phone has its native side, so nothing is cut off (2026-12-10).
+ * - A version not yet released on the App Store may take more native changes
+ *   under the same number, TestFlight builds or not (Jay, 2026-12-10).
  *
  * The second number may also go up with no native change (a database change
  * older code cannot live with); that is not this check's business.
@@ -72,11 +72,11 @@ export function problems({ actual, recorded, version, base }: Facts): string[] {
         'A native change belongs on main, in the next version.',
     ];
   }
-  if (!base.built && version === base.version) return [];
+  if (!base.released && version === base.version) return [];
   if (!isAhead(version, base.version)) {
     return [
       `The native side changed but the version is still ${version} (${base.branch} has ${base.version}). ` +
-        `Raise the second number of expo.version in app.json in this same pull request (${base.version} has been built).`,
+        `Raise the second number of expo.version in app.json in this same pull request (${base.version} is on the App Store).`,
     ];
   }
   return [];

@@ -1485,8 +1485,12 @@ package (Skia), shake for an idea (`expo-sensors`) and alternate app icons
 The version rule of 2026-12-05 would have made this 1.4.0, since main was already 1.3.0 with
 a different native side. Claude's change, with Jay's 1.3.0 decision behind it: a version that
 has never been built may take more native changes under the same number, since no phone has
-its native side. "Built" means a `v<version>-build<n>` tag exists (`docs/release.md`), which
-CI asks the remote about. Once 1.3.0 is built, the old rule applies again.
+its native side. Jay widened it the same day: "I don't care if more goes into 1.3.0 as it's
+not released. If it's already in people's phone (for real, not test flight), then I care if
+the versions get incremented." So the line is the App Store release, not the build: a
+`v<version>` tag, put on when Jay releases a version (`docs/release.md`), which CI asks the
+remote about. TestFlight builds of an unreleased version may be cut off from over-the-air
+updates by a later native change under the same number; that is accepted.
 
 Claude's choices: `expo-widgets` pinned to exactly 58.0.30 (a later one needs a newer
 `@expo/ui`); Skia over Lottie (it draws, Lottie plays an animator's files); the motion

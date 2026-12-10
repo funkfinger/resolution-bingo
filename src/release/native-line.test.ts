@@ -2,11 +2,11 @@ import { line, problems, type Base } from './native-line';
 
 const OLD = 'aaaa';
 const NEW = 'bbbb';
-const main = (recorded: string, version: string, built = true): Base => ({
+const main = (recorded: string, version: string, released = true): Base => ({
   branch: 'main',
   recorded,
   version,
-  built,
+  released,
 });
 
 describe('line', () => {
@@ -66,18 +66,18 @@ describe('problems', () => {
       actual: NEW,
       recorded: NEW,
       version: '1.1.0',
-      base: { branch: 'release/1.0', recorded: OLD, version: '1.0.4', built: true },
+      base: { branch: 'release/1.0', recorded: OLD, version: '1.0.4', released: true },
     });
     expect(problem).toMatch(/release\/1\.0 keeps one native side/);
   });
 
-  it('lets a version with no build yet take more native changes under the same number', () => {
+  it('lets a version not yet on the App Store take more native changes under the same number', () => {
     expect(
       problems({ actual: NEW, recorded: NEW, version: '1.3.0', base: main(OLD, '1.3.0', false) }),
     ).toEqual([]);
   });
 
-  it('still wants a new number once that version has been built', () => {
+  it('still wants a new number once that version is on the App Store', () => {
     const [problem] = problems({
       actual: NEW,
       recorded: NEW,
@@ -85,15 +85,15 @@ describe('problems', () => {
       base: main(OLD, '1.3.0', true),
     });
     expect(problem).toMatch(/still 1\.3\.0/);
-    expect(problem).toMatch(/1\.3\.0 has been built/);
+    expect(problem).toMatch(/1\.3\.0 is on the App Store/);
   });
 
-  it('never lets an unbuilt version go backwards or sideways on a release branch', () => {
+  it('never lets an unreleased version go backwards or sideways on a release branch', () => {
     const [problem] = problems({
       actual: NEW,
       recorded: NEW,
       version: '1.3.0',
-      base: { branch: 'release/1.3', recorded: OLD, version: '1.3.0', built: false },
+      base: { branch: 'release/1.3', recorded: OLD, version: '1.3.0', released: false },
     });
     expect(problem).toMatch(/keeps one native side/);
   });
