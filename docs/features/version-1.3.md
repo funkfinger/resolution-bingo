@@ -13,22 +13,20 @@ features over the air onto it. Each feature has its own file.
 | My card on the Home and Lock Screens   | `expo-widgets` (exactly 58.0.30)    | `widget.md`                                 |
 | Drawn animation: ink, sweeps, confetti | `@shopify/react-native-skia` 2.14.0 | `animation.md`                              |
 | Shake for an idea                      | `expo-sensors`                      | `shake-for-an-idea.md`                      |
-| Alternate app icons                    | `expo-alternate-app-icons`          | `app-icons.md`                              |
 
-Version 1.3.0, fingerprint `a0cb757c…`. Main was already 1.3.0 with tap to copy and 1.3.0 is
+Version 1.3.0, fingerprint `3397ef9e…`. Main was already 1.3.0 with tap to copy and 1.3.0 is
 not on the App Store, so the version stays, through TestFlight builds too (`docs/decisions.md`, 2026-12-10).
 
 ## Before the build
 
-1. **The icons.** Backlog (Jay, 2026-12-10): the build goes ahead with the package and no
-   alternate icons. Icons added later need a later build (`app-icons.md`).
+1. **Alternate app icons** are not in 1.3: backlogged and the package taken out (Jay,
+   2026-12-10, `app-icons.md`).
 2. **Signing for the widget** (Jay's, once). The widget is a second extension
    (`com.funkfinger.bingo.widgets`), and the app and the widget share an App Group
    (`group.com.funkfinger.bingo`), a new capability on the app too. EAS can register both, but
    only with an interactive Apple sign-in, so one `npx eas-cli credentials` (or an interactive
    `eas build`) run by Jay, as for the notification extension (`docs/release.md`).
-3. **A trial build** on `mac-ai.local`, not uploaded, to see the widget extension and the icon
-   settings compile beside the notification extension.
+3. **A trial build** on `mac-ai.local`, not uploaded, to see the widget extension compile beside the notification extension.
 
 ## Checked so far (2026-12-10)
 

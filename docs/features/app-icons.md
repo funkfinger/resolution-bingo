@@ -1,7 +1,7 @@
 # Alternate app icons
 
 Status: backlog (Jay, 2026-12-10: no compelling reason to change the icon yet). The package
-is in the 1.3 pull request, with no icons.
+went into the 1.3 pull request and was taken out again the same day, so 1.3 cannot switch icons.
 
 Jay, 2026-12-10: alternate app icons lead to theming, which is worth looking at.
 
@@ -16,12 +16,12 @@ stripes blur to a pinkish ground, but the B still reads.
 
 ![The app icon on light, dark and tinted Home Screens, and at every size iOS shows it](app-icon-today.png)
 
-## What is decided
+## If it comes back
 
-- `expo-alternate-app-icons` (11.0.x): the app can switch its own icon from a list built in.
+- `expo-alternate-app-icons` (11.0.x for SDK 58): the app can switch its own icon from a list built in.
+  A native package, so a new build.
 - **The icons are compiled into the build.** Each is a 1024 × 1024 PNG with no transparency,
-  listed in `app.json`. Adding one later means a new build, so the set has to be designed and
-  committed before the 1.3 build is made.
+  listed in `app.json`, so the set has to be designed and committed before that build is made.
 - iOS shows its own small notice when the icon changes; that can't be turned off.
 
 ## Not decided

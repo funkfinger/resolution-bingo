@@ -1497,3 +1497,7 @@ Claude's choices: `expo-widgets` pinned to exactly 58.0.30 (a later one needs a 
 permission sentence turned off, since shake needs no permission; the widget without a
 built-in starting layout, because of an open Expo issue.
 
+Later the same day Jay backlogged alternate app icons ("I can't think of compelling reasons to
+change it"), and at his yes `expo-alternate-app-icons` came out again: with no icons built in it
+did nothing, and icons need a build of their own anyway. So 1.3 carries three, not four.
+
