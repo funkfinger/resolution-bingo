@@ -1,6 +1,7 @@
 import {
   type Board,
   completedCount,
+  defaultBoardTitle,
   findBingos,
   goalCount,
   isBlackout,
@@ -86,7 +87,7 @@ export function cardForWidget(board: Board): CardWidgetProps {
     : `${done}/${goals}${bingos > 0 ? ` · ${bingos === 1 ? '1 bingo' : `${bingos} bingos`}` : ''}`;
 
   return {
-    title: board.title?.trim() || EMPTY_CARD.title,
+    title: board.title?.trim() || defaultBoardTitle(),
     cells,
     words: board.squares.map((s) => (isFree(s) ? '' : s.title.trim())),
     done,

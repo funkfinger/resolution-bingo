@@ -3,6 +3,7 @@ import {
   CENTER_SQUARE,
   createBoard,
   createStarterBoard,
+  defaultBoardTitle,
   setBoardTitle,
   setSquareTitle,
   toggleSquare,
@@ -74,9 +75,9 @@ describe('cardForWidget', () => {
     expect(props.latest).toBe('Goal 9');
   });
 
-  it('uses the card title, or a stand-in', () => {
+  it('uses the card title, or the one the app shows', () => {
     expect(cardForWidget(setBoardTitle(filled(), 'Year of fun', 2027)).title).toBe('Year of fun');
-    expect(cardForWidget(createBoard()).title).toBe(EMPTY_CARD.title);
+    expect(cardForWidget(createBoard()).title).toBe(defaultBoardTitle());
   });
 
   it('hands over the goals for the large size', () => {

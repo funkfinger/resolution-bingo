@@ -1,14 +1,8 @@
+import { Ellipse, Gauge, HStack, Rectangle, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
 import {
-  Circle,
-  Gauge,
-  HStack,
-  RoundedRectangle,
-  Spacer,
-  Text,
-  VStack,
-  ZStack,
-} from '@expo/ui/swift-ui';
-import {
+  aspectRatio,
+  background,
+  clipShape,
   containerBackground,
   font,
   foregroundStyle,
@@ -49,36 +43,40 @@ const MyCard = (props: CardWidgetProps, environment: WidgetEnvironment) => {
   const open = widgetURL('resolutionbingo:///');
   const family = environment.widgetFamily ?? 'systemSmall';
 
-  const square = (i: number, width: number, height: number, words?: string) => {
+  const fill = frame({ maxWidth: 2000, maxHeight: 2000 });
+
+  const square = (i: number, gap: number, words?: string) => {
     const cell = props.cells[i] ?? 'empty';
     const ground = cell === 'bingo' ? mustard : paper;
     const free = cell === 'free' || (cell === 'bingo' && props.words[i] === '');
     const daubed = cell === 'done' || (cell === 'bingo' && !free);
-    const blot = Math.min(width, height) * 0.8;
     return (
-      <ZStack key={`s${i}`} modifiers={[frame({ width, height })]}>
-        <RoundedRectangle
-          cornerRadius={2}
-          modifiers={[foregroundStyle(ground), frame({ width, height })]}
-        />
+      <ZStack key={`s${i}`} modifiers={[fill]}>
+        <Rectangle modifiers={[foregroundStyle(ground), fill]} />
         {daubed ? (
-          <Circle modifiers={[foregroundStyle(ink), frame({ width: blot, height: blot })]} />
+          <Ellipse modifiers={[foregroundStyle(ink), padding({ all: gap }), fill]} />
         ) : null}
         {free ? (
-          <Text modifiers={[font({ size: blot * 0.7, weight: 'bold' }), foregroundStyle(ink)]}>
+          <Text
+            modifiers={[
+              font({ size: 40, weight: 'bold' }),
+              minimumScaleFactor(0.1),
+              foregroundStyle(ink),
+              padding({ all: gap * 2 }),
+            ]}>
             ★
           </Text>
         ) : null}
         {words !== undefined && words !== '' && !free ? (
           <Text
             modifiers={[
-              font({ size: 9, weight: 'semibold' }),
+              font({ size: 10, weight: 'semibold' }),
               foregroundStyle(daubed ? paper : cell === 'empty' ? muted : ink),
               multilineTextAlignment('center'),
               lineLimit(3),
-              minimumScaleFactor(0.6),
-              padding({ all: 2 }),
-              frame({ width, height }),
+              minimumScaleFactor(0.5),
+              padding({ all: daubed ? gap * 3 : gap }),
+              fill,
             ]}>
             {words}
           </Text>
@@ -87,28 +85,27 @@ const MyCard = (props: CardWidgetProps, environment: WidgetEnvironment) => {
     );
   };
 
-  const card = (width: number, height: number, gap: number, withWords: boolean) => {
+  const card = (gap: number, withWords: boolean) => {
     const rows = [0, 1, 2, 3, 4];
+    const shape = withWords ? 1.05 : 1;
     return (
-      <ZStack>
-        <RoundedRectangle
-          cornerRadius={3}
-          modifiers={[
-            foregroundStyle(rule),
-            frame({ width: width * 5 + gap * 6, height: height * 5 + gap * 6 }),
-          ]}
-        />
-        <VStack spacing={gap}>
-          {rows.map((row) => (
-            <HStack key={`r${row}`} spacing={gap}>
-              {rows.map((column) => {
-                const i = row * 5 + column;
-                return square(i, width, height, withWords ? props.words[i] : undefined);
-              })}
-            </HStack>
-          ))}
-        </VStack>
-      </ZStack>
+      <VStack
+        spacing={gap}
+        modifiers={[
+          padding({ all: gap }),
+          background(rule),
+          clipShape('roundedRectangle', 3),
+          aspectRatio({ ratio: shape, contentMode: 'fit' }),
+        ]}>
+        {rows.map((row) => (
+          <HStack key={`r${row}`} spacing={gap}>
+            {rows.map((column) => {
+              const i = row * 5 + column;
+              return square(i, gap, withWords ? props.words[i] : undefined);
+            })}
+          </HStack>
+        ))}
+      </VStack>
     );
   };
 
@@ -141,12 +138,12 @@ const MyCard = (props: CardWidgetProps, environment: WidgetEnvironment) => {
     );
   }
 
-  const background = containerBackground(paper, 'widget');
+  const backdrop = containerBackground(paper, 'widget');
 
   if (family === 'systemMedium') {
     return (
-      <HStack spacing={14} modifiers={[background, open]}>
-        {card(21, 21, 2, false)}
+      <HStack spacing={14} modifiers={[backdrop, open]}>
+        {card(2, false)}
         <VStack alignment="leading" spacing={4}>
           <Text
             modifiers={[font({ size: 16, weight: 'bold' }), foregroundStyle(text), lineLimit(2)]}>
@@ -174,7 +171,7 @@ const MyCard = (props: CardWidgetProps, environment: WidgetEnvironment) => {
 
   if (family === 'systemLarge' || family === 'systemExtraLarge') {
     return (
-      <VStack spacing={8} modifiers={[background, open]}>
+      <VStack spacing={8} modifiers={[backdrop, open]}>
         <HStack>
           <Text
             modifiers={[font({ size: 17, weight: 'bold' }), foregroundStyle(text), lineLimit(1)]}>
@@ -185,14 +182,14 @@ const MyCard = (props: CardWidgetProps, environment: WidgetEnvironment) => {
             {props.short}
           </Text>
         </HStack>
-        {card(56, 52, 3, true)}
+        {card(3, true)}
       </VStack>
     );
   }
 
   return (
-    <VStack spacing={8} modifiers={[background, open]}>
-      {card(18, 18, 2, false)}
+    <VStack spacing={8} modifiers={[backdrop, open]}>
+      {card(2, false)}
       <Text
         modifiers={[
           font({ size: 12, weight: 'semibold' }),
