@@ -15,6 +15,8 @@ import { BOARD_STORAGE_KEY, loadBoard, saveBoard } from '@/board/board-storage';
 import { boardPrintHtml } from '@/board/board-print';
 import { loadBoardView, saveBoardView } from '@/board/board-view';
 
+import { type CardWidgetProps } from '@/widget/card-widget';
+
 import { BoardScreen, celebrationFor } from './board-screen';
 
 async function renderWith(board?: Board) {
@@ -105,6 +107,15 @@ describe('BoardScreen', () => {
     await user.press(screen.getByRole('button', { name: 'Print your board' }));
     const html = boardPrintHtml(board, `My Goals ${boardYear()}`, { daubed: false });
     expect(jest.mocked(Print.printAsync).mock.calls).toEqual([[{ html }], [{ html }]]);
+  });
+
+  it('hands the Home Screen widget the card once it has loaded', async () => {
+    const shown: CardWidgetProps[] = [];
+    await saveBoard(titled(3));
+    await render(<BoardScreen widget={{ show: (props) => shown.push(props) }} />);
+    await screen.findByLabelText('My bingo board');
+    expect(shown).toHaveLength(1);
+    expect(shown[0].cells.filter((c) => c === 'todo')).toHaveLength(3);
   });
 
   it('shows an empty card with a free middle square on first launch', async () => {

@@ -30,3 +30,14 @@ jest.mock('@sentry/react-native', () => ({
   init: jest.fn(),
   captureException: jest.fn(),
 }));
+
+// Tests have no Home Screen. The widget takes what it is handed and shows it
+// nowhere; a test that cares passes a fake `CardWidget`.
+jest.mock('expo-widgets', () => ({
+  createWidget: jest.fn(() => ({
+    updateSnapshot: jest.fn(),
+    updateTimeline: jest.fn(),
+    reload: jest.fn(),
+    getTimeline: jest.fn(async () => []),
+  })),
+}));
