@@ -2,7 +2,10 @@
 
 Status: the native side is merged (2026-12-10, in trial build 20). The first slice is written
 (2026-12-10): every size shows the card; a tap anywhere opens the app on the card. Tested
-against a fake. A mock was drawn and shown to Jay on 2026-12-10 (three sizes and the Lock
+against a fake, and seen in the iPhone 17 simulator the same day (a Release build of this
+branch, the sample card): small, medium and large in the gallery and on the Home Screen, light
+and dark, and a tap on the large one opened the card. Not seen: the Lock Screen sizes, a
+change on the card reaching the widget, a phone. A mock was drawn and shown to Jay on 2026-12-10 (three sizes and the Lock
 Screen); he asked for it in 1.3.
 
 ## The first slice
