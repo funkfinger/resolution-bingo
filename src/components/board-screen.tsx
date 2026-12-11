@@ -40,6 +40,7 @@ import { askForRating } from '@/rating/rating';
 import { deviceReviews, type Reviews } from '@/rating/reviews';
 import { deviceSounds, type Sounds } from '@/sound/sounds';
 import { fonts, usePalette } from '@/theme';
+import { type CardWidget, homeWidget, useCardWidget } from '@/widget/widget';
 
 /**
  * What marking or unmarking a goal is worth celebrating, if anything: the last
@@ -63,6 +64,8 @@ type Props = {
   reviews?: Reviews;
   /** Tests pass a fake, to see what was heard. */
   sounds?: Sounds;
+  /** Tests pass a fake, to see what the Home Screen widget was handed. */
+  widget?: CardWidget;
 };
 
 export function BoardScreen({
@@ -70,11 +73,14 @@ export function BoardScreen({
   haptics = deviceHaptics,
   reviews = deviceReviews,
   sounds = deviceSounds,
+  widget = homeWidget,
 }: Props = {}) {
   const palette = usePalette();
   const wide = useBoardMargin();
   const userId = useUserId(supabase);
   const { board, setTitle, toggle, tellFriends, setFree, rename } = useBoard(userId);
+  // The Home and Lock Screen widget shows the card as it is here.
+  useCardWidget(board, widget);
   const { view, setView } = useBoardView();
   // What friends have left on my squares. Empty unless signed in and reachable.
   const friendsCheers = useMyCheers(supabase, userId);
