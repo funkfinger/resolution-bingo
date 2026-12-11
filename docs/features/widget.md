@@ -1,7 +1,26 @@
 # My card on the Home and Lock Screens
 
-Status: native side in the 1.3 pull request (2026-12-10); not built. A mock was drawn and
-shown to Jay on 2026-12-10 (three sizes and the Lock Screen); he asked for it in 1.3.
+Status: the native side is merged (2026-12-10, in trial build 20). The first slice is written
+(2026-12-10): every size shows the card; a tap anywhere opens the app on the card. Tested
+against a fake. A mock was drawn and shown to Jay on 2026-12-10 (three sizes and the Lock
+Screen); he asked for it in 1.3.
+
+## The first slice
+
+- `src/widget/card-widget.ts` works out what the widget shows (`cardForWidget`): each square
+  as empty, to do, done, free or on a finished line, the counts in words, and the latest daub.
+- `src/widget/my-card.tsx` is the look: small (daubs and "10/24 · 1 bingo"), medium (the card
+  beside the title, the counts and the latest daub), large (the card with its goals), and the
+  three Lock Screen sizes (a ring of done out of goals, the title and counts, one line). Light
+  and dark follow the phone; colours are the card's, written out again inside the function.
+- `src/widget/widget.ts` is the only file that touches it (`CardWidget`, `useCardWidget`): the
+  board screen hands it the card when it loads and whenever what it shows changes.
+- **The rule for `my-card.tsx`:** the widget runs the function as text on its own. It may use
+  only its arguments, the `@expo/ui` pieces under their own names, and what it declares
+  inside itself, with no comments inside (it is squashed onto one line). A constant from
+  outside fails only on the phone, so tests can't catch it.
+- Not yet: tapping a square in the large one to open that square (one `widgetURL` per widget;
+  it needs `Link` per square), and a starting picture in the widget gallery.
 
 ## For the person
 
