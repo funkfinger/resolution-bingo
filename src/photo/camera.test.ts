@@ -103,15 +103,11 @@ describe('printPicture', () => {
   it('makes a small JPEG and hands it back as a data: address', async () => {
     manipulate.mockResolvedValue({ uri: 'file:///p.jpg', width: 480, height: 360, base64: 'QUJD' });
     expect(await printPicture('file:///kite.jpg')).toBe('data:image/jpeg;base64,QUJD');
-    expect(manipulate).toHaveBeenCalledWith(
-      'file:///kite.jpg',
-      [{ resize: { width: PRINT_WIDTH } }],
-      {
-        compress: PHOTO_QUALITY,
-        format: 'jpeg',
-        base64: true,
-      },
-    );
+    expect(manipulate).toHaveBeenCalledWith('file:///kite.jpg', [{ resize: { width: PRINT_WIDTH } }], {
+      compress: PHOTO_QUALITY,
+      format: 'jpeg',
+      base64: true,
+    });
   });
 
   it('throws when the phone hands back no picture', async () => {
