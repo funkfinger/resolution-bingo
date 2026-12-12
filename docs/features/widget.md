@@ -4,16 +4,16 @@ Status: the native side is merged (2026-12-10, in trial build 20). The first sli
 (2026-12-10): every size shows the card; a tap anywhere opens the app on the card. Tested
 against a fake, and seen in the iPhone 17 simulator the same day (a Release build of this
 branch, the sample card): small, medium and large in the gallery and on the Home Screen, light
-and dark, and a tap on the large one opened the card. Not seen: the Lock Screen sizes, a
+and dark, and a tap on the large one opened the card. "next?" on the medium one was seen there on 2026-12-12. Not seen: the Lock Screen sizes, a
 change on the card reaching the widget, a phone. A mock was drawn and shown to Jay on 2026-12-10 (three sizes and the Lock
 Screen); he asked for it in 1.3.
 
 ## The first slice
 
 - `src/widget/card-widget.ts` works out what the widget shows (`cardForWidget`): each square
-  as empty, to do, done, free or on a finished line, the counts in words, and the latest daub.
+  as empty, to do, done, free or on a finished line, the counts in words, and an open goal picked at random as "next?" (it stays until it is done).
 - `src/widget/my-card.tsx` is the look: small (daubs and "10/24 · 1 bingo"), medium (the card
-  beside the title, the counts and the latest daub), large (the card with its goals), and the
+  beside the title, the counts and "next?"), large (the card with its goals), and the
   three Lock Screen sizes (a ring of done out of goals, the title and counts, one line). Light
   and dark follow the phone; colours are the card's, written out again inside the function.
 - `src/widget/widget.ts` is the only file that touches it (`CardWidget`, `useCardWidget`): the
@@ -29,7 +29,7 @@ Screen); he asked for it in 1.3.
 
 - **Small:** my card as daubs only (squares, blots, the free star, the bingo line in
   mustard) and "10 of 24 · 1 bingo".
-- **Medium:** the same card beside "10 of 24 done", the bingo count and the latest daub.
+- **Medium:** the same card beside "10 of 24 done", the bingo count and "next?": an open goal picked at random (Jay, 2026-12-12, in place of the latest daub).
 - **Large:** the whole card with its words and the BINGO banner.
 - **Lock Screen:** a ring (done of total), a small card with the counts, and a line over the
   clock.
@@ -50,7 +50,7 @@ Screen); he asked for it in 1.3.
 
 ## Not decided
 
-- Whether the medium one shows the latest daub or friends' news (friends' news would be as
-  old as the last time the app was open, unless a push refreshes it).
+- Whether the medium one later shows friends' news instead of "next?" (it would be as old
+  as the last time the app was open, unless a push refreshes it).
 - Whether the large one is worth having.
 - A friend's card as a widget.

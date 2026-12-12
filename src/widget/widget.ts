@@ -28,13 +28,16 @@ export const homeWidget: CardWidget = {
 /**
  * Keeps the widget showing the card: once it is loaded, and each time it
  * changes in a way the widget would show. Nothing is fetched; the widget
- * shows what it was last handed.
+ * shows what it was last handed. The suggested next goal stays the same
+ * until it is done.
  */
 export function useCardWidget(board: Board | null, widget: CardWidget = homeWidget): void {
   const last = useRef<string | null>(null);
+  const next = useRef('');
   useEffect(() => {
     if (board === null) return;
-    const props = cardForWidget(board);
+    const props = cardForWidget(board, next.current);
+    next.current = props.next;
     const key = JSON.stringify(props);
     if (key === last.current) return;
     last.current = key;

@@ -32,7 +32,7 @@ describe('cardForWidget', () => {
     expect(props.summary).toBe('Open the app to fill your card');
     expect(props.cells[CENTER_SQUARE]).toBe('free');
     expect(props.cells.filter((c) => c === 'empty')).toHaveLength(24);
-    expect(props.latest).toBe('');
+    expect(props.next).toBe('');
   });
 
   it('shows goals to do and done, with the counts', () => {
@@ -70,9 +70,32 @@ describe('cardForWidget', () => {
     expect(props.short).toBe('BLACKOUT!');
   });
 
-  it('names the goal done most recently', () => {
-    const props = cardForWidget(done(filled(), [3, 20, 9]));
-    expect(props.latest).toBe('Goal 9');
+  it('suggests an open goal, picked at random', () => {
+    const board = done(filled(), [0, 1, 2]);
+    // Open goals in order: 3..11, 13..24 (21 of them).
+    expect(cardForWidget(board, '', () => 0).next).toBe('Goal 3');
+    expect(cardForWidget(board, '', () => 0.999).next).toBe('Goal 24');
+    expect(cardForWidget(board, '', () => 1).next).toBe('Goal 24');
+  });
+
+  it('never suggests a goal that is done, a free square or an empty one', () => {
+    let board = setSquareTitle(createStarterBoard(), 4, 'Only this');
+    board = setSquareTitle(board, 5, 'Done already');
+    board = done(board, [5]);
+    for (const r of [0, 0.3, 0.6, 0.99]) {
+      expect(cardForWidget(board, '', () => r).next).toBe('Only this');
+    }
+  });
+
+  it('keeps the last suggestion while it is still open', () => {
+    const board = filled();
+    expect(cardForWidget(board, 'Goal 7', () => 0).next).toBe('Goal 7');
+    expect(cardForWidget(done(board, [7]), 'Goal 7', () => 0).next).toBe('Goal 0');
+  });
+
+  it('suggests nothing on a blackout', () => {
+    const all = Array.from({ length: 25 }, (_, i) => i).filter((i) => i !== CENTER_SQUARE);
+    expect(cardForWidget(done(filled(), all)).next).toBe('');
   });
 
   it('uses the card title, or the one the app shows', () => {

@@ -131,8 +131,8 @@ const MyCard = (props: CardWidgetProps, environment: WidgetEnvironment) => {
       <VStack alignment="leading" spacing={1} modifiers={[open]}>
         <Text modifiers={[font({ size: 15, weight: 'bold' }), lineLimit(1)]}>{props.title}</Text>
         <Text modifiers={[font({ size: 13 }), lineLimit(1)]}>{props.short}</Text>
-        {props.latest !== '' ? (
-          <Text modifiers={[font({ size: 12 }), lineLimit(1)]}>{`Last: ${props.latest}`}</Text>
+        {props.next !== '' ? (
+          <Text modifiers={[font({ size: 12 }), lineLimit(1)]}>{`next? ${props.next}`}</Text>
         ) : null}
       </VStack>
     );
@@ -153,13 +153,13 @@ const MyCard = (props: CardWidgetProps, environment: WidgetEnvironment) => {
             {props.summary}
           </Text>
           <Spacer />
-          {props.latest !== '' ? (
+          {props.next !== '' ? (
             <VStack alignment="leading" spacing={1}>
               <Text modifiers={[font({ size: 11, weight: 'semibold' }), foregroundStyle(ink)]}>
-                Latest daub
+                next?
               </Text>
               <Text modifiers={[font({ size: 13 }), foregroundStyle(text), lineLimit(2)]}>
-                {props.latest}
+                {props.next}
               </Text>
             </VStack>
           ) : null}

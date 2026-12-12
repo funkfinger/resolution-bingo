@@ -48,6 +48,25 @@ describe('useCardWidget', () => {
     await rerender({ board: { ...board } });
     expect(shown).toHaveLength(1);
   });
+
+  it('keeps suggesting the same next goal until it is done', async () => {
+    const { widget, shown } = fakeWidget();
+    let board = createStarterBoard();
+    for (let i = 0; i < 6; i++) board = setSquareTitle(board, i, `Goal ${i}`);
+    const { rerender } = await renderHook(
+      ({ board: b }: { board: Board }) => useCardWidget(b, widget),
+      { initialProps: { board } },
+    );
+    const suggested = shown[0].next;
+    const index = Number(suggested.split(' ')[1]);
+    const other = index === 0 ? 1 : 0;
+
+    await rerender({ board: toggleSquare(board, other) });
+    expect(shown.at(-1)?.next).toBe(suggested);
+
+    await rerender({ board: toggleSquare(toggleSquare(board, other), index) });
+    expect(shown.at(-1)?.next).not.toBe(suggested);
+  });
 });
 
 describe('homeWidget', () => {

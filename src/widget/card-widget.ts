@@ -44,8 +44,8 @@ export type CardWidgetProps = {
   summary: string;
   /** For the Lock Screen's one line: "10/24 · 1 bingo". */
   short: string;
-  /** The goal done most recently, or ''. */
-  latest: string;
+  /** An open goal picked at random, as a suggestion for what to do next; '' when none is left. */
+  next: string;
 };
 
 /** What the widget shows before the app has handed it a card. */
@@ -58,10 +58,19 @@ export const EMPTY_CARD: CardWidgetProps = {
   bingos: 0,
   summary: 'Open the app to fill your card',
   short: 'Fill your card',
-  latest: '',
+  next: '',
 };
 
-export function cardForWidget(board: Board): CardWidgetProps {
+/**
+ * `keep` is the goal suggested last time: it stays while it is still open, so
+ * the suggestion doesn't jump about every time the card changes. Otherwise one
+ * is picked with `random` (a number from 0 up to 1, like `Math.random`).
+ */
+export function cardForWidget(
+  board: Board,
+  keep = '',
+  random: () => number = Math.random,
+): CardWidgetProps {
   const lines = findBingos(board);
   const onALine = new Set(lines.flat());
   const done = completedCount(board);
@@ -95,19 +104,17 @@ export function cardForWidget(board: Board): CardWidgetProps {
     bingos,
     summary,
     short,
-    latest: latestDone(board),
+    next: nextGoal(board, keep, random),
   };
 }
 
-/** The title of the goal done most recently. */
-function latestDone(board: Board): string {
-  let latest = '';
-  let when = '';
-  for (const square of board.squares) {
-    if (square.completedAt !== null && !isFree(square) && square.completedAt > when) {
-      when = square.completedAt;
-      latest = square.title.trim();
-    }
-  }
-  return latest;
+/** An open goal to suggest: the one kept if it is still open, else one at random. */
+function nextGoal(board: Board, keep: string, random: () => number): string {
+  const open = board.squares
+    .filter((s) => !isFree(s) && !isCompleted(s))
+    .map((s) => s.title.trim())
+    .filter((title) => title !== '');
+  if (open.length === 0) return '';
+  if (open.includes(keep)) return keep;
+  return open[Math.min(open.length - 1, Math.floor(random() * open.length))];
 }
