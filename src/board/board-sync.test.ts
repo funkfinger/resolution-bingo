@@ -1,5 +1,13 @@
-import { CENTER_SQUARE, createBoard, createStarterBoard, setSquareFree, setSquareTitle, type Board, type Square } from './board';
-import { planSync } from './board-sync';
+import {
+  CENTER_SQUARE,
+  createBoard,
+  createStarterBoard,
+  setSquareFree,
+  setSquareTitle,
+  type Board,
+  type Square,
+} from './board';
+import { movingPlaces, noteMove, noteMoveSent, planSync, type Move } from './board-sync';
 
 const EMPTY: Square = { title: '', completedAt: null };
 const goal = (title: string, completedAt: string | null = null): Square => ({
@@ -221,5 +229,44 @@ describe('planSync and the card a person starts with', () => {
     const plan = planSync(theirs, { userId: 'them', pending: [] }, 'me', new Map());
     expect(plan.board).toEqual(createStarterBoard());
     expect(plan.state.pending).toEqual([CENTER_SQUARE]);
+  });
+});
+
+describe('moves the server has not had yet', () => {
+  const move = (a: number, b: number, atA: string, atB: string): Move => ({
+    a,
+    b,
+    atA: goal(atA),
+    atB: goal(atB),
+  });
+
+  it('are kept in order and let go of oldest first', () => {
+    let state = noteMove({ userId: 'me', pending: [] }, move(0, 1, 'B', 'A'));
+    state = noteMove(state, move(2, 3, 'D', 'C'));
+    expect(movingPlaces(state)).toEqual(new Set([0, 1, 2, 3]));
+    state = noteMoveSent(state);
+    expect(state.moves).toEqual([move(2, 3, 'D', 'C')]);
+    expect(noteMoveSent(state)).toEqual({ userId: 'me', pending: [] });
+  });
+
+  it("keep this phone's squares at their places over the server's older copy", () => {
+    const local = boardWith({ 0: 'Karaoke', 1: 'Pottery', 2: 'Kite' });
+    const state = { userId: 'me', pending: [], moves: [move(0, 1, 'Karaoke', 'Pottery')] };
+    const remote = new Map([
+      [0, goal('Pottery')],
+      [1, goal('Karaoke')],
+      [2, goal('Kite (from the iPad)')],
+    ]);
+    const plan = planSync(local, state, 'me', remote);
+    expect(plan.board.squares[0].title).toBe('Karaoke');
+    expect(plan.board.squares[1].title).toBe('Pottery');
+    expect(plan.board.squares[2].title).toBe('Kite (from the iPad)');
+    expect(plan.state.moves).toEqual(state.moves);
+  });
+
+  it("are dropped for anyone else's account", () => {
+    const state = { userId: 'someone', pending: [], moves: [move(0, 1, 'B', 'A')] };
+    const plan = planSync(boardWith({ 0: 'B', 1: 'A' }), state, 'me', new Map([[0, goal('X')]]));
+    expect(plan.state).toEqual({ userId: 'me', pending: [] });
   });
 });

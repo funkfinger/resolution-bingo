@@ -16,7 +16,7 @@ const other: Photo = { uri: 'file:///other.jpg', width: 1200, height: 1600 };
 
 function fakeCamera(taken: Taken | Error = { kind: 'photo', photo: kite }): Camera {
   const answer = () => (taken instanceof Error ? Promise.reject(taken) : Promise.resolve(taken));
-  return { take: jest.fn(answer), choose: jest.fn(answer) };
+  return { take: jest.fn(answer), choose: jest.fn(answer), copy: jest.fn(async () => kite) };
 }
 
 /** "Fly a kite" is done, "Go bowling" is not, and the third square is free. */

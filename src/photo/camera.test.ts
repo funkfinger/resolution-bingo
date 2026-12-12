@@ -103,11 +103,15 @@ describe('printPicture', () => {
   it('makes a small JPEG and hands it back as a data: address', async () => {
     manipulate.mockResolvedValue({ uri: 'file:///p.jpg', width: 480, height: 360, base64: 'QUJD' });
     expect(await printPicture('file:///kite.jpg')).toBe('data:image/jpeg;base64,QUJD');
-    expect(manipulate).toHaveBeenCalledWith('file:///kite.jpg', [{ resize: { width: PRINT_WIDTH } }], {
-      compress: PHOTO_QUALITY,
-      format: 'jpeg',
-      base64: true,
-    });
+    expect(manipulate).toHaveBeenCalledWith(
+      'file:///kite.jpg',
+      [{ resize: { width: PRINT_WIDTH } }],
+      {
+        compress: PHOTO_QUALITY,
+        format: 'jpeg',
+        base64: true,
+      },
+    );
   });
 
   it('throws when the phone hands back no picture', async () => {
@@ -116,3 +120,17 @@ describe('printPicture', () => {
   });
 });
 
+describe('copying a picture to the phone', () => {
+  it('writes the picture at an address out again as a JPEG on the phone', async () => {
+    expect(await deviceCamera.copy('https://files.test/5.jpg')).toEqual({
+      uri: 'file:///small.jpg',
+      width: 1600,
+      height: 1200,
+    });
+    expect(manipulate).toHaveBeenCalledWith(
+      'https://files.test/5.jpg',
+      [],
+      expect.objectContaining({ format: 'jpeg' }),
+    );
+  });
+});

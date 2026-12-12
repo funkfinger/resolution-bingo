@@ -21,6 +21,11 @@ export type Camera = {
   take: () => Promise<Taken>;
   /** Opens the photo library's own picker, which needs no permission. */
   choose: () => Promise<Taken>;
+  /**
+   * Keeps a copy on the phone of a picture at an address, such as a photo in the account that
+   * was taken on another device. Used when a goal moves and its photo goes with it.
+   */
+  copy: (uri: string) => Promise<Photo>;
 };
 
 /** Still pictures only, and nothing about where or when it was taken. */
@@ -56,6 +61,14 @@ export const deviceCamera: Camera = {
   },
   async choose() {
     return read(await ImagePicker.launchImageLibraryAsync(OPTIONS));
+  },
+  async copy(uri) {
+    // Written out again as it is: already small, and a JPEG.
+    const result = await manipulateAsync(uri, [], {
+      compress: PHOTO_QUALITY,
+      format: SaveFormat.JPEG,
+    });
+    return { uri: result.uri, width: result.width, height: result.height };
   },
 };
 

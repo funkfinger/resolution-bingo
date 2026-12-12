@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { SQUARE_COUNT, createStarterBoard, type Board, type Square } from './board';
-import { INITIAL_SYNC_STATE, type SyncState } from './board-sync';
+import { INITIAL_SYNC_STATE, type Move, type SyncState } from './board-sync';
 
 /** On-device persistence. The device copy is what the app shows; the server is synced to it. */
 export const BOARD_STORAGE_KEY = 'board.v1';
@@ -51,8 +51,18 @@ function isSyncState(value: unknown): value is SyncState {
     (state.userId === null || typeof state.userId === 'string') &&
     Array.isArray(state.pending) &&
     state.pending.every((p) => Number.isInteger(p) && p >= 0 && p < SQUARE_COUNT) &&
-    (state.titlePending === undefined || state.titlePending === true)
+    (state.titlePending === undefined || state.titlePending === true) &&
+    (state.moves === undefined || (Array.isArray(state.moves) && state.moves.every(isMove)))
   );
+}
+
+const isPlace = (p: unknown) =>
+  Number.isInteger(p) && (p as number) >= 0 && (p as number) < SQUARE_COUNT;
+
+function isMove(value: unknown): value is Move {
+  if (typeof value !== 'object' || value === null) return false;
+  const move = value as Record<string, unknown>;
+  return isPlace(move.a) && isPlace(move.b) && isSquare(move.atA) && isSquare(move.atB);
 }
 
 /** Returns the saved sync state, or "never synced" if nothing usable is stored. */

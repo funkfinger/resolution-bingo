@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { SQUARE_COUNT } from '@/board/board';
 
-import { NO_PHOTOS, type Photo, type Photos } from './photo';
+import { NO_PHOTOS, withPhoto, withoutPhoto, type Photo, type Photos } from './photo';
 import type { KeptPhoto, KeptPhotos } from './photo-store';
 
 /**
@@ -81,6 +81,42 @@ export function planPhotoSync(
     return { photos, state: { userId, unsent: Object.keys(photos).map(Number), removed: [] } };
   }
   return { photos: NO_PHOTOS, state: { userId, unsent: [], removed: [] } };
+}
+
+/**
+ * After squares `a` and `b` swap places, each one's photo goes with it. Works on the phone's
+ * photos: a photo only in the account must be copied to the phone first and handed in as
+ * `brought`, by the place it was at. The account is told by the usual notes: a place that now
+ * has a photo sends it, a place that had one and now has none takes it off. Sending is
+ * replacing, so telling the account twice does no harm.
+ */
+export function swapPhotos(
+  photos: Photos,
+  kept: KeptPhotos,
+  state: PhotoSync,
+  a: number,
+  b: number,
+  brought: Photos = NO_PHOTOS,
+): { photos: Photos; state: PhotoSync } {
+  const hidden = (index: number) => state.removed.includes(index);
+  const at = (index: number) => photos[index] ?? brought[index];
+  const had = (index: number) => at(index) !== undefined || (!hidden(index) && index in kept);
+  const fromA = at(a);
+  const fromB = at(b);
+  let next = withoutPhoto(withoutPhoto(photos, a), b);
+  let notes = state;
+  for (const [place, photo] of [
+    [a, fromB],
+    [b, fromA],
+  ] as const) {
+    if (photo !== undefined) {
+      next = withPhoto(next, place, photo);
+      notes = noteAdded(notes, place);
+    } else if (had(place)) {
+      notes = noteRemoved(notes, place);
+    }
+  }
+  return { photos: next, state: notes };
 }
 
 /** A photo as drawn: from the phone, from the account, or the phone's with the account's to fall back on. */

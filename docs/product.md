@@ -111,5 +111,10 @@ Proposed, not designed or started. In no agreed order.
   JavaScript only (`board-print.ts`), so it can come over the air at any time.
 - Colour themes (Jay, 2026-12-10): card colours beyond light and dark, perhaps chosen with
   an app icon (`docs/features/app-icons.md`). JavaScript only.
+- Should a done goal move? (Jay, 2026-12-12) For now anything moves, and a move that finishes
+  a line plays the sign ([Move squares](features/move-squares.md)). Jay wants to think about
+  whether that makes a bingo too easy: perhaps only goals not yet done move, or a move never
+  celebrates.
+- Moving squares on the card itself (drag on the grid), not only in the list.
 - Goal text inside the daub: when a square is daubed, give its text enough
   padding that the words sit inside the blot instead of running past its edges.

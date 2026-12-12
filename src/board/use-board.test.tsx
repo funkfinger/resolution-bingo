@@ -4,6 +4,7 @@ import { AppState, type AppStateStatus } from 'react-native';
 
 import { createBoard, createStarterBoard, setSquareTitle, type Board, type Square } from './board';
 import type { RemoteBoard } from './board-remote';
+import type { Move } from './board-sync';
 import { loadBoard, loadSyncState, saveBoard, saveSyncState } from './board-storage';
 import { useBoard } from './use-board';
 
@@ -32,15 +33,37 @@ function fakeServer(initial: [number, Square][] = []) {
   });
   const announceBingo = jest.fn(async () => {});
   const announceGoal = jest.fn(async (_position: number, _photo?: boolean) => {});
+  // Every call, in order, so a test can see a save waited for a move.
+  const log: string[] = [];
+  saveSquare.mockImplementation(async (position: number, square: Square) => {
+    log.push(`save ${position}`);
+    saved.set(position, square);
+  });
+  const swapSquares = jest.fn(async (move: Move) => {
+    log.push(`swap ${move.a} ${move.b}`);
+    saved.set(move.a, move.atA);
+    saved.set(move.b, move.atB);
+  });
   const open = jest.fn(async (): Promise<RemoteBoard> => ({
     squares: new Map(saved),
     title: name.title,
     saveSquare,
     saveTitle,
+    swapSquares,
     announceGoal,
     announceBingo,
   }));
-  return { saved, name, saveSquare, saveTitle, announceGoal, announceBingo, open };
+  return {
+    saved,
+    name,
+    log,
+    saveSquare,
+    saveTitle,
+    swapSquares,
+    announceGoal,
+    announceBingo,
+    open,
+  };
 }
 
 async function mount(userId: string | null, open: (userId: string) => Promise<RemoteBoard>) {
@@ -591,5 +614,89 @@ describe('a change made on another device', () => {
 
     expect(server.open).toHaveBeenCalledTimes(1);
     expect(listeners).toHaveLength(0);
+  });
+});
+
+describe('moving squares', () => {
+  it('swaps two squares on the phone and keeps the card that way', async () => {
+    await saveBoard(boardWith({ 0: 'Kite', 1: 'Bread' }));
+    const { result } = await mount(null, fakeServer().open);
+    await act(async () => result.current.move(0, 1));
+    expect(result.current.board?.squares[0].title).toBe('Bread');
+    expect(result.current.board?.squares[1].title).toBe('Kite');
+    await settled(async () => expect((await loadBoard()).squares[0].title).toBe('Bread'));
+    // Never met an account: nothing waits for a server.
+    expect((await loadSyncState()).moves).toBeUndefined();
+  });
+
+  it('tells the server what each place holds afterwards', async () => {
+    const server = fakeServer([
+      [0, goal('Kite')],
+      [1, goal('Bread', '2027-02-03T04:05:06.789Z')],
+    ]);
+    const { result } = await mount('me', server.open);
+    await settled(() => expect(result.current.board?.squares[0].title).toBe('Kite'));
+    await act(async () => result.current.move(0, 1));
+    await settled(() =>
+      expect(server.swapSquares).toHaveBeenCalledWith({
+        a: 0,
+        b: 1,
+        atA: goal('Bread', '2027-02-03T04:05:06.789Z'),
+        atB: goal('Kite'),
+      }),
+    );
+    await settled(async () => expect((await loadSyncState()).moves).toBeUndefined());
+    expect(server.saveSquare).not.toHaveBeenCalled();
+  });
+
+  it('keeps a move made offline and sends it the next time the card opens', async () => {
+    const server = fakeServer([
+      [0, goal('Kite')],
+      [1, goal('Bread')],
+    ]);
+    const first = await mount('me', server.open);
+    await settled(() => expect(first.result.current.board?.squares[0].title).toBe('Kite'));
+    server.swapSquares.mockRejectedValueOnce(new Error('offline'));
+    await act(async () => first.result.current.move(0, 1));
+    await settled(async () => expect((await loadSyncState()).moves).toHaveLength(1));
+    await first.unmount();
+
+    const { result } = await mount('me', server.open);
+    await settled(() => expect(server.saved.get(0)?.title).toBe('Bread'));
+    // The server's older copy did not undo the move on the phone.
+    expect(result.current.board?.squares[0].title).toBe('Bread');
+    await settled(async () => expect((await loadSyncState()).moves).toBeUndefined());
+  });
+
+  it('sends an edit to a moved square after the move, never before', async () => {
+    const server = fakeServer([
+      [0, goal('Kite')],
+      [1, goal('Bread')],
+    ]);
+    const { result } = await mount('me', server.open);
+    await settled(() => expect(result.current.board?.squares[0].title).toBe('Kite'));
+    await act(async () => {
+      result.current.setTitle(0, 'Kite festival');
+      result.current.move(0, 1);
+    });
+    await settled(() => expect(server.saved.get(1)?.title).toBe('Kite festival'));
+    expect(server.saved.get(0)?.title).toBe('Bread');
+    expect(server.log.indexOf('swap 0 1')).toBeLessThan(server.log.lastIndexOf('save 0'));
+  });
+
+  it('tells friends about a line the move finished', async () => {
+    const done = '2027-02-03T04:05:06.789Z';
+    const server = fakeServer([
+      [0, goal('A', done)],
+      [1, goal('B', done)],
+      [2, goal('C', done)],
+      [3, goal('D', done)],
+      [9, goal('E', done)],
+    ]);
+    const { result } = await mount('me', server.open);
+    await settled(() => expect(result.current.board?.squares[9].title).toBe('E'));
+    expect(server.announceBingo).not.toHaveBeenCalled();
+    await act(async () => result.current.move(9, 4));
+    await settled(() => expect(server.announceBingo).toHaveBeenCalledTimes(1));
   });
 });
