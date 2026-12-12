@@ -1501,3 +1501,25 @@ Later the same day Jay backlogged alternate app icons ("I can't think of compell
 change it"), and at his yes `expo-alternate-app-icons` came out again: with no icons built in it
 did nothing, and icons need a build of their own anyway. So 1.3 carries three, not four.
 
+
+## 2026-12-12: The website moves into this repository
+
+**Decision:** funkfinger.com and the share page live in `site/` here, and the
+private repository `funkfinger/funkfinger-site` is retired. The files came
+across as they were on 2026-12-12, without that repository's history. The
+privacy policy, terms and support page are markdown (`site/src/bingo/`), built
+into the pages by Eleventy. This replaces where the policy lives in the
+decision of 2026-12-03; that it has one copy stands.
+
+**Why:** Jay, 2026-12-12: the app is open source, he wants "a single source of
+information, and having two repos seems awkward", and then "we should move the
+whole site and retire the funkfinger-site repo". The policy can now be read
+beside the code it describes, and a change to what the app keeps can change
+the policy in the same pull request.
+
+Claude's choices: `site/` is a package of its own, so the app's `package.json`
+(part of the native fingerprint) is untouched and the app's jest, lint and
+typecheck leave the folder alone; CI gains a job that builds the site and runs
+its tests and the share page's; publishing stays by hand (`site/deploy.sh`,
+`site/bingo-share/deploy.sh`), with Jay's yes. The cost accepted: the front
+page and `/apps/`, which are about more than Bingo, sit in Bingo's repository.

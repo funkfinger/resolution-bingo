@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Funkfinger Bingo</title>
+    <meta name="description" content="A bingo card of fun things to do this year." />
+    <!-- A shared card is for the people it was sent to: keep it out of search
+         engines, and tell no other site which card was being looked at. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <!-- Only this site's own files, and the one server the card comes from.
+         No inline scripts or styles. A photo on a card is fetched from that
+         server by the script and shown from memory, which is what "blob:" is
+         for; no picture is loaded from another address. The server's address
+         is also in config.js; a test checks the two agree. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src https://uuluepvticlztipvczzj.supabase.co; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/icon.png" />
+    <link rel="stylesheet" href="/share.css" />
+    <script type="module" src="/main.js"></script>
+  </head>
+  <body>
+    <main id="page" aria-busy="true">
+      <p class="loading">Fetching the card&hellip;</p>
+    </main>
+    <noscript><p class="loading">This page needs JavaScript to show the card.</p></noscript>
+  </body>
+</html>

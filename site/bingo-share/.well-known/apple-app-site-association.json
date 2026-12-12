@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["4C84FEF592.com.funkfinger.bingo"],
+        "components": [{ "/": "/invite" }, { "/": "/invite/*" }]
+      }
+    ]
+  }
+}
