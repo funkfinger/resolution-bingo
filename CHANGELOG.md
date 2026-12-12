@@ -10,8 +10,19 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
-- A widget: put your card on your Home Screen or Lock Screen. Small shows your daubs and the count, medium suggests an open goal for next, large has every goal. Tap it to open your card. Needs the next build from the store.
-- Tap to copy: tap your invite code on Friends, or your card's link in the share sheet, and it's copied. Needs the next build from the store.
+## 1.3.0, build 21 (2026-12-12, TestFlight)
+
+The first 1.3 build. Everything since build 19 is built in.
+
+### New
+- A widget: put your card on your Home Screen or Lock Screen. Small shows your daubs and the count, medium suggests an open goal for next, large has every goal. Tap it to open your card.
+- Tap to copy: tap your invite code on Friends, or your card's link in the share sheet, and it's copied.
+
+### Behind the scenes
+- Room for what comes next in 1.3 over the air: drawn celebrations and shake for an idea. Nothing uses them yet.
+
+## 1.2.0, build 19, over the air (2026-12-08)
+
 - Account: a "Screen name" box. It shows the name your friends see, and you can change it, or give yourself one if Apple never shared yours.
 - Friends: the "Hear the cheers?" card is gone. The checkboxes under each friend are always there; ticking one turns notifications on (your phone asks first if it never has), and after a yes you hear about every friend until you untick what you don't want.
 
