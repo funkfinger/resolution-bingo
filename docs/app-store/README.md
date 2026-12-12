@@ -40,6 +40,19 @@ back from it. In the Asset Library they are `iphone-1-fun-things.png` and so on,
 `ipad-…`, so they can be told from the design session's five, which came off the version and
 stay in the library. The 2026-12-06 eight came off the iPad slot and stay there too.
 
+A sixth, iPhone only, was added on 2026-12-12 for the widget (version 1.3.0):
+`6-progress-at-a-glance.png`, "Progress / at a glance" on tomato (`#FF6A4D`, the one colour of
+the palette the other five don't use), made from `11-home-widgets.png` (the iPhone 17
+simulator's Home Screen in dark, with the small and medium widgets, from a Release build).
+The headline is Jay's pick of four; the break after "Progress" is forced (`\n` in
+`shots.json`) so "a" doesn't end the first line. There is no iPad widget picture, so the shot
+is marked `"only": ["iphone"]`. `all-six.png` is the six side by side. Not uploaded.
+
+Run `compose.py` with a current Pillow: Xcode's Python has Pillow 9.5, which fails on the
+phone's island. `uv run --no-project --with pillow python compose.py …` works. A newer
+Pillow draws the first five a few pixels differently from the committed files, so they were
+left as they are (they are what App Store Connect holds).
+
 ## Retaking them
 
 Retake them when the look of the board changes. The steps, the sample board and a helper

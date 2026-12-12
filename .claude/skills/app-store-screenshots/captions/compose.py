@@ -4,14 +4,16 @@
     python3 compose.py shots.json <device> <raw screenshots dir> <out dir>
 
 <device> is a key of "devices" in shots.json: iphone or ipad. Needs Python 3 with Pillow
-(pip install pillow). Run it from the repository's root after `npm ci`: the two fonts are
+(pip install pillow; Xcode's Pillow 9.5 is too old). Run it from the repository's root after `npm ci`: the two fonts are
 read from node_modules/@expo-google-fonts, the same files the app loads.
 
 Each shot: a raw screenshot, a headline, a line under it and a ground colour. The raw
 screenshot is drawn inside a plain device outline (not Apple's artwork); "pop" lifts one piece
 of a screenshot out, enlarged, in a ruled tile. Every position in shots.json is a fraction of
 a width or a height, never a pixel, so one description serves both sizes; where the two
-layouts differ, "pop" has a part for each device. Output is RGB with no alpha.
+layouts differ, "pop" has a part for each device. "only" limits a shot to the devices it
+names (the widgets have no iPad picture). A "\n" in a headline forces a line break. Output is
+RGB with no alpha.
 
 First written in Jay's design session of 2026-12-08 (iPhone only, pixel positions).
 """
@@ -25,15 +27,19 @@ FONTS = {
 
 
 def wrap(text, font, width):
-    lines, cur = [], ""
-    for word in text.split():
-        trial = (cur + " " + word).strip()
-        if font.getlength(trial) > width and cur:
-            lines.append(cur)
-            cur = word
-        else:
-            cur = trial
-    return lines + [cur]
+    """Lines of text no wider than width; a "\\n" in the text always starts a new line."""
+    lines = []
+    for part in text.split("\n"):
+        cur = ""
+        for word in part.split():
+            trial = (cur + " " + word).strip()
+            if font.getlength(trial) > width and cur:
+                lines.append(cur)
+                cur = word
+            else:
+                cur = trial
+        lines.append(cur)
+    return lines
 
 
 def compose(shot, dev, grounds, raw):
@@ -99,6 +105,8 @@ def main(spec_path, device, raw, out):
     spec = json.load(open(spec_path))
     dev = dict(spec["devices"][device], name=device)
     for shot in spec["shots"]:
+        if device not in shot.get("only", [device]):
+            continue
         path = f"{out}/{shot['out']}.png"
         compose(shot, dev, spec["grounds"], raw).save(path)
         print(path)

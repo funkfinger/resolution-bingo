@@ -16,7 +16,8 @@
     "red": { "ground": "#B3261E", "head": "#F3E9D2", "sub": "#F3E9D2" },
     "green": { "ground": "#12332B", "head": "#F0E2C4", "sub": "#C4CDB4" },
     "mustard": { "ground": "#E9B44C", "head": "#2A1A14", "sub": "#2A1A14" },
-    "cream": { "ground": "#F3E9D2", "head": "#B3261E", "sub": "#2A1A14" }
+    "cream": { "ground": "#F3E9D2", "head": "#B3261E", "sub": "#2A1A14" },
+    "tomato": { "ground": "#FF6A4D", "head": "#0B241E", "sub": "#0B241E" }
   },
   "shots": [
     {
@@ -61,6 +62,14 @@
         "iphone": { "from": "07-board-dark", "crop": [0.539, 0.8162, 0.8342, 0.8833], "width": 0.5609, "at": [0.2488, 0.7475] },
         "ipad": { "from": "07-board-dark", "crop": [0.51, 0.893, 0.635, 0.937], "width": 0.36, "at": [0.32, 0.76] }
       }
+    },
+    {
+      "out": "6-progress-at-a-glance",
+      "screen": "11-home-widgets",
+      "ground": "tomato",
+      "only": ["iphone"],
+      "head": "Progress\nat a glance",
+      "sub": "Your daubs, your count, and a nudge for next."
     }
   ]
 }
