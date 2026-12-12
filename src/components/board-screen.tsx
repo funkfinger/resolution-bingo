@@ -12,7 +12,6 @@ import {
   isBlackout,
   isCompleted,
   isFree,
-  swapSquares,
   toggleSquare,
   type Board,
 } from '@/board/board';
@@ -56,7 +55,7 @@ export function celebrationFor(board: Board, index: number): Celebration | null 
  * What a change to the card is worth celebrating: a full card, or a line that wasn't finished
  * before. A move counts as much as a daub (Jay, 2026-12-12; `docs/features/move-squares.md`).
  */
-export function celebrationBetween(before: Board, after: Board): Celebration | null {
+function celebrationBetween(before: Board, after: Board): Celebration | null {
   if (isBlackout(after) && !isBlackout(before)) return 'BLACKOUT!';
   const had = new Set(findBingos(before).map((line) => line.join()));
   return findBingos(after).some((line) => !had.has(line.join())) ? 'BINGO!' : null;
@@ -185,23 +184,19 @@ export function BoardScreen({
   };
   const counts = cheerCounts(friendsCheers.cheers, board);
 
-  /** Swaps two squares; their photos and cheers go along. A line it finishes is celebrated. */
+  /**
+   * Swaps two squares; their photos and cheers go along. Nothing is celebrated, even a line
+   * the move finishes: moving is arranging the card, not playing it (Jay, 2026-12-12).
+   */
   const moveSquare = async (from: number, to: number) => {
     if (!(await movePhotos(from, to))) {
       setMoveNote(PHOTO_COPY.cantMove);
       return;
     }
     setMoveNote(null);
-    const earnedByMove = celebrationBetween(board, swapSquares(board, from, to));
     move(from, to);
     // Friends' cheers are kept by place: read again once the server has them in their new places.
     friendsCheers.refresh();
-    if (earnedByMove !== null) {
-      const feel = earnedByMove === 'BLACKOUT!' ? haptics.blackout : haptics.bingo;
-      feel();
-      sounds.yay();
-      setCelebration({ id: (celebration?.id ?? 0) + 1, text: earnedByMove });
-    }
   };
 
   const sign = celebration !== null && (

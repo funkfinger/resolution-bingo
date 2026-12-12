@@ -154,17 +154,7 @@ export function useBoard(
       for (const position of [move.a, move.b]) {
         if (sync.current.pending.includes(position)) send(position);
       }
-      // A move can finish a line. With the whole card on the server, the server works out
-      // whether any line is news, as it does for a daub.
-      const current = latest.current;
-      if (
-        current !== null &&
-        sync.current.pending.length === 0 &&
-        (sync.current.moves ?? []).length === 0 &&
-        findBingos(current).length > 0
-      ) {
-        void target.announceBingo();
-      }
+      // A move tells friends nothing, even one that lines up a bingo (Jay, 2026-12-12).
     });
   }, [send]);
 

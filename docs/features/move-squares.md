@@ -28,9 +28,9 @@ takes its place.
 
 ## Decided (Jay, 2026-12-12)
 
-1. Anything moves, done goals included, and a move that finishes a line plays the BINGO! sign
-   (BLACKOUT! for a full card) and tells friends, as a daub does. To be revisited: backlog,
-   "Should a done goal move?" (`docs/product.md`).
+1. Anything moves, done goals included. A move celebrates nothing and tells friends nothing,
+   even one that lines up a bingo. Jay may seal the card once the goals are in (backlog, "Seal
+   the card", `docs/product.md`), which would change this.
 2. The free square moves like any other.
 3. A drop swaps the two squares.
 4. Photos and cheers move with the goal, with the server change below.
@@ -43,14 +43,15 @@ takes its place.
 - `swap_squares` (migration `20261212000000`, `supabase/tests/swap-squares.dbtest.mjs`): the
   owner only, both squares and their cheers in one go. It is told what each place holds
   afterwards and does nothing if the server already holds that, so sending it twice is safe.
-  Not open to someone signed out.
+  What friends were already told about the goal or a cheer on it (`private.sent_notices`) moves
+  with it, so it isn't news twice. Not open to someone signed out.
 - Photos (`swapPhotos` in `photo-sync.ts`, `usePhotos().move`): each place's photo goes to the
   other. A photo only in the account is first copied to the phone (`Camera.copy`); then the
   new place sends it and the old one takes it off, through the photo sync that already exists.
   If the copy fails the move doesn't happen, and the list says why.
 - The list (`board-list.tsx`): a grip at the end of every row. Hold and drag; the row follows
   the finger and the row it would land on is outlined. VoiceOver: "Move up" and "Move down" on
-  the grip, one place at a time. The board screen plays the sign when a move finishes a line.
+  the grip, one place at a time. No sign, sound or notice for a move.
 
 ## Not yet seen
 

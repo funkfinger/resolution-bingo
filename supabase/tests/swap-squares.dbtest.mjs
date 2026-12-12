@@ -70,7 +70,14 @@ describe('swapping two squares', () => {
   });
 
   it('puts each square in the other place', async () => {
-    const { rows: result } = await swap(ana, board, 0, 1, ['Bake bread', DONE, false], ['Fly a kite', null, false]);
+    const { rows: result } = await swap(
+      ana,
+      board,
+      0,
+      1,
+      ['Bake bread', DONE, false],
+      ['Fly a kite', null, false],
+    );
     assert.equal(result[0].swapped, true);
     const after = await squares(board);
     assert.equal(after[0].title, 'Bake bread');
@@ -85,6 +92,32 @@ describe('swapping two squares', () => {
     await cheer(cat, board, 1, '👏');
     await swap(ana, board, 0, 1, ['Bake bread', DONE, false], ['Fly a kite', null, false]);
     assert.deepEqual(await cheersOn(board), ['0:👏', '0:🔥', '1:🎉']);
+  });
+
+  it('takes along what friends were already told about the goal and its cheers', async () => {
+    const note = (key) =>
+      db.pool.query('insert into private.sent_notices (key, about) values ($1, $2)', [key, ana]);
+    await note(`goal:${board}:1`);
+    await note(`cheer:${board}:0:${ben}`);
+    await note(`cheer:${board}:1:${ben}`);
+    await note(`cheer:${board}:1:${cat}`);
+    await note(`bingo:${board}:0`);
+    await swap(ana, board, 0, 1, ['Bake bread', DONE, false], ['Fly a kite', null, false]);
+    const keys = (
+      await rows('select key from private.sent_notices where about = $1 order by key', [ana])
+    )
+      .map((r) => r.key)
+      .sort();
+    assert.deepEqual(
+      keys,
+      [
+        `bingo:${board}:0`,
+        `cheer:${board}:0:${ben}`,
+        `cheer:${board}:0:${cat}`,
+        `cheer:${board}:1:${ben}`,
+        `goal:${board}:0`,
+      ].sort(),
+    );
   });
 
   it('does nothing when sent again, so it never swaps back', async () => {
@@ -116,8 +149,14 @@ describe('swapping two squares', () => {
   });
 
   it('wants two different places on the card', async () => {
-    await assert.rejects(swap(ana, board, 0, 0, ['', null, false], ['', null, false]), /Two different/);
-    await assert.rejects(swap(ana, board, 0, 25, ['', null, false], ['', null, false]), /Two different/);
+    await assert.rejects(
+      swap(ana, board, 0, 0, ['', null, false], ['', null, false]),
+      /Two different/,
+    );
+    await assert.rejects(
+      swap(ana, board, 0, 25, ['', null, false], ['', null, false]),
+      /Two different/,
+    );
   });
 
   it('is not open to someone signed out', async () => {

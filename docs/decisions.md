@@ -1506,10 +1506,11 @@ did nothing, and icons need a build of their own anyway. So 1.3 carries three, n
 Jay asked to move squares around, at least in the list view (`docs/features/move-squares.md`).
 His answers that day:
 
-- Anything moves, done goals and the free square included. A move that finishes a line plays
-  the BINGO! sign (or BLACKOUT!), as a daub would, and friends hear of the line. Jay wants to
-  think again about whether done goals should move ("let's revisit at some point"), so it is in
-  the backlog.
+- Anything moves, done goals and the free square included. A move celebrates nothing and tells
+  friends nothing, even one that lines up a bingo. Jay first said a move that finishes a line
+  should play the sign, then, the same day: "not worry if the new placement caused a bingo or
+  not". He is thinking about sealing the card once the goals are in, with daubing only after
+  that (backlog, "Seal the card").
 - A drop swaps the two squares; nothing else on the card moves.
 - A goal's photo and friends' cheers go with it.
 
@@ -1520,5 +1521,6 @@ a save to a place a move will set waits for the move. A photo only in the accoun
 the phone first and then sent to its new place, so photos use the sync that exists; if it can't
 be copied, the move doesn't happen and the list says so. Dragging is a grip at the end of each
 row (React Native's own `PanResponder`, no new package), with "Move up" and "Move down" for
-VoiceOver. A friend's open card and a share link show the new order the next time they read it.
+VoiceOver. What friends were already told about a goal or a cheer on it (`private.sent_notices`)
+moves with the square, so a moved goal isn't news twice. A friend's open card and a share link show the new order the next time they read it.
 

@@ -684,7 +684,7 @@ describe('moving squares', () => {
     expect(server.log.indexOf('swap 0 1')).toBeLessThan(server.log.lastIndexOf('save 0'));
   });
 
-  it('tells friends about a line the move finished', async () => {
+  it('tells friends nothing, even when the move lines up a bingo', async () => {
     const done = '2027-02-03T04:05:06.789Z';
     const server = fakeServer([
       [0, goal('A', done)],
@@ -697,6 +697,9 @@ describe('moving squares', () => {
     await settled(() => expect(result.current.board?.squares[9].title).toBe('E'));
     expect(server.announceBingo).not.toHaveBeenCalled();
     await act(async () => result.current.move(9, 4));
-    await settled(() => expect(server.announceBingo).toHaveBeenCalledTimes(1));
+    await settled(() => expect(server.swapSquares).toHaveBeenCalled());
+    await settled(async () => expect((await loadSyncState()).moves).toBeUndefined());
+    expect(server.announceBingo).not.toHaveBeenCalled();
+    expect(server.announceGoal).not.toHaveBeenCalled();
   });
 });

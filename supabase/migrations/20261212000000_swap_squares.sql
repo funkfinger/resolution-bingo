@@ -9,6 +9,11 @@
 -- The app says what each place should hold after the swap, not "swap". If
 -- the server already holds exactly that, nothing happens: a swap sent again
 -- (the answer to the first was lost) does not swap back.
+--
+-- What friends have already been told about a goal, or a cheer on it, is
+-- kept by place too (`private.sent_notices`), so that moves along: a done
+-- goal moved and daubed again elsewhere isn't news twice. Lines are kept by
+-- line, not square, and stay as they are: a move doesn't announce anything.
 
 create function public.swap_squares(
   board uuid,
@@ -71,6 +76,25 @@ begin
   insert into public.cheers (board_id, position, from_user, emoji, created_at)
     select m.board_id, case when m.position = a then b else a end, m.from_user, m.emoji, m.created_at
     from unnest(moved) m;
+
+  -- Notices kept by place go with their square. Two steps, since a key can't
+  -- take the other's while it is still there.
+  update private.sent_notices n
+    set key = 'moving:' || n.key
+    where n.key in ('goal:' || board || ':' || a, 'goal:' || board || ':' || b)
+       or n.key like 'cheer:' || board || ':' || a || ':%'
+       or n.key like 'cheer:' || board || ':' || b || ':%';
+  update private.sent_notices n
+    set key = case
+      when n.key = 'moving:goal:' || board || ':' || a then 'goal:' || board || ':' || b
+      when n.key = 'moving:goal:' || board || ':' || b then 'goal:' || board || ':' || a
+      when n.key like 'moving:cheer:' || board || ':' || a || ':%'
+        then 'cheer:' || board || ':' || b
+             || substr(n.key, length('moving:cheer:' || board || ':' || a) + 1)
+      else 'cheer:' || board || ':' || a
+             || substr(n.key, length('moving:cheer:' || board || ':' || b) + 1)
+    end
+    where n.key like 'moving:%';
 
   return true;
 end;
