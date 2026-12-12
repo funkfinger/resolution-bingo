@@ -32,6 +32,12 @@ describe('the splash', () => {
     expect(screen.getAllByTestId('floating-letter')).toHaveLength(5);
   });
 
+  it('carries the Funkfinger logo', async () => {
+    await renderIntro();
+    expect(screen.getByTestId('funkfinger-logo')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Funkfinger')).toBeOnTheScreen();
+  });
+
   it('has no Skip, only Next', async () => {
     await renderIntro();
     expect(screen.queryByText('Skip')).not.toBeOnTheScreen();

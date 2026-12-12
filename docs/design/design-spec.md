@@ -231,6 +231,7 @@ The artboards are a guide to layout and content, not to exact measurements. Wher
 ### Splash
 
 - Full-screen stripes in `squareBorder` and `background`. The artboard uses 3pt stripes, slightly heavier than the banner's 2pt, because fine stripes over a whole screen can shimmer; adjust on a device if needed.
+- Above it, the Funkfinger logo (`assets/images/funkfinger_logo.svg`, drawn by `FunkfingerLogo` in `squareText`), 96pt tall on its own ruled paper plate (4pt `squareBorder` border, 14pt padding). Added 2026-12-12 at Jay's request; it is the maker's mark, not the title. The same logo, 56pt in `textMuted`, sits over the version line at the foot of Account and Connect!.
 - A ruled paper plate (4pt `squareBorder` border, `background` fill) reading "FUNKFINGER'S RESOLUTION" in caps, Barlow Condensed 700, about 24pt, 0.16em tracking, in `squareText`.
 - Below it, the five letters B I N G O at large size (about 92pt on the artboard) in the banner's outlined style.
 - Motion: each letter floats up and down about 12pt either side of its rest position, 1.4 s each way, easing in and out, forever; each letter starts 0.18 s after the one before it, so the word moves as a slow wave. Reduced motion: the letters stay still.
