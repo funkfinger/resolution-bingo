@@ -11,6 +11,13 @@ export type Celebration = 'BINGO!' | 'BLACKOUT!';
 /** How long the sign is up; the confetti falls while it is. */
 export const SIGN_MS = 2600;
 const SIGN_HEIGHT = 100;
+export const SIGN_WIDTH = 300;
+/**
+ * The letters' size for each word. "BLACKOUT!" is long: at 40pt it was as
+ * wide as "BINGO!" at 64pt and, with its outline and shadow, nearly met the
+ * sign's edges. At 34pt it is about 218pt wide, leaving clear stripes each side.
+ */
+export const LETTER_SIZE: Record<Celebration, number> = { 'BINGO!': 64, 'BLACKOUT!': 34 };
 
 /**
  * The sign itself, standing still: a striped plate with a hard shadow and the
@@ -29,7 +36,7 @@ export function SignFace({ text }: { text: Celebration }) {
         ]}>
         <Stripes color={palette.squareBorder} height={SIGN_HEIGHT} />
         <OutlinedText
-          style={[styles.letters, text === 'BLACKOUT!' && styles.longLetters]}
+          style={[styles.letters, { fontSize: LETTER_SIZE[text] }]}
           fill={palette.background}
           outline={palette.squareBorder}
           shadow={3}>
@@ -137,7 +144,7 @@ export function BingoSign({ text, onDone }: Props) {
 
 const styles = StyleSheet.create({
   over: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-  sign: { width: 300, maxWidth: '96%' },
+  sign: { width: SIGN_WIDTH, maxWidth: '96%' },
   // A hard shadow: the sign's own shape again, 8pt lower.
   shadow: {
     position: 'absolute',
@@ -148,7 +155,5 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.25)',
   },
   face: { height: SIGN_HEIGHT, borderWidth: 4, overflow: 'hidden', justifyContent: 'center' },
-  letters: { fontFamily: fonts.display, fontSize: 64, lineHeight: 84, textAlign: 'center' },
-  // Nine letters have to fit the same sign.
-  longLetters: { fontSize: 40, lineHeight: 84 },
+  letters: { fontFamily: fonts.display, lineHeight: 84, textAlign: 'center' },
 });
