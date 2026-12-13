@@ -106,7 +106,7 @@ type GripProps = {
 };
 
 /**
- * The handle at the end of a row: hold and drag it to move the square. A class, so its one
+ * The handle at the start of a row, on the left: hold and drag it to move the square. A class, so its one
  * gesture handler lives as long as the row does.
  */
 class Grip extends Component<GripProps> {
@@ -228,6 +228,19 @@ export function BoardList({
                 lifted && { transform: [{ translateY: shift }] },
                 landing && { outlineColor: palette.accent, outlineWidth: 3, outlineStyle: 'solid' },
               ]}>
+              {/* The grip comes first, on the left (Jay, 2026-12-12). */}
+              {onMoveSquare !== undefined && (
+                <Grip
+                  index={index}
+                  name={name}
+                  color={ink}
+                  background={background}
+                  onLift={lift}
+                  onDrag={drag}
+                  onDrop={drop}
+                  onStep={step}
+                />
+              )}
               <Pressable
                 testID={`row-${index}`}
                 accessibilityRole="button"
@@ -287,18 +300,6 @@ export function BoardList({
                   )}
                 </View>
               </Pressable>
-              {onMoveSquare !== undefined && (
-                <Grip
-                  index={index}
-                  name={name}
-                  color={ink}
-                  background={background}
-                  onLift={lift}
-                  onDrag={drag}
-                  onDrop={drop}
-                  onStep={step}
-                />
-              )}
             </Animated.View>
           );
         })}

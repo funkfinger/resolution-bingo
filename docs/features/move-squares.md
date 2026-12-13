@@ -51,7 +51,7 @@ takes its place.
   other. A photo only in the account is first copied to the phone (`Camera.copy`); then the
   new place sends it and the old one takes it off, through the photo sync that already exists.
   If the copy fails the move doesn't happen, and the list says why.
-- The list (`board-list.tsx`): a grip at the end of every row. Hold and drag; the row follows
+- The list (`board-list.tsx`): a grip at the start of every row, on the left (moved from the end, Jay, 2026-12-12). Hold and drag; the row follows
   the finger and the row it would land on is outlined. VoiceOver: "Move up" and "Move down" on
   the grip, one place at a time. No sign, sound or notice for a move.
 

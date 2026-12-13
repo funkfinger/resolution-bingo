@@ -11,7 +11,7 @@ When a build is made, give those lines its number and date.
 ## Not yet in a build
 
 ### New
-- Move your squares: in the list, hold the grip at the end of a row and drag it onto another square, and the two swap places. Photos and friends' cheers go along.
+- Move your squares: in the list, hold the grip at the start of a row and drag it onto another square, and the two swap places. Photos and friends' cheers go along.
 - The Funkfinger logo on the opening screen, and at the foot of Account and Connect!.
 - Shake for an idea: in the goal editor, shake your phone and an idea fills in.
 - A daub splashes: drops of ink flick out as it lands.
