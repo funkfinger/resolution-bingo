@@ -28,7 +28,8 @@ The visual style is built for the board (grid and list), the goal editor,
 the bottom menu and the Connect! and Account screens; the Friends screen
 followed on 2026-12-08 (laid out like Account; seen in a browser with made-up friends, not on a phone), and every button has the rule round it, the filled one too (`docs/design/design-spec.md`). Of the celebrations, the BINGO! / BLACKOUT! sign, the dauber drop and haptics are built; the mustard
 sweep (with a bounce, then the sign and Skia-drawn paper confetti) was built on 2026-12-12 after Jay picked it from
-three browser mock-ups (`docs/features/animation.md`); merged and published to build 21 that day, and Jay said it tested OK on his phone (his word; whether a blackout was tried is not recorded).
+three browser mock-ups (`docs/features/animation.md`); merged and published to build 21 that day, and Jay said it tested OK on his phone (his word; whether a blackout was tried is not recorded). Ink specks when a daub lands, and shake for an idea in the goal editor (`docs/features/shake-for-an-idea.md`), were built
+the same evening for the next build; tested against fakes only.
 An introduction (a splash and four screens) shows on first open. "Reset app" (Account and
 Connect!) was taken out on 2026-12-04; starting a card over waits for archiving or deleting a board.
 Tapping a goal or a free square opens its details (`SquareDetails`: the goal in full, when it
