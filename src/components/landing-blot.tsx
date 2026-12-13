@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  AccessibilityInfo,
+  Animated,
+  Easing,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
+
+import { BOUNCE_MS } from '@/components/sweep';
 
 /** How big the blot starts, and how long it takes to show (`docs/design/design-spec.md`). */
 export const DROP_FROM = 1.25;
@@ -65,6 +74,50 @@ export function LandingBlot({ style, turn, onLanded, testID, children }: Props) 
     <Animated.View
       testID={testID}
       style={[style, { opacity: shown, transform: [{ rotate: `${turn}deg` }, { scale: size }] }]}>
+      {children}
+    </Animated.View>
+  );
+}
+
+/** How far a dauber swells as the mustard sweep reaches it (`docs/design/design-spec.md`). */
+export const BOUNCE_TO = 1.08;
+
+/**
+ * A blot the mustard sweep has just reached: it swells a little and settles back, once. With
+ * reduced motion it stays still.
+ */
+export function BouncingBlot({ style, turn, testID, children }: Props) {
+  const [size] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    let cancelled = false;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .catch(() => false)
+      .then((reduced) => {
+        if (cancelled || reduced) return;
+        Animated.sequence([
+          Animated.timing(size, {
+            toValue: BOUNCE_TO,
+            duration: BOUNCE_MS / 2,
+            easing: Easing.out(Easing.quad),
+            useNativeDriver: true,
+          }),
+          Animated.timing(size, {
+            toValue: 1,
+            duration: BOUNCE_MS / 2,
+            easing: Easing.in(Easing.quad),
+            useNativeDriver: true,
+          }),
+        ]).start();
+      });
+    return () => {
+      cancelled = true;
+      size.stopAnimation();
+    };
+  }, [size]);
+  return (
+    <Animated.View
+      testID={testID}
+      style={[style, { transform: [{ rotate: `${turn}deg` }, { scale: size }] }]}>
       {children}
     </Animated.View>
   );

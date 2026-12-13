@@ -19,6 +19,11 @@ type Props = {
   landing?: number | null;
   /** That blot has settled. */
   onLanded?: () => void;
+  /**
+   * A mustard sweep under way: which squares it reaches, and how many milliseconds from now.
+   * `id` is new for each sweep.
+   */
+  sweep?: { id: number; delays: ReadonlyMap<number, number> } | null;
   /** Drawn over the card and no bigger than it: the BINGO! sign. */
   children?: ReactNode;
 };
@@ -68,6 +73,7 @@ export function BoardGrid({
   cheerCounts,
   landing = null,
   onLanded,
+  sweep = null,
   children,
 }: Props) {
   const palette = usePalette();
@@ -95,9 +101,12 @@ export function BoardGrid({
             <View key={r} style={styles.row}>
               {row.map((item, c) => {
                 const index = r * BOARD_SIZE + c;
+                const sweepDelay = sweep?.delays.get(index);
                 return (
                   <SquareTile
-                    key={index}
+                    // A square the sweep is coming to is drawn afresh, so its wait starts now.
+                    key={sweepDelay === undefined ? index : `${index}-sweep-${sweep?.id}`}
+                    sweepDelay={sweepDelay}
                     testIDs
                     square={item}
                     size={square}
