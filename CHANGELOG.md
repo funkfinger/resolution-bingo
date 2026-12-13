@@ -10,6 +10,10 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+## 1.3.0, build 22 (2026-12-12, TestFlight)
+
+Everything here also reached build 21 over the air; build 22 has it built in.
+
 ### New
 - Move your squares: on the card, hold a square to pick it up and drop it on another; in the list, drag the grip at the start of a row. The two swap places, and photos and friends' cheers go along.
 - The Funkfinger logo on the opening screen, and at the foot of Account and Connect!.
