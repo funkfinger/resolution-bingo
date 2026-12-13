@@ -6,7 +6,7 @@
 layout: page.njk
 title: Funkfinger Bingo privacy policy
 description: What Funkfinger Bingo keeps, where, and how to delete it.
-updated: December 8, 2026
+updated: December 13, 2026
 ---
 
 Funkfinger Bingo is a bingo card of fun things you want to do this year. This page says
@@ -50,7 +50,8 @@ our server keeps:
   If you do, the photo is kept with your board, one per goal, made smaller first. Photos
   you added before signing in are sent when you sign in. A photo is removed when you
   remove it, when you clear the goal, or when you delete your account. If you mark a
-  goal not done, its photo is kept but not shown.
+  goal not done, its photo is kept but not shown. You can write a short caption under a
+  photo; it is kept and removed with the photo, and your friends can read it.
 - **Your friends and cheers.** Who you are friends with in the app, and the cheers you
   give and get.
 - **A token from Apple.** It lets us tell Apple to forget the app if you delete your
@@ -62,8 +63,8 @@ our server keeps:
   goals, bingos or blackouts, we keep that choice so the server knows not to send them.
   It is removed if either of you deletes your account or you stop being friends.
 - **Reports.** If you report a friend, we keep your report: the reason you chose, a copy
-  of that friend’s name and goals as they were, and which goals had a photo. The photos
-  themselves aren’t copied.
+  of that friend’s name and goals as they were, which goals had a photo, and each photo’s
+  caption. The photos themselves aren’t copied.
 - **A share link, if you make one.** A long random code kept with your board, and
   whether it shares your photos. The code is what makes your link yours. It is replaced
   when you make a new link, and removed when you stop sharing or delete your account.
@@ -195,6 +196,9 @@ a big one, we’ll say so in the app.
 
 What has changed so far:
 
+- **December 13, 2026:** added captions. You can write a short caption under a photo on
+  your goal; it is kept with the photo, friends can read it, and a report about a friend
+  copies their captions along with their goals.
 - **December 8, 2026:** you can change your screen name, the name friends see, on the
   Account screen. Before, it was only the name Apple shared.
 - **December 8, 2026:** a new share link now shows the photos on goals you’ve done

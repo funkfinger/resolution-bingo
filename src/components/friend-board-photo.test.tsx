@@ -1,7 +1,13 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { render, screen, userEvent } from '@testing-library/react-native';
 
-import { createBoard, setSquareTitle, toggleSquare, type Board } from '@/board/board';
+import {
+  createBoard,
+  setSquareCaption,
+  setSquareTitle,
+  toggleSquare,
+  type Board,
+} from '@/board/board';
 import { loadCheers } from '@/friends/cheers-remote';
 import { loadFriendBoard } from '@/friends/friend-board';
 import { PHOTO_COPY } from '@/photo/photo';
@@ -23,10 +29,10 @@ const link = (index: number) => ({
   cacheKey: `${index}@1`,
 });
 
-/** "Fly a kite" is done; "Go bowling" is not. */
+/** "Fly a kite" is done, with a caption; "Go bowling" is not. */
 function adasBoard(): Board {
   let board = setSquareTitle(createBoard(), 0, 'Fly a kite');
-  board = toggleSquare(board, 0);
+  board = setSquareCaption(toggleSquare(board, 0), 0, 'so windy');
   return setSquareTitle(board, 1, 'Go bowling');
 }
 
@@ -61,6 +67,9 @@ describe("a photo on a friend's goal", () => {
     expect(await screen.findByLabelText(PHOTO_COPY.label)).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: PHOTO_COPY.remove })).toBeNull();
     expect(screen.queryByRole('button', { name: PHOTO_COPY.take })).toBeNull();
+    // Its caption under it, to read, not to change.
+    expect(screen.getByTestId('square-photo-caption')).toHaveTextContent('so windy');
+    expect(screen.queryByLabelText(PHOTO_COPY.captionLabel)).toBeNull();
   });
 
   it('stays hidden on a goal that is not done, even if the account still has one', async () => {

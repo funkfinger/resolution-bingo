@@ -5,6 +5,7 @@ import {
   findBingos,
   isCompleted,
   setBoardTitle,
+  setSquareCaption,
   setSquareFree,
   setSquareTitle,
   swapSquares,
@@ -37,6 +38,8 @@ export type UseBoard = {
    */
   tellFriends: (index: number, photo: boolean) => void;
   setFree: (index: number, free: boolean) => void;
+  /** The line under a goal's photo; empty takes it off. */
+  setCaption: (index: number, caption: string) => void;
   /** Names the board; an empty name goes back to the default. */
   rename: (title: string) => void;
   /** Swaps two squares: each goes to the other's place, with its cheers and anything else on it. */
@@ -279,6 +282,11 @@ export function useBoard(
     [update],
   );
 
+  const setCaption = useCallback(
+    (index: number, caption: string) => update(index, (b) => setSquareCaption(b, index, caption)),
+    [update],
+  );
+
   const rename = useCallback(
     (title: string) => {
       const current = latest.current;
@@ -318,5 +326,5 @@ export function useBoard(
     [sendMove],
   );
 
-  return { board, setTitle, toggle, tellFriends, setFree, rename, move };
+  return { board, setTitle, toggle, tellFriends, setFree, setCaption, rename, move };
 }

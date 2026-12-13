@@ -13,7 +13,8 @@ function isSquare(value: unknown): value is Square {
   return (
     typeof square.title === 'string' &&
     (square.completedAt === null || typeof square.completedAt === 'string') &&
-    (square.free === undefined || square.free === true)
+    (square.free === undefined || square.free === true) &&
+    (square.caption === undefined || typeof square.caption === 'string')
   );
 }
 

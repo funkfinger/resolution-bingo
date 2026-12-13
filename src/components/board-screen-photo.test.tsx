@@ -2,8 +2,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { render, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
-import { createBoard, setSquareFree, setSquareTitle, toggleSquare } from '@/board/board';
-import { saveBoard } from '@/board/board-storage';
+import {
+  createBoard,
+  setSquareCaption,
+  setSquareFree,
+  setSquareTitle,
+  toggleSquare,
+} from '@/board/board';
+import { loadBoard, saveBoard } from '@/board/board-storage';
 import { type Camera, type Taken } from '@/photo/camera';
 import { PHOTO_COPY, loadPhotos, savePhotos, type Photo } from '@/photo/photo';
 
@@ -154,5 +160,45 @@ describe('a photo on a goal', () => {
     await user.press(screen.getByLabelText(/Fly a kite/));
     expect(await screen.findByLabelText(PHOTO_COPY.label)).toBeOnTheScreen();
     expect(await loadPhotos()).toEqual({ 0: kite });
+  });
+
+  describe('its caption', () => {
+    const field = () => screen.getByLabelText(PHOTO_COPY.captionLabel);
+
+    it('is kept with the goal on Save, and not on Cancel', async () => {
+      await savePhotos({ 0: kite });
+      const user = await renderBoard(fakeCamera());
+      await user.press(screen.getByLabelText(/Fly a kite/));
+      await user.type(field(), 'windy!');
+      await user.press(screen.getByRole('button', { name: 'Cancel' }));
+      expect((await loadBoard()).squares[0]).not.toHaveProperty('caption');
+
+      await user.press(screen.getByLabelText(/Fly a kite/));
+      await user.type(field(), 'windy!');
+      await user.press(screen.getByRole('button', { name: 'Save' }));
+      expect((await loadBoard()).squares[0].caption).toBe('windy!');
+
+      await user.press(screen.getByLabelText(/Fly a kite/));
+      expect(field()).toHaveProp('value', 'windy!');
+    });
+
+    it('goes with the photo when it is taken off', async () => {
+      await savePhotos({ 0: kite });
+      let board = setSquareTitle(createBoard(), 0, 'Fly a kite');
+      board = setSquareCaption(toggleSquare(board, 0), 0, 'windy!');
+      await saveBoard(board);
+      await render(<BoardScreen camera={fakeCamera()} />);
+      await screen.findByLabelText('My bingo board');
+      const user = userEvent.setup();
+      await user.press(screen.getByLabelText(/Fly a kite/));
+      await user.press(screen.getByRole('button', { name: PHOTO_COPY.remove }));
+      expect(screen.queryByLabelText(PHOTO_COPY.captionLabel)).toBeNull();
+      await waitFor(async () =>
+        expect((await loadBoard()).squares[0]).not.toHaveProperty('caption'),
+      );
+      // Saved without a photo, there is no caption to put back either.
+      await user.press(screen.getByRole('button', { name: 'Save' }));
+      expect((await loadBoard()).squares[0]).not.toHaveProperty('caption');
+    });
   });
 });

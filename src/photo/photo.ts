@@ -59,6 +59,9 @@ export const PHOTO_COPY = {
   /** Over the two buttons in a done goal's drawer (Jay, 2026-12-13). */
   invite: 'Add photographic evidence?',
   label: 'A photo of this goal, done',
+  /** The caption's field, on the strip under the photo. */
+  captionHint: 'Add a caption',
+  captionLabel: 'Caption',
   working: 'Getting your photo ready…',
   noCamera:
     'Funkfinger Bingo isn’t allowed to use the camera. You can turn that on in Settings, or choose a photo instead.',

@@ -27,7 +27,7 @@ export async function loadFriendBoard(
 
   const rows = await client
     .from('squares')
-    .select('position, title, completed_at, is_free')
+    .select('position, title, completed_at, is_free, photo_caption')
     .eq('board_id', (found.data as { id: string }).id);
   if (rows.error) throw rows.error;
 

@@ -88,6 +88,32 @@ describe('SquarePhoto', () => {
     });
   });
 
+  describe('the caption', () => {
+    it('is a line to write on under my photo, as the strip of its frame', async () => {
+      const onCaption = jest.fn();
+      await render(<SquarePhoto photo={kite} caption="" onCaption={onCaption} />);
+      const field = screen.getByLabelText(PHOTO_COPY.captionLabel);
+      expect(field).toHaveProp('placeholder', 'Add a caption');
+      expect(field).toHaveProp('maxLength', 80);
+      expect(screen.getByTestId('square-photo-frame')).toContainElement(field);
+      fireEvent.changeText(field, 'still warm!');
+      expect(onCaption).toHaveBeenCalledWith('still warm!');
+    });
+
+    it('is not offered before there is a photo', async () => {
+      await render(<SquarePhoto photo={undefined} caption="" onCaption={nothing} />);
+      expect(screen.queryByLabelText(PHOTO_COPY.captionLabel)).toBeNull();
+    });
+
+    it("is only read under a friend's photo, and not drawn when there is none", async () => {
+      await render(<SquarePhoto friend photo={kite} caption="still warm!" onCaption={nothing} />);
+      expect(screen.getByTestId('square-photo-caption')).toHaveTextContent('still warm!');
+      expect(screen.queryByLabelText(PHOTO_COPY.captionLabel)).toBeNull();
+      await render(<SquarePhoto friend photo={kite} caption="" />);
+      expect(screen.queryByTestId('square-photo-caption')).toBeNull();
+    });
+  });
+
   describe("on a friend's goal", () => {
     it('is the picture alone: nothing to take it off with', async () => {
       await render(<SquarePhoto friend photo={{ ...spare, width: 0, height: 0 }} />);

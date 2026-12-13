@@ -2,6 +2,7 @@ import {
   BOARD_SIZE,
   BOARD_TITLE_MAX,
   boardYear,
+  CAPTION_MAX,
   completedCount,
   CENTER_SQUARE,
   createBoard,
@@ -14,6 +15,7 @@ import {
   isFree,
   LINES,
   setBoardTitle,
+  setSquareCaption,
   setSquareFree,
   setSquareTitle,
   SQUARE_COUNT,
@@ -340,5 +342,44 @@ describe('the card a person starts with', () => {
     expect(isUntouchedStarter(setSquareFree(starter, 3, true))).toBe(false);
     expect(isUntouchedStarter(setSquareFree(starter, CENTER_SQUARE, false))).toBe(false);
     expect(isUntouchedStarter(setBoardTitle(starter, 'Mine'))).toBe(false);
+  });
+});
+
+describe('a caption on a photo', () => {
+  const done = toggleSquare(setSquareTitle(createBoard(), 0, 'Bake bread'), 0, NOW);
+  const captioned = setSquareCaption(done, 0, '  still warm!  ');
+
+  it('is trimmed and kept on the goal', () => {
+    expect(captioned.squares[0].caption).toBe('still warm!');
+  });
+
+  it('is cut to its limit, counting an emoji as one', () => {
+    const long = setSquareCaption(done, 0, '🍞'.repeat(CAPTION_MAX + 5));
+    expect([...(long.squares[0].caption ?? '')]).toHaveLength(CAPTION_MAX);
+  });
+
+  it('comes off when emptied, leaving no trace on the square', () => {
+    expect(setSquareCaption(captioned, 0, ' ').squares[0]).not.toHaveProperty('caption');
+  });
+
+  it('changes nothing when it is the same', () => {
+    expect(setSquareCaption(captioned, 0, 'still warm!')).toBe(captioned);
+  });
+
+  it('is only for a goal: an empty or free square is left alone', () => {
+    const board = setSquareFree(createBoard(), 3, true);
+    expect(setSquareCaption(board, 3, 'hi')).toBe(board);
+    expect(setSquareCaption(board, 4, 'hi')).toBe(board);
+  });
+
+  it('stays when the goal is reworded or marked not done, and goes when it is emptied or freed', () => {
+    expect(setSquareTitle(captioned, 0, 'Bake sourdough').squares[0].caption).toBe('still warm!');
+    expect(toggleSquare(captioned, 0, NOW).squares[0].caption).toBe('still warm!');
+    expect(setSquareTitle(captioned, 0, '').squares[0]).not.toHaveProperty('caption');
+    expect(setSquareFree(captioned, 0, true).squares[0]).not.toHaveProperty('caption');
+  });
+
+  it('moves with its square', () => {
+    expect(swapSquares(captioned, 0, 7).squares[7].caption).toBe('still warm!');
   });
 });
