@@ -10,7 +10,7 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
-## 1.3.0, build 22 (2026-12-12, built; not yet uploaded)
+## 1.3.0, build 22 (2026-12-12, TestFlight)
 
 Everything here also reached build 21 over the air; build 22 has it built in.
 
