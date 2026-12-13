@@ -208,8 +208,14 @@ and read back after a reload:
   invite code in them matches Pat's in the database (compared by fingerprint).
 - Screenshots: as they were, six on iPhone and five on iPad (the captioned set). They are from
   before the list's grip moved left and "Done" moved under the goal; neither shows in them.
-- Left as they were: name, subtitle, keywords, promotional text, price and availability.
-  Release is manual, "Sign-in required" is off. No attachment.
+- Keywords (later that day, Jay's choice): "card" swapped for "free":
+  `goals,new year,bucket list,habit,tracker,fun,challenge,2027,free,planner,friends,yearly,resolutions`
+  (99 of 100). Claude noted Apple's guideline 2.3.7 discourages pricing words in metadata;
+  Jay kept "free" and "bucket list".
+- Promotional text (the same evening): " Free and open source." added at the end (150 of 170).
+  It can be changed at any time without review.
+- Left as they were: name, subtitle, price and availability. Release is manual,
+  "Sign-in required" is off. No attachment.
 - Not submitted: "Add for Review" is Jay's to press.
 
 Known going in: build 10's built-in code is from before the Apple token change
