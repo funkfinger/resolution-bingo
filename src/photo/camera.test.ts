@@ -116,3 +116,17 @@ describe('printPicture', () => {
   });
 });
 
+describe('copying a picture to the phone', () => {
+  it('writes the picture at an address out again as a JPEG on the phone', async () => {
+    expect(await deviceCamera.copy('https://files.test/5.jpg')).toEqual({
+      uri: 'file:///small.jpg',
+      width: 1600,
+      height: 1200,
+    });
+    expect(manipulate).toHaveBeenCalledWith(
+      'https://files.test/5.jpg',
+      [],
+      expect.objectContaining({ format: 'jpeg' }),
+    );
+  });
+});

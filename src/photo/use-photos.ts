@@ -9,6 +9,7 @@ import {
   savePhotos,
   withPhoto,
   withoutPhoto,
+  type Photo,
   type Photos,
 } from './photo';
 import { NONE_KEPT, openMyPhotoStore, type KeptPhotos, type PhotoStore } from './photo-store';
@@ -22,6 +23,7 @@ import {
   planPhotoSync,
   savePhotoSync,
   shownPhotos,
+  swapPhotos,
   type PhotoSync,
   type ShownPhotos,
 } from './photo-sync';
@@ -36,6 +38,11 @@ export type UsePhotos = {
   /** Adds or replaces the square's photo, from the camera or the library. */
   add: (index: number, from: 'camera' | 'library') => Promise<void>;
   remove: (index: number) => void;
+  /**
+   * Swaps the photos of two squares, for a move on the card. False, with a `problem`, when a
+   * photo that is only in the account couldn't be brought to the phone: the move should wait.
+   */
+  move: (a: number, b: number) => Promise<boolean>;
 };
 
 /**
@@ -223,7 +230,41 @@ export function usePhotos(
     [keep, note, flush],
   );
 
+  const move = useCallback(
+    async (a: number, b: number) => {
+      setProblem(null);
+      // A photo only in the account (taken on another device) is copied here first, so it can
+      // be sent to its new place like one taken here.
+      const brought: Record<number, Photo> = {};
+      for (const index of [a, b]) {
+        const there = kept[index];
+        if (latest.current[index] !== undefined || there === undefined) continue;
+        if (state.current.removed.includes(index)) continue;
+        try {
+          brought[index] = await camera.copy(there.uri);
+        } catch {
+          setProblem(PHOTO_COPY.cantMove);
+          return false;
+        }
+      }
+      const moved = swapPhotos(latest.current, kept, state.current, a, b, brought);
+      keep(moved.photos);
+      note(moved.state);
+      // What the account had at the two places is out of date: forgotten until it is read again.
+      setKept((before) => {
+        if (!(a in before) && !(b in before)) return before;
+        const rest = { ...before };
+        delete rest[a];
+        delete rest[b];
+        return rest;
+      });
+      flush();
+      return true;
+    },
+    [camera, kept, keep, note, flush],
+  );
+
   const shown = useMemo(() => shownPhotos(photos, kept, sync), [photos, kept, sync]);
 
-  return { photos: shown, busy, problem, add, remove };
+  return { photos: shown, busy, problem, add, remove, move };
 }

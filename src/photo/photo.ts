@@ -61,6 +61,8 @@ export const PHOTO_COPY = {
   noCamera:
     'Funkfinger Bingo isn’t allowed to use the camera. You can turn that on in Settings, or choose a photo instead.',
   problem: 'That photo didn’t work. Another one might.',
+  cantMove:
+    'That goal’s photo couldn’t come along just now, so it stayed put. Try again in a moment.',
 } as const;
 
 const isPhoto = (value: unknown): value is Photo =>

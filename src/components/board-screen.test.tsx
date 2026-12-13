@@ -98,6 +98,33 @@ describe('celebrationFor', () => {
 
 const sign = (text: string) => screen.queryAllByText(text);
 
+describe('BoardScreen, moving squares in the list', () => {
+  const grip = (index: number) => screen.getByTestId(`row-grip-${index}`);
+  const step = (index: number, actionName: 'moveUp' | 'moveDown') =>
+    fireEvent(grip(index), 'accessibilityAction', { nativeEvent: { actionName } });
+
+  it('swaps the two squares and keeps the card that way', async () => {
+    const user = await renderWith(titled(3));
+    await user.press(screen.getByLabelText('Show as a list'));
+    await step(0, 'moveDown');
+    await screen.findByLabelText('Move Goal 2, square 1');
+    expect(screen.getByLabelText('Move Goal 1, square 2')).toBeOnTheScreen();
+    expect((await loadBoard()).squares[1].title).toBe('Goal 1');
+  });
+
+  it('plays nothing when a move lines up a bingo', async () => {
+    let board = titled(5);
+    for (let i = 0; i < 4; i++) board = toggleSquare(board, i);
+    board = toggleSquare(setSquareTitle(board, 5, 'Goal 6'), 5);
+    const user = await renderWith(board);
+    await user.press(screen.getByLabelText('Show as a list'));
+    // "Goal 5" (not done) and "Goal 6" (done) trade places: the top row is all done.
+    await step(4, 'moveDown');
+    await screen.findByLabelText('Move Goal 6, square 5');
+    expect(screen.queryByTestId('sign')).toBeNull();
+  });
+});
+
 describe('BoardScreen', () => {
   it('prints the board under its own name from the header, in both views', async () => {
     const board = titled(3);
@@ -218,7 +245,7 @@ describe('BoardScreen', () => {
     expect(screen.getByLabelText('Square 7, empty')).toBeOnTheScreen();
   });
 
-  it('puts nothing in the details\' place for a photo and friends yet', async () => {
+  it("puts nothing in the details' place for a photo and friends yet", async () => {
     const user = await renderWith(titled(1));
     await user.press(screen.getByLabelText('Square 1, Goal 1, to do'));
     expect(screen.queryByTestId('square-details-more')).toBeNull();

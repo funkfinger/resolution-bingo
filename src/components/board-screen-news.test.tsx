@@ -37,6 +37,7 @@ const kite: Photo = { uri: 'file:///kite.jpg', width: 1600, height: 1200 };
 const camera: Camera = {
   take: jest.fn(async () => ({ kind: 'photo' as const, photo: kite })),
   choose: jest.fn(async () => ({ kind: 'photo' as const, photo: kite })),
+  copy: jest.fn(async () => kite),
 };
 
 /** "Fly a kite" is to do; "Go bowling" is done. */

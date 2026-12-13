@@ -1,0 +1,62 @@
+# Move squares
+
+Status: first slice built (2026-12-12), in the list view. Tested against fakes and seen in a
+browser; the migration is not applied and nothing has been tried on a phone.
+
+## The story
+
+As someone filling in my card, I want to drag a goal to another place, so I can put the ones
+I'd like to do together in a line, or tidy the card the way I like it. At least in the list
+view; the card itself can come later.
+
+## What a move touches
+
+A goal's place on the card (0 to 24, row by row) is more than its spot in a list:
+
+- **Bingos.** A line counts when its five squares are done, so moving a done goal changes
+  which lines are bingos.
+- **Its photo.** The file is named after the place: on the phone (`src/photo/photo.ts`) and in
+  the account's Storage folder (`<me>/<board>/<place>.jpg`, `src/photo/photo-store.ts`).
+- **Friends' cheers.** Saved by place (`public.cheers`, keyed `board_id, position, from_user`),
+  and the access rules let only the friend who cheered change one. The owner can't move them.
+- **The server's copy of the board.** Squares are saved by place (`saveSquare(position, …)`),
+  so a move saves both places it touched.
+- **A share link and a friend looking at the card** see the new order on their next read.
+
+So a move has to carry the photo and the cheers with the goal, or they land on whatever goal
+takes its place.
+
+## Decided (Jay, 2026-12-12)
+
+1. Anything moves, done goals included. A move celebrates nothing and tells friends nothing,
+   even one that lines up a bingo. Jay may seal the card once the goals are in (backlog, "Seal
+   the card", `docs/product.md`), which would change this.
+2. The free square moves like any other.
+3. A drop swaps the two squares.
+4. Photos and cheers move with the goal, with the server change below.
+
+## As built
+
+- `swapSquares` (`src/board/board.ts`) is the rule. `useBoard().move` swaps on the phone at
+  once; signed in, the move waits in the sync state (`moves`, `board-sync.ts`) until the server
+  has it, and a save to either place waits for it.
+- `swap_squares` (migration `20261212000000`, `supabase/tests/swap-squares.dbtest.mjs`): the
+  owner only, both squares and their cheers in one go. It is told what each place holds
+  afterwards and does nothing if the server already holds that, so sending it twice is safe.
+  What friends were already told about the goal or a cheer on it (`private.sent_notices`) moves
+  with it, so it isn't news twice. Not open to someone signed out.
+- Photos (`swapPhotos` in `photo-sync.ts`, `usePhotos().move`): each place's photo goes to the
+  other. A photo only in the account is first copied to the phone (`Camera.copy`); then the
+  new place sends it and the old one takes it off, through the photo sync that already exists.
+  If the copy fails the move doesn't happen, and the list says why.
+- The list (`board-list.tsx`): a grip at the end of every row. Hold and drag; the row follows
+  the finger and the row it would land on is outlined. VoiceOver: "Move up" and "Move down" on
+  the grip, one place at a time. No sign, sound or notice for a move.
+
+## Not yet seen
+
+- On a phone: whether the list scrolls instead of dragging when a grip is held (iOS's own
+  scrolling may win; it didn't in a browser), and how the drag feels.
+- The server half against the real project (the migration needs applying first, with
+  `release-server-change`).
+- A friend's cheers or a photo actually moving, between two real accounts.

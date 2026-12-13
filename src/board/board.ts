@@ -126,6 +126,19 @@ export function setSquareFree(board: Board, index: number, free: boolean): Board
   );
 }
 
+/**
+ * Moves the square at `from` to `to`, and the one at `to` to `from`: a swap, so nothing else on
+ * the card moves (`docs/features/move-squares.md`). Anything moves, done or free.
+ */
+export function swapSquares(board: Board, from: number, to: number): Board {
+  assertIndex(from);
+  assertIndex(to);
+  if (from === to) return board;
+  const squares = [...board.squares];
+  [squares[from], squares[to]] = [squares[to], squares[from]];
+  return { ...board, squares };
+}
+
 /** Marks a square done, or not done if it already was. Empty and free squares can't be completed. */
 export function toggleSquare(board: Board, index: number, now: Date = new Date()): Board {
   assertIndex(index);

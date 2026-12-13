@@ -10,6 +10,9 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+### New
+- Move your squares: in the list, hold the grip at the end of a row and drag it onto another square, and the two swap places. Photos and friends' cheers go along.
+
 ## 1.3.0, build 21 (2026-12-12, TestFlight)
 
 The first 1.3 build. Everything since build 19 is built in.
