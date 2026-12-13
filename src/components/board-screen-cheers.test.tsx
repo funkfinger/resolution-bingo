@@ -44,7 +44,7 @@ describe('cheers on my own board', () => {
     const user = await renderBoard();
     expect(screen.getByLabelText('Ada: Party popper')).toBeOnTheScreen();
 
-    await user.press(screen.getByRole('button', { name: 'Close' }));
+    await user.press(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByLabelText('Ada: Party popper')).not.toBeOnTheScreen();
   });
 
@@ -70,7 +70,7 @@ describe('cheers on my own board', () => {
     const user = await renderBoard();
     await user.press(screen.getByLabelText('Square 2, Go bowling, to do'));
     expect(screen.queryByTestId('square-details-more')).not.toBeOnTheScreen();
-    await user.press(screen.getByRole('button', { name: 'Close' }));
+    await user.press(screen.getByRole('button', { name: 'Cancel' }));
     await user.press(screen.getByLabelText('Square 3, free'));
     expect(screen.queryByTestId('square-details-more')).not.toBeOnTheScreen();
   });

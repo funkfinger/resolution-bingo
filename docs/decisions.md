@@ -1553,3 +1553,13 @@ swaps with the square under where it is let go. Holding a square had done what a
 (2026-12-06); now a tap still opens a square, and a hold lifts it. On a friend's card a hold does
 nothing. Same rule as the list (a swap; photos and cheers go along; nothing celebrated), and
 VoiceOver gets "Move up / down / left / right" on each square. `docs/features/move-squares.md`.
+
+## 2026-12-13 — A goal's details: edit in place, a Done checkbox, Cancel and Save
+
+After "Mark done" the details stayed open for a photo, with "Close", and Jay found Close read as
+the step that would really mark it done. His design, from three rounds of mocks: the goal is edited
+in place behind a pencil (free square and delete under the field, the idea on the keyboard); done
+is a checkbox that fills with a solid square and opens a drawer with the photo; Cancel and Save
+replace Close, and nothing changes until Save. An empty square still opens the editor. Claude's
+choices: photos are kept when taken rather than drafted, and rubbing out a goal's words keeps the
+old ones (Delete goal empties a square). `docs/features/square-details.md`.

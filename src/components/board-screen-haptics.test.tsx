@@ -46,6 +46,9 @@ const hidden = { includeHiddenElements: true };
 const palette = lightPalette;
 const press = (user: ReturnType<typeof userEvent.setup>, name: string) =>
   user.press(screen.getByRole('button', { name }));
+/** Ticks or unticks Done in a goal's details. */
+const tick = (user: ReturnType<typeof userEvent.setup>) =>
+  user.press(screen.getByRole('checkbox', { name: 'Done' }));
 
 beforeEach(async () => {
   felt = [];
@@ -56,19 +59,19 @@ beforeEach(async () => {
 afterEach(() => jest.restoreAllMocks());
 
 describe('the daub landing', () => {
-  it('waits for the details to close: the card behind them is not daubed yet', async () => {
+  it('waits for Save: the card behind the details is not daubed yet', async () => {
     const user = await renderWith(titled(5));
     await user.press(screen.getByTestId('square-0'));
-    await press(user, 'Mark done');
+    await tick(user);
 
-    // The goal is done (its details say so), but nothing has landed on the card.
-    expect(screen.getByRole('button', { name: 'Not done yet' })).toBeOnTheScreen();
+    // Ticked in the details, but nothing has landed on the card.
+    expect(screen.getByRole('checkbox', { name: 'Done' })).toBeChecked();
     expect(screen.queryByTestId('blot-0', hidden)).toBeNull();
     expect(screen.getByText(/0 of 25 done/, hidden)).toBeTruthy();
     expect(felt).toEqual([]);
     expect(heard).toEqual([]);
 
-    await press(user, 'Close');
+    await press(user, 'Save');
     expect(screen.getByText(/1 of 25 done/)).toBeOnTheScreen();
     // The blot arrives on the card. How it drops in is `landing-blot.test.tsx`'s: read here, its
     // first frame raced the clock and was sometimes over on a slow CI runner (2026-12-13).
@@ -85,16 +88,16 @@ describe('the daub landing', () => {
     const user = await renderWith(titled(5, [1]));
     expect(screen.queryAllByTestId('ink-speck')).toHaveLength(0);
     await user.press(screen.getByTestId('square-0'));
-    await press(user, 'Mark done');
-    await press(user, 'Close');
+    await tick(user);
+    await press(user, 'Save');
     expect(await screen.findAllByTestId('ink-speck')).not.toHaveLength(0);
   });
 
   it('settles into a blot like any other', async () => {
     const user = await renderWith(titled(5, [1]));
     await user.press(screen.getByTestId('square-0'));
-    await press(user, 'Mark done');
-    await press(user, 'Close');
+    await tick(user);
+    await press(user, 'Save');
     const settled = () => StyleSheet.flatten(screen.getByTestId('blot-0').props.style);
     await waitFor(() => expect(settled().opacity).toBeUndefined(), { timeout: 4000 });
     expect(settled().transform).toEqual(
@@ -104,20 +107,23 @@ describe('the daub landing', () => {
     );
   });
 
-  it('is felt when "Edit" closes the details too', async () => {
+  it('is felt when the goal was reworded in the same visit', async () => {
     const user = await renderWith(titled(5));
     await user.press(screen.getByTestId('square-0'));
-    await press(user, 'Mark done');
-    await press(user, 'Edit');
+    await press(user, 'Edit goal');
+    await user.type(screen.getByLabelText('Goal'), '!');
+    await tick(user);
+    await press(user, 'Save');
     expect(felt).toEqual(['daub']);
+    expect(screen.getByLabelText('Square 1, Goal 1!, done')).toBeOnTheScreen();
   });
 
   it('is not felt for looking at a goal, or at one already done', async () => {
     const user = await renderWith(titled(5, [1]));
     await user.press(screen.getByTestId('square-0'));
-    await press(user, 'Close');
+    await press(user, 'Save');
     await user.press(screen.getByTestId('square-1'));
-    await press(user, 'Close');
+    await press(user, 'Cancel');
     expect(felt).toEqual([]);
     expect(heard).toEqual([]);
     // A blot that was there is not dropped again.
@@ -127,7 +133,8 @@ describe('the daub landing', () => {
   it('is not felt when the daub is taken back', async () => {
     const user = await renderWith(titled(5, [1]));
     await user.press(screen.getByTestId('square-1'));
-    await press(user, 'Not done yet');
+    await tick(user);
+    await press(user, 'Save');
     expect(felt).toEqual([]);
     expect(heard).toEqual([]);
     expect(screen.queryByTestId('blot-1')).toBeNull();
@@ -136,8 +143,9 @@ describe('the daub landing', () => {
   it('is not felt for a goal marked done and straight back', async () => {
     const user = await renderWith(titled(5));
     await user.press(screen.getByTestId('square-0'));
-    await press(user, 'Mark done');
-    await press(user, 'Not done yet');
+    await tick(user);
+    await tick(user);
+    await press(user, 'Save');
     expect(felt).toEqual([]);
     expect(screen.queryByTestId('blot-0')).toBeNull();
     expect(screen.getByText(/0 of 25 done/)).toBeOnTheScreen();
@@ -147,8 +155,8 @@ describe('the daub landing', () => {
     await saveBoardView('list');
     const user = await renderWith(titled(5));
     await user.press(screen.getByTestId('row-0'));
-    await press(user, 'Mark done');
-    await press(user, 'Close');
+    await tick(user);
+    await press(user, 'Save');
     expect(felt).toEqual(['daub']);
   });
 });
@@ -160,10 +168,10 @@ describe('a sign that is earned', () => {
       StyleSheet.flatten(screen.getByTestId(`square-${index}`).props.style).backgroundColor ===
       palette.bingo;
     await user.press(screen.getByTestId('square-4'));
-    await press(user, 'Mark done');
+    await tick(user);
     // The line is not drawn on the card, nor counted, until the daub lands.
     expect(screen.getByText(/4 of 25 done$/, hidden)).toBeTruthy();
-    await press(user, 'Close');
+    await press(user, 'Save');
     expect(felt).toEqual(['daub']);
     // Counted at once, but not mustard while the daub is still dropping.
     expect(screen.getByText(/5 of 25 done • 1 bingo/)).toBeOnTheScreen();
@@ -182,15 +190,16 @@ describe('a sign that is earned', () => {
     const user = await renderWith(titled(5, [0, 1, 2, 3]));
     const daub = async () => {
       await user.press(screen.getByTestId('square-4'));
-      await press(user, 'Mark done');
-      await press(user, 'Close');
+      await tick(user);
+      await press(user, 'Save');
     };
     await daub();
     await waitFor(() => expect(felt).toEqual(['daub', 'bingo']), { timeout: 5000 });
     const sign = await screen.findByTestId('sign', {}, { timeout: 5000 });
     if (waitForSign) await user.press(sign);
     await user.press(screen.getByTestId('square-4'));
-    await press(user, 'Not done yet');
+    await tick(user);
+    await press(user, 'Save');
     await daub();
     await waitFor(() => expect(felt).toEqual(['daub', 'bingo', 'daub', 'bingo']), {
       timeout: 5000,
@@ -204,8 +213,8 @@ describe('a sign that is earned', () => {
     const all = Array.from({ length: 24 }, (_, i) => i);
     const user = await renderWith(titled(25, all));
     await user.press(screen.getByTestId('square-24'));
-    await press(user, 'Mark done');
-    await press(user, 'Close');
+    await tick(user);
+    await press(user, 'Save');
     await waitFor(() => expect(felt).toEqual(['daub', 'blackout']), { timeout: 5000 });
     await waitFor(() => expect(heard).toEqual(['thump', 'yay']), { timeout: 5000 });
   });
@@ -214,8 +223,8 @@ describe('a sign that is earned', () => {
     await saveBoardView('list');
     const user = await renderWith(titled(5, [0, 1, 2, 3]));
     await user.press(screen.getByTestId('row-4'));
-    await press(user, 'Mark done');
-    await press(user, 'Close');
+    await tick(user);
+    await press(user, 'Save');
     expect(screen.getByTestId('sign')).toBeOnTheScreen();
     await waitFor(() => expect(felt).toEqual(['daub', 'bingo']));
     expect(heard).toEqual(['thump', 'yay']);
@@ -225,8 +234,8 @@ describe('a sign that is earned', () => {
     jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
     const user = await renderWith(titled(5, [0, 1, 2, 3]));
     await user.press(screen.getByTestId('square-4'));
-    await press(user, 'Mark done');
-    await press(user, 'Close');
+    await tick(user);
+    await press(user, 'Save');
     await screen.findByTestId('sign', {}, { timeout: 2000 });
     expect(felt).toEqual(['daub', 'bingo']);
     jest.restoreAllMocks();
@@ -235,8 +244,8 @@ describe('a sign that is earned', () => {
   it('gives nothing more if the screen has gone by then', async () => {
     const user = await renderWith(titled(5, [0, 1, 2, 3]));
     await user.press(screen.getByTestId('square-4'));
-    await press(user, 'Mark done');
-    await press(user, 'Close');
+    await tick(user);
+    await press(user, 'Save');
     await screen.unmount();
     await new Promise((done) => setTimeout(done, 400));
     expect(felt).toEqual(['daub']);

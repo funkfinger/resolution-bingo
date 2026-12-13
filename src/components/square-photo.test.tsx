@@ -76,6 +76,7 @@ describe('SquarePhoto', () => {
 
   it('offers two ways to add one when there is none', async () => {
     await draw(undefined);
+    expect(screen.getByText('Add photographic evidence?')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: PHOTO_COPY.take })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: PHOTO_COPY.choose })).toBeOnTheScreen();
   });

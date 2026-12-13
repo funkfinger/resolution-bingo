@@ -276,6 +276,54 @@ Not checked: two real people; a photo on a goal that is not done staying
 hidden on a friend's card (tested against fakes only); looking at or
 removing a reported photo in the dashboard.
 
+## Edit in place, a done checkbox, Cancel and Save (designed 2026-12-13)
+
+Jay, from his phone: after "Mark done" the details stayed open with the photo
+buttons and "Close", and Close looked like the step that would really mark it
+done. Worked through in mocks the same day; these are his calls.
+
+What I see when I tap a square:
+
+- **An empty square** opens the goal editor, as before (Goal / Free, Cancel, Save).
+- **A goal** opens its details. The header says "Square 25" on one line, with
+  "Row 5, column 5" under it. The goal has a pencil beside it. Under the goal
+  is a full-width **Done** checkbox row, then **Cancel** and **Save**. There
+  is no "Not done yet" line: the checkbox says it.
+- **The pencil** turns the goal into a text field (with its count, "18 of 60").
+  Under the field: **Make it a free square** and **Delete goal**. "Give me an
+  idea" sits on the bar above the keyboard, as in the editor, and shaking the
+  phone asks for one too.
+- **The Done checkbox** is an empty square box. Ticked, the row turns tomato,
+  the box fills with a solid square (never an X, which would read as crossed
+  out), the row says when it was done ("Done today"), and a drawer opens under
+  it, ruled in cream: "Add photographic evidence?" (Jay's words) over Take photo and Choose photo,
+  or the photo with Remove photo. Unticked, the drawer folds away.
+- **A goal that is already done** opens with the box ticked and the drawer open.
+- **A done goal's words can't be changed** (Jay, the same day): while the box is
+  ticked there is no pencil. Untick it to edit the goal; ticking it closes the field.
+- **Friends' cheers** stay where they were, under the goal.
+
+Nothing changes until **Save**: the words, free, delete, and done or not done
+are a draft, and **Cancel** puts the square back as it was when it was opened.
+Save goes back to the card, where a new daub drops and any line it finished is
+swept and celebrated, as before. Friends hear of a goal done when it is saved.
+
+- Choosing "Make it a free square" shows the free square's words in place of
+  the goal, with "Make it a goal again"; Save makes it free (its photo goes, as
+  in the editor). Choosing "Delete goal" says the square will be empty, with
+  "Keep the goal"; Save empties it (its photo goes).
+- Saving with the goal's words all rubbed out keeps the old words: a goal with
+  no words is never wanted, and Delete goal is there for emptying it.
+- A free square's details show what a free square is, with the pencil: typing a
+  goal there makes it a goal on Save.
+- Photos are not part of the draft (Claude's choice, open to change): a photo
+  is kept the moment it is taken, as before. If Cancel leaves the goal not
+  done, the photo is hidden, as when a goal is marked not done.
+- A friend's square is only looked at: no pencil, no checkbox, just Close.
+
+Later, noted by Jay the same day: the X in the board name's editor is confusing
+and destructive.
+
 ## Not decided
 
 Also in `../open-questions.md`, under "Square details".

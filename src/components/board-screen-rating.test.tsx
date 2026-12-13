@@ -39,8 +39,8 @@ async function renderWith(board: Board) {
 
 async function daub(user: ReturnType<typeof userEvent.setup>, id: string) {
   await user.press(screen.getByTestId(id));
-  await user.press(screen.getByRole('button', { name: 'Mark done' }));
-  await user.press(screen.getByRole('button', { name: 'Close' }));
+  await user.press(screen.getByRole('checkbox', { name: 'Done' }));
+  await user.press(screen.getByRole('button', { name: 'Save' }));
 }
 
 /** The sign comes once the daub has landed and the mustard has swept the line. */

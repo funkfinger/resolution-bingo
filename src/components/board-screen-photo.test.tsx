@@ -50,7 +50,7 @@ describe('a photo on a goal', () => {
 
     await user.press(screen.getByLabelText(/Go bowling/));
     expect(screen.queryByTestId('square-photo')).toBeNull();
-    await user.press(screen.getByRole('button', { name: 'Close' }));
+    await user.press(screen.getByRole('button', { name: 'Cancel' }));
 
     await user.press(screen.getByLabelText('Square 3, free'));
     expect(screen.queryByTestId('square-photo')).toBeNull();
@@ -139,14 +139,18 @@ describe('a photo on a goal', () => {
     const user = await renderBoard(fakeCamera());
     await user.press(screen.getByLabelText(/Fly a kite/));
     expect(await screen.findByLabelText(PHOTO_COPY.label)).toBeOnTheScreen();
-    await user.press(screen.getByRole('button', { name: 'Not done yet' }));
+    await user.press(screen.getByRole('checkbox', { name: 'Done' }));
+    await user.press(screen.getByRole('button', { name: 'Save' }));
 
     // Not done: its details show no photo and no way to add one.
     await user.press(screen.getByLabelText(/Fly a kite/));
     expect(screen.queryByTestId('square-photo')).toBeNull();
     expect(await loadPhotos()).toEqual({ 0: kite });
 
-    await user.press(screen.getByRole('button', { name: 'Mark done' }));
+    // Ticking Done brings it back at once, and it is there after Save.
+    await user.press(screen.getByRole('checkbox', { name: 'Done' }));
+    expect(await screen.findByLabelText(PHOTO_COPY.label)).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Save' }));
     await user.press(screen.getByLabelText(/Fly a kite/));
     expect(await screen.findByLabelText(PHOTO_COPY.label)).toBeOnTheScreen();
     expect(await loadPhotos()).toEqual({ 0: kite });

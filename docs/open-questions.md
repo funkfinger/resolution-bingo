@@ -125,6 +125,11 @@ Stories are in `features/friends.md`. The invite-code screen and a read-only fri
 - Analytics and crash reporting for the feedback loop (Sentry? PostHog?).
 - Sign in with Apple works on a TestFlight build (first tried 2026-11-30). The board reached the server too: goals, done times, a free square and the display name from Apple were read back from the database. The Friends screen was checked on Jay's phone on 2026-12-03 against two throwaway accounts made in the database (entering a code, a repeat, his own code, a wrong code, sharing). A friend's card and cheers were checked the same day, both ways, against a throwaway friend with a board ("Pat Pretend (test)", kept on the server for more testing; see `CLAUDE.md`). Not yet checked on a device: two real people trading codes, and signing out.
 - No visible sign that a change is still waiting to be sent. Needed?
+- Changes made offline, then a reconnect (Jay, 2026-12-13): which wins, the phone's or the
+  server's? Today it is decided square by square without asking (`src/board/board-sync.ts`): a
+  square changed on this phone and not yet sent keeps the phone's version and is sent; every
+  other square takes the server's. So if two devices changed the same square, the last one to
+  reconnect wins, silently. Jay thinks it is probably something to ask the person about.
 
 ## Print your board
 Stories are in `features/print-board.md`. The first slice is built; nothing has been seen on a device or on paper.

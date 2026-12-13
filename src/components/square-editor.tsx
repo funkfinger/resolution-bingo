@@ -14,6 +14,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { pickSampleGoal } from '@/board/sample-goals';
 import { ActionButton } from '@/components/action-button';
+import { IdeaBar } from '@/components/idea-bar';
 import { NauticalStar } from '@/components/nautical-star';
 import { deviceHaptics, type Haptics } from '@/haptics/haptics';
 import { useWideMargin } from '@/layout';
@@ -209,40 +210,7 @@ export function SquareEditor({
         </SafeAreaView>
 
         {/* Sits on top of the keyboard. A free square has no keyboard and needs no idea. */}
-        {!free && (
-          <SafeAreaView
-            edges={['bottom']}
-            style={[
-              styles.ideaBar,
-              { backgroundColor: palette.background, borderTopColor: palette.squareBorder },
-            ]}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityHint="Fills in a sample goal you can keep or change. Shaking the phone does it too."
-              onPress={suggest}
-              style={({ pressed }) => [
-                styles.idea,
-                {
-                  borderColor: palette.squareBorder,
-                  backgroundColor: pressed ? palette.squarePressed : palette.background,
-                },
-              ]}>
-              <Svg width={22} height={22} viewBox="0 0 24 24">
-                <Path
-                  d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.3 1.1 2.2h5c.1-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3z"
-                  fill="none"
-                  stroke={palette.squareText}
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </Svg>
-              <Text style={[styles.ideaText, { color: palette.squareText }]}>
-                {ideas.length === 0 ? 'Give me an idea' : 'Another one'}
-              </Text>
-            </Pressable>
-          </SafeAreaView>
-        )}
+        {!free && <IdeaBar onPress={suggest} another={ideas.length > 0} />}
       </KeyboardAvoidingView>
     </Modal>
   );
@@ -295,14 +263,4 @@ const styles = StyleSheet.create({
   },
   actions: { flexDirection: 'row', gap: 10 },
   button: { flex: 1 },
-  ideaBar: { borderTopWidth: 3, alignItems: 'center', paddingHorizontal: 12, paddingVertical: 4 },
-  idea: {
-    height: 44,
-    paddingHorizontal: 12,
-    borderWidth: 2,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  ideaText: { fontFamily: fonts.bold, fontSize: 17 },
 });
