@@ -10,7 +10,7 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
-- The BLACKOUT! sign's word is smaller, so the stripes show around it instead of it filling the sign edge to edge.
+- The BINGO! and BLACKOUT! signs' words are smaller, so the stripes show around them and the "!" isn't cut off.
 
 ## 1.3.0, build 22 (2026-12-12, TestFlight; sent to App Review)
 
