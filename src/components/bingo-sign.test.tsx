@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, StyleSheet } from 'react-native';
 
 import { BINGO_PIECES, BLACKOUT_PIECES } from './confetti';
-import { BingoSign, SIGN_MS } from './bingo-sign';
+import { BingoSign, LETTER_SIZE, SIGN_MS, SIGN_WIDTH } from './bingo-sign';
 
 const hidden = { includeHiddenElements: true };
 const letters = (text: string) => screen.queryAllByText(text, hidden);
@@ -42,6 +42,24 @@ describe('BingoSign', () => {
     await waitFor(() => expect(letters('BLACKOUT!')).not.toHaveLength(0));
     await measured();
     expect(confetti()).toHaveLength(BLACKOUT_PIECES);
+  });
+
+  it('sets the long word smaller', async () => {
+    await render(<BingoSign text="BLACKOUT!" onDone={jest.fn()} />);
+    await waitFor(() => expect(letters('BLACKOUT!')).not.toHaveLength(0));
+    for (const layer of letters('BLACKOUT!')) {
+      expect(StyleSheet.flatten(layer.props.style).fontSize).toBe(LETTER_SIZE['BLACKOUT!']);
+    }
+  });
+
+  it('leaves stripes showing each side of either word', () => {
+    // Alfa Slab One's widths, measured in a browser: em per letter, outline and shadow added.
+    const em = { 'BINGO!': 259.2 / 64, 'BLACKOUT!': 256.9 / 40 };
+    const inside = SIGN_WIDTH - 2 * 4;
+    for (const word of ['BINGO!', 'BLACKOUT!'] as const) {
+      const wide = em[word] * LETTER_SIZE[word] + 2 * 2 + 3;
+      expect((inside - wide) / 2).toBeGreaterThanOrEqual(word === 'BINGO!' ? 10 : 30);
+    }
   });
 
   it('says it out loud for a screen reader, which cannot see the sign', async () => {
