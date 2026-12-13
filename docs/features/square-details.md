@@ -85,11 +85,11 @@ Privacy answers change with the second slice.
 
 What done looks like:
 
-- On my own goal that is done, its details show "Take a photo" and "Choose a
+- On my own goal that is done, its details show "Take photo" and "Choose a
   photo" between the done line and any cheers. Not on a goal that isn't done,
   a free square, or a friend's card.
-- "Take a photo" asks Apple's camera question the first time, then opens the
-  camera. "Choose a photo" opens the library's own picker, which needs no
+- "Take photo" asks Apple's camera question the first time, then opens the
+  camera. "Choose photo" opens the library's own picker, which needs no
   permission.
 - The picture is made no longer than 1,600 pixels on its longer side and
   written out again as a JPEG (quality 0.7) before anything keeps it. Still
@@ -97,7 +97,7 @@ What done looks like:
 - The photo then shows on the details, with "Remove photo" under it. One per
   goal: to change it, remove it and add another.
 - Backing out says nothing. If the camera isn't allowed, one sentence says so
-  and points at Settings or "Choose a photo". If a picture fails, one kind
+  and points at Settings or "Choose photo". If a picture fails, one kind
   sentence, and the buttons are still there.
 - The photo goes when the goal is emptied or made free. (Until 2026-12-06 it
   also went when the goal was marked not done; see "Un-daubing keeps the

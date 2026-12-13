@@ -53,8 +53,8 @@ export function withoutPhoto(photos: Photos, index: number): Photos {
 
 /** The words. A photo is a nice extra, never something owed. */
 export const PHOTO_COPY = {
-  take: 'Take a photo',
-  choose: 'Choose a photo',
+  take: 'Take photo',
+  choose: 'Choose photo',
   remove: 'Remove photo',
   /** Over the two buttons in a done goal's drawer (Jay, 2026-12-13). */
   invite: 'Add photographic evidence?',

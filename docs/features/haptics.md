@@ -9,8 +9,9 @@ the three haptics are in `docs/design/design-spec.md`, "Celebrations".
 
 - I mark a goal done in its details. When I close them, I see the daub land on
   its square and feel a light tap.
-- If that daub finished a line, the BINGO! sign plays and I feel a second,
-  stronger tap. For the last goal on the card, a "success" one.
+- If that daub finished a line, the mustard sweeps along it and I feel a roll of
+  five heavy taps, one for each square. For the last goal on the card, a longer
+  roll of ten and then a "success" one.
 - Nothing is felt for looking at a goal, or for taking a daub back.
 - With Reduce Motion on, the daub fades in. The taps stay.
 - The phone's own setting turns haptics off (Settings, Sounds & Haptics, System
@@ -34,10 +35,11 @@ the three haptics are in `docs/design/design-spec.md`, "Celebrations".
 ## Done looks like
 
 - [x] Light tap and a dropping blot when a goal just done goes back to the card.
-- [x] Medium tap with a bingo, success with a blackout.
+- [x] A tap with a bingo, success with a blackout (a single medium tap until 2026-12-13, now a roll).
 - [x] Reduced motion: fade only.
 - [x] The daub felt on a phone (build 17, Jay, 2026-12-06).
-- [ ] A bingo that feels like more than a daub (backlog, `docs/product.md`).
+- [x] A bingo that feels like more than a daub: a roll of five heavy taps (2026-12-13, after Jay found one
+  medium tap too light, felt on both a first bingo and the same line done again). Not yet felt on a phone.
 - [ ] A blackout felt on a phone.
 
 ## Not in this slice
