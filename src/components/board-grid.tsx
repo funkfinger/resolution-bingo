@@ -98,7 +98,13 @@ export function BoardGrid({
           testID="board-card"
           style={[styles.card, card, { backgroundColor: palette.squareBorder }]}>
           {rowsOf(board.squares, BOARD_SIZE).map((row, r) => (
-            <View key={r} style={styles.row}>
+            // The row a daub is landing in stays over the rows below, so its ink can fly over them.
+            <View
+              key={r}
+              style={[
+                styles.row,
+                landing !== null && Math.floor(landing / BOARD_SIZE) === r && styles.onTop,
+              ]}>
               {row.map((item, c) => {
                 const index = r * BOARD_SIZE + c;
                 const sweepDelay = sweep?.delays.get(index);
@@ -199,6 +205,7 @@ export function CardPiece({
 }
 
 const styles = StyleSheet.create({
+  onTop: { zIndex: 1 },
   room: { flex: 1, alignSelf: 'stretch' },
   // The card and whatever is drawn over it, centred when narrower than the room.
   over: { alignSelf: 'center' },

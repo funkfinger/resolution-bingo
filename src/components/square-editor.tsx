@@ -15,7 +15,10 @@ import Svg, { Path } from 'react-native-svg';
 import { pickSampleGoal } from '@/board/sample-goals';
 import { ActionButton } from '@/components/action-button';
 import { NauticalStar } from '@/components/nautical-star';
+import { deviceHaptics, type Haptics } from '@/haptics/haptics';
 import { useWideMargin } from '@/layout';
+import { deviceMotion, type Motion } from '@/shake/motion';
+import { useShake } from '@/shake/shake';
 import { fonts, usePalette } from '@/theme';
 
 export const MAX_TITLE_LENGTH = 60;
@@ -30,6 +33,9 @@ type Props = {
   onSetFree?: (free: boolean) => void;
   onSave: (title: string) => void;
   onCancel: () => void;
+  /** Tests pass fakes: what was felt, and a phone to shake. */
+  haptics?: Haptics;
+  motion?: Motion;
 };
 
 /**
@@ -45,6 +51,8 @@ export function SquareEditor({
   onSetFree,
   onSave,
   onCancel,
+  haptics = deviceHaptics,
+  motion = deviceMotion,
 }: Props) {
   const palette = usePalette();
   const wide = useWideMargin();
@@ -64,6 +72,17 @@ export function SquareEditor({
     setIdeas([...ideas, idea]);
     setTitle(idea);
   };
+
+  // Shaking the phone asks for an idea too, with a light tap (`docs/features/shake-for-an-idea.md`).
+  // A free square has no goal to fill in, so it isn't listened for then.
+  useShake(
+    () => {
+      suggest();
+      haptics.daub();
+    },
+    !free,
+    motion,
+  );
 
   const save = () => {
     if (free) {
@@ -199,7 +218,7 @@ export function SquareEditor({
             ]}>
             <Pressable
               accessibilityRole="button"
-              accessibilityHint="Fills in a sample goal you can keep or change"
+              accessibilityHint="Fills in a sample goal you can keep or change. Shaking the phone does it too."
               onPress={suggest}
               style={({ pressed }) => [
                 styles.idea,

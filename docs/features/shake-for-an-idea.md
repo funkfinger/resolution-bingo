@@ -1,6 +1,7 @@
 # Shake for an idea
 
-Status: the package is in the 1.3 pull request (2026-12-10); not built.
+Status: built 2026-12-12 (Jay asked for it before the next build). Tested against a fake phone;
+not yet shaken on a real one, and iOS's "shake to undo" has not been checked.
 
 Jay, 2026-12-10: "shake for an idea is a good idea."
 
@@ -17,3 +18,12 @@ with a light tap. The button stays.
 - A file of its own talks to `expo-sensors`; everything else takes a fake in tests, as with
   the other native pieces.
 - iOS's own "shake to undo" can show its alert in a text field; check on a phone.
+
+## As built
+
+- `src/shake/motion.ts` is the only file that talks to `expo-sensors` (read every 50 ms, only
+  while the editor is open for a goal; nothing on the web, which would ask permission).
+- `src/shake/shake.ts`: a shake is three pushes of more than 2.2 g (1.2 g over a still phone)
+  within 0.8 s; after one, the phone is left alone for a second, so one shake gives one idea.
+  The numbers are a first guess, to be tuned on a phone.
+- The idea button's spoken hint says shaking does it too.
