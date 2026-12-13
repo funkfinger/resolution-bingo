@@ -169,6 +169,31 @@ describe('a sign that is earned', () => {
     expect(heard).toEqual(['thump', 'yay']);
   });
 
+  it.each([
+    ['after the sign has gone', true],
+    ['while the sign is still up', false],
+  ])('is felt again for the same line, taken back and done again %s', async (_, waitForSign) => {
+    const user = await renderWith(titled(5, [0, 1, 2, 3]));
+    const daub = async () => {
+      await user.press(screen.getByTestId('square-4'));
+      await press(user, 'Mark done');
+      await press(user, 'Close');
+    };
+    await daub();
+    await waitFor(() => expect(felt).toEqual(['daub', 'bingo']), { timeout: 5000 });
+    const sign = await screen.findByTestId('sign', {}, { timeout: 5000 });
+    if (waitForSign) await user.press(sign);
+    await user.press(screen.getByTestId('square-4'));
+    await press(user, 'Not done yet');
+    await daub();
+    await waitFor(() => expect(felt).toEqual(['daub', 'bingo', 'daub', 'bingo']), {
+      timeout: 5000,
+    });
+    await waitFor(() => expect(heard).toEqual(['thump', 'yay', 'thump', 'yay']), {
+      timeout: 5000,
+    });
+  });
+
   it('gives the success one for a blackout', async () => {
     const all = Array.from({ length: 24 }, (_, i) => i);
     const user = await renderWith(titled(25, all));

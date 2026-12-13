@@ -10,6 +10,8 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+- A bingo is felt as a roll of five strong taps, one for each square, instead of one light one; a blackout rolls longer.
+- The photo buttons on a finished goal say "Take photo" and "Choose photo", so they fit their boxes.
 - The BLACKOUT! sign's word is smaller, so the stripes show around it instead of it filling the sign edge to edge.
 
 ## 1.3.0, build 22 (2026-12-12, TestFlight; sent to App Review)
