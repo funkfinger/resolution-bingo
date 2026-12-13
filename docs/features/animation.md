@@ -1,7 +1,8 @@
 # Drawn animation
 
 Status: the package is in build 21 (1.3.0). The first use, the mustard sweep with weighted
-confetti, is being built (2026-12-12).
+confetti, was merged and published to build 21 on 2026-12-12 (PR 142), and Jay said it tested OK
+on his phone that day. Whether a blackout was tried is not recorded.
 
 ## The bingo: mustard sweep (Jay, 2026-12-12)
 
