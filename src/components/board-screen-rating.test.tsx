@@ -43,6 +43,9 @@ async function daub(user: ReturnType<typeof userEvent.setup>, id: string) {
   await user.press(screen.getByRole('button', { name: 'Close' }));
 }
 
+/** The sign comes once the daub has landed and the mustard has swept the line. */
+const theSign = () => screen.findByTestId('sign', {}, { timeout: 5000 });
+
 beforeEach(async () => {
   jest.clearAllMocks();
   await AsyncStorage.clear();
@@ -52,10 +55,10 @@ describe('asking for a rating', () => {
   it('waits for the BINGO! sign to finish, then asks', async () => {
     const user = await renderWith(titled(5, [0, 1, 2, 3]));
     await daub(user, 'square-4');
-    expect(screen.getByTestId('sign')).toBeOnTheScreen();
+    const sign = await theSign();
     expect(reviews.ask).not.toHaveBeenCalled();
 
-    await user.press(screen.getByTestId('sign'));
+    await user.press(sign);
     await waitFor(() => expect(reviews.ask).toHaveBeenCalledTimes(1));
     expect(await AsyncStorage.getItem(RATING_STORAGE_KEY)).not.toBeNull();
   });
@@ -63,10 +66,10 @@ describe('asking for a rating', () => {
   it('does not ask again at the next bingo', async () => {
     const user = await renderWith(titled(10, [0, 1, 2, 3, 5, 6, 7, 8]));
     await daub(user, 'square-4');
-    await user.press(screen.getByTestId('sign'));
+    await user.press(await theSign());
     await waitFor(() => expect(reviews.ask).toHaveBeenCalledTimes(1));
     await daub(user, 'square-9');
-    await user.press(screen.getByTestId('sign'));
+    await user.press(await theSign());
     await waitFor(() => expect(reviews.available).toHaveBeenCalledTimes(1));
     expect(reviews.ask).toHaveBeenCalledTimes(1);
   });

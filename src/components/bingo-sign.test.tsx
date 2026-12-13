@@ -1,10 +1,18 @@
-import { act, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';
 
+import { BINGO_PIECES, BLACKOUT_PIECES } from './confetti';
 import { BingoSign, SIGN_MS } from './bingo-sign';
 
-const letters = (text: string) => screen.queryAllByText(text, { includeHiddenElements: true });
-const confetti = () => screen.queryAllByTestId('confetti', { includeHiddenElements: true });
+const hidden = { includeHiddenElements: true };
+const letters = (text: string) => screen.queryAllByText(text, hidden);
+const confetti = () => screen.queryAllByTestId('confetti-piece', hidden);
+
+/** The card the sign is over has been measured: the confetti knows where to fall. */
+async function measured() {
+  const over = screen.getByTestId('bingo-sign', hidden).parent!;
+  await fireEvent(over, 'layout', { nativeEvent: { layout: { width: 320, height: 420 } } });
+}
 
 let reduceMotion: jest.SpyInstance;
 let announce: jest.SpyInstance;
@@ -23,7 +31,17 @@ describe('BingoSign', () => {
   it('shows the sign with confetti falling', async () => {
     await render(<BingoSign text="BINGO!" onDone={jest.fn()} />);
     await waitFor(() => expect(letters('BINGO!')).not.toHaveLength(0));
-    expect(confetti()).toHaveLength(20);
+    // Nowhere to fall until the card is measured.
+    expect(confetti()).toHaveLength(0);
+    await measured();
+    expect(confetti()).toHaveLength(BINGO_PIECES);
+  });
+
+  it('throws more for a blackout', async () => {
+    await render(<BingoSign text="BLACKOUT!" onDone={jest.fn()} />);
+    await waitFor(() => expect(letters('BLACKOUT!')).not.toHaveLength(0));
+    await measured();
+    expect(confetti()).toHaveLength(BLACKOUT_PIECES);
   });
 
   it('says it out loud for a screen reader, which cannot see the sign', async () => {
@@ -50,6 +68,7 @@ describe('BingoSign', () => {
       arrange();
       await render(<BingoSign text="BINGO!" onDone={jest.fn()} />);
       await waitFor(() => expect(letters('BINGO!')).not.toHaveLength(0));
+      await measured();
       expect(confetti()).toHaveLength(0);
       const sign = screen.getByTestId('bingo-sign', { includeHiddenElements: true });
       expect(sign).toHaveStyle({ transform: [] });
@@ -59,7 +78,9 @@ describe('BingoSign', () => {
   it('still plays if the reduced-motion setting cannot be read', async () => {
     reduceMotion.mockRejectedValue(new Error('nope'));
     await render(<BingoSign text="BINGO!" onDone={jest.fn()} />);
-    await waitFor(() => expect(confetti()).toHaveLength(20));
+    await waitFor(() => expect(letters('BINGO!')).not.toHaveLength(0));
+    await measured();
+    expect(confetti()).toHaveLength(BINGO_PIECES);
   });
 
   it('tells its parent when it has faded', async () => {

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, userEvent, within } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, userEvent, within } from '@testing-library/react-native';
 import { StyleSheet, Text, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
 import {
@@ -158,6 +158,48 @@ describe('BoardGrid', () => {
     );
     // The blot stays on a done goal in a line.
     expect(screen.getByTestId('blot-2')).toBeOnTheScreen();
+  });
+
+  it('keeps a square the sweep is coming to as it was until the sweep reaches it', async () => {
+    jest.useFakeTimers();
+    const sweep = {
+      id: 1,
+      delays: new Map([
+        [2, 0],
+        [3, 120],
+      ]),
+    };
+    await render(
+      <BoardGrid
+        board={sample()}
+        bingoSquares={new Set([2, 3])}
+        onPressSquare={jest.fn()}
+        sweep={sweep}
+      />,
+    );
+    const bold = { fontFamily: 'BarlowCondensed_700Bold' };
+    const goal = () => screen.getAllByText('Go bowling')[0];
+    const free = () => screen.getByText('FREE');
+    expect(goal()).not.toHaveStyle(bold);
+    await act(async () => {
+      jest.advanceTimersByTime(10);
+    });
+    // Reached: mustard, and the blot bounces.
+    expect(goal()).toHaveStyle(bold);
+    expect(StyleSheet.flatten(screen.getByTestId('blot-2').props.style).transform).toContainEqual({
+      scale: 1,
+    });
+    expect(StyleSheet.flatten(screen.getByTestId('square-3').props.style).backgroundColor).toBe(
+      StyleSheet.flatten(screen.getByTestId('square-0').props.style).backgroundColor,
+    );
+    await act(async () => {
+      jest.advanceTimersByTime(120);
+    });
+    expect(free()).toBeOnTheScreen();
+    expect(StyleSheet.flatten(screen.getByTestId('square-3').props.style).backgroundColor).toBe(
+      StyleSheet.flatten(screen.getByTestId('square-2').props.style).backgroundColor,
+    );
+    jest.useRealTimers();
   });
 
   it('reports taps by square, and a hold is a tap', async () => {

@@ -97,6 +97,9 @@ describe('celebrationFor', () => {
 });
 
 const sign = (text: string) => screen.queryAllByText(text);
+/** The sign comes once the daub has landed and the mustard has swept the line. */
+const signed = (text: string) => screen.findAllByText(text, {}, { timeout: 5000 });
+const theSign = () => screen.findByTestId('sign', {}, { timeout: 5000 });
 
 describe('BoardScreen, moving squares in the list', () => {
   const grip = (index: number) => screen.getByTestId(`row-grip-${index}`);
@@ -209,7 +212,7 @@ describe('BoardScreen', () => {
     await user.press(screen.getByRole('button', { name: 'Mark done' }));
     expect(sign('BINGO!')).toHaveLength(0);
     await user.press(screen.getByRole('button', { name: 'Close' }));
-    expect(sign('BINGO!')).toHaveLength(1);
+    expect(await signed('BINGO!')).toHaveLength(1);
   });
 
   it('shows no sign for a line finished and taken straight back', async () => {
@@ -271,7 +274,7 @@ describe('BoardScreen', () => {
     expect(sign('BINGO!')).toHaveLength(0);
 
     await daub(user, screen.getByLabelText('Square 5, Goal 5, to do'));
-    expect(sign('BINGO!')).toHaveLength(1);
+    expect(await signed('BINGO!')).toHaveLength(1);
     expect(screen.getByText(/5 of 25 done • 1 bingo/)).toBeOnTheScreen();
     // Nothing is left under the board; the sign and the count say it.
     expect(screen.queryByText("That's a bingo!")).not.toBeOnTheScreen();
@@ -282,7 +285,7 @@ describe('BoardScreen', () => {
     for (let i = 0; i < 4; i++) board = toggleSquare(board, i);
     const user = await renderWith(board);
     await daub(user, screen.getByLabelText('Square 5, Goal 5, to do'));
-    await user.press(screen.getByTestId('sign'));
+    await user.press(await theSign());
     expect(sign('BINGO!')).toHaveLength(0);
     expect(screen.getByText(/1 bingo/)).toBeOnTheScreen();
   });
@@ -292,9 +295,9 @@ describe('BoardScreen', () => {
     for (const i of [0, 1, 2, 3, 5, 6, 7, 8]) board = toggleSquare(board, i);
     const user = await renderWith(board);
     await daub(user, screen.getByLabelText('Square 5, Goal 5, to do'));
-    await user.press(screen.getByTestId('sign'));
+    await user.press(await theSign());
     await daub(user, screen.getByLabelText('Square 10, Goal 10, to do'));
-    expect(sign('BINGO!')).toHaveLength(1);
+    expect(await signed('BINGO!')).toHaveLength(1);
     expect(screen.getByText(/2 bingos/)).toBeOnTheScreen();
   });
 

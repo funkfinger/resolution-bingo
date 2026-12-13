@@ -1,7 +1,8 @@
 import { act, render, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, StyleSheet, Text } from 'react-native';
+import { AccessibilityInfo, Animated, StyleSheet, Text } from 'react-native';
 
-import { DROP_FROM, LandingBlot, SittingBlot } from './landing-blot';
+import { BOUNCE_TO, BouncingBlot, DROP_FROM, LandingBlot, SittingBlot } from './landing-blot';
+import { BOUNCE_MS } from './sweep';
 
 let reduceMotion: jest.SpyInstance;
 
@@ -86,5 +87,46 @@ describe('SittingBlot', () => {
     );
     expect(screen.getByText('Fly a kite')).toBeOnTheScreen();
     expect(blot()).toEqual({ backgroundColor: 'red' });
+  });
+});
+
+describe('BouncingBlot', () => {
+  const bounce = () =>
+    render(
+      <BouncingBlot testID="blot" turn={4} style={{ backgroundColor: 'red' }}>
+        <Text>Fly a kite</Text>
+      </BouncingBlot>,
+    );
+  /** Where the blot's size is asked to go, in order. */
+  const sizes = (timing: jest.SpyInstance) =>
+    timing.mock.calls.map(([, config]) => [config.toValue, config.duration]);
+
+  it('swells a little as the sweep reaches it, then settles back', async () => {
+    const timing = jest.spyOn(Animated, 'timing');
+    await bounce();
+    expect(blot()).toMatchObject({
+      backgroundColor: 'red',
+      transform: [{ rotate: '4deg' }, { scale: 1 }],
+    });
+    await settle(BOUNCE_MS);
+    expect(sizes(timing)).toEqual([
+      [BOUNCE_TO, BOUNCE_MS / 2],
+      [1, BOUNCE_MS / 2],
+    ]);
+    expect(blot().transform[1].scale).toBe(1);
+  });
+
+  it('stays still with reduced motion', async () => {
+    reduceMotion.mockResolvedValue(true);
+    const timing = jest.spyOn(Animated, 'timing');
+    await bounce();
+    await settle(BOUNCE_MS);
+    expect(timing).not.toHaveBeenCalled();
+  });
+
+  it('stops if it goes before it has finished', async () => {
+    await bounce();
+    await screen.unmount();
+    await settle(BOUNCE_MS);
   });
 });

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { supabase } from '@/account/supabase';
@@ -28,6 +28,7 @@ import { ShareButton } from '@/components/share-button';
 import { SquareDetails } from '@/components/square-details';
 import { SquareEditor } from '@/components/square-editor';
 import { SquarePhoto } from '@/components/square-photo';
+import { SWEEP_START_MS, sweepEnd, sweepOrder, type SweepStep } from '@/components/sweep';
 import { ViewSwitch } from '@/components/view-switch';
 import { cheerCounts, cheersAt } from '@/friends/cheers-remote';
 import { useMyCheers } from '@/friends/use-my-cheers';
@@ -53,7 +54,7 @@ export function celebrationFor(board: Board, index: number): Celebration | null 
 
 /**
  * What a change to the card is worth celebrating: a full card, or a line that wasn't finished
- * before. A move counts as much as a daub (Jay, 2026-12-12; `docs/features/move-squares.md`).
+ * before. A move is never celebrated (Jay, 2026-12-12; `docs/features/move-squares.md`).
  */
 function celebrationBetween(before: Board, after: Board): Celebration | null {
   if (isBlackout(after) && !isBlackout(before)) return 'BLACKOUT!';
@@ -115,14 +116,21 @@ export function BoardScreen({
   const [fresh, setFresh] = useState<number | null>(null);
   // The square whose blot is dropping onto the card.
   const [landing, setLanding] = useState<number | null>(null);
-  // The tap for a sign comes a moment after the daub's.
-  const signTap = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // A sign earned on the card waits for its daub to land: then the mustard sweeps along the
+  // line, and the sign follows (`docs/features/animation.md`). Until then the line is not mustard.
+  const [waiting, setWaiting] = useState<{ steps: SweepStep[]; text: Celebration } | null>(null);
+  const [sweep, setSweep] = useState<{ id: number; delays: Map<number, number> } | null>(null);
+  // The timers for what follows a daub: the sign's tap, the sweep's end, the sign.
+  const later = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(
     () => () => {
-      if (signTap.current !== null) clearTimeout(signTap.current);
+      later.current.forEach(clearTimeout);
     },
     [],
   );
+  const after = (ms: number, then: () => void) => {
+    later.current.push(setTimeout(then, ms));
+  };
 
   if (board === null || view === null) {
     return (
@@ -136,6 +144,8 @@ export function BoardScreen({
   const shown =
     fresh !== null && isCompleted(board.squares[fresh]) ? toggleSquare(board, fresh) : board;
   const bingos = findBingos(shown);
+  // Squares the sweep has yet to reach are not mustard yet.
+  const unswept = new Set((waiting?.steps ?? []).map((step) => step.index));
   const progress = progressLine({
     done: completedCount(shown),
     goals: goalCount(shown),
@@ -145,30 +155,35 @@ export function BoardScreen({
   const leaveDetails = () => {
     // Friends hear of a goal just done now, and whether it got a photo.
     if (showing !== null) tellFriends(showing, photos[showing] !== undefined);
+    // On the card the daub drops in, and a line it finished is swept once it has landed.
+    const onCard = fresh !== null && view === 'grid';
     if (fresh !== null) {
       // The daub lands: seen on the card (the list has no blot to drop), felt and heard.
-      if (view === 'grid') setLanding(fresh);
+      if (onCard) setLanding(fresh);
       haptics.daub();
       sounds.daub();
-      if (earned !== null) {
-        const feel = earned === 'BLACKOUT!' ? haptics.blackout : haptics.bingo;
-        if (signTap.current !== null) clearTimeout(signTap.current);
+    }
+    if (earned !== null && onCard) {
+      setWaiting({ steps: sweepOrder(shown, board), text: earned });
+    } else if (earned !== null) {
+      if (fresh !== null) {
         // The sign's tap and its cheer come together, a moment after the daub's.
-        signTap.current = setTimeout(() => {
+        const feel = earned === 'BLACKOUT!' ? haptics.blackout : haptics.bingo;
+        after(SIGN_HAPTIC_MS, () => {
           feel();
           sounds.yay();
-        }, SIGN_HAPTIC_MS);
+        });
       }
+      setCelebration({ id: (celebration?.id ?? 0) + 1, text: earned });
     }
     setFresh(null);
-    if (earned !== null) setCelebration({ id: (celebration?.id ?? 0) + 1, text: earned });
     setEarned(null);
     setShowing(null);
   };
   // The grid and the list are two views of one board, so they share these.
   const squares = {
     board: shown,
-    bingoSquares: new Set(bingos.flat()),
+    bingoSquares: new Set(bingos.flat().filter((index) => !unswept.has(index))),
     // A tap never changes anything by itself: a goal or a free square opens
     // its details (where "Mark done" is), an empty square opens the editor.
     // There is nothing else to do to a square; holding one is a tap.
@@ -197,6 +212,32 @@ export function BoardScreen({
     move(from, to);
     // Friends' cheers are kept by place: read again once the server has them in their new places.
     friendsCheers.refresh();
+  };
+
+  /** The daub has landed: a line it finished is swept now, then its sign plays. */
+  const landed = () => {
+    setLanding(null);
+    if (waiting === null) return;
+    const { steps, text } = waiting;
+    const id = (celebration?.id ?? 0) + 1;
+    void AccessibilityInfo.isReduceMotionEnabled()
+      .catch(() => false)
+      .then((still) => {
+        // With reduced motion the line turns mustard at once, without the bounce's wait.
+        const delays = new Map(
+          steps.map((step) => [step.index, still ? 0 : SWEEP_START_MS + step.at] as const),
+        );
+        setWaiting(null);
+        setSweep({ id, delays });
+        const feel = text === 'BLACKOUT!' ? haptics.blackout : haptics.bingo;
+        // The tap comes as the sweep starts; the sign and its cheer when it has passed.
+        after(still ? 0 : SWEEP_START_MS, feel);
+        after(still ? 0 : SWEEP_START_MS + sweepEnd(steps), () => {
+          setSweep(null);
+          setCelebration({ id, text });
+          sounds.yay();
+        });
+      });
   };
 
   const sign = celebration !== null && (
@@ -257,7 +298,8 @@ export function BoardScreen({
           {...squares}
           cheerCounts={counts}
           landing={landing}
-          onLanded={() => setLanding(null)}>
+          onLanded={landed}
+          sweep={sweep}>
           {sign}
         </BoardGrid>
       )}
