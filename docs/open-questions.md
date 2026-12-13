@@ -170,3 +170,38 @@ The plan is `features/version-1.1.md`.
 - Whether "Associated Domains" needs the provisioning profile made again.
 - The store name: "Funkfinger Resolution Bingo" or as it is (`app-store/README.md`, "The store name"). Jay to decide when he submits 1.0.1.
 - The new-build note is built (`features/new-build-note.md`): where its card sits and its words are Claude's, for Jay to look at. Does the privacy policy's list say the app asks Apple what version the store has?
+
+## Paying for the servers (Jay, 2026-12-13)
+
+Jay is thinking about asking people, gently, to help pay for the cloud side. Three ways, which can go
+together. What is said here about Apple's rules is Claude's reading as of December 2026; check the
+current App Review Guidelines (3.1.1, 3.1.3, 5.6) before building any of it.
+
+- **A tip jar in the app.** Has to be Apple's In-App Purchase: a few consumable tips (say $0.99,
+  $2.99, $4.99) that unlock nothing. Apple keeps 15% (Small Business Program). The listing stays
+  Free, marked "In-App Purchases", with each tip shown by name and price. Needs:
+  - the Paid Applications agreement, banking and tax in App Store Connect (Jay's to do);
+  - a native in-app purchase package, so a new build and fingerprint, not over the air;
+  - a review screenshot for each tip, reviewed with a version;
+  - a line in the privacy policy that tips go through Apple. App Privacy likely unchanged while
+    nothing about a purchase reaches Supabase.
+- **People sponsoring the project** (GitHub Sponsors through a `FUNDING.yml`, or Patreon / Ko-fi).
+  Outside Apple entirely, no cut. Free to link from funkfinger.com and the support page (publishing
+  needs Jay's yes, as always). Linking to it from inside the app is usually rejected as paying the
+  developer outside Apple, except in the US storefront since the 2025 court ruling, a rule that has
+  been moving.
+- **A business sponsoring the app**: a labelled sponsor credit, or labelled sponsored ideas in
+  "Give me an idea". Paid to Jay directly, no Apple cut. Only without tracking: no ad network or ad
+  SDK, so App Privacy and the privacy policy's promises stay as they are.
+
+To decide:
+- Which of these, if any.
+- **EU trader status**: selling anything, tips included, probably makes Jay a trader under the
+  Digital Services Act, which shows his address, phone and email on the EU product page. His call
+  and a legal statement about him; decide before building a tip jar.
+- The tip amounts and their names.
+- Where it is asked. The app's tone rule is "celebrate, never nag or guilt", and Apple discourages
+  pestering. Claude's suggestion: a tip jar always on Account, plus at most one gentle mention after
+  a happy moment (a first bingo), dismissed for good, held to the same "ask once" rules as the rating
+  prompt (`docs/features/rating-prompt.md`). The words: about keeping the lights on, never about cost
+  or guilt.
