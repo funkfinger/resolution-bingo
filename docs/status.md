@@ -161,3 +161,5 @@ Build 22 (1.3.0) was built on mac-ai.local on 2026-12-12 from main at `7d845a3`,
 Version 1.3.0 was prepared in App Store Connect on 2026-12-12 with build 22: What's New, "Free and open source" in the description, and new review notes (`docs/app-store/README.md`, "Submission"). Read back after a reload. Not submitted.
 
 Jay submitted 1.3.0 (build 22) to App Review on 2026-12-12 (read back from App Store Connect: "1.3.0 Waiting for Review"; 1.2.0 is still the version on the store). Release is manual: once Apple approves it, Jay releases it.
+
+Photo captions (`docs/features/square-details.md`, "A caption on the photo"), 2026-12-13: a line of up to 80 characters under a done goal's photo, on the frame's strip; friends read it; a report copies it. Migration `20261213000000` applied, `report-email` redeployed, the privacy policy published, then merged (pull request 161, `6958ce0`) and published over the air the same day, after a backup (`~/Backups/funkfinger-bingo/2026-12-13T2020Z`). Seen in a browser only; not on a phone.
