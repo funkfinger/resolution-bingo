@@ -110,7 +110,7 @@ time they open the app.
 
 In a small follow-up pull request (docs only), change every line that says the thing is
 "not applied", "not deployed" or "not proven" to what is now true, with the date:
-`CLAUDE.md` (Status), `docs/release.md`, the feature's file in `docs/features/`, and
+`docs/status.md`, `docs/release.md`, the feature's file in `docs/features/`, and
 `docs/open-questions.md`. Say only what was checked. "Deployed and answers" is not "works
 from a phone". Opening that pull request is fine; merging it needs a yes like any other.
 
