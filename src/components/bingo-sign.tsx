@@ -1,31 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from 'react-native';
 
+import { bingoConfetti, blackoutConfetti } from '@/components/confetti';
+import { ConfettiCanvas } from '@/components/confetti-canvas';
 import { OutlinedText, Stripes } from '@/components/outlined-text';
 import { fonts, usePalette } from '@/theme';
 
 export type Celebration = 'BINGO!' | 'BLACKOUT!';
 
-/** How long the sign is up, and how long one piece of confetti takes to fall. */
+/** How long the sign is up; the confetti falls while it is. */
 export const SIGN_MS = 2600;
-const FALL_MS = 1700;
-const FALL_DISTANCE = 430;
-const CONFETTI = 20;
 const SIGN_HEIGHT = 100;
-
-/** Where on the way from 0 to 1 a moment in milliseconds falls. */
-const at = (ms: number) => ms / SIGN_MS;
-
-/** Twenty pieces, spread and staggered by their number so every run looks the same. */
-const pieces = Array.from({ length: CONFETTI }, (_, k) => ({
-  key: k,
-  left: `${((k * 37) % 96) + 2}%` as const,
-  width: k % 2 ? 6 : 9,
-  height: k % 3 ? 9 : 5,
-  colour: k % 3,
-  start: at((k % 7) * 70),
-  end: at((k % 7) * 70 + FALL_MS),
-}));
 
 /**
  * The sign itself, standing still: a striped plate with a hard shadow and the
@@ -72,6 +57,8 @@ export function BingoSign({ text, onDone }: Props) {
   const [progress] = useState(() => new Animated.Value(0));
   // null until the reduced-motion setting is known; nothing moves before then.
   const [still, setStill] = useState<boolean | null>(null);
+  // The area the confetti falls over: the card, once it has been measured.
+  const [area, setArea] = useState<{ width: number; height: number } | null>(null);
   const done = useRef(onDone);
   useEffect(() => {
     done.current = onDone;
@@ -122,57 +109,25 @@ export function BingoSign({ text, onDone }: Props) {
           }),
         },
       ];
-  const confettiColours = [palette.done, palette.bingo, palette.text];
 
   return (
     <View
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
+      onLayout={({ nativeEvent: { layout } }) =>
+        setArea({ width: layout.width, height: layout.height })
+      }
       style={styles.over}>
-      {!still &&
-        pieces.map((piece) => (
-          <Animated.View
-            key={piece.key}
-            testID="confetti"
-            style={[
-              styles.piece,
-              {
-                left: piece.left,
-                width: piece.width,
-                height: piece.height,
-                backgroundColor: confettiColours[piece.colour],
-                opacity: progress.interpolate({
-                  inputRange: [
-                    piece.start,
-                    piece.start + 0.001,
-                    piece.start + (piece.end - piece.start) * 0.8,
-                    piece.end,
-                  ],
-                  outputRange: [0, 1, 1, 0],
-                  extrapolate: 'clamp',
-                }),
-                transform: [
-                  {
-                    // Slow at first, then faster, like something falling.
-                    translateY: progress.interpolate({
-                      inputRange: [piece.start, (piece.start + piece.end) / 2, piece.end],
-                      outputRange: [-30, FALL_DISTANCE * 0.25, FALL_DISTANCE],
-                      extrapolate: 'clamp',
-                    }),
-                  },
-                  {
-                    rotate: progress.interpolate({
-                      inputRange: [piece.start, piece.end],
-                      outputRange: ['0deg', '600deg'],
-                      extrapolate: 'clamp',
-                    }),
-                  },
-                ],
-              },
-            ]}
-          />
-        ))}
+      {!still && area !== null && (
+        <ConfettiCanvas
+          pieces={text === 'BLACKOUT!' ? blackoutConfetti() : bingoConfetti()}
+          colours={[palette.done, palette.bingo, palette.text]}
+          width={area.width}
+          height={area.height}
+          duration={SIGN_MS}
+        />
+      )}
       <Animated.View testID="bingo-sign" style={[styles.sign, { opacity, transform: rocking }]}>
         <SignFace text={text} />
       </Animated.View>
@@ -182,7 +137,6 @@ export function BingoSign({ text, onDone }: Props) {
 
 const styles = StyleSheet.create({
   over: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-  piece: { position: 'absolute', top: 0 },
   sign: { width: 300, maxWidth: '96%' },
   // A hard shadow: the sign's own shape again, 8pt lower.
   shadow: {

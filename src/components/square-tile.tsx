@@ -1,8 +1,9 @@
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { isCompleted, isFree, type Square } from '@/board/board';
 import { CheerPill } from '@/components/cheer-pill';
-import { LandingBlot, SittingBlot } from '@/components/landing-blot';
+import { BouncingBlot, LandingBlot, SittingBlot } from '@/components/landing-blot';
 import { NauticalStar } from '@/components/nautical-star';
 import type { Size } from '@/components/card-layout';
 import {
@@ -38,6 +39,13 @@ type Props = {
    */
   landing?: boolean;
   onLanded?: () => void;
+  /**
+   * The mustard sweep is coming: the square turns mustard (if `inBingo`) this many
+   * milliseconds after it is drawn, and its blot bounces then. Until then it looks as it did.
+   * Whoever draws the card gives the square a new key when this is set, so the wait starts
+   * with the sweep.
+   */
+  sweepDelay?: number;
   /** How many friends have cheered this square; a small count in its corner. */
   cheers?: number;
   /** Given on the real board; left out, the square is only a picture. */
@@ -67,6 +75,7 @@ export function SquareTile({
   still = false,
   landing = false,
   onLanded,
+  sweepDelay,
   cheers = 0,
   onPress,
   accessibilityLabel,
@@ -74,13 +83,23 @@ export function SquareTile({
   testIDs = false,
 }: Props) {
   const palette = usePalette();
+  // Whether the sweep has reached this square yet; a square with no sweep coming is as it is.
+  const [reached, setReached] = useState(false);
+  useEffect(() => {
+    if (sweepDelay === undefined) return;
+    const timer = setTimeout(() => setReached(true), sweepDelay);
+    return () => clearTimeout(timer);
+  }, [sweepDelay]);
+  const swept = sweepDelay === undefined || reached;
+  // Mustard shows once the sweep, if there is one, has reached the square.
+  const mustard = inBingo && swept;
   const free = isFree(square);
   const done = isCompleted(square);
   const empty = square.title === '' && !free;
   const fit = squareTextFit(square.title, size);
-  const rest = inBingo ? palette.bingo : palette.square;
+  const rest = mustard ? palette.bingo : palette.square;
   // What is printed straight onto the square, outside any blot.
-  const ink = inBingo ? palette.bingoText : palette.squareText;
+  const ink = mustard ? palette.bingoText : palette.squareText;
   const turn = blotRotation(index);
   // The goal is fitted to the box, so it keeps its size here; it can be read
   // at any text size in the square's details (tap the square).
@@ -92,7 +111,7 @@ export function SquareTile({
   const titleStyle = [
     styles.title,
     {
-      fontFamily: inBingo ? fonts.bold : fonts.semiBold,
+      fontFamily: mustard ? fonts.bold : fonts.semiBold,
       fontSize: fit.fontSize,
       lineHeight: fit.lineHeight,
     },
@@ -109,8 +128,13 @@ export function SquareTile({
     },
   ];
 
-  // A blot that is arriving drops in; one that was already there just is.
-  const Blot = landing ? LandingBlot : SittingBlot;
+  // A blot that is arriving drops in, one the sweep has just reached bounces, and one that
+  // was already there just is.
+  const Blot = landing
+    ? LandingBlot
+    : sweepDelay !== undefined && reached
+      ? BouncingBlot
+      : SittingBlot;
 
   const face = bare ? (
     done && <View style={blot} />

@@ -1,11 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { render, screen, userEvent, waitFor } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { AccessibilityInfo, StyleSheet } from 'react-native';
 
 import { createBoard, setSquareTitle, toggleSquare, type Board } from '@/board/board';
 import { saveBoard } from '@/board/board-storage';
 import { saveBoardView } from '@/board/board-view';
 import { type Haptics } from '@/haptics/haptics';
+import { lightPalette } from '@/theme';
 
 import { BoardScreen } from './board-screen';
 
@@ -42,6 +43,7 @@ async function renderWith(board: Board) {
 }
 
 const hidden = { includeHiddenElements: true };
+const palette = lightPalette;
 const press = (user: ReturnType<typeof userEvent.setup>, name: string) =>
   user.press(screen.getByRole('button', { name }));
 
@@ -137,18 +139,25 @@ describe('the daub landing', () => {
 });
 
 describe('a sign that is earned', () => {
-  it('gives a second, stronger tap for a bingo, a moment after the daub', async () => {
+  it('sweeps the line once the daub lands, with a stronger tap, then the sign and a cheer', async () => {
     const user = await renderWith(titled(5, [0, 1, 2, 3]));
+    const mustard = (index: number) =>
+      StyleSheet.flatten(screen.getByTestId(`square-${index}`).props.style).backgroundColor ===
+      palette.bingo;
     await user.press(screen.getByTestId('square-4'));
     await press(user, 'Mark done');
     // The line is not drawn on the card, nor counted, until the daub lands.
     expect(screen.getByText(/4 of 25 done$/, hidden)).toBeTruthy();
     await press(user, 'Close');
     expect(felt).toEqual(['daub']);
-    await waitFor(() => expect(felt).toEqual(['daub', 'bingo']));
+    // Counted at once, but not mustard while the daub is still dropping.
+    expect(screen.getByText(/5 of 25 done • 1 bingo/)).toBeOnTheScreen();
+    expect([0, 1, 2, 3, 4].some(mustard)).toBe(false);
+    await waitFor(() => expect(felt).toEqual(['daub', 'bingo']), { timeout: 5000 });
+    await screen.findByTestId('sign', {}, { timeout: 5000 });
+    expect([0, 1, 2, 3, 4].every(mustard)).toBe(true);
     // A thump for the daub, then a cheer with the sign.
     expect(heard).toEqual(['thump', 'yay']);
-    expect(screen.getByText(/5 of 25 done • 1 bingo/)).toBeOnTheScreen();
   });
 
   it('gives the success one for a blackout', async () => {
@@ -157,8 +166,30 @@ describe('a sign that is earned', () => {
     await user.press(screen.getByTestId('square-24'));
     await press(user, 'Mark done');
     await press(user, 'Close');
-    await waitFor(() => expect(felt).toEqual(['daub', 'blackout']));
+    await waitFor(() => expect(felt).toEqual(['daub', 'blackout']), { timeout: 5000 });
+    await waitFor(() => expect(heard).toEqual(['thump', 'yay']), { timeout: 5000 });
+  });
+
+  it('shows the sign straight away in the list, where there is no daub to land', async () => {
+    await saveBoardView('list');
+    const user = await renderWith(titled(5, [0, 1, 2, 3]));
+    await user.press(screen.getByTestId('row-4'));
+    await press(user, 'Mark done');
+    await press(user, 'Close');
+    expect(screen.getByTestId('sign')).toBeOnTheScreen();
+    await waitFor(() => expect(felt).toEqual(['daub', 'bingo']));
     expect(heard).toEqual(['thump', 'yay']);
+  });
+
+  it('turns the line mustard at once, with reduced motion', async () => {
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+    const user = await renderWith(titled(5, [0, 1, 2, 3]));
+    await user.press(screen.getByTestId('square-4'));
+    await press(user, 'Mark done');
+    await press(user, 'Close');
+    await screen.findByTestId('sign', {}, { timeout: 2000 });
+    expect(felt).toEqual(['daub', 'bingo']);
+    jest.restoreAllMocks();
   });
 
   it('gives nothing more if the screen has gone by then', async () => {

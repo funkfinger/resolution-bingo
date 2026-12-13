@@ -41,3 +41,31 @@ jest.mock('expo-widgets', () => ({
     getTimeline: jest.fn(async () => []),
   })),
 }));
+
+// Tests have no GPU. Skia's own mock needs CanvasKit loaded into the test environment, so
+// its drawing pieces stand in as plain views: a test can count what would be drawn.
+jest.mock('@shopify/react-native-skia', () => {
+  const { createElement } = require('react');
+  const { View } = require('react-native');
+  const part = (testID) =>
+    function SkiaPart(props) {
+      return createElement(View, { testID, ...props }, props.children);
+    };
+  return { Canvas: part('skia-canvas'), Group: part('skia-group'), Rect: part('confetti-piece') };
+});
+
+// Reanimated (which moves Skia's drawing) needs a phone's UI thread, and its own stand-in
+// does not load under jest-expo. The few parts the app uses stand in here: a value is set at
+// once, and a derived value is worked out once, from where things are now.
+jest.mock('react-native-reanimated', () => {
+  const sharedValue = (start) => {
+    let value = start;
+    return { get: () => value, set: (next) => (value = next), value };
+  };
+  return {
+    Easing: { linear: (t) => t },
+    useSharedValue: sharedValue,
+    useDerivedValue: (work) => sharedValue(work()),
+    withTiming: (to) => to,
+  };
+});
