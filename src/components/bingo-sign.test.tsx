@@ -52,13 +52,13 @@ describe('BingoSign', () => {
     }
   });
 
-  it('leaves stripes showing each side of either word', () => {
-    // Alfa Slab One's widths, measured in a browser: em per letter, outline and shadow added.
+  it('leaves stripes showing each side of either word, even a tenth wider on a phone', () => {
+    // Alfa Slab One's widths, measured in a browser; a phone draws them about 10% wider.
     const em = { 'BINGO!': 259.2 / 64, 'BLACKOUT!': 256.9 / 40 };
     const inside = SIGN_WIDTH - 2 * 4;
     for (const word of ['BINGO!', 'BLACKOUT!'] as const) {
-      const wide = em[word] * LETTER_SIZE[word] + 2 * 2 + 3;
-      expect((inside - wide) / 2).toBeGreaterThanOrEqual(word === 'BINGO!' ? 10 : 30);
+      const wide = em[word] * LETTER_SIZE[word] * 1.1 + 2 * 2 + 3;
+      expect((inside - wide) / 2).toBeGreaterThanOrEqual(20);
     }
   });
 

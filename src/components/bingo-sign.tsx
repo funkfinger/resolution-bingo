@@ -13,11 +13,12 @@ export const SIGN_MS = 2600;
 const SIGN_HEIGHT = 100;
 export const SIGN_WIDTH = 300;
 /**
- * The letters' size for each word. "BLACKOUT!" is long: at 40pt it was as
- * wide as "BINGO!" at 64pt and, with its outline and shadow, nearly met the
- * sign's edges. At 34pt it is about 218pt wide, leaving clear stripes each side.
+ * The letters' size for each word, so stripes show either side of it. A phone
+ * draws Alfa Slab One about a tenth wider than a browser: at 64pt "BINGO!" ran
+ * edge to edge on Jay's phone and lost its "!", and "BLACKOUT!" at 40pt nearly
+ * met the edges too (2026-12-13). Both words are now about 220pt wide in a browser.
  */
-export const LETTER_SIZE: Record<Celebration, number> = { 'BINGO!': 64, 'BLACKOUT!': 34 };
+export const LETTER_SIZE: Record<Celebration, number> = { 'BINGO!': 54, 'BLACKOUT!': 34 };
 
 /**
  * The sign itself, standing still: a striped plate with a hard shadow and the

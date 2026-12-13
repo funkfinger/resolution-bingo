@@ -68,7 +68,7 @@ Notes:
 | Role | Face | Size / weight |
 |---|---|---|
 | Banner letters "BINGO" | Alfa Slab One | 76pt |
-| Bingo / blackout sign | Alfa Slab One | 64pt ("BINGO!"); 34pt for "BLACKOUT!", so stripes show either side of it in the 300pt sign (2026-12-13; it was 40pt and nearly met the edges) |
+| Bingo / blackout sign | Alfa Slab One | 54pt ("BINGO!"), 34pt ("BLACKOUT!"): about 220pt wide each, so stripes show either side in the 300pt sign. A phone draws the face about a tenth wider than a browser; at 64pt "BINGO!" lost its "!" on a phone (2026-12-13) |
 | Banner sub-line | Barlow Condensed 700 | 13pt, caps, tracking 0.14em |
 | Square goal text | Barlow Condensed 600 (700 on a bingo line) | 12 to 18pt, fitted to the square; line height 1.05 |
 | Hint / body | Barlow Condensed 500 | 15pt |
