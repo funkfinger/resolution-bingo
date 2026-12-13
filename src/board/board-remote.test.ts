@@ -223,3 +223,40 @@ describe('announceGoal', () => {
     await expect(board.announceGoal(7)).resolves.toBeUndefined();
   });
 });
+
+describe('swapSquares', () => {
+  it('asks the server to swap the two places, saying what each holds afterwards', async () => {
+    const { client } = fakeClient({ boards: [], squares: [] });
+    const rpc = jest.fn(async () => ({ data: true, error: null }));
+    Object.assign(client, { rpc });
+    const board = await openRemoteBoard(client, 'me', 2027);
+
+    await board.swapSquares({
+      a: 3,
+      b: 12,
+      atA: { title: '', completedAt: null, free: true },
+      atB: { title: 'Bake bread', completedAt: '2027-02-03T04:05:06.789Z' },
+    });
+    expect(rpc).toHaveBeenCalledWith('swap_squares', {
+      board: expect.any(String),
+      a: 3,
+      b: 12,
+      a_title: '',
+      a_completed_at: null,
+      a_free: true,
+      b_title: 'Bake bread',
+      b_completed_at: '2027-02-03T04:05:06.789Z',
+      b_free: false,
+    });
+  });
+
+  it('reports a failure, so the move waits for next time', async () => {
+    const { client } = fakeClient({ boards: [], squares: [] });
+    Object.assign(client, { rpc: async () => ({ data: null, error: new Error('offline') }) });
+    const board = await openRemoteBoard(client, 'me', 2027);
+    const empty = { title: '', completedAt: null };
+    await expect(board.swapSquares({ a: 0, b: 1, atA: empty, atB: empty })).rejects.toThrow(
+      'offline',
+    );
+  });
+});

@@ -4,7 +4,7 @@ import { supabase } from '@/account/supabase';
 import { announce } from '@/notifications/notifications';
 
 import { boardYear, isFree, type Square } from './board';
-import type { RemoteSquares } from './board-sync';
+import type { Move, RemoteSquares } from './board-sync';
 
 /** One person's board on the server, as loaded when it was opened. */
 export type RemoteBoard = {
@@ -13,6 +13,11 @@ export type RemoteBoard = {
   title: string;
   saveSquare: (position: number, square: Square) => Promise<void>;
   saveTitle: (title: string) => Promise<void>;
+  /**
+   * Swaps two squares on the server, with the cheers on them. Fine to send twice: the server
+   * does nothing if it already holds what the move says.
+   */
+  swapSquares: (move: Move) => Promise<void>;
   /** Tells friends about a goal just done. The server decides whether it is news. Never throws. */
   announceGoal: (position: number, photo?: boolean) => Promise<void>;
   /** Tells friends about a finished line. The server decides whether there is news. Never throws. */
@@ -101,6 +106,20 @@ export async function openRemoteBoard(
         .from('squares')
         .insert({ board_id: boardId, position, ...values });
       if (inserted.error) throw inserted.error;
+    },
+    async swapSquares({ a, b, atA, atB }) {
+      const swapped = await client.rpc('swap_squares', {
+        board: boardId,
+        a,
+        b,
+        a_title: atA.title,
+        a_completed_at: atA.completedAt,
+        a_free: isFree(atA),
+        b_title: atB.title,
+        b_completed_at: atB.completedAt,
+        b_free: isFree(atB),
+      });
+      if (swapped.error) throw swapped.error;
     },
     announceGoal: (position, photo = false) =>
       announce(client, { kind: 'goal', board: boardId, square: position, photo }),

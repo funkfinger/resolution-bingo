@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { AppState, type AppStateStatus } from 'react-native';
 
 import type { Camera, Taken } from './camera';
-import { loadPhotos, savePhotos, type Photo } from './photo';
+import { PHOTO_COPY, loadPhotos, savePhotos, type Photo } from './photo';
 import type { KeptPhoto, PhotoStore } from './photo-store';
 import { loadPhotoSync, savePhotoSync } from './photo-sync';
 import { usePhotos } from './use-photos';
@@ -22,7 +22,16 @@ function fakeCamera(...taken: (Taken | Error)[]): Camera {
     if (next instanceof Error) throw next;
     return next;
   };
-  return { take: jest.fn(answer), choose: jest.fn(answer) };
+  return {
+    take: jest.fn(answer),
+    choose: jest.fn(answer),
+    // A copy on the phone of a picture at an address: named after it, so a test can tell.
+    copy: jest.fn(async (uri: string) => ({
+      uri: `file:///copy-of/${uri}`,
+      width: 800,
+      height: 600,
+    })),
+  };
 }
 const photo = (taken: Photo): Taken => ({ kind: 'photo', photo: taken });
 
@@ -327,6 +336,63 @@ describe('usePhotos, signed in', () => {
 
     await act(() => hook.result.current.add(3, 'camera'));
     await settle();
+    expect(account.store.send).not.toHaveBeenCalled();
+  });
+});
+
+describe('moving a square', () => {
+  it('takes its photo along, on the phone', async () => {
+    await savePhotos({ 3: kite });
+    const { result } = await mount(fakeCamera(photo(kite)));
+    let moved = false;
+    await act(async () => {
+      moved = await result.current.move(3, 8);
+    });
+    expect(moved).toBe(true);
+    expect(result.current.photos).toEqual({ 8: kite });
+    expect(await loadPhotos()).toEqual({ 8: kite });
+  });
+
+  it('moves it in the account too: sent to the new place, taken off the old', async () => {
+    await savePhotos({ 3: kite });
+    await savePhotoSync({ userId: 'ana', unsent: [], removed: [] });
+    const account = fakeAccount({ 3: kite.uri });
+    const { result } = await mount(fakeCamera(photo(kite)), 'ana', account.open);
+    await act(async () => {
+      await result.current.move(3, 8);
+    });
+    await settle();
+    expect([...account.held.entries()]).toEqual([[8, kite.uri]]);
+    expect(await loadPhotoSync()).toEqual({ userId: 'ana', unsent: [], removed: [] });
+  });
+
+  it('brings a photo taken on another device to the phone first', async () => {
+    const account = fakeAccount({ 5: 'from-another-phone' });
+    const camera = fakeCamera(photo(kite));
+    const { result } = await mount(camera, 'ana', account.open);
+    await act(async () => {
+      await result.current.move(5, 6);
+    });
+    await settle();
+    expect(camera.copy).toHaveBeenCalledWith(link(5).uri);
+    const copied = { uri: `file:///copy-of/${link(5).uri}`, width: 800, height: 600 };
+    expect(result.current.photos).toEqual({ 6: copied });
+    expect(account.held.get(6)).toBe(copied.uri);
+    expect(account.held.has(5)).toBe(false);
+  });
+
+  it("says so, and moves nothing, when that photo can't be brought over", async () => {
+    const account = fakeAccount({ 5: 'from-another-phone' });
+    const camera = fakeCamera(photo(kite));
+    jest.mocked(camera.copy).mockRejectedValueOnce(new Error('offline'));
+    const { result } = await mount(camera, 'ana', account.open);
+    let moved = true;
+    await act(async () => {
+      moved = await result.current.move(5, 6);
+    });
+    expect(moved).toBe(false);
+    expect(result.current.problem).toBe(PHOTO_COPY.cantMove);
+    expect(Object.keys(result.current.photos)).toEqual(['5']);
     expect(account.store.send).not.toHaveBeenCalled();
   });
 });

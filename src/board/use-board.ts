@@ -7,12 +7,20 @@ import {
   setBoardTitle,
   setSquareFree,
   setSquareTitle,
+  swapSquares,
   toggleSquare,
   type Board,
 } from './board';
 import { openMyBoard, type RemoteBoard } from './board-remote';
 import { loadBoard, loadSyncState, saveBoard, saveSyncState } from './board-storage';
-import { INITIAL_SYNC_STATE, planSync, type SyncState } from './board-sync';
+import {
+  INITIAL_SYNC_STATE,
+  movingPlaces,
+  noteMove,
+  noteMoveSent,
+  planSync,
+  type SyncState,
+} from './board-sync';
 
 export type UseBoard = {
   /** null until the saved board has loaded. */
@@ -31,6 +39,8 @@ export type UseBoard = {
   setFree: (index: number, free: boolean) => void;
   /** Names the board; an empty name goes back to the default. */
   rename: (title: string) => void;
+  /** Swaps two squares: each goes to the other's place, with its cheers and anything else on it. */
+  move: (from: number, to: number) => void;
 };
 
 /**
@@ -89,37 +99,64 @@ export function useBoard(
     };
   }, []);
 
-  const send = useCallback((position: number) => {
+  const send = useCallback(
+    (position: number) => {
+      sending.current = sending.current.then(async () => {
+        const target = remote.current;
+        const current = latest.current;
+        if (target === null || current === null) return;
+        // A move not yet sent sets this place first; this waits for it (`sendMove`).
+        if (movingPlaces(sync.current).has(position)) return;
+        const square = current.squares[position];
+        try {
+          await target.saveSquare(position, square);
+        } catch {
+          return; // Stays pending; retried the next time the board is opened.
+        }
+        // Signed out meanwhile, or edited again (that edit has its own send queued).
+        if (remote.current !== target || latest.current?.squares[position] !== square) return;
+        sync.current = {
+          ...sync.current,
+          pending: sync.current.pending.filter((p) => p !== position),
+        };
+        await saveSyncState(sync.current);
+        if (!isCompleted(square)) return;
+        // A goal that is done has reached the server: friends may hear of it,
+        // unless its details are still open. The server says it once, and not
+        // at all for one done long ago.
+        if (quiet.current.has(position)) {
+          reached.current.add(position);
+          return;
+        }
+        const photo = pictured.current.get(position) ?? false;
+        pictured.current.delete(position);
+        tell(target, position, photo);
+      });
+    },
+    [tell],
+  );
+
+  /** Sends the oldest move the server hasn't had, then the saves that waited for it. */
+  const sendMove = useCallback(() => {
     sending.current = sending.current.then(async () => {
       const target = remote.current;
-      const current = latest.current;
-      if (target === null || current === null) return;
-      const square = current.squares[position];
+      const move = sync.current.moves?.[0];
+      if (target === null || move === undefined) return;
       try {
-        await target.saveSquare(position, square);
+        await target.swapSquares(move);
       } catch {
-        return; // Stays pending; retried the next time the board is opened.
+        return; // Stays noted; sent the next time the board meets the server.
       }
-      // Signed out meanwhile, or edited again (that edit has its own send queued).
-      if (remote.current !== target || latest.current?.squares[position] !== square) return;
-      sync.current = {
-        ...sync.current,
-        pending: sync.current.pending.filter((p) => p !== position),
-      };
+      // Signed out, or settled with the server, meanwhile.
+      if (remote.current !== target || sync.current.moves?.[0] !== move) return;
+      sync.current = noteMoveSent(sync.current);
       await saveSyncState(sync.current);
-      if (!isCompleted(square)) return;
-      // A goal that is done has reached the server: friends may hear of it,
-      // unless its details are still open. The server says it once, and not
-      // at all for one done long ago.
-      if (quiet.current.has(position)) {
-        reached.current.add(position);
-        return;
+      for (const position of [move.a, move.b]) {
+        if (sync.current.pending.includes(position)) send(position);
       }
-      const photo = pictured.current.get(position) ?? false;
-      pictured.current.delete(position);
-      tell(target, position, photo);
+      // A move tells friends nothing, even one that lines up a bingo (Jay, 2026-12-12).
     });
-  }, [tell]);
+  }, [send]);
 
   const sendTitle = useCallback(() => {
     sending.current = sending.current.then(async () => {
@@ -162,10 +199,12 @@ export function useBoard(
       setBoard(plan.board);
       void saveBoard(plan.board);
       void saveSyncState(plan.state);
+      // Moves first: a save for one of their places waits for them anyway.
+      (plan.state.moves ?? []).forEach(() => sendMove());
       plan.state.pending.forEach(send);
       if (plan.state.titlePending) sendTitle();
     });
-  }, [openRemote, send, sendTitle]);
+  }, [openRemote, send, sendMove, sendTitle]);
 
   useEffect(() => {
     if (!loaded || userId === null) return;
@@ -256,5 +295,28 @@ export function useBoard(
     [sendTitle],
   );
 
-  return { board, setTitle, toggle, tellFriends, setFree, rename };
+  const move = useCallback(
+    (from: number, to: number) => {
+      const current = latest.current;
+      if (current === null || from === to) return;
+      const next = swapSquares(current, from, to);
+      latest.current = next;
+      setBoard(next);
+      void saveBoard(next);
+      // Never met an account: there is nothing on a server to swap. The first sign-in
+      // sends the card as it is.
+      if (sync.current.userId === null) return;
+      sync.current = noteMove(sync.current, {
+        a: from,
+        b: to,
+        atA: next.squares[from],
+        atB: next.squares[to],
+      });
+      void saveSyncState(sync.current);
+      sendMove();
+    },
+    [sendMove],
+  );
+
+  return { board, setTitle, toggle, tellFriends, setFree, rename, move };
 }

@@ -35,6 +35,7 @@ import { deviceHaptics, type Haptics } from '@/haptics/haptics';
 import { useBoardMargin } from '@/layout';
 import { clearDestination, useDestination } from '@/notifications/opened';
 import { type Camera } from '@/photo/camera';
+import { PHOTO_COPY } from '@/photo/photo';
 import { usePhotos } from '@/photo/use-photos';
 import { askForRating } from '@/rating/rating';
 import { deviceReviews, type Reviews } from '@/rating/reviews';
@@ -47,9 +48,17 @@ import { type CardWidget, homeWidget, useCardWidget } from '@/widget/widget';
  * goal on the board, or a line that wasn't finished before.
  */
 export function celebrationFor(board: Board, index: number): Celebration | null {
-  const next = toggleSquare(board, index);
-  if (isBlackout(next) && !isBlackout(board)) return 'BLACKOUT!';
-  return findBingos(next).length > findBingos(board).length ? 'BINGO!' : null;
+  return celebrationBetween(board, toggleSquare(board, index));
+}
+
+/**
+ * What a change to the card is worth celebrating: a full card, or a line that wasn't finished
+ * before. A move counts as much as a daub (Jay, 2026-12-12; `docs/features/move-squares.md`).
+ */
+function celebrationBetween(before: Board, after: Board): Celebration | null {
+  if (isBlackout(after) && !isBlackout(before)) return 'BLACKOUT!';
+  const had = new Set(findBingos(before).map((line) => line.join()));
+  return findBingos(after).some((line) => !had.has(line.join())) ? 'BINGO!' : null;
 }
 
 /** How long after the daub's tap the tap for a sign comes, so they are felt as two. */
@@ -78,14 +87,16 @@ export function BoardScreen({
   const palette = usePalette();
   const wide = useBoardMargin();
   const userId = useUserId(supabase);
-  const { board, setTitle, toggle, tellFriends, setFree, rename } = useBoard(userId);
+  const { board, setTitle, toggle, tellFriends, setFree, rename, move } = useBoard(userId);
   // The Home and Lock Screen widget shows the card as it is here.
   useCardWidget(board, widget);
   const { view, setView } = useBoardView();
   // What friends have left on my squares. Empty unless signed in and reachable.
   const friendsCheers = useMyCheers(supabase, userId);
   // A photo on a goal that is done: on this phone, and in the account when signed in.
-  const { photos, busy, problem, add, remove } = usePhotos(camera, userId);
+  const { photos, busy, problem, add, remove, move: movePhotos } = usePhotos(camera, userId);
+  // Why the last move didn't happen, shown over the list until the next one does.
+  const [moveNote, setMoveNote] = useState<string | null>(null);
   const [editing, setEditing] = useState<number | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
   // A tapped notification about a cheer opens that goal's details.
@@ -173,6 +184,21 @@ export function BoardScreen({
   };
   const counts = cheerCounts(friendsCheers.cheers, board);
 
+  /**
+   * Swaps two squares; their photos and cheers go along. Nothing is celebrated, even a line
+   * the move finishes: moving is arranging the card, not playing it (Jay, 2026-12-12).
+   */
+  const moveSquare = async (from: number, to: number) => {
+    if (!(await movePhotos(from, to))) {
+      setMoveNote(PHOTO_COPY.cantMove);
+      return;
+    }
+    setMoveNote(null);
+    move(from, to);
+    // Friends' cheers are kept by place: read again once the server has them in their new places.
+    friendsCheers.refresh();
+  };
+
   const sign = celebration !== null && (
     <BingoSign
       key={celebration.id}
@@ -212,7 +238,18 @@ export function BoardScreen({
       {/* The grid grows into the room it has; the sign goes over the card itself. */}
       {view === 'list' ? (
         <View style={styles.list}>
-          <BoardList {...squares} cheerCounts={counts} />
+          {moveNote !== null && (
+            <Text
+              accessibilityRole="alert"
+              style={[styles.moveNote, { color: palette.squareText }]}>
+              {moveNote}
+            </Text>
+          )}
+          <BoardList
+            {...squares}
+            cheerCounts={counts}
+            onMoveSquare={(from, to) => void moveSquare(from, to)}
+          />
           {sign}
         </View>
       ) : (
@@ -232,11 +269,7 @@ export function BoardScreen({
         {/* Under the card and its hint: these change how the card is seen, not the card. */}
         <View testID="board-controls" style={styles.controls}>
           <ViewSwitch view={view} onChange={setView} />
-          <PrintButton
-            board={board}
-            title={board.title ?? defaultBoardTitle()}
-            photos={photos}
-          />
+          <PrintButton board={board} title={board.title ?? defaultBoardTitle()} photos={photos} />
           <ShareButton
             client={supabase}
             userId={userId}
@@ -345,6 +378,7 @@ const styles = StyleSheet.create({
   },
   controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 },
   list: { flex: 1, alignSelf: 'stretch' },
+  moveNote: { fontFamily: fonts.semiBold, fontSize: 15, lineHeight: 19, paddingBottom: 8 },
   footer: { alignSelf: 'stretch', gap: 8, alignItems: 'center' },
   hint: { fontFamily: fonts.body, fontSize: 15, textAlign: 'center' },
 });

@@ -17,11 +17,48 @@ import {
   setSquareFree,
   setSquareTitle,
   SQUARE_COUNT,
+  swapSquares,
   toggleSquare,
   type Board,
 } from './board';
 
 const NOW = new Date('2027-01-01T12:00:00.000Z');
+
+describe('swapSquares', () => {
+  const card = toggleSquare(setSquareTitle(createStarterBoard(), 0, 'Kayak a lake'), 0, NOW);
+
+  it('trades two squares, done and free ones too, and nothing else moves', () => {
+    const moved = swapSquares(card, 0, CENTER_SQUARE);
+    expect(moved.squares[CENTER_SQUARE]).toEqual(card.squares[0]);
+    expect(isFree(moved.squares[0])).toBe(true);
+    moved.squares.forEach((square, index) => {
+      if (index !== 0 && index !== CENTER_SQUARE) expect(square).toBe(card.squares[index]);
+    });
+  });
+
+  it('keeps the name, and leaves the board it was given alone', () => {
+    const named = setBoardTitle(card, 'Big year');
+    const moved = swapSquares(named, 0, 1);
+    expect(moved.title).toBe('Big year');
+    expect(named.squares[0].title).toBe('Kayak a lake');
+  });
+
+  it('changes nothing when a square is dropped on its own place', () => {
+    expect(swapSquares(card, 3, 3)).toBe(card);
+  });
+
+  it('can finish a line', () => {
+    let row = createBoard();
+    for (let i = 0; i < 5; i++)
+      row = toggleSquare(setSquareTitle(row, i === 4 ? 9 : i, `G${i}`), i === 4 ? 9 : i, NOW);
+    expect(findBingos(row)).toHaveLength(0);
+    expect(findBingos(swapSquares(row, 9, 4))).toEqual([[0, 1, 2, 3, 4]]);
+  });
+
+  it('refuses a place off the card', () => {
+    expect(() => swapSquares(card, 0, SQUARE_COUNT)).toThrow();
+  });
+});
 
 /** A board with every square titled and the given indexes completed. */
 function boardWithDone(done: number[]): Board {

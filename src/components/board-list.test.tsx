@@ -1,4 +1,4 @@
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import {
@@ -10,7 +10,7 @@ import {
 } from '@/board/board';
 import { squareHint } from '@/components/board-grid';
 
-import { BoardList } from './board-list';
+import { BoardList, dropPlace } from './board-list';
 
 /** Square 1 is a goal, 2 a done goal, 3 free; the rest are empty. */
 function sampleBoard(): Board {
@@ -22,11 +22,7 @@ function sampleBoard(): Board {
 async function renderList(board: Board, bingoSquares: number[] = []) {
   const onPressSquare = jest.fn();
   await render(
-    <BoardList
-      board={board}
-      bingoSquares={new Set(bingoSquares)}
-      onPressSquare={onPressSquare}
-    />,
+    <BoardList board={board} bingoSquares={new Set(bingoSquares)} onPressSquare={onPressSquare} />,
   );
   return { user: userEvent.setup(), onPressSquare };
 }
@@ -147,5 +143,81 @@ describe('BoardList', () => {
   it('scrolls', async () => {
     await renderList(sampleBoard());
     expect(screen.getByTestId('board-list').type).toBe('RCTScrollView');
+  });
+});
+
+describe('dropPlace', () => {
+  // Three rows: 0 to 48, 51 to 99 (taller text would make one taller), 102 to 150.
+  const rows = [
+    { y: 0, height: 48 },
+    { y: 51, height: 48 },
+    { y: 102, height: 48 },
+  ];
+
+  it('stays put for a small nudge', () => {
+    expect(dropPlace(rows, 1, 10)).toBe(1);
+    expect(dropPlace(rows, 1, -20)).toBe(1);
+  });
+
+  it('lands on the row under the middle of the dragged one', () => {
+    expect(dropPlace(rows, 0, 60)).toBe(1);
+    expect(dropPlace(rows, 0, 110)).toBe(2);
+    expect(dropPlace(rows, 2, -100)).toBe(0);
+  });
+
+  it('lands on the first or last row when dragged past it', () => {
+    expect(dropPlace(rows, 1, -500)).toBe(0);
+    expect(dropPlace(rows, 1, 500)).toBe(2);
+  });
+
+  it("stays put while the rows haven't been measured", () => {
+    expect(dropPlace([], 4, 200)).toBe(4);
+  });
+});
+
+describe('moving rows', () => {
+  async function renderMovable(board: Board) {
+    const onMoveSquare = jest.fn();
+    await render(
+      <BoardList
+        board={board}
+        bingoSquares={new Set()}
+        onPressSquare={jest.fn()}
+        onMoveSquare={onMoveSquare}
+      />,
+    );
+    return onMoveSquare;
+  }
+  const act = (index: number, actionName: string) =>
+    fireEvent(screen.getByTestId(`row-grip-${index}`), 'accessibilityAction', {
+      nativeEvent: { actionName },
+    });
+
+  it('gives every row a grip, named for what it moves', async () => {
+    await renderMovable(sampleBoard());
+    expect(screen.getAllByLabelText(/^Move /)).toHaveLength(25);
+    expect(screen.getByLabelText('Move Try pottery, square 1')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Move free square, square 3')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Move empty square, square 4')).toBeOnTheScreen();
+  });
+
+  it('moves a square one place up or down for VoiceOver', async () => {
+    const onMoveSquare = await renderMovable(sampleBoard());
+    await act(1, 'moveDown');
+    expect(onMoveSquare).toHaveBeenLastCalledWith(1, 2);
+    await act(1, 'moveUp');
+    expect(onMoveSquare).toHaveBeenLastCalledWith(1, 0);
+  });
+
+  it('goes nowhere past the ends of the list', async () => {
+    const onMoveSquare = await renderMovable(sampleBoard());
+    await act(0, 'moveUp');
+    await act(24, 'moveDown');
+    expect(onMoveSquare).not.toHaveBeenCalled();
+  });
+
+  it("has no grips when the rows can't be moved", async () => {
+    await renderList(sampleBoard());
+    expect(screen.queryByTestId('row-grip-0')).toBeNull();
   });
 });
