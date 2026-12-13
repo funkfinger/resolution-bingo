@@ -248,3 +248,36 @@ To decide:
   a happy moment (a first bingo), dismissed for good, held to the same "ask once" rules as the rating
   prompt (`docs/features/rating-prompt.md`). The words: about keeping the lights on, never about cost
   or guilt.
+
+## Sharing progress on social media (Jay, 2026-12-13)
+
+Jay wants people to show their progress off on social media, which also spreads the word about the
+app, and thinks it should be built soon. What is there already: the share button offers "A picture"
+(a PNG of the card through the share sheet, no account needed; `features/card-picture.md`) and "A
+link" (the card as a web page; `features/share-board.md`). So this is about the moments, the shapes
+and the way back to the App Store. Claude's ideas, smallest first:
+
+- **"Share it?" at the happy moments**, using the picture that exists: on the BINGO! and BLACKOUT!
+  sign, on a goal just done with a photo, and when a new card is filled in. One quiet button, easy to
+  pass by; never asked again if ignored (the tone rule: celebrate, never nag).
+- **A caption filled in** with the picture ("3 bingos on my 2027 card! funkfinger.com/bingo"), which
+  the share sheet passes to apps that take text. Some (Instagram) drop it.
+- **Shapes for where it goes**: today's picture is the card's own shape. A tall 9:16 version for
+  Instagram, TikTok and Snapchat stories, and a square one for feeds, each with the banner, the
+  card, the count and a line inviting others ("Make your own card: Funkfinger Bingo").
+- **A way back to the app** on every picture and page: the App Store address or a QR code on the
+  picture; Apple's Smart App Banner on the share page (a meta tag, not a script, so the "no trackers"
+  rule holds; publishing the site needs Jay's yes); App Store campaign links (`ct=`) so App Store
+  Connect's own analytics say how many came from a shared card, with no tracker in the app.
+- **Bigger, later**: a link preview showing the person's own card (each shared page would need its own
+  picture made on the server, `share-board.md` "Link previews"); straight into Instagram Stories
+  (needs a Facebook app ID and an `app.json` change, so a new build; the share sheet already reaches
+  Instagram without it).
+
+To decide:
+- Which first. Claude's suggestion: "Share it?" on the sign, the tall picture with a line back to the
+  app, and a kinder file name ("My bingo card"), all over the air with no new build.
+- The words on the picture and in the caption.
+- Whether a done goal's photo goes on the shared picture. The photo can show other people (see
+  "Any words at the moment of adding a photo with other people in it" under Product).
+- Light always, or the app's own colours (`card-picture.md` asks this too).
