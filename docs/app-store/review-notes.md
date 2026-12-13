@@ -10,7 +10,8 @@ reading it, and how to check it against the database.
 Entered in App Store Connect on 2026-12-12 (3,442 characters with the code), drafted by
 Claude and shown to Jay before it went in ("Enter them"). Framed as what has changed since
 1.2.0, the last approved version. The invite code in it matches Pat's in the database
-(compared by fingerprint). Not submitted.
+(compared by fingerprint). Jay submitted the version on 2026-12-12 (read back: "Waiting for
+Review").
 
 ```text
 Funkfinger Bingo 1.3.0. These notes say what has changed since version 1.2.0 (build 19), which was approved in December 2026, and then what has not.
