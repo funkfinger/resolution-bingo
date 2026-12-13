@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { isCompleted, isFree, type Square } from '@/board/board';
 import { CheerPill } from '@/components/cheer-pill';
+import { InkSpecks } from '@/components/ink-specks';
 import { BouncingBlot, LandingBlot, SittingBlot } from '@/components/landing-blot';
 import { NauticalStar } from '@/components/nautical-star';
 import type { Size } from '@/components/card-layout';
@@ -180,6 +181,11 @@ export function SquareTile({
     </>
   );
 
+  // A daub landing flicks ink past the square's edge; the square stays on top while it flies.
+  const specks = landing && done && !free && (
+    <InkSpecks index={index} width={size.width} height={size.height} color={palette.done} />
+  );
+
   const pill = cheers > 0 && (
     <View pointerEvents="none" style={styles.cheers}>
       <CheerPill count={cheers} />
@@ -205,8 +211,10 @@ export function SquareTile({
         styles.square,
         { backgroundColor: pressed ? palette.squarePressed : rest },
         pressed && styles.pressed,
+        landing && styles.onTop,
       ]}>
       {face}
+      {specks}
       {pill}
     </Pressable>
   );
@@ -215,6 +223,7 @@ export function SquareTile({
 const styles = StyleSheet.create({
   square: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: SQUARE_PADDING },
   pressed: { transform: [{ scale: 0.93 }] },
+  onTop: { zIndex: 1 },
   // Bottom-left, as on the design canvas, and small enough to leave the goal readable.
   cheers: {
     position: 'absolute',

@@ -1,8 +1,33 @@
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { act, render, screen, userEvent } from '@testing-library/react-native';
 
 import { SAMPLE_GOALS } from '@/board/sample-goals';
 
+import { type Reading } from '@/shake/motion';
+import { JOLTS } from '@/shake/shake';
+
 import { SquareEditor } from './square-editor';
+
+/** A phone that can be shaken by the test, and says whether anything is listening. */
+function fakePhone() {
+  let listener: ((reading: Reading) => void) | null = null;
+  return {
+    motion: {
+      listen: (onReading: (reading: Reading) => void) => {
+        listener = onReading;
+        return () => {
+          listener = null;
+        };
+      },
+    },
+    listening: () => listener !== null,
+    shake: () =>
+      act(async () => {
+        for (let k = 0; k < JOLTS; k++) listener?.({ x: 2.6, y: 0, z: -1 });
+      }),
+  };
+}
+
+const quiet = () => ({ daub: jest.fn(), bingo: jest.fn(), blackout: jest.fn() });
 
 async function renderEditor(props: Partial<React.ComponentProps<typeof SquareEditor>> = {}) {
   const onSave = jest.fn();
@@ -170,5 +195,37 @@ describe('SquareEditor', () => {
     await user.type(screen.getByLabelText('Goal'), 'Fly a kite');
     await user.press(screen.getByText('Save'));
     expect(onSave).toHaveBeenCalledWith('Fly a kite');
+  });
+});
+
+describe('SquareEditor, shaking the phone', () => {
+  it('fills in an idea with a light tap, as the button does', async () => {
+    const phone = fakePhone();
+    const haptics = quiet();
+    await renderEditor({ motion: phone.motion, haptics });
+    expect(goal()).toBe('');
+    await phone.shake();
+    expect(SAMPLE_GOALS).toContain(goal());
+    expect(haptics.daub).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Another one')).toBeOnTheScreen();
+  });
+
+  it('does not listen for a free square, which has no goal to fill in', async () => {
+    const phone = fakePhone();
+    await renderEditor({
+      motion: phone.motion,
+      haptics: quiet(),
+      free: true,
+      onSetFree: jest.fn(),
+    });
+    expect(phone.listening()).toBe(false);
+  });
+
+  it('stops listening when the editor closes', async () => {
+    const phone = fakePhone();
+    await renderEditor({ motion: phone.motion, haptics: quiet() });
+    expect(phone.listening()).toBe(true);
+    await screen.unmount();
+    expect(phone.listening()).toBe(false);
   });
 });

@@ -75,6 +75,15 @@ describe('the daub landing', () => {
     expect(heard).toEqual(['thump']);
   });
 
+  it('flicks ink from the blot as it lands, and only then', async () => {
+    const user = await renderWith(titled(5, [1]));
+    expect(screen.queryAllByTestId('ink-speck')).toHaveLength(0);
+    await user.press(screen.getByTestId('square-0'));
+    await press(user, 'Mark done');
+    await press(user, 'Close');
+    expect(await screen.findAllByTestId('ink-speck')).not.toHaveLength(0);
+  });
+
   it('settles into a blot like any other', async () => {
     const user = await renderWith(titled(5, [1]));
     await user.press(screen.getByTestId('square-0'));

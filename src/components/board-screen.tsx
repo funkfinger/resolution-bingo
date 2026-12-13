@@ -375,6 +375,7 @@ export function BoardScreen({
 
       {editing !== null && (
         <SquareEditor
+          haptics={haptics}
           initialTitle={board.squares[editing].title}
           taken={board.squares.map((square) => square.title)}
           free={isFree(board.squares[editing])}
