@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
-import { AccessibilityInfo, StyleSheet } from 'react-native';
+import { AccessibilityInfo, Animated, StyleSheet } from 'react-native';
 
 import { createBoard, setSquareTitle, toggleSquare, type Board } from '@/board/board';
 import { loadBoard, saveBoard } from '@/board/board-storage';
@@ -53,6 +53,8 @@ beforeEach(async () => {
   await AsyncStorage.clear();
 });
 
+afterEach(() => jest.restoreAllMocks());
+
 describe('the daub landing', () => {
   it('waits for the details to close: the card behind them is not daubed yet', async () => {
     const user = await renderWith(titled(5));
@@ -76,6 +78,10 @@ describe('the daub landing', () => {
   });
 
   it('flicks ink from the blot as it lands, and only then', async () => {
+    // Held mid-flight: the specks are gone in 420 ms, which a slow CI runner could miss (2026-12-13).
+    const never = { start: () => {}, stop: () => {}, reset: () => {} };
+    jest.spyOn(Animated, 'timing').mockReturnValue(never);
+    jest.spyOn(Animated, 'spring').mockReturnValue(never);
     const user = await renderWith(titled(5, [1]));
     expect(screen.queryAllByTestId('ink-speck')).toHaveLength(0);
     await user.press(screen.getByTestId('square-0'));
