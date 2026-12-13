@@ -157,3 +157,5 @@ The widget's first slice (`docs/features/widget.md`) merged 2026-12-12 (`2b578e8
 Move squares (`docs/features/move-squares.md`), 2026-12-12: in the list, drag a row's grip onto another square and the two swap; photos and cheers go along (`swap_squares`, migration `20261212000000`, applied, merged and published 2026-12-12); a move celebrates nothing, even one that lines up a bingo. Sealing the card before daubing is backlog, to be talked through. Tested against fakes and seen in a browser; not on a phone. 
 
 Build 22 (1.3.0) was built on mac-ai.local on 2026-12-12 from main at `7d845a3`, after Jay tried it all over the air on build 21 (hold to move on the card "feels good"). It has the same native side as build 21 (`3397ef9e`). Verified by `build.sh` and uploaded to TestFlight the same night (Apple accepted the upload; processing takes a few minutes).
+
+Version 1.3.0 was prepared in App Store Connect on 2026-12-12 with build 22: What's New, "Free and open source" in the description, and new review notes (`docs/app-store/README.md`, "Submission"). Read back after a reload. Not submitted.

@@ -191,6 +191,27 @@ session had expired. Not submitted.
 - Not touched: the product page header (it reads "funk finger Bingo", from before the name was
   settled), the build, What's New, review notes and everything else.
 
+Version 1.3.0 (build 22) was prepared on 2026-12-12. The version already existed (it carried
+the captioned screenshots, above). Jay asked for the release to be set up and for "Free and
+Open Source" up front in the description; the words were shown to him first. Entered that day
+and read back after a reload:
+
+- Build: 22 (1.3.0).
+- What's New: "Put your card on your Home Screen or Lock Screen with the new widget. Hold a
+  square to pick it up and drop it anywhere on your card. A bingo now sweeps mustard along the
+  line and rains paper confetti, and every daub flicks a little ink. Stuck for a goal? Shake
+  your phone for an idea."
+- Description: a new second paragraph, "Free and open source: no ads, no purchases, no
+  tracking, and the code is on GitHub." The rest as it was (it does not yet mention friends,
+  photos or the widget).
+- Review notes: `review-notes.md`, "Version 1.3.0" (3,442 characters with the code). The
+  invite code in them matches Pat's in the database (compared by fingerprint).
+- Screenshots: as they were, six on iPhone and five on iPad (the captioned set). They are from
+  before the list's grip moved left and "Done" moved under the goal; neither shows in them.
+- Left as they were: name, subtitle, keywords, promotional text, price and availability.
+  Release is manual, "Sign-in required" is off. No attachment.
+- Not submitted: "Add for Review" is Jay's to press.
+
 Known going in: build 10's built-in code is from before the Apple token change
 (`docs/features/delete-account.md`), so on a first launch "Delete my account" removes the
 account without telling Apple. From the second launch the over-the-air update is running

@@ -5,6 +5,47 @@ that went back to Apple with 1.0. Pat's invite code goes where `<CODE>` is. The 
 is public; the `prepare-store-version` skill says how to carry it from the field without
 reading it, and how to check it against the database.
 
+## Version 1.3.0: the Notes field
+
+Entered in App Store Connect on 2026-12-12 (3,442 characters with the code), drafted by
+Claude and shown to Jay before it went in ("Enter them"). Framed as what has changed since
+1.2.0, the last approved version. The invite code in it matches Pat's in the database
+(compared by fingerprint). Not submitted.
+
+```text
+Funkfinger Bingo 1.3.0. These notes say what has changed since version 1.2.0 (build 19), which was approved in December 2026, and then what has not.
+
+NATIVE CODE
+New in this version: a widget extension (WidgetKit) for the Home Screen and Lock Screen, copying to the clipboard (write only; the app never reads it), the accelerometer for "shake for an idea" (read only while the goal editor is open; no permission is asked, and nothing leaves the phone), and Skia for drawing confetti.
+
+NEW SINCE 1.2.0
+1. A widget. Long-press the Home Screen, tap Edit, Add Widget, "Funkfinger Bingo", "My card". Small shows the card's daubs and count, medium suggests an open goal, large shows every goal. It reads the card from the phone; tapping it opens the app.
+2. Move a goal. On the card, hold a square to pick it up and drop it on another; in the list view, drag the grip at the start of a row. The two swap places, with their photos and friends' cheers.
+3. Shake for an idea: in the goal editor (tap an empty square), shake the phone and a sample goal fills in, as the "Give me an idea" button does.
+4. Celebrations: a daub flicks a few drops of ink; a bingo sweeps mustard along the line, then the sign and paper confetti.
+5. Tap your invite code on Friends, or your card's link in the share sheet, to copy it.
+6. Account has a "Screen name" box: the name friends see, which the person can change or set.
+7. A notification about a friend's finished goal now carries the friend's photo, when they added one.
+
+WHAT THAT CHANGES IN OUR EARLIER ANSWERS
+- Our 1.2.0 notes said a share link shows photos only if its owner turns that on. Now a new link shares the photos on finished goals unless "Share my photos" is switched off; the app says so before the first link is made. Existing links keep their setting.
+- The screen name is seen only by friends; a friend can be reported with "Report" under their card, as before.
+- No new data is kept about anyone and no new outside services are used. The privacy policy (https://www.funkfinger.com/bingo/privacy/) and terms were updated for the share link change before it shipped.
+
+UNCHANGED
+- Purpose: a bingo card of fun things you want to do this year, 24 goals and a free square. For adults and teenagers, alone or with a few friends. Free and open source (Apache 2.0), with no ads, purchases or subscriptions.
+- No account is needed. The app opens on an introduction, then your card. Tap an empty square to write a goal; tap a goal for its details and "Mark done".
+- Friends are optional: menu, "Connect!", Sign in with Apple. Any Apple ID works; there is no other sign-in and no demo account.
+- To see a friend's card, open Friends and type <CODE> where it asks for a friend's invite code. That is our test account, "Pat Pretend (test)". Pat's "Fly a kite on a windy beach" goal has a photo. Tap a goal on Pat's card to send a cheer.
+- Under a friend's card: "Report", and "Remove friend", which ends the friendship for both people and gives you a new invite code.
+- Menu, Account, "Delete my account" removes the account and everything in it, tells Apple to revoke Sign in with Apple, and clears the phone.
+- Notifications are optional, asked for only after you have a friend, never marketing, and can be turned off in Account.
+- Crash reports go to Sentry, as in 1.2.0: no name, account, goals or photos.
+- No regional differences. No regulated or third-party content.
+
+Contact: info@funkfinger.com
+```
+
 ## Version 1.2.0: the Notes field
 
 Entered in App Store Connect on 2026-12-07 (3,729 characters with the code), drafted by
