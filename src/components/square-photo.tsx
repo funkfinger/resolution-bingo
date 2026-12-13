@@ -100,20 +100,23 @@ export function SquarePhoto({
           {PHOTO_COPY.working}
         </Text>
       ) : (
-        <View style={styles.pair}>
-          <ActionButton
-            label={PHOTO_COPY.take}
-            kind="outlined"
-            onPress={() => onTake?.()}
-            style={styles.half}
-          />
-          <ActionButton
-            label={PHOTO_COPY.choose}
-            kind="outlined"
-            onPress={() => onChoose?.()}
-            style={styles.half}
-          />
-        </View>
+        <>
+          <Text style={[styles.invite, { color: palette.squareText }]}>{PHOTO_COPY.invite}</Text>
+          <View style={styles.pair}>
+            <ActionButton
+              label={PHOTO_COPY.take}
+              kind="outlined"
+              onPress={() => onTake?.()}
+              style={styles.half}
+            />
+            <ActionButton
+              label={PHOTO_COPY.choose}
+              kind="outlined"
+              onPress={() => onChoose?.()}
+              style={styles.half}
+            />
+          </View>
+        </>
       )}
       {problem !== null && (
         <Text accessibilityLiveRegion="polite" style={[styles.note, { color: palette.text }]}>
@@ -133,5 +136,6 @@ const styles = StyleSheet.create({
   half: { flex: 1 },
   quiet: { alignSelf: 'flex-start', paddingVertical: 4 },
   quietLabel: { fontFamily: fonts.semiBold, fontSize: 16, textDecorationLine: 'underline' },
+  invite: { fontFamily: fonts.bold, fontSize: 13, letterSpacing: 1.8, textTransform: 'uppercase' },
   note: { fontFamily: fonts.body, fontSize: 16, lineHeight: 21 },
 });

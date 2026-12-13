@@ -10,6 +10,7 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+- A goal's details are new: change its words in place with the pencil, tick Done to open a drawer for photographic evidence, and Cancel or Save. Nothing changes until Save, and then the daub lands on the card. Make it a free square or delete it from under the pencil too.
 - The BLACKOUT! sign's word is smaller, so the stripes show around it instead of it filling the sign edge to edge.
 
 ## 1.3.0, build 22 (2026-12-12, TestFlight; sent to App Review)

@@ -56,6 +56,8 @@ export const PHOTO_COPY = {
   take: 'Take a photo',
   choose: 'Choose a photo',
   remove: 'Remove photo',
+  /** Over the two buttons in a done goal's drawer (Jay, 2026-12-13). */
+  invite: 'Add photographic evidence?',
   label: 'A photo of this goal, done',
   working: 'Getting your photo ready…',
   noCamera:

@@ -59,42 +59,50 @@ beforeEach(async () => {
 });
 
 describe('telling friends about a goal marked done', () => {
-  it('waits until the details close, and says it has a photo when one was added', async () => {
+  const tick = (user: ReturnType<typeof userEvent.setup>) =>
+    user.press(screen.getByRole('checkbox', { name: 'Done' }));
+
+  it('waits for Save, and says it has a photo when one was added', async () => {
     const user = await renderBoard();
     await user.press(screen.getByLabelText(/Fly a kite/));
-    await press(user, 'Mark done');
-    // Marked done quietly: nothing is said while the details are open.
-    expect(mockToggled).toHaveBeenCalledWith(0, true);
-    expect(mockTold).not.toHaveBeenCalled();
+    await tick(user);
+    // Nothing is kept or said while the details are open.
+    expect(mockToggled).not.toHaveBeenCalled();
 
     await press(user, PHOTO_COPY.take);
     expect(await screen.findByLabelText(PHOTO_COPY.label)).toBeOnTheScreen();
     expect(mockTold).not.toHaveBeenCalled();
 
-    await press(user, 'Close');
+    await press(user, 'Save');
+    // Marked done quietly, then told once, with the photo.
+    expect(mockToggled).toHaveBeenCalledWith(0, true);
     expect(mockTold).toHaveBeenCalledWith(0, true);
   });
 
   it('says there is no photo when none was added', async () => {
     const user = await renderBoard();
     await user.press(screen.getByLabelText(/Fly a kite/));
-    await press(user, 'Mark done');
-    await press(user, 'Close');
+    await tick(user);
+    await press(user, 'Save');
     expect(mockTold).toHaveBeenCalledWith(0, false);
   });
 
-  it('lets go of it when the details are left for the editor', async () => {
+  it('says nothing when the details are cancelled', async () => {
     const user = await renderBoard();
     await user.press(screen.getByLabelText(/Fly a kite/));
-    await press(user, 'Mark done');
-    await press(user, 'Edit');
-    expect(mockTold).toHaveBeenCalledWith(0, false);
+    await tick(user);
+    await press(user, 'Cancel');
+    expect(mockToggled).not.toHaveBeenCalled();
+    expect(mockTold).not.toHaveBeenCalled();
   });
 
   it('takes a daub back out loud: there is nothing to wait for', async () => {
     const user = await renderBoard();
     await user.press(screen.getByLabelText(/Go bowling/));
-    await press(user, 'Not done yet');
-    expect(mockToggled).toHaveBeenCalledWith(1, false);
+    await tick(user);
+    await press(user, 'Save');
+    // Not quiet: the board says it straight away.
+    expect(mockToggled).toHaveBeenCalledTimes(1);
+    expect(mockToggled.mock.calls[0]).toEqual([1, undefined]);
   });
 });

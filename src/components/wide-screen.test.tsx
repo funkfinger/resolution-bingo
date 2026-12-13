@@ -84,8 +84,7 @@ describe('the other screens on an iPad', () => {
       <SquareDetails
         square={{ title: 'Fly a kite', completedAt: null }}
         index={0}
-        onToggleDone={jest.fn()}
-        onEdit={jest.fn()}
+        onSave={jest.fn()}
         onClose={jest.fn()}
       />,
     );

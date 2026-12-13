@@ -29,17 +29,22 @@ async function renderWith(board?: Board) {
 type User = ReturnType<typeof userEvent.setup>;
 type Shown = Parameters<User['press']>[0];
 
-/** Daubs a goal the way a person does: its details, "Mark done", then back to the card. */
+const doneBox = () => screen.getByRole('checkbox', { name: 'Done' });
+const save = () => screen.getByRole('button', { name: 'Save' });
+const cancel = () => screen.getByRole('button', { name: 'Cancel' });
+
+/** Daubs a goal the way a person does: its details, tick Done, then Save. */
 async function daub(user: User, square: Shown) {
   await user.press(square);
-  await user.press(screen.getByRole('button', { name: 'Mark done' }));
-  await user.press(screen.getByRole('button', { name: 'Close' }));
+  await user.press(doneBox());
+  await user.press(save());
 }
 
-/** Takes a daub back: the goal's details, then "Not done yet". */
+/** Takes a daub back: the goal's details, untick Done, then Save. */
 async function undaub(user: User, square: Shown) {
   await user.press(square);
-  await user.press(screen.getByRole('button', { name: 'Not done yet' }));
+  await user.press(doneBox());
+  await user.press(save());
 }
 
 function titled(count: number): Board {
@@ -178,50 +183,58 @@ describe('BoardScreen', () => {
     expect(await AsyncStorage.getItem(BOARD_STORAGE_KEY)).toBeNull();
   });
 
-  it('marks a goal done from its details, which stay open for a photo of it', async () => {
+  it('marks a goal done from its details when they are saved, not before', async () => {
     const user = await renderWith(titled(1));
     await user.press(screen.getByLabelText('Square 1, Goal 1, to do'));
-    await user.press(screen.getByRole('button', { name: 'Mark done' }));
-    // Still in the details, now done, with the photo offered.
+    await user.press(doneBox());
+    // Still in the details, ticked, with the photo offered; nothing kept yet.
     expect(screen.getByLabelText('Square details')).toBeOnTheScreen();
-    expect(screen.getByTestId('square-details-status')).not.toHaveTextContent('Not done yet');
-    expect(screen.getByTestId('square-details-more')).toBeOnTheScreen();
-    expect((await loadBoard()).squares[0].completedAt).not.toBeNull();
+    expect(screen.getByTestId('done-drawer')).toBeOnTheScreen();
+    expect(await AsyncStorage.getItem(BOARD_STORAGE_KEY)).not.toContain('completedAt":"');
 
-    await user.press(screen.getByRole('button', { name: 'Close' }));
+    await user.press(save());
     expect(screen.queryByLabelText('Square details')).toBeNull();
     expect(screen.getByLabelText('Square 1, Goal 1, done')).toBeOnTheScreen();
     expect(screen.getByText(/1 of 25 done/)).toBeOnTheScreen();
+    expect((await loadBoard()).squares[0].completedAt).not.toBeNull();
+  });
+
+  it('keeps the goal as it was when the details are cancelled', async () => {
+    const user = await renderWith(titled(1));
+    await user.press(screen.getByLabelText('Square 1, Goal 1, to do'));
+    await user.press(doneBox());
+    await user.press(cancel());
+    expect(screen.getByLabelText('Square 1, Goal 1, to do')).toBeOnTheScreen();
   });
 
   it('marks a goal not done from its details, and goes back to the card', async () => {
     const user = await renderWith(toggleSquare(titled(1), 0));
-    await user.press(screen.getByLabelText('Square 1, Goal 1, done'));
-    await user.press(screen.getByRole('button', { name: 'Not done yet' }));
+    await undaub(user, screen.getByLabelText('Square 1, Goal 1, done'));
     expect(screen.queryByLabelText('Square details')).toBeNull();
     expect(screen.getByLabelText('Square 1, Goal 1, to do')).toBeOnTheScreen();
     expect(screen.getByText(/0 of 25 done/)).toBeOnTheScreen();
     expect((await loadBoard()).squares[0].completedAt).toBeNull();
   });
 
-  it('keeps the sign for a finished line until the details close, so it is seen', async () => {
+  it('shows the sign for a finished line once the details are saved', async () => {
     let board = titled(5);
     for (let i = 0; i < 4; i++) board = toggleSquare(board, i);
     const user = await renderWith(board);
     await user.press(screen.getByLabelText('Square 5, Goal 5, to do'));
-    await user.press(screen.getByRole('button', { name: 'Mark done' }));
+    await user.press(doneBox());
     expect(sign('BINGO!')).toHaveLength(0);
-    await user.press(screen.getByRole('button', { name: 'Close' }));
+    await user.press(save());
     expect(await signed('BINGO!')).toHaveLength(1);
   });
 
-  it('shows no sign for a line finished and taken straight back', async () => {
+  it('shows no sign for a line ticked and unticked before saving', async () => {
     let board = titled(5);
     for (let i = 0; i < 4; i++) board = toggleSquare(board, i);
     const user = await renderWith(board);
     await user.press(screen.getByLabelText('Square 5, Goal 5, to do'));
-    await user.press(screen.getByRole('button', { name: 'Mark done' }));
-    await user.press(screen.getByRole('button', { name: 'Not done yet' }));
+    await user.press(doneBox());
+    await user.press(doneBox());
+    await user.press(save());
     expect(sign('BINGO!')).toHaveLength(0);
     expect(screen.getByLabelText('Square 5, Goal 5, to do')).toBeOnTheScreen();
   });
@@ -235,17 +248,14 @@ describe('BoardScreen', () => {
     expect(screen.getByLabelText('Square 2, Try pottery, to do')).toBeOnTheScreen();
   });
 
-  it('shows what a free square is when it is tapped, with Edit and no Mark done', async () => {
+  it('shows what a free square is when it is tapped, with no Done box', async () => {
     const user = await renderWith(setSquareFree(createBoard(), 6, true));
     await user.press(screen.getByLabelText('Square 7, free'));
     expect(screen.getByLabelText('Square details')).toBeOnTheScreen();
     expect(screen.getByTestId('square-details-goal')).toHaveTextContent(/No goal needed/);
-    expect(screen.queryByRole('button', { name: 'Mark done' })).toBeNull();
-
-    await user.press(screen.getByRole('button', { name: 'Edit' }));
-    await user.press(screen.getByRole('radio', { name: 'Goal square' }));
-    await user.press(screen.getByText('Save'));
-    expect(screen.getByLabelText('Square 7, empty')).toBeOnTheScreen();
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    await user.press(cancel());
+    expect(screen.getByLabelText('Square 7, free')).toBeOnTheScreen();
   });
 
   it("puts nothing in the details' place for a photo and friends yet", async () => {
@@ -258,7 +268,7 @@ describe('BoardScreen', () => {
     const user = await renderWith(titled(2));
     await user.press(screen.getByLabelText('Square 1, Goal 1, to do'));
     expect(screen.getByTestId('square-details-goal')).toHaveTextContent('Goal 1');
-    await user.press(screen.getByRole('button', { name: 'Close' }));
+    await user.press(cancel());
     expect(screen.getByLabelText('Square 1, Goal 1, to do')).toBeOnTheScreen();
   });
 
@@ -334,23 +344,29 @@ describe('BoardScreen', () => {
     expect((await loadBoard()).squares[4].free).toBe(true);
   });
 
-  it('opens a free square to change it, without marking it done', async () => {
-    const user = await renderWith(setSquareFree(createBoard(), 6, true));
-    await user.press(screen.getByLabelText('Square 7, free'));
-    await user.press(screen.getByRole('button', { name: 'Edit' }));
-    await user.press(screen.getByRole('radio', { name: 'Goal square' }));
-    await user.press(screen.getByText('Save'));
-    expect(screen.getByLabelText('Square 7, empty')).toBeOnTheScreen();
-  });
-
   it('turns a free square into a goal', async () => {
     const user = await renderWith(setSquareFree(createBoard(), 6, true));
     await user.press(screen.getByLabelText('Square 7, free'));
-    await user.press(screen.getByRole('button', { name: 'Edit' }));
-    await user.press(screen.getByRole('radio', { name: 'Goal square' }));
+    await user.press(screen.getByRole('button', { name: 'Write a goal here' }));
     await user.type(screen.getByLabelText('Goal'), 'Fly a kite');
-    await user.press(screen.getByText('Save'));
+    await user.press(save());
     expect(screen.getByLabelText('Square 7, Fly a kite, to do')).toBeOnTheScreen();
+  });
+
+  it('makes a goal free, or empties its square, from the pencil', async () => {
+    const user = await renderWith(titled(2));
+    await user.press(screen.getByLabelText('Square 1, Goal 1, to do'));
+    await user.press(screen.getByRole('button', { name: 'Edit goal' }));
+    await user.press(screen.getByRole('button', { name: 'Make it a free square' }));
+    await user.press(save());
+    expect(screen.getByLabelText('Square 1, free')).toBeOnTheScreen();
+
+    await user.press(screen.getByLabelText('Square 2, Goal 2, to do'));
+    await user.press(screen.getByRole('button', { name: 'Edit goal' }));
+    await user.press(screen.getByRole('button', { name: 'Delete goal' }));
+    await user.press(save());
+    expect(screen.getByLabelText('Square 2, empty')).toBeOnTheScreen();
+    expect((await loadBoard()).squares[1].title).toBe('');
   });
 
   describe('as a list', () => {
@@ -433,12 +449,12 @@ describe('BoardScreen', () => {
       await user.press(screen.getByTestId('row-0'));
       expect(screen.getByLabelText('Square details')).toBeOnTheScreen();
       expect(screen.getByTestId('square-details-goal')).toHaveTextContent('Goal 1');
-      await user.press(screen.getByRole('button', { name: 'Edit' }));
+      await user.press(screen.getByRole('button', { name: 'Edit goal' }));
       const input = screen.getByLabelText('Goal');
       expect(input.props.value).toBe('Goal 1');
       await user.clear(input);
       await user.type(input, 'See a comet');
-      await user.press(screen.getByText('Save'));
+      await user.press(save());
       expect(screen.getByLabelText('Square 1, See a comet, to do')).toBeOnTheScreen();
     });
 
@@ -447,7 +463,7 @@ describe('BoardScreen', () => {
       const user = await renderWith(setSquareFree(createBoard(), 6, true));
       await user.press(screen.getByTestId('row-6'));
       expect(screen.getByLabelText('Square details')).toBeOnTheScreen();
-      await user.press(screen.getByRole('button', { name: 'Close' }));
+      await user.press(cancel());
 
       await user.press(screen.getByTestId('row-0'));
       expect(screen.queryByLabelText('Square details')).toBeNull();
@@ -458,10 +474,10 @@ describe('BoardScreen', () => {
       await saveBoardView('list');
       const user = await renderWith(setSquareFree(createBoard(), 6, true));
       await user.press(screen.getByTestId('row-6'));
-      await user.press(screen.getByRole('button', { name: 'Edit' }));
-      await user.press(screen.getByRole('radio', { name: 'Goal square' }));
-      await user.press(screen.getByText('Save'));
-      expect(screen.getByLabelText('Square 7, empty')).toBeOnTheScreen();
+      await user.press(screen.getByRole('button', { name: 'Write a goal here' }));
+      await user.type(screen.getByLabelText('Goal'), 'Try pottery');
+      await user.press(save());
+      expect(screen.getByLabelText('Square 7, Try pottery, to do')).toBeOnTheScreen();
     });
 
     it('celebrates a bingo finished from the list', async () => {

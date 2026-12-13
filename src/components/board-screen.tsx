@@ -12,6 +12,7 @@ import {
   isBlackout,
   isCompleted,
   isFree,
+  setSquareTitle,
   toggleSquare,
   type Board,
 } from '@/board/board';
@@ -25,7 +26,7 @@ import { BoardTitle } from '@/components/board-title';
 import { CheerList } from '@/components/cheers';
 import { PrintButton } from '@/components/print-button';
 import { ShareButton } from '@/components/share-button';
-import { SquareDetails } from '@/components/square-details';
+import { SquareDetails, type DetailsDraft } from '@/components/square-details';
 import { SquareEditor } from '@/components/square-editor';
 import { SquarePhoto } from '@/components/square-photo';
 import { SWEEP_START_MS, sweepEnd, sweepOrder, type SweepStep } from '@/components/sweep';
@@ -109,11 +110,6 @@ export function BoardScreen({
   };
   // `id` makes each celebration a new sign, so two in a row both play.
   const [celebration, setCelebration] = useState<{ id: number; text: Celebration } | null>(null);
-  // A sign earned in a goal's details waits until they close: it plays over the card.
-  const [earned, setEarned] = useState<Celebration | null>(null);
-  // A goal marked done whose details are still open. The card behind them
-  // shows it not done yet, so the daub is seen to land when they close.
-  const [fresh, setFresh] = useState<number | null>(null);
   // The square whose blot is dropping onto the card.
   const [landing, setLanding] = useState<number | null>(null);
   // A sign earned on the card waits for its daub to land: then the mustard sweeps along the
@@ -140,49 +136,72 @@ export function BoardScreen({
     );
   }
 
-  // The card as it is drawn: without a daub that hasn't landed yet.
-  const shown =
-    fresh !== null && isCompleted(board.squares[fresh]) ? toggleSquare(board, fresh) : board;
-  const bingos = findBingos(shown);
+  const bingos = findBingos(board);
   // Squares the sweep has yet to reach are not mustard yet.
   const unswept = new Set((waiting?.steps ?? []).map((step) => step.index));
   const progress = progressLine({
-    done: completedCount(shown),
-    goals: goalCount(shown),
+    done: completedCount(board),
+    goals: goalCount(board),
     bingos: bingos.length,
   });
-  /** Leaves a goal's details for the card, where a sign it earned now plays. */
-  const leaveDetails = () => {
-    // Friends hear of a goal just done now, and whether it got a photo.
-    if (showing !== null) tellFriends(showing, photos[showing] !== undefined);
-    // On the card the daub drops in, and a line it finished is swept once it has landed.
-    const onCard = fresh !== null && view === 'grid';
-    if (fresh !== null) {
-      // The daub lands: seen on the card (the list has no blot to drop), felt and heard.
-      if (onCard) setLanding(fresh);
-      haptics.daub();
-      sounds.daub();
+  /**
+   * Saves what was changed in a square's details (`docs/features/square-details.md`, "Edit in
+   * place"). A goal just done is daubed now, back on the card: the daub drops, and a line it
+   * finished is swept and celebrated.
+   */
+  const saveDetails = (index: number, draft: DetailsDraft) => {
+    const before = board.squares[index];
+    setShowing(null);
+    if (draft.kind === 'empty') {
+      // An emptied square is no longer done, so its photo goes too.
+      remove(index);
+      setTitle(index, '');
+      return;
     }
-    if (earned !== null && onCard) {
-      setWaiting({ steps: sweepOrder(shown, board), text: earned });
-    } else if (earned !== null) {
-      if (fresh !== null) {
-        // The sign's tap and its cheer come together, a moment after the daub's.
-        const feel = earned === 'BLACKOUT!' ? haptics.blackout : haptics.bingo;
-        after(SIGN_HAPTIC_MS, () => {
-          feel();
-          sounds.yay();
-        });
+    if (draft.kind === 'free') {
+      if (!isFree(before)) {
+        remove(index);
+        setFree(index, true);
       }
+      return;
+    }
+    let worded = board;
+    if (draft.title !== before.title) {
+      setTitle(index, draft.title);
+      worded = setSquareTitle(worded, index, draft.title);
+    }
+    if (draft.done === isCompleted(before)) return;
+    // A goal's photo stays when it is marked not done: it is only drawn on a goal that is done,
+    // so it is hidden until then and back when it is done again.
+    if (!draft.done) {
+      toggle(index);
+      return;
+    }
+    const daubed = toggleSquare(worded, index);
+    const earned = celebrationBetween(worded, daubed);
+    toggle(index, true);
+    // Friends hear of it now, and whether it got a photo.
+    tellFriends(index, photos[index] !== undefined);
+    // The daub lands: seen on the card (the list has no blot to drop), felt and heard.
+    const onCard = view === 'grid';
+    if (onCard) setLanding(index);
+    haptics.daub();
+    sounds.daub();
+    if (earned !== null && onCard) {
+      setWaiting({ steps: sweepOrder(worded, daubed), text: earned });
+    } else if (earned !== null) {
+      // The sign's tap and its cheer come together, a moment after the daub's.
+      const feel = earned === 'BLACKOUT!' ? haptics.blackout : haptics.bingo;
+      after(SIGN_HAPTIC_MS, () => {
+        feel();
+        sounds.yay();
+      });
       setCelebration({ id: (celebration?.id ?? 0) + 1, text: earned });
     }
-    setFresh(null);
-    setEarned(null);
-    setShowing(null);
   };
   // The grid and the list are two views of one board, so they share these.
   const squares = {
-    board: shown,
+    board,
     bingoSquares: new Set(bingos.flat().filter((index) => !unswept.has(index))),
     // A tap never changes anything by itself: a goal or a free square opens
     // its details (where "Mark done" is), an empty square opens the editor.
@@ -332,52 +351,30 @@ export function BoardScreen({
 
       {showing !== null && (
         <SquareDetails
+          // A new visit to a square starts from the square as it is.
+          key={showing}
+          haptics={haptics}
           square={board.squares[showing]}
           index={showing}
-          inBingo={findBingos(board).flat().includes(showing)}
-          onToggleDone={() => {
-            const wasDone = isCompleted(board.squares[showing]);
-            const text = celebrationFor(board, showing);
-            // A goal's photo stays when it is marked not done: it is only drawn on a
-            // goal that is done, so it is hidden until then and back when it is done again.
-            // Friends are told when the details close, not before: there may be a photo to come.
-            toggle(showing, !wasDone);
-            if (wasDone) {
-              // Back to the board, where the daub is seen to go.
-              setEarned(null);
-              setFresh(null);
-              setShowing(null);
-            } else {
-              // The details stay: this is where a photo of it is offered. The
-              // daub shows on the square's picture, and any sign waits for the card.
-              setEarned(text);
-              setFresh(showing);
-            }
-          }}
-          onEdit={() => {
-            setEditing(showing);
-            leaveDetails();
-          }}
-          onClose={leaveDetails}>
-          {isCompleted(board.squares[showing]) || counts.has(showing) ? (
-            <>
-              {isCompleted(board.squares[showing]) && (
-                <SquarePhoto
-                  photo={photos[showing]}
-                  busy={busy === showing}
-                  problem={problem}
-                  onTake={() => void add(showing, 'camera')}
-                  onChoose={() => void add(showing, 'library')}
-                  onRemove={() => remove(showing)}
-                />
-              )}
-              {counts.has(showing) && (
-                <CheerList
-                  cheers={cheersAt(friendsCheers.cheers, showing)}
-                  names={friendsCheers.names}
-                />
-              )}
-            </>
+          inBingo={bingos.flat().includes(showing)}
+          taken={board.squares.map((square) => square.title)}
+          onSave={(draft) => saveDetails(showing, draft)}
+          onClose={() => setShowing(null)}
+          photo={
+            <SquarePhoto
+              photo={photos[showing]}
+              busy={busy === showing}
+              problem={problem}
+              onTake={() => void add(showing, 'camera')}
+              onChoose={() => void add(showing, 'library')}
+              onRemove={() => remove(showing)}
+            />
+          }>
+          {counts.has(showing) ? (
+            <CheerList
+              cheers={cheersAt(friendsCheers.cheers, showing)}
+              names={friendsCheers.names}
+            />
           ) : undefined}
         </SquareDetails>
       )}
