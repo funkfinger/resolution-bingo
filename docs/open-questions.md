@@ -173,7 +173,7 @@ The plan is `features/version-1.1.md`.
 
 ## Paying for the servers (Jay, 2026-12-13)
 
-Jay is thinking about asking people, gently, to help pay for the cloud side. Three ways, which can go
+Jay is thinking about asking people, gently, to help pay for the cloud side. Four ways, which can go
 together. What is said here about Apple's rules is Claude's reading as of December 2026; check the
 current App Review Guidelines (3.1.1, 3.1.3, 5.6) before building any of it.
 
@@ -194,9 +194,31 @@ current App Review Guidelines (3.1.1, 3.1.3, 5.6) before building any of it.
   "Give me an idea". Paid to Jay directly, no Apple cut. Only without tracking: no ad network or ad
   SDK, so App Privacy and the privacy policy's promises stay as they are.
 
+- **Pay to unlock the shared side** (Jay, the same day). The card on its own stays free and costs
+  next to nothing to run (it lives on the phone); what uses the servers is paid for. Unlocking a
+  feature is digital content, so it is Apple's In-App Purchase whatever else is chosen, with the same
+  15%, Paid Applications agreement and new build as a tip jar, plus:
+  - **What sits behind it.** Signing in today brings more than friends: the board kept on the
+    server and on a second device, photos in Storage (likely the biggest cost), the share link's web
+    page, notifications. Friends only, or everything that needs an account?
+  - **Once or monthly.** A one-time unlock is paid once while the servers cost every month; a
+    subscription matches the cost but brings Apple's subscription rules, renewal and cancelling, and
+    a harder sell for a fun app. A free allowance (say, up to three friends) is a softer middle.
+  - **Both sides of a friendship.** Friends only work if people have them. Does each person pay, or
+    does one paying person's friends get to join in free?
+  - **People who already have friends** on 1.x: keep what they have free (grandfathered), so nothing
+    they use is taken away.
+  - **Checked on the server, not only in the app.** The code is public and anyone can call Supabase
+    directly, so the server has to know who has paid: an Edge Function that checks the purchase with
+    Apple's App Store Server API and records it, and the friends rules (row-level security) that
+    read it. New server work, a new Apple key kept as a Supabase secret (Jay's to create), and
+    purchase records on the server, which changes App Privacy ("Purchases") and the privacy policy.
+  - **Restore purchases** must be offered (Apple requires it for a one-time unlock), and App Review
+    needs a way to try the paid side (a sandbox purchase, said in the review notes).
+
 To decide:
 - Which of these, if any.
-- **EU trader status**: selling anything, tips included, probably makes Jay a trader under the
+- **EU trader status**: selling anything, tips or an unlock, probably makes Jay a trader under the
   Digital Services Act, which shows his address, phone and email on the EU product page. His call
   and a legal statement about him; decide before building a tip jar.
 - The tip amounts and their names.
