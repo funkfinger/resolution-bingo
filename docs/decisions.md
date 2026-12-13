@@ -1545,3 +1545,11 @@ typecheck leave the folder alone; CI gains a job that builds the site and runs
 its tests and the share page's; publishing stays by hand (`site/deploy.sh`,
 `site/bingo-share/deploy.sh`), with Jay's yes. The cost accepted: the front
 page and `/apps/`, which are about more than Bingo, sit in Bingo's repository.
+
+## 2026-12-12 — Holding a square on the card picks it up to move it
+
+Jay asked for the list's move on the card too: hold a square and it is picked up, drop it and it
+swaps with the square under where it is let go. Holding a square had done what a tap does
+(2026-12-06); now a tap still opens a square, and a hold lifts it. On a friend's card a hold does
+nothing. Same rule as the list (a swap; photos and cheers go along; nothing celebrated), and
+VoiceOver gets "Move up / down / left / right" on each square. `docs/features/move-squares.md`.

@@ -51,6 +51,14 @@ type Props = {
   cheers?: number;
   /** Given on the real board; left out, the square is only a picture. */
   onPress?: () => void;
+  /** Holding the square: it is picked up to be moved (`docs/features/move-squares.md`). */
+  onLongPress?: () => void;
+  /** The finger has come off the square, moved or not. */
+  onPressOut?: () => void;
+  /** VoiceOver's moves, one square at a time: `moveUp`, `moveDown`, `moveLeft`, `moveRight`. */
+  onMoveAction?: (action: string) => void;
+  /** Where a square being dragged would land: outlined. */
+  target?: boolean;
   accessibilityLabel?: string;
   accessibilityHint?: string;
   /** Names the square and its blot for tests: `square-3`, `blot-3`. */
@@ -79,6 +87,10 @@ export function SquareTile({
   sweepDelay,
   cheers = 0,
   onPress,
+  onLongPress,
+  onPressOut,
+  onMoveAction,
+  target = false,
   accessibilityLabel,
   accessibilityHint,
   testIDs = false,
@@ -172,7 +184,9 @@ export function SquareTile({
               styles.blotText,
               { top: -blotY, bottom: -blotY, transform: [{ rotate: `${-turn}deg` }] },
             ]}>
-            <Text {...goalText} style={[titleStyle, { color: friend ? palette.friendDoneText : palette.doneText }]}>
+            <Text
+              {...goalText}
+              style={[titleStyle, { color: friend ? palette.friendDoneText : palette.doneText }]}>
               {square.title}
             </Text>
           </View>
@@ -206,12 +220,22 @@ export function SquareTile({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
+      accessibilityActions={onMoveAction === undefined ? undefined : MOVES}
+      onAccessibilityAction={
+        onMoveAction === undefined
+          ? undefined
+          : (event) => onMoveAction(event.nativeEvent.actionName)
+      }
       onPress={onPress}
+      onLongPress={onLongPress}
+      onPressOut={onPressOut}
+      delayLongPress={HOLD_MS}
       style={({ pressed }) => [
         styles.square,
         { backgroundColor: pressed ? palette.squarePressed : rest },
         pressed && styles.pressed,
         landing && styles.onTop,
+        target && { outlineColor: palette.accent, outlineWidth: 3, outlineStyle: 'solid' },
       ]}>
       {face}
       {specks}
@@ -219,6 +243,16 @@ export function SquareTile({
     </Pressable>
   );
 }
+
+/** How long a square is held before it is picked up. */
+export const HOLD_MS = 400;
+
+const MOVES = [
+  { name: 'moveUp', label: 'Move up' },
+  { name: 'moveDown', label: 'Move down' },
+  { name: 'moveLeft', label: 'Move left' },
+  { name: 'moveRight', label: 'Move right' },
+];
 
 const styles = StyleSheet.create({
   square: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: SQUARE_PADDING },

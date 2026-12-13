@@ -1,7 +1,15 @@
-import { useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  Animated,
+  PanResponder,
+  StyleSheet,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 import { BOARD_SIZE, isCompleted, isFree, type Board, type Square } from '@/board/board';
+import { cardDropPlace, cardStep } from '@/components/card-drag';
 import { cardLayout, INNER_RULE, OUTER_RULE, type Size } from '@/components/card-layout';
 import { SquareTile } from '@/components/square-tile';
 import { usePalette } from '@/theme';
@@ -24,6 +32,13 @@ type Props = {
    * `id` is new for each sweep.
    */
   sweep?: { id: number; delays: ReadonlyMap<number, number> } | null;
+  /**
+   * Given, a held square is picked up and dropped onto another, and the two swap
+   * (`docs/features/move-squares.md`). Left out (a friend's card), squares stay put.
+   */
+  onMoveSquare?: (from: number, to: number) => void;
+  /** A square has just been picked up: a light tap. */
+  onLift?: () => void;
   /** Drawn over the card and no bigger than it: the BINGO! sign. */
   children?: ReactNode;
 };
@@ -74,6 +89,8 @@ export function BoardGrid({
   landing = null,
   onLanded,
   sweep = null,
+  onMoveSquare,
+  onLift,
   children,
 }: Props) {
   const palette = usePalette();
@@ -84,6 +101,38 @@ export function BoardGrid({
     // Before it is measured: the card on a 390pt phone, squares square.
     ...(room ?? { width: 348 }),
   });
+
+  // A square picked up to move: which one, and the square it would land on.
+  const [lifted, setLifted] = useState<number | null>(null);
+  const [target, setTarget] = useState<number | null>(null);
+  const [shift] = useState(() => new Animated.ValueXY({ x: 0, y: 0 }));
+  // What the card's one gesture handler reads: it is made once and outlives renders.
+  const held = useRef<{ index: number; dragging: boolean } | null>(null);
+  const latest = useRef({ square, onMoveSquare });
+  useEffect(() => {
+    latest.current = { square, onMoveSquare };
+  });
+
+  const putDown = (to: number | null) => {
+    const from = held.current?.index;
+    held.current = null;
+    setLifted(null);
+    setTarget(null);
+    shift.setValue({ x: 0, y: 0 });
+    if (from !== undefined && to !== null && to !== from) latest.current.onMoveSquare?.(from, to);
+  };
+  const pickUp = (index: number) => {
+    held.current = { index, dragging: false };
+    shift.setValue({ x: 0, y: 0 });
+    setLifted(index);
+    setTarget(index);
+    onLift?.();
+  };
+  const place = (dx: number, dy: number) =>
+    held.current === null ? null : cardDropPlace(held.current.index, dx, dy, latest.current.square);
+
+  const movable = onMoveSquare !== undefined && !friend;
+
   return (
     <View
       testID="board-room"
@@ -94,43 +143,92 @@ export function BoardGrid({
         }
       }}>
       <View style={[styles.over, room === null && styles.unmeasured]}>
-        <View
+        <DragArea
           testID="board-card"
+          active={movable}
+          holding={() => held.current !== null}
+          onTake={() => {
+            if (held.current !== null) held.current.dragging = true;
+          }}
+          onMove={(dx, dy) => {
+            shift.setValue({ x: dx, y: dy });
+            setTarget(place(dx, dy));
+          }}
+          onDrop={(dx, dy) => putDown(dx === null || dy === null ? null : place(dx, dy))}
           style={[styles.card, card, { backgroundColor: palette.squareBorder }]}>
           {rowsOf(board.squares, BOARD_SIZE).map((row, r) => (
-            // The row a daub is landing in stays over the rows below, so its ink can fly over them.
+            // The row a daub is landing in, or a square is lifted from, stays over the other
+            // rows, so the ink or the square can go over them.
             <View
               key={r}
               style={[
                 styles.row,
-                landing !== null && Math.floor(landing / BOARD_SIZE) === r && styles.onTop,
+                [landing, lifted].some(
+                  (index) => index !== null && Math.floor(index / BOARD_SIZE) === r,
+                ) && styles.onTop,
               ]}>
               {row.map((item, c) => {
                 const index = r * BOARD_SIZE + c;
                 const sweepDelay = sweep?.delays.get(index);
+                const up = lifted === index;
                 return (
-                  <SquareTile
+                  <Animated.View
                     // A square the sweep is coming to is drawn afresh, so its wait starts now.
                     key={sweepDelay === undefined ? index : `${index}-sweep-${sweep?.id}`}
-                    sweepDelay={sweepDelay}
-                    testIDs
-                    square={item}
-                    size={square}
-                    index={index}
-                    inBingo={bingoSquares.has(index)}
-                    friend={friend}
-                    landing={landing === index}
-                    onLanded={landing === index ? onLanded : undefined}
-                    cheers={cheerCounts?.get(index)}
-                    accessibilityLabel={squareLabel(index, item, cheerCounts?.get(index))}
-                    accessibilityHint={friend ? friendSquareHint(item) : squareHint(item)}
-                    onPress={() => onPressSquare(index)}
-                  />
+                    testID={up ? `lifted-${index}` : undefined}
+                    style={[
+                      styles.place,
+                      (landing === index || up) && styles.onTop,
+                      up && styles.lifted,
+                      up && {
+                        transform: [
+                          { translateX: shift.x },
+                          { translateY: shift.y },
+                          { scale: LIFTED_SCALE },
+                        ],
+                      },
+                    ]}>
+                    <SquareTile
+                      sweepDelay={sweepDelay}
+                      testIDs
+                      square={item}
+                      size={square}
+                      index={index}
+                      inBingo={bingoSquares.has(index)}
+                      friend={friend}
+                      landing={landing === index}
+                      onLanded={landing === index ? onLanded : undefined}
+                      cheers={cheerCounts?.get(index)}
+                      accessibilityLabel={squareLabel(index, item, cheerCounts?.get(index))}
+                      accessibilityHint={friend ? friendSquareHint(item) : squareHint(item)}
+                      onPress={() => onPressSquare(index)}
+                      target={target === index && lifted !== index}
+                      onLongPress={movable ? () => pickUp(index) : undefined}
+                      // Held and let go without moving: it goes back.
+                      onPressOut={
+                        movable
+                          ? () => {
+                              if (held.current?.index === index && !held.current.dragging) {
+                                putDown(null);
+                              }
+                            }
+                          : undefined
+                      }
+                      onMoveAction={
+                        movable
+                          ? (action) => {
+                              const to = cardStep(index, action);
+                              if (to !== null) onMoveSquare?.(index, to);
+                            }
+                          : undefined
+                      }
+                    />
+                  </Animated.View>
                 );
               })}
             </View>
           ))}
-        </View>
+        </DragArea>
         {children}
       </View>
     </View>
@@ -204,8 +302,73 @@ export function CardPiece({
   );
 }
 
+type DragProps = {
+  testID: string;
+  /** Squares can be moved here at all. */
+  active: boolean;
+  /** A square has been picked up: the area takes the finger from it. */
+  holding: () => boolean;
+  /** The card is taking the finger from the held square. */
+  onTake: () => void;
+  onMove: (dx: number, dy: number) => void;
+  /** Let go this far from where it started; null when the drag was cut short. */
+  onDrop: (dx: number | null, dy: number | null) => void;
+  style: StyleProp<ViewStyle>;
+  children: ReactNode;
+};
+
+/**
+ * The card, as somewhere a picked-up square can be dragged. Once a square is held, the card takes
+ * the finger from it; until then it leaves touches to the squares, so a tap is still a tap. A
+ * class, so its one gesture handler lives as long as the card does and reads the newest props.
+ */
+class DragArea extends Component<DragProps> {
+  // How far the finger had gone when the card took it: the handler counts from there.
+  private start = { x: 0, y: 0 };
+
+  private responder = PanResponder.create({
+    onMoveShouldSetPanResponderCapture: (_event, { dx, dy }) => {
+      if (!this.props.active || !this.props.holding()) return false;
+      this.start = { x: dx, y: dy };
+      // Said before the square is told the finger has gone, which on the web comes first.
+      this.props.onTake();
+      return true;
+    },
+    onPanResponderTerminationRequest: () => false,
+    // The square wouldn't let go: it goes back.
+    onPanResponderReject: () => this.props.onDrop(null, null),
+    onPanResponderMove: (_event, { dx, dy }) =>
+      this.props.onMove(this.start.x + dx, this.start.y + dy),
+    onPanResponderRelease: (_event, { dx, dy }) =>
+      this.props.onDrop(this.start.x + dx, this.start.y + dy),
+    onPanResponderTerminate: () => this.props.onDrop(null, null),
+  });
+
+  render() {
+    const { testID, active, style, children } = this.props;
+    return (
+      <View testID={testID} style={style} {...(active ? this.responder.panHandlers : {})}>
+        {children}
+      </View>
+    );
+  }
+}
+
+/** How much bigger a picked-up square is drawn. */
+export const LIFTED_SCALE = 1.08;
+
 const styles = StyleSheet.create({
   onTop: { zIndex: 1 },
+  // Each square's place on the card; a picked-up square moves inside it.
+  place: { flex: 1 },
+  lifted: {
+    zIndex: 2,
+    shadowColor: '#000',
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
+  },
   room: { flex: 1, alignSelf: 'stretch' },
   // The card and whatever is drawn over it, centred when narrower than the room.
   over: { alignSelf: 'center' },

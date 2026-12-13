@@ -1,6 +1,6 @@
 # Move squares
 
-Status: first slice built (2026-12-12), in the list view. Tested against fakes and seen in a
+Status: first slice built (2026-12-12), in the list view; on the card the same night. Tested against fakes and seen in a
 browser. Migration `20261212000000` was applied on 2026-12-12 and the app merged and published
 straight after (read back: `swap_squares` is callable when signed in, not by anon). Nothing has
 been tried on a phone.
@@ -55,8 +55,29 @@ takes its place.
   the finger and the row it would land on is outlined. VoiceOver: "Move up" and "Move down" on
   the grip, one place at a time. No sign, sound or notice for a move.
 
+## On the card (Jay, 2026-12-12)
+
+Jay asked for the same move on the card: **hold a square and it is picked up; drop it and it
+swaps with the square under where you let go.**
+
+- Holding a square (about 0.4 s) lifts it, with a light tap: it grows a little and follows the
+  finger, and the square it would land on is outlined, as in the list.
+- Let go over another square and the two swap, with the same rule as the list (photos and
+  cheers go along, nothing is celebrated). Let go over itself, or off the card's edge past the
+  last square, and it lands on the nearest square or goes back.
+- Holding and letting go without moving puts it back. Holding a square used to be the same as
+  tapping it; now a tap still opens it, and a hold picks it up.
+- A friend's card can't be rearranged.
+- VoiceOver: "Move up", "Move down", "Move left" and "Move right" on each square, one place at a
+  time.
+- As built: `BoardGrid` (`board-grid.tsx`) takes `onMoveSquare` and `onLift`. A hold
+  (`HOLD_MS`, 400 ms, on `SquareTile`) picks a square up; the card (`DragArea`) then takes the
+  finger and the square follows it; `cardDropPlace` (`card-drag.ts`) says where it lands. A move
+  that can't happen (a photo that can't be copied) says so in place of the hint under the card.
+
 ## Not yet seen
 
+- On a phone: how the card's drag feels, and whether a hold is too slow or too quick.
 - On a phone: whether the list scrolls instead of dragging when a grip is held (iOS's own
   scrolling may win; it didn't in a browser), and how the drag feels.
 - The server half against the real project (the migration needs applying first, with
