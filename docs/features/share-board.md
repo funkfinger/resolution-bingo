@@ -7,7 +7,7 @@ otherwise. The server piece is written (migration `20261205000000`, tests in
 on 2026-12-05. Read back from it: `shared_board` is the only function someone
 not signed in can call, an unknown id gets nothing, and a call from the
 page's address is allowed. No link has been made on it yet, so no real card
-has come back through one. The web page (`bingo-share/` in `funkfinger-site`)
+has come back through one. The web page (`site/bingo-share/`)
 was published at `https://bingo.funkfinger.com` on 2026-12-05, with the
 privacy policy and terms changed to match. Seen there in a browser: a made-up
 link says "This card isn't being shared", after one call to the real server.

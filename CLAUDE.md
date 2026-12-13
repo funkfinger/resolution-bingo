@@ -19,7 +19,7 @@ This file is the entry point for AI context. Keep it short; put detail in `docs/
 | `docs/open-questions.md` | Undecided things blocking or shaping work | A question appears or gets answered |
 | `CHANGELOG.md` | What changed for the people using the app, by build | A change people will notice: add a line under "Not yet in a build" in the same PR |
 | `docs/release.md` | How changes reach testers; one-time EAS/Apple setup; applying database migrations | The pipeline or release steps change |
-| `docs/website-handoff.md` | The public pages on funkfinger.com (privacy policy, support), where they live (another repository) and how they are published | The hosting or the addresses change. **Also read it when a change alters what the app or server keeps about a person: the privacy policy must change too** |
+| `docs/website-handoff.md` | The public pages on funkfinger.com (privacy policy, support), where they live (`site/`) and how they are published | The hosting or the addresses change. **Also read it when a change alters what the app or server keeps about a person: the privacy policy must change too** |
 | `docs/design/design-brief.md` | Handoff brief for the visual style | Design constraints change |
 | `docs/design/design-spec.md` | The visual style ("Vintage card"): colours, type, the card, square states, motion | Design decides or changes something |
 
@@ -56,7 +56,7 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
   code and where an incoming address leads (called from `src/app/+native-intent.ts`); `invited.ts` holds
   the code until the Friends screen takes it (`docs/features/links.md`).
 - `src/share/` — the share link to my card as a web page: finding, making and stopping it. The page itself
-  is not in this repository (`docs/features/share-board.md`); the card's look is drawn there by hand too.
+  is `site/bingo-share/` (`docs/features/share-board.md`); the card's look is drawn there by hand too.
   `picture.ts` is the card as a picture: the only file that talks to `react-native-view-shot` and
   `expo-sharing` (everything else takes a `Picture`, so tests pass a fake; `docs/features/card-picture.md`).
 - `src/theme.ts` — colours (light and dark) and font family names. `src/appearance.ts`
@@ -226,7 +226,7 @@ First run 2026-12-05. A restore has never been rehearsed.
 A build with all of the above (print and iPad need it) was started from main on 2026-12-01.
 Version 1.0 (build 10) was submitted to App Review on 2026-12-03: free, every country but China
 mainland, manual release (`docs/app-store/README.md`, "Submission"). The public pages it points at are on
-funkfinger.com, kept in another repository (`docs/website-handoff.md`).
+funkfinger.com, kept in `site/` since 2026-12-12 (`docs/website-handoff.md`).
 A friend's board, read-only, opens from the Friends list (`src/components/friend-board.tsx`,
 `docs/features/friends.md`). Decided 2026-12-03, not
 built: one active board with older ones archived, emoji cheers and no written comments, and a
@@ -289,7 +289,7 @@ iPad and iPhone disagree. Tested against fakes only; not yet seen on two devices
 Share my board as a web page (`docs/features/share-board.md`), agreed 2026-12-05: the server piece is written
 (migration `20261205000000`, `supabase/tests/share-board.dbtest.mjs`) and was applied to the real project on 2026-12-05. Read back: `shared_board` is the
 only function someone not signed in can call, and it answers an unknown id with nothing; no link has been made yet. The page
-(plain HTML and JavaScript, `bingo-share/` in `funkfinger-site`) was published at `https://bingo.funkfinger.com` on 2026-12-05
+(plain HTML and JavaScript, `site/bingo-share/`) was published at `https://bingo.funkfinger.com` on 2026-12-05
 (Amplify app `funkfinger-bingo`), with the privacy policy and terms changed to match. A made-up link there says the card isn't
 shared, after one call to the real server; a real card has been seen only against a stand-in server. The app's share button
 (under the card, beside print) is built and tested against fakes only; nobody has made a link from a phone.

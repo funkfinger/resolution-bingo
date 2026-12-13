@@ -1,0 +1,400 @@
+/*
+ * The shared card. Colours are the app's "Vintage card" style (src/theme.ts
+ * in resolution-bingo), light or dark by the browser's setting. The card's
+ * look follows the app's printed page (src/board/board-print.ts): a change
+ * to the card there or in the app has to be made here too.
+ *
+ * Sizes inside the card are in cqw, hundredths of the card's width, so the
+ * card is the same card at any size.
+ */
+
+@font-face {
+  font-family: 'Alfa Slab One';
+  src: url('/fonts/AlfaSlabOne_400Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('/fonts/BarlowCondensed_600SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('/fonts/BarlowCondensed_700Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('/fonts/BarlowCondensed_700Bold_Italic.ttf') format('truetype');
+  font-weight: 700;
+  font-style: italic;
+  font-display: block;
+}
+
+:root {
+  --paper: #f3e9d2;
+  --page: #e4d5b5;
+  --text: #2a1a14;
+  --muted: #6b4a3f;
+  --rule: #b3261e;
+  --ink: #b3261e;
+  --blot: #b3261e;
+  --blot-text: #f3e9d2;
+  --line: #e9b44c;
+  --line-text: #2a1a14;
+  --link: #b3261e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #12332b;
+    --page: #0b241e;
+    --text: #f0e2c4;
+    --muted: #c4cdb4;
+    --rule: #f0e2c4;
+    --ink: #f0e2c4;
+    --blot: #ff6a4d;
+    --blot-text: #0b241e;
+    --link: #ff6a4d;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--page);
+}
+
+body {
+  font-family: 'Barlow Condensed', 'Avenir Next Condensed', 'Arial Narrow', sans-serif;
+  font-weight: 600;
+  color: var(--text);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+main {
+  width: min(100% - 2rem, 34rem);
+  margin: 0 auto;
+  padding: 1rem 0 2rem;
+}
+
+a {
+  color: var(--link);
+}
+
+/* For screen readers only. */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.loading,
+.note {
+  margin: 30vh 0 0;
+  text-align: center;
+  font-size: 1.25rem;
+  color: var(--muted);
+}
+.note h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.note p {
+  margin: 0.5rem 0;
+}
+
+/* ---- The card ---------------------------------------------------------- */
+
+.card {
+  container-type: inline-size;
+}
+
+/* The letters' outline is the letter repeated around itself, then once more
+   down and right for the solid shadow, as in the app. */
+.banner {
+  --o: 0.6cqw;
+  --s: 1cqw;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  column-gap: 0.8cqw;
+  padding: 0 1.2cqw;
+  height: 18cqw;
+  overflow: hidden;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--rule) 0,
+    var(--rule) 0.6cqw,
+    var(--paper) 0.6cqw,
+    var(--paper) 1.2cqw
+  );
+}
+.banner span {
+  font-family: 'Alfa Slab One', Rockwell, Georgia, serif;
+  font-weight: 400;
+  font-size: 12.7cqw;
+  line-height: 18cqw;
+  text-align: center;
+  color: var(--paper);
+  text-shadow:
+    calc(-1 * var(--o)) calc(-1 * var(--o)) 0 var(--rule),
+    0 calc(-1 * var(--o)) 0 var(--rule),
+    var(--o) calc(-1 * var(--o)) 0 var(--rule),
+    calc(-1 * var(--o)) 0 0 var(--rule),
+    var(--o) 0 0 var(--rule),
+    calc(-1 * var(--o)) var(--o) 0 var(--rule),
+    0 var(--o) 0 var(--rule),
+    var(--o) var(--o) 0 var(--rule),
+    var(--s) var(--s) 0 var(--rule);
+}
+
+.title {
+  margin: 2.4cqw 0 0;
+  font-size: 7cqw;
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.progress {
+  margin: 0.4cqw 0 2cqw;
+  font-size: 4.4cqw;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* The rules are the backing showing between the squares. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.8cqw;
+  margin: 0;
+  padding: 1.2cqw;
+  list-style: none;
+  background: var(--rule);
+}
+
+/* Taller than wide, as in the app, so a long goal has room in full. */
+.square {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1.3;
+  min-width: 0;
+  padding: 1.1cqw;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.goal {
+  font-weight: 600;
+  line-height: 1.05;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.size-1 {
+  font-size: 5.6cqw;
+}
+.size-2 {
+  font-size: 4.4cqw;
+}
+.size-3 {
+  font-size: 3.7cqw;
+}
+.size-4 {
+  font-size: 3.2cqw;
+}
+
+.line {
+  background: var(--line);
+  color: var(--line-text);
+}
+.line .goal {
+  font-weight: 700;
+}
+
+.blot {
+  position: absolute;
+  inset: 0.6cqw;
+  border-radius: 46% 42% 47% 41%;
+  overflow: hidden;
+  background: var(--blot);
+  color: var(--blot-text);
+}
+/* The words inside the blot sit exactly over the words on the square: the
+   blot is turned, so its words are turned back by the same amount. */
+.blot-text {
+  position: absolute;
+  inset: -0.6cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.1cqw;
+}
+.turn-0 {
+  transform: rotate(-8deg);
+}
+.turn-0 .blot-text {
+  transform: rotate(8deg);
+}
+.turn-1 {
+  transform: rotate(5deg);
+}
+.turn-1 .blot-text {
+  transform: rotate(-5deg);
+}
+.turn-2 {
+  transform: rotate(12deg);
+}
+.turn-2 .blot-text {
+  transform: rotate(-12deg);
+}
+.turn-3 {
+  transform: rotate(-4deg);
+}
+.turn-3 .blot-text {
+  transform: rotate(4deg);
+}
+
+/* A done goal with a photo, as on the printed card: the picture fills the
+   square in the blot's place, and the goal sits on a band along the bottom
+   in the blot's colours (the line's mustard on a finished line). */
+.pictured {
+  padding: 0;
+  justify-content: flex-end;
+}
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.caption {
+  position: relative;
+  width: 100%;
+  padding: 0.5cqw 0.7cqw 0.7cqw;
+  font-size: 2.8cqw;
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
+  overflow-wrap: anywhere;
+  background: var(--blot);
+  color: var(--blot-text);
+}
+.line .caption {
+  background: var(--line);
+  color: var(--line-text);
+}
+
+.free-label {
+  font-size: 3.6cqw;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.star {
+  width: 9cqw;
+  height: 9cqw;
+  margin-top: 0.4cqw;
+}
+
+/* ---- An invite link --------------------------------------------------- */
+
+.invite h1 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 2rem;
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--ink);
+}
+.invite p,
+.invite ol {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+.code-label {
+  margin-bottom: 0.25rem !important;
+  font-size: 1rem !important;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+/* The code, big enough to read across a room and type from. */
+.code {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.5em;
+  padding: 0.6rem 0.75rem;
+  border: 0.25rem solid var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: clamp(1.9rem, 10vw, 3rem) !important;
+  font-weight: 700;
+  line-height: 1.15 !important;
+  letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
+}
+.steps {
+  padding-left: 1.4em;
+}
+.steps li {
+  margin-bottom: 0.35rem;
+}
+.get {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  background: var(--line);
+  color: var(--line-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+.get:hover {
+  text-decoration: underline;
+}
+
+/* ---- Under the card ---------------------------------------------------- */
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1.25rem;
+  font-size: 1rem;
+}
+.foot .report {
+  color: var(--muted);
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

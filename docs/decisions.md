@@ -1524,3 +1524,24 @@ row (React Native's own `PanResponder`, no new package), with "Move up" and "Mov
 VoiceOver. What friends were already told about a goal or a cheer on it (`private.sent_notices`)
 moves with the square, so a moved goal isn't news twice. A friend's open card and a share link show the new order the next time they read it.
 
+## 2026-12-12: The website moves into this repository
+
+**Decision:** funkfinger.com and the share page live in `site/` here, and the
+private repository `funkfinger/funkfinger-site` is retired. The files came
+across as they were on 2026-12-12, without that repository's history. The
+privacy policy, terms and support page are markdown (`site/src/bingo/`), built
+into the pages by Eleventy. This replaces where the policy lives in the
+decision of 2026-12-03; that it has one copy stands.
+
+**Why:** Jay, 2026-12-12: the app is open source, he wants "a single source of
+information, and having two repos seems awkward", and then "we should move the
+whole site and retire the funkfinger-site repo". The policy can now be read
+beside the code it describes, and a change to what the app keeps can change
+the policy in the same pull request.
+
+Claude's choices: `site/` is a package of its own, so the app's `package.json`
+(part of the native fingerprint) is untouched and the app's jest, lint and
+typecheck leave the folder alone; CI gains a job that builds the site and runs
+its tests and the share page's; publishing stays by hand (`site/deploy.sh`,
+`site/bingo-share/deploy.sh`), with Jay's yes. The cost accepted: the front
+page and `/apps/`, which are about more than Bingo, sit in Bingo's repository.

@@ -60,10 +60,9 @@ script are in the `app-store-screenshots` skill (`.claude/skills/app-store-scree
 
 ## Privacy
 
-The privacy policy is not kept in this repository. Its one copy is
-`bingo/privacy/index.html` in `funkfinger/funkfinger-site`, live at
-`https://www.funkfinger.com/bingo/privacy/` (decided 2026-12-03; until then a copy lived
-here, and it is in git history). It was drafted 2026-12-02 by Claude from what the app and
+The privacy policy's one copy is `site/src/bingo/privacy.md`, live at
+`https://www.funkfinger.com/bingo/privacy/` (one copy decided 2026-12-03; it came to this
+repository with the rest of the website on 2026-12-12). It was drafted 2026-12-02 by Claude from what the app and
 server do, and has not been reviewed by a lawyer. Notifications, reports and wrong invite
 codes were added and published on 2026-12-04.
 
