@@ -71,7 +71,7 @@ type".
 - `src/app/+not-found.tsx`: where the router sends an address with no
   screen; it asks `placeFor` and goes there.
 
-### The web (in `funkfinger-site`, `bingo-share/`)
+### The web (`site/bingo-share/`)
 - `/.well-known/apple-app-site-association`: tells iOS that
   `4C84FEF592.com.funkfinger.bingo` opens `/invite` and `/invite/*`. Served
   as JSON, without a redirect. The Amplify app's rewrite rule sends every

@@ -1,4 +1,15 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Component, useState } from 'react';
+import {
+  Animated,
+  PanResponder,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type AccessibilityActionEvent,
+  type LayoutRectangle,
+} from 'react-native';
 
 import { isCompleted, isFree, type Board } from '@/board/board';
 import { squareHint, squareLabel } from '@/components/board-grid';
@@ -14,11 +25,35 @@ type Props = {
   /** How many cheers each square has, by index. Squares left out have none. */
   cheerCounts?: ReadonlyMap<number, number>;
   onPressSquare: (index: number) => void;
+  /** Swaps two squares. Left out, the rows can't be moved. */
+  onMoveSquare?: (from: number, to: number) => void;
 };
+
+type Span = Pick<LayoutRectangle, 'y' | 'height'>;
+
+/**
+ * Where a row being dragged lands: the row under its middle, moved `dy` from where it started.
+ * Past the first or last row it lands on that row.
+ */
+export function dropPlace(rows: readonly (Span | undefined)[], from: number, dy: number): number {
+  const start = rows[from];
+  if (start === undefined) return from;
+  const middle = start.y + start.height / 2 + dy;
+  // Above every row lands on the first.
+  let best = rows.findIndex((row) => row !== undefined);
+  for (let index = 0; index < rows.length; index++) {
+    const row = rows[index];
+    if (row === undefined) continue;
+    if (middle >= row.y) best = index;
+    if (middle < row.y + row.height) break;
+  }
+  return best;
+}
 
 /** The little card beside each number: 5 cells of 5pt, in a 1pt border. */
 const CELL = 5;
 const LINES = [1, 2, 3, 4];
+const GRIP_LINES = [0, 1, 2];
 
 type PlaceProps = { index: number; color: string; testID?: string };
 
@@ -57,6 +92,60 @@ export function PlaceMark({ index, color, testID }: PlaceProps) {
   );
 }
 
+type GripProps = {
+  index: number;
+  /** What the row holds, for VoiceOver. */
+  name: string;
+  color: string;
+  background: string;
+  onLift: (index: number) => void;
+  onDrag: (index: number, dy: number) => void;
+  /** `dy` is null when the drag was taken away and should come to nothing. */
+  onDrop: (index: number, dy: number | null) => void;
+  onStep: (index: number, event: AccessibilityActionEvent) => void;
+};
+
+/**
+ * The handle at the end of a row: hold and drag it to move the square. A class, so its one
+ * gesture handler lives as long as the row does.
+ */
+class Grip extends Component<GripProps> {
+  // Made once: a drag keeps going while the list redraws, reading the newest props each time.
+  private responder = PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponder: () => true,
+    // Once a row is picked up, the list doesn't scroll it away.
+    onPanResponderTerminationRequest: () => false,
+    onPanResponderGrant: () => this.props.onLift(this.props.index),
+    onPanResponderMove: (_event, gesture) => this.props.onDrag(this.props.index, gesture.dy),
+    onPanResponderRelease: (_event, gesture) => this.props.onDrop(this.props.index, gesture.dy),
+    onPanResponderTerminate: () => this.props.onDrop(this.props.index, null),
+  });
+
+  render() {
+    const { index, name, color, background, onStep } = this.props;
+    return (
+      <View
+        testID={`row-grip-${index}`}
+        accessible
+        accessibilityRole="adjustable"
+        accessibilityLabel={`Move ${name}, square ${index + 1}`}
+        accessibilityHint="Drag up or down to swap it with another square."
+        accessibilityActions={[
+          { name: 'moveUp', label: 'Move up' },
+          { name: 'moveDown', label: 'Move down' },
+        ]}
+        onAccessibilityAction={(event) => onStep(index, event)}
+        style={[styles.grip, { backgroundColor: background }]}
+        {...this.responder.panHandlers}>
+        {GRIP_LINES.map((line) => (
+          <View key={line} style={[styles.gripLine, { backgroundColor: color }]} />
+        ))}
+      </View>
+    );
+  }
+}
+
 /**
  * The board's 25 squares in board order, one per row, ruled like the card:
  * tiles on a backing in the rule colour. Each row is a number tile, a tiny
@@ -69,11 +158,45 @@ export function BoardList({
   bingoSquares,
   cheerCounts,
   onPressSquare,
+  onMoveSquare,
 }: Props) {
   const palette = usePalette();
+  // Where each row is in the card, for working out where a dragged one lands.
+  const [rows, setRows] = useState<readonly (Span | undefined)[]>([]);
+  // The row being dragged, how far it has gone, and the row it would land on.
+  const [dragging, setDragging] = useState<number | null>(null);
+  const [target, setTarget] = useState<number | null>(null);
+  const [shift] = useState(() => new Animated.Value(0));
+
+  const lift = (index: number) => {
+    shift.setValue(0);
+    setDragging(index);
+    setTarget(index);
+  };
+  const drag = (index: number, dy: number) => {
+    shift.setValue(dy);
+    setTarget(dropPlace(rows, index, dy));
+  };
+  const drop = (index: number, dy: number | null) => {
+    const to = dy === null ? index : dropPlace(rows, index, dy);
+    setDragging(null);
+    setTarget(null);
+    shift.setValue(0);
+    if (to !== index) onMoveSquare?.(index, to);
+  };
+
+  /** The same move without dragging, for VoiceOver: one place up or down the list. */
+  const step = (index: number, event: AccessibilityActionEvent) => {
+    const to = event.nativeEvent.actionName === 'moveUp' ? index - 1 : index + 1;
+    if (to >= 0 && to < board.squares.length) onMoveSquare?.(index, to);
+  };
 
   return (
-    <ScrollView testID="board-list" style={styles.scroll} showsVerticalScrollIndicator={false}>
+    <ScrollView
+      testID="board-list"
+      style={styles.scroll}
+      scrollEnabled={dragging === null}
+      showsVerticalScrollIndicator={false}>
       <View style={[styles.card, { backgroundColor: palette.squareBorder }]}>
         {board.squares.map((square, index) => {
           const free = isFree(square);
@@ -84,65 +207,99 @@ export function BoardList({
           // What is printed straight onto a tile, outside any blot.
           const ink = inBingo ? palette.bingoText : palette.squareText;
           const heavy = inBingo || empty;
+          const lifted = dragging === index;
+          const landing = target === index && dragging !== null && !lifted;
+          const name = empty ? 'empty square' : free ? 'free square' : square.title;
           return (
-            <Pressable
+            <Animated.View
               key={index}
-              testID={`row-${index}`}
-              accessibilityRole="button"
-              accessibilityLabel={squareLabel(index, square, cheerCounts?.get(index))}
-              accessibilityHint={squareHint(square)}
-              onPress={() => onPressSquare(index)}
-              style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-              <View
-                testID={`row-number-${index}`}
-                style={[styles.number, { backgroundColor: background }]}>
-                {done && (
-                  <View
-                    testID={`row-blot-${index}`}
-                    style={[
-                      styles.blot,
-                      {
-                        backgroundColor: palette.done,
-                        transform: [{ rotate: `${blotRotation(index)}deg` }],
-                      },
-                    ]}
-                  />
-                )}
-                <Text style={[styles.numberText, { color: done ? palette.doneText : ink }]}>
-                  {index + 1}
-                </Text>
-              </View>
-              <View style={[styles.where, { backgroundColor: background }]}>
-                <PlaceMark index={index} color={ink} testID={`row-place-${index}`} />
-              </View>
-              <View style={[styles.goal, { backgroundColor: background }]}>
-                {empty ? (
-                  <>
-                    <View style={[styles.dashes, { borderColor: palette.squareBorder }]} />
-                    <View style={[styles.plus, { backgroundColor: palette.accent }]}>
-                      <View style={[styles.plusAcross, { backgroundColor: palette.accentText }]} />
-                      <View style={[styles.plusDown, { backgroundColor: palette.accentText }]} />
-                    </View>
-                    <Text style={[styles.title, styles.heavy, { color: ink }]}>Add a goal</Text>
-                  </>
-                ) : free ? (
-                  <>
-                    <NauticalStar color={ink} size={22} />
-                    <Text style={[styles.title, styles.free, { color: ink }]}>Free square</Text>
-                  </>
-                ) : (
-                  <>
-                    <Text style={[styles.title, heavy && styles.heavy, { color: ink }]}>
-                      {square.title}
-                    </Text>
-                    {(cheerCounts?.get(index) ?? 0) > 0 && (
-                      <CheerPill count={cheerCounts?.get(index) ?? 0} />
-                    )}
-                    {done && <Text style={[styles.cue, { color: ink }]}>Done</Text>}
-                  </>
-                )}
-              </View>
-            </Pressable>
+              onLayout={(event) => {
+                const { y, height } = event.nativeEvent.layout;
+                setRows((before) => {
+                  if (before[index]?.y === y && before[index]?.height === height) return before;
+                  const next = [...before];
+                  next[index] = { y, height };
+                  return next;
+                });
+              }}
+              style={[
+                styles.rowBox,
+                lifted && styles.lifted,
+                lifted && { transform: [{ translateY: shift }] },
+                landing && { outlineColor: palette.accent, outlineWidth: 3, outlineStyle: 'solid' },
+              ]}>
+              <Pressable
+                testID={`row-${index}`}
+                accessibilityRole="button"
+                accessibilityLabel={squareLabel(index, square, cheerCounts?.get(index))}
+                accessibilityHint={squareHint(square)}
+                onPress={() => onPressSquare(index)}
+                style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+                <View
+                  testID={`row-number-${index}`}
+                  style={[styles.number, { backgroundColor: background }]}>
+                  {done && (
+                    <View
+                      testID={`row-blot-${index}`}
+                      style={[
+                        styles.blot,
+                        {
+                          backgroundColor: palette.done,
+                          transform: [{ rotate: `${blotRotation(index)}deg` }],
+                        },
+                      ]}
+                    />
+                  )}
+                  <Text style={[styles.numberText, { color: done ? palette.doneText : ink }]}>
+                    {index + 1}
+                  </Text>
+                </View>
+                <View style={[styles.where, { backgroundColor: background }]}>
+                  <PlaceMark index={index} color={ink} testID={`row-place-${index}`} />
+                </View>
+                <View style={[styles.goal, { backgroundColor: background }]}>
+                  {empty ? (
+                    <>
+                      <View style={[styles.dashes, { borderColor: palette.squareBorder }]} />
+                      <View style={[styles.plus, { backgroundColor: palette.accent }]}>
+                        <View
+                          style={[styles.plusAcross, { backgroundColor: palette.accentText }]}
+                        />
+                        <View style={[styles.plusDown, { backgroundColor: palette.accentText }]} />
+                      </View>
+                      <Text style={[styles.title, styles.heavy, { color: ink }]}>Add a goal</Text>
+                    </>
+                  ) : free ? (
+                    <>
+                      <NauticalStar color={ink} size={22} />
+                      <Text style={[styles.title, styles.free, { color: ink }]}>Free square</Text>
+                    </>
+                  ) : (
+                    <>
+                      <Text style={[styles.title, heavy && styles.heavy, { color: ink }]}>
+                        {square.title}
+                      </Text>
+                      {(cheerCounts?.get(index) ?? 0) > 0 && (
+                        <CheerPill count={cheerCounts?.get(index) ?? 0} />
+                      )}
+                      {done && <Text style={[styles.cue, { color: ink }]}>Done</Text>}
+                    </>
+                  )}
+                </View>
+              </Pressable>
+              {onMoveSquare !== undefined && (
+                <Grip
+                  index={index}
+                  name={name}
+                  color={ink}
+                  background={background}
+                  onLift={lift}
+                  onDrag={drag}
+                  onDrop={drop}
+                  onStep={step}
+                />
+              )}
+            </Animated.View>
           );
         })}
       </View>
@@ -154,7 +311,12 @@ const styles = StyleSheet.create({
   scroll: { flex: 1, alignSelf: 'stretch' },
   // 4pt outer rule, 3pt rules between tiles, as on the card.
   card: { padding: 4, gap: 3 },
-  row: { minHeight: 48, flexDirection: 'row', gap: 3 },
+  rowBox: { flexDirection: 'row', gap: 3 },
+  row: { flex: 1, minHeight: 48, flexDirection: 'row', gap: 3 },
+  // Picked up: over the other rows, and a little see-through so the one it would land on shows.
+  lifted: { zIndex: 1, opacity: 0.85 },
+  grip: { width: 40, alignItems: 'center', justifyContent: 'center', gap: 4 },
+  gripLine: { width: 18, height: 2.5, borderRadius: 1.25 },
   pressed: { opacity: 0.7 },
   number: { width: 48, alignItems: 'center', justifyContent: 'center' },
   numberText: { fontFamily: fonts.display, fontSize: 20 },
@@ -174,8 +336,20 @@ const styles = StyleSheet.create({
   where: { width: 40, alignItems: 'center', justifyContent: 'center' },
   place: { width: CELL * 5 + 2, height: CELL * 5 + 2, borderWidth: 1 },
   // Faint, so the filled cell is what is seen.
-  placeDown: { position: 'absolute', top: 0, bottom: 0, width: StyleSheet.hairlineWidth, opacity: 0.5 },
-  placeAcross: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth, opacity: 0.5 },
+  placeDown: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    width: StyleSheet.hairlineWidth,
+    opacity: 0.5,
+  },
+  placeAcross: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    height: StyleSheet.hairlineWidth,
+    opacity: 0.5,
+  },
   placeCell: { position: 'absolute', width: CELL, height: CELL },
   goal: {
     flex: 1,

@@ -19,7 +19,7 @@ This file is the entry point for AI context. Keep it short; put detail in `docs/
 | `docs/open-questions.md` | Undecided things blocking or shaping work | A question appears or gets answered |
 | `CHANGELOG.md` | What changed for the people using the app, by build | A change people will notice: add a line under "Not yet in a build" in the same PR |
 | `docs/release.md` | How changes reach testers; one-time EAS/Apple setup; applying database migrations | The pipeline or release steps change |
-| `docs/website-handoff.md` | The public pages on funkfinger.com (privacy policy, support), where they live (another repository) and how they are published | The hosting or the addresses change. **Also read it when a change alters what the app or server keeps about a person: the privacy policy must change too** |
+| `docs/website-handoff.md` | The public pages on funkfinger.com (privacy policy, support), where they live (`site/`) and how they are published | The hosting or the addresses change. **Also read it when a change alters what the app or server keeps about a person: the privacy policy must change too** |
 | `docs/design/design-brief.md` | Handoff brief for the visual style | Design constraints change |
 | `docs/design/design-spec.md` | The visual style ("Vintage card"): colours, type, the card, square states, motion | Design decides or changes something |
 
@@ -56,7 +56,7 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
   code and where an incoming address leads (called from `src/app/+native-intent.ts`); `invited.ts` holds
   the code until the Friends screen takes it (`docs/features/links.md`).
 - `src/share/` — the share link to my card as a web page: finding, making and stopping it. The page itself
-  is not in this repository (`docs/features/share-board.md`); the card's look is drawn there by hand too.
+  is `site/bingo-share/` (`docs/features/share-board.md`); the card's look is drawn there by hand too.
   `picture.ts` is the card as a picture: the only file that talks to `react-native-view-shot` and
   `expo-sharing` (everything else takes a `Picture`, so tests pass a fake; `docs/features/card-picture.md`).
 - `src/theme.ts` — colours (light and dark) and font family names. `src/appearance.ts`
@@ -226,7 +226,7 @@ First run 2026-12-05. A restore has never been rehearsed.
 A build with all of the above (print and iPad need it) was started from main on 2026-12-01.
 Version 1.0 (build 10) was submitted to App Review on 2026-12-03: free, every country but China
 mainland, manual release (`docs/app-store/README.md`, "Submission"). The public pages it points at are on
-funkfinger.com, kept in another repository (`docs/website-handoff.md`).
+funkfinger.com, kept in `site/` since 2026-12-12 (`docs/website-handoff.md`).
 A friend's board, read-only, opens from the Friends list (`src/components/friend-board.tsx`,
 `docs/features/friends.md`). Decided 2026-12-03, not
 built: one active board with older ones archived, emoji cheers and no written comments, and a
@@ -289,7 +289,7 @@ iPad and iPhone disagree. Tested against fakes only; not yet seen on two devices
 Share my board as a web page (`docs/features/share-board.md`), agreed 2026-12-05: the server piece is written
 (migration `20261205000000`, `supabase/tests/share-board.dbtest.mjs`) and was applied to the real project on 2026-12-05. Read back: `shared_board` is the
 only function someone not signed in can call, and it answers an unknown id with nothing; no link has been made yet. The page
-(plain HTML and JavaScript, `bingo-share/` in `funkfinger-site`) was published at `https://bingo.funkfinger.com` on 2026-12-05
+(plain HTML and JavaScript, `site/bingo-share/`) was published at `https://bingo.funkfinger.com` on 2026-12-05
 (Amplify app `funkfinger-bingo`), with the privacy policy and terms changed to match. A made-up link there says the card isn't
 shared, after one call to the real server; a real card has been seen only against a stand-in server. The app's share button
 (under the card, beside print) is built and tested against fakes only; nobody has made a link from a phone.
@@ -316,3 +316,4 @@ Tap to copy (`docs/features/tap-to-copy.md`), 2026-12-09: tapping the invite cod
 Version 1.3 (`docs/features/version-1.3.md`), planned 2026-12-10 with Jay: the native pull request adds a Home and Lock Screen widget (`expo-widgets`, `widget.md`), Skia (`animation.md`) and shake for an idea (`expo-sensors`); alternate app icons went in and came out again the same day, backlogged by Jay (`app-icons.md`); fingerprint `3397ef9e…`, still 1.3.0, because CI now lets a version not yet on the App Store take more native changes (Jay's rule: only a release to the store moves the number; a `v<version>` tag marks one). Nothing uses them yet. Merged 2026-12-10 (`578091b`; published on runtime `3397ef9e…`, which no build has). Jay's EAS credentials run set up the widget's signing and the App Group the same day. A trial build, build 20 (1.3.0, 34 MB), compiled on `mac-ai.local` the same day with the widget and notification extensions inside and signed, the App Group on the app and widget; not uploaded. Checked by a clean prebuild only.
 The widget's first slice (`docs/features/widget.md`) merged 2026-12-12 (`2b578e8`): the card on the Home and Lock Screen, "next?" an open goal picked at random; seen in a simulator. Build 21 (1.3.0) was built on `mac-ai.local` from `be697a0` and uploaded to TestFlight on 2026-12-12 (Apple accepted the upload), tagged `v1.3.0-build21`, with the widget and notification extensions inside. Not yet opened on a phone; build 20 is superseded and was never uploaded.
 
+Move squares (`docs/features/move-squares.md`), 2026-12-12: in the list, drag a row's grip onto another square and the two swap; photos and cheers go along (`swap_squares`, migration `20261212000000`, applied, merged and published 2026-12-12); a move celebrates nothing, even one that lines up a bingo. Sealing the card before daubing is backlog, to be talked through. Tested against fakes and seen in a browser; not on a phone. 

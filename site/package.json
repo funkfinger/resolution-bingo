@@ -1,0 +1,14 @@
+{
+  "name": "funkfinger-site",
+  "private": true,
+  "type": "module",
+  "description": "funkfinger.com: the developer site, built by Eleventy from src/",
+  "scripts": {
+    "build": "eleventy",
+    "start": "eleventy --serve --port=4321",
+    "test": "npm run build && node --test site.test.mjs"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "3.1.8"
+  }
+}

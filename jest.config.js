@@ -7,8 +7,9 @@ module.exports = {
   testTimeout: 15000,
   // Parallel agents work in git worktrees under .claude/; their copies of the
   // tests are not this checkout's tests.
-  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/.claude/'],
-  modulePathIgnorePatterns: ['<rootDir>/.claude/'],
+  // site/ is the website, with its own package and its own tests (node --test).
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/.claude/', '<rootDir>/site/'],
+  modulePathIgnorePatterns: ['<rootDir>/.claude/', '<rootDir>/site/'],
   collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/app/**', '!src/**/*.test.{ts,tsx}'],
   coverageThreshold: {
     global: { statements: 90, branches: 80, functions: 90, lines: 90 },

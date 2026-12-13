@@ -101,7 +101,6 @@ Stories are in `features/share-board.md`; its "To decide" list has the answers a
 - A shared card is public and shows what a person wrote. Who can switch a link off if one is reported? For now: Jay, by deleting its row by hand. The terms say a shared card is public and can be reported (2026-12-05).
 - Nobody has made a link from a phone yet, so no real card has been opened at `bingo.funkfinger.com`.
 - The page's fonts are about 400 KB, served as they come from the font packages. Convert them to the smaller web format?
-- The page's tests have no CI while it lives in `funkfinger-site`.
 - Photos on a shared card (2026-12-06, `features/share-board.md`): the switch's words; whether "Make a new link" keeps the choice (assumed yes); whether a browser may keep a picture for five minutes after the switch goes off (assumed yes). The `shared-photo` function is the first that answers someone not signed in: nothing limits how often it is asked, beyond what Supabase does itself.
 
 ## Links that open the app (2026-12-06)

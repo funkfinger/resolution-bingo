@@ -12,6 +12,7 @@ import {
   planPhotoSync,
   savePhotoSync,
   shownPhotos,
+  swapPhotos,
   type PhotoSync,
 } from './photo-sync';
 
@@ -134,5 +135,37 @@ describe('what the phone remembers', () => {
       JSON.stringify({ userId: 7, unsent: [3, 3, 25, -1, 'x', 1.5], removed: 'all' }),
     );
     expect(await loadPhotoSync()).toEqual(settled(null, [3], []));
+  });
+});
+
+describe('swapPhotos', () => {
+  it("moves each place's photo to the other and sends both", () => {
+    const moved = swapPhotos({ 0: kite, 1: cake }, {}, settled('me'), 0, 1);
+    expect(moved.photos).toEqual({ 0: cake, 1: kite });
+    expect(moved.state).toEqual(settled('me', [0, 1]));
+  });
+
+  it('takes the photo off the place it left', () => {
+    const moved = swapPhotos({ 3: kite }, { 3: link('3.jpg') }, settled('me'), 3, 8);
+    expect(moved.photos).toEqual({ 8: kite });
+    expect(moved.state).toEqual(settled('me', [8], [3]));
+  });
+
+  it('carries a photo that was only in the account, once it is on the phone', () => {
+    const moved = swapPhotos({}, { 5: link('5.jpg') }, settled('me'), 5, 6, { 5: cake });
+    expect(moved.photos).toEqual({ 6: cake });
+    expect(moved.state).toEqual(settled('me', [6], [5]));
+  });
+
+  it('leaves the account alone when neither place had a photo', () => {
+    const moved = swapPhotos({ 9: kite }, {}, settled('me'), 0, 1);
+    expect(moved.photos).toEqual({ 9: kite });
+    expect(moved.state).toEqual(settled('me'));
+  });
+
+  it("doesn't bring back a photo already taken off here", () => {
+    const moved = swapPhotos({}, { 2: link('2.jpg') }, settled('me', [], [2]), 2, 4);
+    expect(moved.photos).toEqual({});
+    expect(moved.state).toEqual(settled('me', [], [2]));
   });
 });

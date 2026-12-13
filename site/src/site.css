@@ -1,0 +1,222 @@
+/* Shared by every page. The look is the app's "Vintage card": the colours come from
+   src/theme.ts, the app's colours. No fonts or images are
+   loaded from anywhere else. */
+:root {
+  --paper: #f3e9d2;
+  --paper-deep: #e4d5b5;
+  --ink: #2a1a14;
+  --ink-soft: #6b4a3f;
+  --red: #b3261e;
+  --on-red: #f3e9d2;
+  --mustard: #e9b44c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #12332b;
+    --paper-deep: #0b241e;
+    --ink: #f0e2c4;
+    --ink-soft: #c4cdb4;
+    --red: #ff6a4d;
+    --on-red: #0b241e;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--paper-deep);
+  color: var(--ink);
+  font: 18px/1.55 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
+    sans-serif;
+}
+main {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+  background: var(--paper);
+  min-height: 100vh;
+  border-left: 3px solid var(--red);
+  border-right: 3px solid var(--red);
+}
+h1,
+h2,
+.crumb {
+  font-family: Rockwell, 'Rockwell Nova', 'Roboto Slab', 'DejaVu Serif', Georgia, serif;
+}
+h1,
+h2 {
+  color: var(--red);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+h1 {
+  font-size: 2.1rem;
+  margin: 0 0 0.5rem;
+}
+h2 {
+  font-size: 1.3rem;
+  margin: 2.25rem 0 0.5rem;
+  padding-top: 1.25rem;
+  border-top: 2px solid var(--red);
+}
+p,
+ul {
+  margin: 0 0 0.9rem;
+}
+ul {
+  padding-left: 1.25rem;
+}
+li {
+  margin-bottom: 0.45rem;
+}
+a {
+  color: var(--red);
+  overflow-wrap: anywhere;
+}
+.crumb {
+  margin: 0 0 1.5rem;
+  font-size: 0.95rem;
+}
+.crumb a {
+  text-decoration: none;
+}
+.crumb a:hover {
+  text-decoration: underline;
+}
+.lede,
+.lede-first > p:first-child {
+  font-size: 1.2rem;
+}
+/* "Last updated", under a page's heading. */
+.updated {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  margin-bottom: 1.25rem;
+}
+.soft {
+  color: var(--ink-soft);
+}
+
+/* The striped banner across the top of a page, like the card's. */
+.banner {
+  margin: -2rem -1.5rem 2rem;
+  padding: 1.4rem 1.5rem;
+  background: var(--red);
+  color: var(--on-red);
+  font-family: Rockwell, 'Rockwell Nova', 'Roboto Slab', 'DejaVu Serif', Georgia, serif;
+  font-weight: 700;
+  font-size: 2.4rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+  border-bottom: 6px double var(--paper);
+}
+.banner a {
+  color: inherit;
+}
+.banner small {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+}
+
+/* An app on the home page; the app's own page uses it for its icon too. */
+.app {
+  display: flex;
+  gap: 1.1rem;
+  align-items: center;
+  margin: 1.25rem 0;
+  padding: 1rem;
+  border: 2px solid var(--red);
+  color: inherit;
+  text-decoration: none;
+}
+.app:hover {
+  background: var(--paper-deep);
+}
+.app img,
+.icon {
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 22%;
+  flex: none;
+}
+.app strong {
+  display: block;
+  font-family: Rockwell, 'Rockwell Nova', 'Roboto Slab', 'DejaVu Serif', Georgia, serif;
+  font-size: 1.3rem;
+  color: var(--red);
+}
+.hero {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+  margin-bottom: 1.25rem;
+}
+.hero h1 {
+  margin: 0;
+}
+.get {
+  display: inline-block;
+  padding: 0.35rem 0.8rem;
+  background: var(--mustard);
+  color: #2a1a14;
+  font-weight: 600;
+  text-decoration: none;
+}
+.get:hover {
+  text-decoration: underline;
+}
+footer {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 2px solid var(--red);
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+footer p {
+  margin-bottom: 0.4rem;
+}
+footer svg {
+  width: 1.05em;
+  height: 1.05em;
+  vertical-align: -0.15em;
+  margin-right: 0.6em;
+  fill: currentColor;
+}
+@media (max-width: 30rem) {
+  body {
+    font-size: 17px;
+  }
+  main {
+    padding: 1.5rem 1.1rem 2.5rem;
+    border: 0;
+  }
+  .banner {
+    margin: -1.5rem -1.1rem 1.5rem;
+    padding: 1.2rem 1.1rem;
+    font-size: 2rem;
+  }
+  h1 {
+    font-size: 1.8rem;
+  }
+  .app img,
+  .icon {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+}
+@media print {
+  body,
+  main {
+    background: #fff;
+    color: #000;
+    border: 0;
+  }
+}

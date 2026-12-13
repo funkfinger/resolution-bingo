@@ -58,6 +58,26 @@ jobs:
         env:
           TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
 
+  # The website (site/): the pages build and keep their addresses, and the
+  # share page's rules hold. Publishing it is by hand (site/README.md).
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: node --test
+        working-directory: site/bingo-share
+
   # Sends the JavaScript on main, or on a release/x.y branch, to installed
   # builds, once checks pass. A build only picks it up if its native code
   # matches (fingerprint runtime version), so main reaches the current version

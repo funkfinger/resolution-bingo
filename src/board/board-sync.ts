@@ -16,7 +16,35 @@ export type SyncState = {
   pending: number[];
   /** The board's title was changed here and the server has not confirmed it. Left out otherwise. */
   titlePending?: true;
+  /**
+   * Squares moved here that the server has not confirmed, oldest first. Left out when there
+   * are none, so states saved before moves existed still load.
+   */
+  moves?: Move[];
 };
+
+/**
+ * Two squares that swapped places here, and what each place holds after the swap. The server
+ * is told the result, not "swap", so telling it twice does no harm (`swap_squares`).
+ */
+export type Move = { a: number; b: number; atA: Square; atB: Square };
+
+/** Notes a move for the server, after any not yet sent. */
+export function noteMove(state: SyncState, move: Move): SyncState {
+  return { ...state, moves: [...(state.moves ?? []), move] };
+}
+
+/** The server has the oldest move. */
+export function noteMoveSent(state: SyncState): SyncState {
+  const [, ...rest] = state.moves ?? [];
+  const { moves: _sent, ...others } = state;
+  return rest.length === 0 ? others : { ...others, moves: rest };
+}
+
+/** The places a move not yet sent will set, which the server's copy can't speak for yet. */
+export function movingPlaces(state: SyncState): Set<number> {
+  return new Set((state.moves ?? []).flatMap((move) => [move.a, move.b]));
+}
 
 export const INITIAL_SYNC_STATE: SyncState = { userId: null, pending: [] };
 
@@ -60,9 +88,11 @@ export function planSync(
   let base = local;
   let pending: number[];
   let titlePending = false;
+  let moves: Move[] = [];
   if (state.userId === userId) {
     pending = state.pending;
     titlePending = state.titlePending === true;
+    moves = state.moves ?? [];
   } else if (state.userId === null) {
     titlePending = localTitle !== '' && remoteTitle === '';
     pending =
@@ -79,7 +109,8 @@ export function planSync(
     pending = [];
   }
 
-  const unsent = new Set(pending);
+  // A move not yet sent speaks for its two places, as an unsent change does.
+  const unsent = new Set([...pending, ...moves.flatMap((move) => [move.a, move.b])]);
   const title = titlePending ? localTitle : remoteTitle;
   return {
     board: {
@@ -88,6 +119,11 @@ export function planSync(
         unsent.has(position) ? square : (remote.get(position) ?? EMPTY_SQUARE),
       ),
     },
-    state: { userId, pending, ...(titlePending ? { titlePending } : {}) },
+    state: {
+      userId,
+      pending,
+      ...(titlePending ? { titlePending } : {}),
+      ...(moves.length > 0 ? { moves } : {}),
+    },
   };
 }

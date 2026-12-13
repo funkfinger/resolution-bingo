@@ -24,12 +24,16 @@ it "Funkfinger Bingo support".
 
 Set up 2026-12-02.
 
-- The pages are their own site, in the private repository
-  `funkfinger/funkfinger-site` (on Jay's Mac at `~/Git/funkfinger-site`): plain
-  HTML, one stylesheet, no build step. Its README has the rules.
+- The pages are in this repository, in `site/` (since 2026-12-12,
+  `decisions.md`; before that the private repository
+  `funkfinger/funkfinger-site`). `site/` is a package of its own: Eleventy
+  builds the pages from `site/src/`, where the privacy policy, terms and
+  support page are markdown. `site/README.md` has the rules. The site's front
+  page is a stand-in and the list of apps is at `/apps/`.
 - It is served by its own AWS Amplify app, `funkfinger-site`, at
   `funkfinger.com` and `www.funkfinger.com`. Pushing to GitHub publishes
-  nothing; `./deploy.sh` in that repository uploads the pages.
+  nothing (CI builds and tests the site, no more); `site/deploy.sh` uploads
+  the pages.
 - The App Store listing points at the `www` addresses, so `www.funkfinger.com`
   has to keep working for good. It is a second name for the same pages, not a
   redirect.
@@ -39,7 +43,7 @@ Set up 2026-12-02.
   inside the card site now answer 404.
 - A shared card's page is at `https://bingo.funkfinger.com` (set up
   2026-12-05): a third Amplify app, `funkfinger-bingo`, published by
-  `bingo-share/deploy.sh` in the site's repository. The site's own
+  `site/bingo-share/deploy.sh`. The site's own
   `deploy.sh` leaves that folder out, so neither can touch the other. Its
   README has the rewrite rule and headers the app was given. Links people
   have sent point at this address, so it must keep working.
@@ -48,21 +52,22 @@ Set up 2026-12-02.
 - The `aws-cli` user on Jay's Mac can manage Route 53 and Amplify, and
   nothing else; Jay granted that the same day. Ask him before widening it.
 
-## The privacy policy lives in the site's repository
+## The privacy policy has one copy
 
-`bingo/privacy/index.html` in `funkfinger/funkfinger-site` is the only copy
-(decided 2026-12-03, `decisions.md`). This repository no longer keeps one.
+`site/src/bingo/privacy.md` is the only copy (one copy decided 2026-12-03;
+here, as markdown, since 2026-12-12; `decisions.md`). The page is built from
+it.
 
-What stays here is the duty to keep it true. The policy says what the app and
+With it comes the duty to keep it true. The policy says what the app and
 server keep, who can see it and how to delete it. A change here that alters
 any of that (a new table or column holding something about a person, a new
 service the app talks to, analytics, a new permission) needs the policy
 changed in the same piece of work:
 
-1. Edit `bingo/privacy/index.html` in the site's repository.
-2. Add a dated line to its "Changes" list, newest first, and change "Last
-   updated".
-3. Run `./deploy.sh` there, then commit and push.
+1. Edit `site/src/bingo/privacy.md`.
+2. Add a dated line to its "Changes" list, newest first, and change `updated`
+   at the top of the file (a test checks the two agree).
+3. Run `site/deploy.sh`, with Jay's yes, then commit and push.
 4. Update the App Privacy answers in `app-store/README.md` here if they
    changed, and in App Store Connect.
 
@@ -78,7 +83,7 @@ changed in the same piece of work:
 
 `https://www.funkfinger.com/bingo/terms/` is what people agree to by signing
 in; the app's Connect! screen links to it (`src/links.ts`), so it must never
-move. It is `bingo/terms/index.html` in the site's repository, published on
+move. It is `site/src/bingo/terms.md`, published on
 2026-12-03 and linked from the footers of the other Bingo pages. Drafted by
 Claude; not reviewed by a lawyer. It says reports are looked at within a
 day, so it has to stay true (see "Reports" in `open-questions.md`).
