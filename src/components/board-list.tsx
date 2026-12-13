@@ -106,7 +106,7 @@ type GripProps = {
 };
 
 /**
- * The handle at the end of a row: hold and drag it to move the square. A class, so its one
+ * The handle at the start of a row, on the left: hold and drag it to move the square. A class, so its one
  * gesture handler lives as long as the row does.
  */
 class Grip extends Component<GripProps> {
@@ -228,6 +228,19 @@ export function BoardList({
                 lifted && { transform: [{ translateY: shift }] },
                 landing && { outlineColor: palette.accent, outlineWidth: 3, outlineStyle: 'solid' },
               ]}>
+              {/* The grip comes first, on the left (Jay, 2026-12-12). */}
+              {onMoveSquare !== undefined && (
+                <Grip
+                  index={index}
+                  name={name}
+                  color={ink}
+                  background={background}
+                  onLift={lift}
+                  onDrag={drag}
+                  onDrop={drop}
+                  onStep={step}
+                />
+              )}
               <Pressable
                 testID={`row-${index}`}
                 accessibilityRole="button"
@@ -276,29 +289,28 @@ export function BoardList({
                     </>
                   ) : (
                     <>
-                      <Text style={[styles.title, heavy && styles.heavy, { color: ink }]}>
-                        {square.title}
-                      </Text>
-                      {(cheerCounts?.get(index) ?? 0) > 0 && (
-                        <CheerPill count={cheerCounts?.get(index) ?? 0} />
-                      )}
+                      {/* Cheers sit under the goal, so the goal keeps the row's width (Jay, 2026-12-12). */}
+                      <View testID={`row-words-${index}`} style={styles.words}>
+                        <Text
+                          style={[
+                            styles.title,
+                            styles.stacked,
+                            heavy && styles.heavy,
+                            { color: ink },
+                          ]}>
+                          {square.title}
+                        </Text>
+                        {(cheerCounts?.get(index) ?? 0) > 0 && (
+                          <View style={styles.cheers}>
+                            <CheerPill count={cheerCounts?.get(index) ?? 0} />
+                          </View>
+                        )}
+                      </View>
                       {done && <Text style={[styles.cue, { color: ink }]}>Done</Text>}
                     </>
                   )}
                 </View>
               </Pressable>
-              {onMoveSquare !== undefined && (
-                <Grip
-                  index={index}
-                  name={name}
-                  color={ink}
-                  background={background}
-                  onLift={lift}
-                  onDrag={drag}
-                  onDrop={drop}
-                  onStep={step}
-                />
-              )}
             </Animated.View>
           );
         })}
@@ -359,6 +371,11 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 12,
   },
+  // The goal, with its cheers under it.
+  words: { flex: 1, gap: 4 },
+  cheers: { flexDirection: 'row' },
+  // In the column the goal is as tall as its lines, not stretched.
+  stacked: { flex: 0 },
   title: { flex: 1, fontFamily: fonts.semiBold, fontSize: 18, lineHeight: 21 },
   heavy: { fontFamily: fonts.bold },
   free: { fontFamily: fonts.boldItalic, letterSpacing: 1.5, textTransform: 'uppercase' },

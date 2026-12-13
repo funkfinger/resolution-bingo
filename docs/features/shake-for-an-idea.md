@@ -1,7 +1,8 @@
 # Shake for an idea
 
-Status: built 2026-12-12 (Jay asked for it before the next build). Tested against a fake phone;
-not yet shaken on a real one, and iOS's "shake to undo" has not been checked.
+Status: built 2026-12-12 (Jay asked for it before the next build) and published over the air to
+build 21 the same night. On Jay's phone shaking filled in an idea, and iOS's "Undo Typing" alert
+did not appear over a typed goal.
 
 Jay, 2026-12-10: "shake for an idea is a good idea."
 

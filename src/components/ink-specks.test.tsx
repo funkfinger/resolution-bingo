@@ -30,8 +30,8 @@ describe('specksFor', () => {
     expect(specksFor(6)).toEqual(thrown);
     expect(specksFor(7)).not.toEqual(thrown);
     for (const speck of thrown) {
-      expect(speck.size).toBeGreaterThanOrEqual(3);
-      expect(speck.size).toBeLessThanOrEqual(5);
+      expect(speck.size).toBeGreaterThanOrEqual(5);
+      expect(speck.size).toBeLessThanOrEqual(7);
       // From the blot's edge to a little past it.
       expect(speck.to).toBeGreaterThan(speck.from);
     }
@@ -39,7 +39,7 @@ describe('specksFor', () => {
     const quarters = new Set(
       thrown.map((speck) => Math.floor(((speck.angle % (2 * Math.PI)) / (Math.PI / 2)) % 4)),
     );
-    expect(quarters.size).toBeGreaterThanOrEqual(3);
+    expect(quarters.size).toBe(4);
   });
 });
 
