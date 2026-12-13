@@ -170,3 +170,60 @@ The plan is `features/version-1.1.md`.
 - Whether "Associated Domains" needs the provisioning profile made again.
 - The store name: "Funkfinger Resolution Bingo" or as it is (`app-store/README.md`, "The store name"). Jay to decide when he submits 1.0.1.
 - The new-build note is built (`features/new-build-note.md`): where its card sits and its words are Claude's, for Jay to look at. Does the privacy policy's list say the app asks Apple what version the store has?
+
+## Paying for the servers (Jay, 2026-12-13)
+
+Jay is thinking about asking people, gently, to help pay for the cloud side. Four ways, which can go
+together. What is said here about Apple's rules is Claude's reading as of December 2026; check the
+current App Review Guidelines (3.1.1, 3.1.3, 5.6) before building any of it.
+
+- **A tip jar in the app.** Has to be Apple's In-App Purchase: a few consumable tips (say $0.99,
+  $2.99, $4.99) that unlock nothing. Apple keeps 15% (Small Business Program). The listing stays
+  Free, marked "In-App Purchases", with each tip shown by name and price. Needs:
+  - the Paid Applications agreement, banking and tax in App Store Connect (Jay's to do);
+  - a native in-app purchase package, so a new build and fingerprint, not over the air;
+  - a review screenshot for each tip, reviewed with a version;
+  - a line in the privacy policy that tips go through Apple. App Privacy likely unchanged while
+    nothing about a purchase reaches Supabase.
+- **People sponsoring the project** (GitHub Sponsors through a `FUNDING.yml`, or Patreon / Ko-fi).
+  Outside Apple entirely, no cut. Free to link from funkfinger.com and the support page (publishing
+  needs Jay's yes, as always). Linking to it from inside the app is usually rejected as paying the
+  developer outside Apple, except in the US storefront since the 2025 court ruling, a rule that has
+  been moving.
+- **A business sponsoring the app**: a labelled sponsor credit, or labelled sponsored ideas in
+  "Give me an idea". Paid to Jay directly, no Apple cut. Only without tracking: no ad network or ad
+  SDK, so App Privacy and the privacy policy's promises stay as they are.
+
+- **Pay to unlock the shared side** (Jay, the same day). The card on its own stays free and costs
+  next to nothing to run (it lives on the phone); what uses the servers is paid for. Unlocking a
+  feature is digital content, so it is Apple's In-App Purchase whatever else is chosen, with the same
+  15%, Paid Applications agreement and new build as a tip jar, plus:
+  - **What sits behind it.** Signing in today brings more than friends: the board kept on the
+    server and on a second device, photos in Storage (likely the biggest cost), the share link's web
+    page, notifications. Friends only, or everything that needs an account?
+  - **Once or monthly.** A one-time unlock is paid once while the servers cost every month; a
+    subscription matches the cost but brings Apple's subscription rules, renewal and cancelling, and
+    a harder sell for a fun app. A free allowance (say, up to three friends) is a softer middle.
+  - **Both sides of a friendship.** Friends only work if people have them. Does each person pay, or
+    does one paying person's friends get to join in free?
+  - **People who already have friends** on 1.x: keep what they have free (grandfathered), so nothing
+    they use is taken away.
+  - **Checked on the server, not only in the app.** The code is public and anyone can call Supabase
+    directly, so the server has to know who has paid: an Edge Function that checks the purchase with
+    Apple's App Store Server API and records it, and the friends rules (row-level security) that
+    read it. New server work, a new Apple key kept as a Supabase secret (Jay's to create), and
+    purchase records on the server, which changes App Privacy ("Purchases") and the privacy policy.
+  - **Restore purchases** must be offered (Apple requires it for a one-time unlock), and App Review
+    needs a way to try the paid side (a sandbox purchase, said in the review notes).
+
+To decide:
+- Which of these, if any.
+- **EU trader status**: selling anything, tips or an unlock, probably makes Jay a trader under the
+  Digital Services Act, which shows his address, phone and email on the EU product page. His call
+  and a legal statement about him; decide before building a tip jar.
+- The tip amounts and their names.
+- Where it is asked. The app's tone rule is "celebrate, never nag or guilt", and Apple discourages
+  pestering. Claude's suggestion: a tip jar always on Account, plus at most one gentle mention after
+  a happy moment (a first bingo), dismissed for good, held to the same "ask once" rules as the rating
+  prompt (`docs/features/rating-prompt.md`). The words: about keeping the lights on, never about cost
+  or guilt.
