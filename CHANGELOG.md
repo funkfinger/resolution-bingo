@@ -17,6 +17,9 @@ When a build is made, give those lines its number and date.
 - A daub splashes: drops of ink flick out as it lands.
 - A bingo you can feel: once the last daub lands, mustard sweeps along the line and each dauber bounces, then the sign pops and paper confetti tumbles down. A blackout floods the card row by row and throws confetti up from both corners.
 
+### Changed
+- In the list, friends' cheers sit under the goal instead of beside it, so the goal keeps the row's width.
+
 ## 1.3.0, build 21 (2026-12-12, TestFlight)
 
 The first 1.3 build. Everything since build 19 is built in.

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
+import { fireEvent, render, screen, userEvent, within } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import {
@@ -75,6 +75,10 @@ describe('BoardList', () => {
       />,
     );
     expect(screen.getAllByTestId('cheer-pill')).toHaveLength(1);
+    // Under the goal, not beside it: the two share a column.
+    const words = within(screen.getByTestId('row-words-1'));
+    expect(words.getByText('See a comet')).toBeOnTheScreen();
+    expect(words.getByTestId('cheer-pill')).toBeOnTheScreen();
     expect(screen.getByLabelText('Square 2, See a comet, done, 2 cheers')).toBeOnTheScreen();
     expect(screen.getByLabelText('Square 1, Try pottery, to do')).toBeOnTheScreen();
   });

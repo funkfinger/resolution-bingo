@@ -289,12 +289,23 @@ export function BoardList({
                     </>
                   ) : (
                     <>
-                      <Text style={[styles.title, heavy && styles.heavy, { color: ink }]}>
-                        {square.title}
-                      </Text>
-                      {(cheerCounts?.get(index) ?? 0) > 0 && (
-                        <CheerPill count={cheerCounts?.get(index) ?? 0} />
-                      )}
+                      {/* Cheers sit under the goal, so the goal keeps the row's width (Jay, 2026-12-12). */}
+                      <View testID={`row-words-${index}`} style={styles.words}>
+                        <Text
+                          style={[
+                            styles.title,
+                            styles.stacked,
+                            heavy && styles.heavy,
+                            { color: ink },
+                          ]}>
+                          {square.title}
+                        </Text>
+                        {(cheerCounts?.get(index) ?? 0) > 0 && (
+                          <View style={styles.cheers}>
+                            <CheerPill count={cheerCounts?.get(index) ?? 0} />
+                          </View>
+                        )}
+                      </View>
                       {done && <Text style={[styles.cue, { color: ink }]}>Done</Text>}
                     </>
                   )}
@@ -360,6 +371,11 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 12,
   },
+  // The goal, with its cheers under it.
+  words: { flex: 1, gap: 4 },
+  cheers: { flexDirection: 'row' },
+  // In the column the goal is as tall as its lines, not stretched.
+  stacked: { flex: 0 },
   title: { flex: 1, fontFamily: fonts.semiBold, fontSize: 18, lineHeight: 21 },
   heavy: { fontFamily: fonts.bold },
   free: { fontFamily: fonts.boldItalic, letterSpacing: 1.5, textTransform: 'uppercase' },
