@@ -216,6 +216,27 @@ current App Review Guidelines (3.1.1, 3.1.3, 5.6) before building any of it.
   - **Restore purchases** must be offered (Apple requires it for a one-time unlock), and App Review
     needs a way to try the paid side (a sandbox purchase, said in the review notes).
 
+**What it costs, and Jay's ceiling** (2026-12-13). Jay can carry Supabase Pro ($25 a month) if
+needed, and doesn't want to go much past it. Claude's estimate from the live project that day (10
+accounts, a 12 MB database that is nearly all Postgres's own overhead, 2 photos averaging 113 KB),
+with Supabase's allowances as Claude knew them (check supabase.com/pricing):
+
+- Already paid without Supabase: Apple's $99 a year (about $8 a month), the domain, Route 53 and
+  Amplify (about $1-2). About $10 a month.
+- The free plan should last to about 1,000-1,500 active signed-in people. Photos run out first:
+  1 GB of storage (about 1 MB a person a year) and 5 GB sent out a month (about 3 MB a person: the
+  board read on every open, friends' photos).
+- Pro ($25) should last to about 50,000-80,000 active people (250 GB sent out, 100 GB of photos,
+  100,000 monthly accounts, 8 GB of database). It would also give the daily backups (see "Backups").
+- Photos have a ceiling: one per square, 25 a board, about 2.8 MB for a full year.
+- Worst case, about $35 a month in all. About ten $2.99 tips a month cover Pro, after Apple's 15%.
+
+So: Supabase Pro at most, with its **spend cap on** (on by default), which restricts the service
+past an allowance instead of charging, plus a usage alert. The catch: at a limit something stops
+working (photo uploads, loading) rather than costing more. If it gets tight, the cheapest fixes are
+smaller photos and keeping friends' photos on the phone once loaded. On cost alone, paying to unlock
+the shared side is hard to justify.
+
 To decide:
 - Which of these, if any.
 - **EU trader status**: selling anything, tips or an unlock, probably makes Jay a trader under the
