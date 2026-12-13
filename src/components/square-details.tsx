@@ -32,7 +32,9 @@ import { fonts, usePalette } from '@/theme';
  * (`docs/features/square-details.md`, "Edit in place").
  */
 export type DetailsDraft =
-  { kind: 'goal'; title: string; done: boolean } | { kind: 'free' } | { kind: 'empty' };
+  | { kind: 'goal'; title: string; done: boolean; caption: string }
+  | { kind: 'free' }
+  | { kind: 'empty' };
 
 type Props = {
   /** A goal or a free square. An empty square has nothing to show. */
@@ -54,15 +56,18 @@ type Props = {
   taken?: readonly string[];
   /**
    * In the drawer under a ticked Done: the photo, or ways to add one. Kept the moment it is
-   * taken, not part of the draft.
+   * taken, not part of the draft; its caption is, so the draft's is handed in.
    */
-  photo?: ReactNode;
+  photo?: (caption: PhotoCaption) => ReactNode;
   /** What else belongs to this square, under the goal: friends' cheers. */
   children?: ReactNode;
   /** Tests pass fakes: what was felt, and a phone to shake. */
   haptics?: Haptics;
   motion?: Motion;
 };
+
+/** The caption under the photo, as the draft has it, and a way to change it. */
+export type PhotoCaption = { caption: string; onCaption: (caption: string) => void };
 
 /** Where a square is on the card, in words: "Row 2, column 3". */
 export function squarePlace(index: number): string {
@@ -103,6 +108,7 @@ export function SquareDetails({
   const [kind, setKind] = useState<DetailsDraft['kind']>(wasFree ? 'free' : 'goal');
   const [title, setTitle] = useState(square.title);
   const [done, setDone] = useState(isCompleted(square));
+  const [caption, setCaption] = useState(square.caption ?? '');
   const [editing, setEditing] = useState(false);
   const [ideas, setIdeas] = useState<string[]>([]);
   // When it was ticked in this visit, so the picture and the date have one to show.
@@ -157,7 +163,7 @@ export function SquareDetails({
   const save = () => {
     if (onSave === undefined) return;
     if (kind === 'goal' && words === '') onSave({ kind: 'free' });
-    else if (kind === 'goal') onSave({ kind: 'goal', title: words, done });
+    else if (kind === 'goal') onSave({ kind: 'goal', title: words, done, caption: caption.trim() });
     else onSave({ kind });
   };
 
@@ -302,7 +308,7 @@ export function SquareDetails({
               )}
 
               {/* A friend's photo, to look at. */}
-              {!mine && photo}
+              {!mine && photo?.({ caption: square.caption ?? '', onCaption: () => {} })}
 
               {children !== undefined && (
                 <View testID="square-details-more" style={styles.more}>
@@ -350,7 +356,7 @@ export function SquareDetails({
                     <View
                       testID="done-drawer"
                       style={[styles.drawer, { borderColor: palette.squareBorder }]}>
-                      {photo}
+                      {photo({ caption, onCaption: setCaption })}
                     </View>
                   )}
                 </View>

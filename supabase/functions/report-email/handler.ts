@@ -8,7 +8,7 @@
  * call, and calling again sends nothing twice.
  *
  * A report holds two people's ids and a copy of one person's name and goals,
- * with which goals had a photo and where each file is kept (not the photos).
+ * with which goals had a photo, its caption, and where each file is kept (not the photos).
  * None of it goes back to the app or into the logs; it goes only into the
  * email. This and `notify` are the functions that use the server's own role.
  *
@@ -22,7 +22,7 @@ import { type Env, type Fetch, json, reason, rpc, signedInCaller } from '../_sha
 import { type Email, type SendMail, readMailConfig } from '../_shared/mail.ts';
 
 type Board = { year?: unknown; title?: unknown; goals?: unknown; photos?: unknown };
-type Photo = { square?: unknown; goal?: unknown; file?: unknown };
+type Photo = { square?: unknown; goal?: unknown; caption?: unknown; file?: unknown };
 
 /** One report as `reports_to_email` answers it. */
 export type Report = {
@@ -64,7 +64,11 @@ export function emailFor(report: Report): Email {
             '  Photos (squares count from 0):',
             ...photos.map(
               (photo) =>
-                `  - square ${said(String(photo?.square ?? ''), '?')}, ${said(photo?.goal, '(no goal)')}: ${said(photo?.file, '(no file)')}`,
+                `  - square ${said(String(photo?.square ?? ''), '?')}, ${said(photo?.goal, '(no goal)')}: ${said(photo?.file, '(no file)')}` +
+                // The caption is the person's own words, shown under the photo.
+                (said(photo?.caption, '') === ''
+                  ? ''
+                  : `\n    caption: ${said(photo?.caption, '')}`),
             ),
           ]),
       '',

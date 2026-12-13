@@ -172,9 +172,9 @@ describe('reporting a friend', () => {
     const [kept] = await reportsBy(ana);
     assert.equal(kept.reason, 'photo');
     assert.deepEqual(kept.snapshot.boards[0].photos, [
-      { square: 0, goal: 'Try pottery', file: `${ben}/${board}/0.jpg` },
-      { square: 7, goal: 'Fly a kite', file: `${ben}/${board}/7.jpg` },
-      { square: 9, goal: '', file: `${ben}/${board}/9.jpg` },
+      { square: 0, goal: 'Try pottery', caption: '', file: `${ben}/${board}/0.jpg` },
+      { square: 7, goal: 'Fly a kite', caption: '', file: `${ben}/${board}/7.jpg` },
+      { square: 9, goal: '', caption: '', file: `${ben}/${board}/9.jpg` },
     ]);
   });
 

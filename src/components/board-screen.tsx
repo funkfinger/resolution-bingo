@@ -89,7 +89,8 @@ export function BoardScreen({
   const palette = usePalette();
   const wide = useBoardMargin();
   const userId = useUserId(supabase);
-  const { board, setTitle, toggle, tellFriends, setFree, rename, move } = useBoard(userId);
+  const { board, setTitle, toggle, tellFriends, setFree, setCaption, rename, move } =
+    useBoard(userId);
   // The Home and Lock Screen widget shows the card as it is here.
   useCardWidget(board, widget);
   const { view, setView } = useBoardView();
@@ -170,6 +171,9 @@ export function BoardScreen({
       setTitle(index, draft.title);
       worded = setSquareTitle(worded, index, draft.title);
     }
+    // A caption is the photo's, so it is kept only on a goal that has one.
+    const caption = photos[index] === undefined ? '' : draft.caption;
+    if (caption !== (before.caption ?? '')) setCaption(index, caption);
     if (draft.done === isCompleted(before)) return;
     // A goal's photo stays when it is marked not done: it is only drawn on a goal that is done,
     // so it is hidden until then and back when it is done again.
@@ -360,16 +364,23 @@ export function BoardScreen({
           taken={board.squares.map((square) => square.title)}
           onSave={(draft) => saveDetails(showing, draft)}
           onClose={() => setShowing(null)}
-          photo={
+          photo={({ caption, onCaption }) => (
             <SquarePhoto
               photo={photos[showing]}
               busy={busy === showing}
               problem={problem}
               onTake={() => void add(showing, 'camera')}
               onChoose={() => void add(showing, 'library')}
-              onRemove={() => remove(showing)}
+              onRemove={() => {
+                // The caption was the photo's: it goes with it, here and in the draft.
+                remove(showing);
+                setCaption(showing, '');
+                onCaption('');
+              }}
+              caption={caption}
+              onCaption={onCaption}
             />
-          }>
+          )}>
           {counts.has(showing) ? (
             <CheerList
               cheers={cheersAt(friendsCheers.cheers, showing)}

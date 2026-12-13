@@ -328,6 +328,51 @@ destructive. It is gone (`docs/features/board-title.md`).
 Also after trying it on a phone: Take photo and Choose photo have room either
 side of their words, and may take two lines.
 
+## A caption on the photo (designed 2026-12-13)
+
+Jay, from the mock of a finished goal shared to Instagram: the photo there carries a short
+handwritten-looking line under it ("still warm!"), and the board should have that too.
+
+What done looks like:
+
+- Under a photo in my goal's details, in the photo's cream frame like the strip under a
+  Polaroid, a line to write on: "Add a caption". Up to 80 characters, one line, nothing
+  required.
+- It is part of the details' draft, like the goal's words: Cancel throws a change away, Save
+  keeps it.
+- The caption belongs to the photo. Remove photo takes it away too, and so do emptying the
+  square and making it free. Marking the goal not done keeps both, hidden, as the photo is
+  kept now.
+- It moves with its square (Move squares) and is kept in the account with the board, by the
+  same rules as the goal's words: the phone's copy is the working copy.
+- My friends see it under the photo on my card's details, in their ink. Not signed in, it
+  stays on the phone.
+- A report of a friend copies the captions with the list of photos, and the email to Jay
+  shows them.
+
+Not in this slice: the share link's page (it shows photos, not yet captions), the printed card
+(a photo fills its square, with no room under it), a friend's notification, and the card as a
+picture.
+
+As built:
+
+- **Server** (`supabase/migrations/20261213000000_photo_captions.sql`): `squares.photo_caption`,
+  text, empty when there is none, 80 characters at most. Additive: a build without captions
+  leaves it as it is when it saves a square. `swap_squares` moves captions with their squares
+  on the server, so a swap from an older build moves them too. `report_friend` copies them.
+- **App**: `Square.caption` (left out when empty, so cards saved before keep loading);
+  `setSquareCaption` in `board.ts`; the details' draft carries it; `SquarePhoto` draws it, or
+  the field for it.
+- **Report email** (`supabase/functions/report-email`): each photo's line gains its caption.
+
+Before it reaches anyone, in this order (`release-server-change`, each step Jay's yes): apply
+the migration (the app reads the new column, so an app without the migration would lose the
+card), deploy `report-email`, publish the privacy policy's new line, then merge. App Privacy's
+answers already have "Other User Content", which covers it.
+
+Claude's choices, open to change: 80 characters; one line; nothing shown when it is empty; the
+words "Add a caption".
+
 ## Not decided
 
 Also in `../open-questions.md`, under "Square details".

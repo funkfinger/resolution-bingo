@@ -1,7 +1,8 @@
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { CAPTION_MAX } from '@/board/board';
 import { ActionButton } from '@/components/action-button';
 import { PHOTO_COPY } from '@/photo/photo';
 import type { ShownPhoto } from '@/photo/photo-sync';
@@ -19,6 +20,10 @@ type Props = {
   onTake?: () => void;
   onChoose?: () => void;
   onRemove?: () => void;
+  /** The line under the photo, in the strip of its frame. */
+  caption?: string;
+  /** Given, the caption can be written; left out, it is only shown (and not at all if empty). */
+  onCaption?: (caption: string) => void;
 };
 
 /** The tallest a photo is drawn on the details page, in points. */
@@ -37,6 +42,8 @@ export function SquarePhoto({
   onTake,
   onChoose,
   onRemove,
+  caption = '',
+  onCaption,
 }: Props) {
   const palette = usePalette();
   // The phone's own copy can be cleared away by iOS; the account's is then shown instead.
@@ -65,24 +72,44 @@ export function SquarePhoto({
     <View testID="square-photo" style={styles.all}>
       {photo !== undefined ? (
         <>
-          <Image
-            testID="square-photo-picture"
-            source={source}
-            onError={() => setFailed(photo.uri)}
-            onLoad={(loaded) => {
-              const { url, width, height } = loaded.source;
-              if (height > 0) setSeen({ uri: url, ratio: width / height });
-            }}
-            accessibilityLabel={PHOTO_COPY.label}
-            contentFit="cover"
-            style={[
-              styles.picture,
-              {
-                borderColor: palette.squareBorder,
-                aspectRatio: Math.max(ratio, 0.9),
-              },
-            ]}
-          />
+          {/* The photo in its frame, the caption on the frame's strip below, as on a Polaroid. */}
+          <View
+            testID="square-photo-frame"
+            style={[styles.frame, { backgroundColor: palette.squareBorder }]}>
+            <Image
+              testID="square-photo-picture"
+              source={source}
+              onError={() => setFailed(photo.uri)}
+              onLoad={(loaded) => {
+                const { url, width, height } = loaded.source;
+                if (height > 0) setSeen({ uri: url, ratio: width / height });
+              }}
+              accessibilityLabel={PHOTO_COPY.label}
+              contentFit="cover"
+              style={[styles.picture, { aspectRatio: Math.max(ratio, 0.9) }]}
+            />
+            {onCaption !== undefined && !friend ? (
+              <TextInput
+                accessibilityLabel={PHOTO_COPY.captionLabel}
+                value={caption}
+                onChangeText={onCaption}
+                placeholder={PHOTO_COPY.captionHint}
+                // The strip's own ink, lighter: the muted text colour is lost on the frame.
+                placeholderTextColor={`${palette.background}A6`}
+                maxLength={CAPTION_MAX}
+                returnKeyType="done"
+                style={[styles.caption, { color: palette.background }]}
+              />
+            ) : (
+              caption !== '' && (
+                <Text
+                  testID="square-photo-caption"
+                  style={[styles.caption, { color: palette.background }]}>
+                  {caption}
+                </Text>
+              )
+            )}
+          </View>
           {!friend && (
             <Pressable
               accessibilityRole="button"
@@ -131,7 +158,17 @@ const styles = StyleSheet.create({
   all: { gap: 10 },
   // An upright photo stops at TALLEST and comes out narrower than the page:
   // it sits in the middle, not at the left.
-  picture: { width: '100%', maxHeight: TALLEST, borderWidth: 4, alignSelf: 'center' },
+  picture: { width: '100%', maxHeight: TALLEST, alignSelf: 'center' },
+  // The frame is the rule's colour, 4pt round the photo as the rule was.
+  frame: { padding: 4 },
+  caption: {
+    fontFamily: fonts.semiBold,
+    fontSize: 19,
+    textAlign: 'center',
+    paddingTop: 6,
+    paddingBottom: 2,
+    paddingHorizontal: 6,
+  },
   pair: { flexDirection: 'row', gap: 10 },
   // Room either side of the words, and for them to take two lines.
   half: { flex: 1, height: 'auto', minHeight: 60, paddingHorizontal: 12, paddingVertical: 6 },

@@ -277,7 +277,11 @@ export function FriendBoard({
             <>
               {/* A photo shows a goal done. One left on a goal since marked not done stays hidden. */}
               {isCompleted(board.squares[showing]) && photos[showing] !== undefined && (
-                <SquarePhoto friend photo={{ ...photos[showing], width: 0, height: 0 }} />
+                <SquarePhoto
+                  friend
+                  photo={{ ...photos[showing], width: 0, height: 0 }}
+                  caption={board.squares[showing].caption ?? ''}
+                />
               )}
               <CheerPicker
                 cheers={cheersAt(cheers, showing)}

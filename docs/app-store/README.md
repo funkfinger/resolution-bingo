@@ -79,7 +79,8 @@ data types (User ID, Device ID, Name, Other User Content), so the Device ID line
 
 - Data is collected: yes (only when someone signs in).
 - Contact Info, Name: the display name Apple shares.
-- User Content, Other User Content: goals, board title, done dates, cheers.
+- User Content, Other User Content: goals, board title, done dates, cheers, photo captions
+  (added 2026-12-13; no change to the answers needed).
 - Identifiers, User ID: the account id and invite code.
 - Identifiers, Device ID: the push token, one per phone, kept only while notifications
   are on.

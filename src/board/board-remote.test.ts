@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { openMyBoard, openRemoteBoard } from './board-remote';
+import { openMyBoard, openRemoteBoard, squareFromRow } from './board-remote';
 
 type Row = Record<string, unknown>;
 type Tables = { boards: Row[]; squares: Row[] };
@@ -115,6 +115,7 @@ describe('openRemoteBoard', () => {
         title: 'Karaoke',
         completed_at: null,
         is_free: false,
+        photo_caption: '',
       },
     ]);
 
@@ -126,6 +127,20 @@ describe('openRemoteBoard', () => {
     expect(tables.squares).toHaveLength(1);
     expect(tables.squares[0].completed_at).toBe('2027-05-01T00:00:00.000Z');
     expect(calls).toEqual(['update squares']);
+
+    await board.saveSquare(7, {
+      title: 'Karaoke',
+      completedAt: '2027-05-01T00:00:00.000Z',
+      caption: 'nailed it',
+    });
+    expect(tables.squares[0].photo_caption).toBe('nailed it');
+  });
+
+  it('reads a caption with its square, and none from an older server', () => {
+    const row = { position: 0, title: 'Bake bread', completed_at: null, is_free: false };
+    expect(squareFromRow({ ...row, photo_caption: 'still warm!' }).caption).toBe('still warm!');
+    expect(squareFromRow({ ...row, photo_caption: '' })).not.toHaveProperty('caption');
+    expect(squareFromRow(row)).not.toHaveProperty('caption');
   });
 
   it.each(['select boards', 'insert boards', 'select squares'])(

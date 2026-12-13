@@ -14,7 +14,16 @@ export type Square = {
    * existed still load.
    */
   free?: true;
+  /**
+   * A short line under the goal's photo, like the strip under a Polaroid. Left out when there
+   * is none, so boards saved before captions still load. It stays with a goal reworded or
+   * marked not done, and goes when the goal does.
+   */
+  caption?: string;
 };
+
+/** The longest a photo's caption may be, in characters (the server holds no more). */
+export const CAPTION_MAX = 80;
 
 /** Squares are stored row by row: index = row * BOARD_SIZE + column. */
 export type Board = {
@@ -109,7 +118,23 @@ export function setSquareTitle(board: Board, index: number, title: string): Boar
   return replaceSquare(board, index, {
     title: trimmed,
     completedAt: trimmed === '' ? null : current.completedAt,
+    // Reworded, the goal keeps its photo, so its caption too; emptied, both go.
+    ...(trimmed !== '' && current.caption !== undefined ? { caption: current.caption } : {}),
   });
+}
+
+/**
+ * Sets the caption under a goal's photo. Trimmed and cut to `CAPTION_MAX`; empty takes it off.
+ * Only a goal has one: an empty or free square is left as it is.
+ */
+export function setSquareCaption(board: Board, index: number, caption: string): Board {
+  assertIndex(index);
+  const current = board.squares[index];
+  if (current.title === '') return board;
+  const next = [...caption.trim()].slice(0, CAPTION_MAX).join('').trim();
+  if (next === (current.caption ?? '')) return board;
+  const { caption: _old, ...rest } = current;
+  return replaceSquare(board, index, next === '' ? rest : { ...rest, caption: next });
 }
 
 /**

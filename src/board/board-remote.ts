@@ -29,6 +29,8 @@ export type SquareRow = {
   title: string;
   completed_at: string | null;
   is_free: boolean;
+  /** Empty when there is none. Left out by a server from before captions. */
+  photo_caption?: string;
 };
 
 /** A square as the app holds it, from its row on the server. */
@@ -37,6 +39,7 @@ export function squareFromRow(row: SquareRow): Square {
   return {
     title: row.title,
     completedAt: row.completed_at === null ? null : new Date(row.completed_at).toISOString(),
+    ...(row.photo_caption ? { caption: row.photo_caption } : {}),
   };
 }
 
@@ -69,7 +72,7 @@ export async function openRemoteBoard(
 
   const rows = await client
     .from('squares')
-    .select('position, title, completed_at, is_free')
+    .select('position, title, completed_at, is_free, photo_caption')
     .eq('board_id', boardId);
   if (rows.error) throw rows.error;
 
@@ -92,6 +95,7 @@ export async function openRemoteBoard(
         title: square.title,
         completed_at: square.completedAt,
         is_free: isFree(square),
+        photo_caption: square.caption ?? '',
       };
       const updated = await client
         .from('squares')

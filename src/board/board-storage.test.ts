@@ -90,6 +90,31 @@ describe('free squares in storage', () => {
   });
 });
 
+describe('captions in storage', () => {
+  const captioned = () => {
+    const board = createBoard();
+    return {
+      ...board,
+      squares: board.squares.map((s, i) =>
+        i === 0 ? { title: 'Bake bread', completedAt: null, caption: 'still warm!' } : s,
+      ),
+    };
+  };
+
+  it('round-trip', async () => {
+    await saveBoard(captioned());
+    expect(await loadBoard()).toEqual(captioned());
+  });
+
+  it('reject a board whose caption is not text', async () => {
+    const broken = {
+      squares: captioned().squares.map((s, i) => (i === 0 ? { ...s, caption: 7 } : s)),
+    };
+    await AsyncStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(broken));
+    expect(await loadBoard()).toEqual(createStarterBoard());
+  });
+});
+
 describe('the board title in storage', () => {
   it('round-trips', async () => {
     await saveBoard({ ...createBoard(), title: 'Mine' });

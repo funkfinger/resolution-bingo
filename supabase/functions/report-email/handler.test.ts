@@ -208,15 +208,20 @@ describe('emailFor', () => {
               year: 2027,
               title: 'My year',
               goals: ['Nap'],
-              photos: [{ square: 4, goal: 'Nap', file }, { square: 9, goal: '' }, {}],
+              photos: [
+                { square: 4, goal: 'Nap', caption: 'zzz', file },
+                { square: 9, goal: '', caption: ' ' },
+                {},
+              ],
             },
           ],
         },
       }),
     );
     expect(text).toContain('Why: A photo');
-    expect(text).toContain(`  - square 4, Nap: ${file}`);
-    expect(text).toContain('  - square 9, (no goal): (no file)');
+    expect(text).toContain(`  - square 4, Nap: ${file}\n    caption: zzz`);
+    expect(text).toContain('  - square 9, (no goal): (no file)\n');
+    expect(text.match(/caption:/g)).toHaveLength(1);
     expect(text).toContain('  - square ?, (no goal): (no file)');
     expect(text).toContain('To see a photo: Supabase dashboard, Storage');
   });

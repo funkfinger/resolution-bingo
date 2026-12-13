@@ -10,6 +10,7 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+- A photo on a finished goal can have a caption, written on the strip under the picture. Friends see it too.
 - Ticking Done in a goal's details daubs the box with a tomato blot, like the card. The photo buttons have more room for their words.
 - The board's name no longer has a clear button while you edit it: it looked like "close" and wiped the name. Use the delete key instead.
 - The BINGO! and BLACKOUT! signs' words are smaller, so the stripes show around them and the "!" isn't cut off.

@@ -1,5 +1,5 @@
 import { act, render, screen, userEvent, within } from '@testing-library/react-native';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, TextInput } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { type Square } from '@/board/board';
@@ -8,7 +8,7 @@ import { type Reading } from '@/shake/motion';
 import { JOLTS } from '@/shake/shake';
 import { lightPalette } from '@/theme';
 
-import { FREE_WORDS, SquareDetails, squarePlace } from './square-details';
+import { FREE_WORDS, SquareDetails, squarePlace, type PhotoCaption } from './square-details';
 
 const todo: Square = { title: 'Fly a kite on a windy beach', completedAt: null };
 const free: Square = { title: '', completedAt: null, free: true };
@@ -48,7 +48,7 @@ async function renderDetails(props: Partial<React.ComponentProps<typeof SquareDe
       onClose={onClose}
       motion={phone.motion}
       haptics={quiet()}
-      photo={<Text>The photo</Text>}
+      photo={() => <Text>The photo</Text>}
       {...props}
     />,
   );
@@ -114,6 +114,7 @@ describe('SquareDetails', () => {
       kind: 'goal',
       title: 'Fly a kite on a windy beach',
       done: true,
+      caption: '',
     });
   });
 
@@ -124,7 +125,32 @@ describe('SquareDetails', () => {
     await user.press(check());
     expect(screen.queryByTestId('done-drawer')).toBeNull();
     await user.press(button('Save'));
-    expect(onSave).toHaveBeenCalledWith({ kind: 'goal', title: 'Go bowling', done: false });
+    expect(onSave).toHaveBeenCalledWith({
+      kind: 'goal',
+      title: 'Go bowling',
+      done: false,
+      caption: '',
+    });
+  });
+
+  it('carries the caption written under the photo into Save, trimmed', async () => {
+    const photo = ({ caption, onCaption }: PhotoCaption) => (
+      <TextInput accessibilityLabel="Caption" value={caption} onChangeText={onCaption} />
+    );
+    const { user, onSave } = await renderDetails({
+      square: { ...doneNow(), caption: 'old words' },
+      photo,
+    });
+    expect(screen.getByLabelText('Caption')).toHaveProp('value', 'old words');
+    await user.clear(screen.getByLabelText('Caption'));
+    await user.type(screen.getByLabelText('Caption'), ' strike! ');
+    await user.press(button('Save'));
+    expect(onSave).toHaveBeenCalledWith({
+      kind: 'goal',
+      title: 'Go bowling',
+      done: true,
+      caption: 'strike!',
+    });
   });
 
   it('cancels without saving anything', async () => {
@@ -144,7 +170,12 @@ describe('SquareDetails', () => {
       await user.clear(field);
       await user.type(field, 'Fly a stunt kite');
       await user.press(button('Save'));
-      expect(onSave).toHaveBeenCalledWith({ kind: 'goal', title: 'Fly a stunt kite', done: false });
+      expect(onSave).toHaveBeenCalledWith({
+        kind: 'goal',
+        title: 'Fly a stunt kite',
+        done: false,
+        caption: '',
+      });
     });
 
     it('keeps the old words when they are all rubbed out', async () => {
@@ -156,6 +187,7 @@ describe('SquareDetails', () => {
         kind: 'goal',
         title: 'Fly a kite on a windy beach',
         done: false,
+        caption: '',
       });
     });
 
@@ -221,7 +253,12 @@ describe('SquareDetails', () => {
       await user.press(button('Write a goal here'));
       await user.type(screen.getByLabelText('Goal'), 'Bake bread');
       await user.press(button('Save'));
-      expect(onSave).toHaveBeenCalledWith({ kind: 'goal', title: 'Bake bread', done: false });
+      expect(onSave).toHaveBeenCalledWith({
+        kind: 'goal',
+        title: 'Bake bread',
+        done: false,
+        caption: '',
+      });
     });
 
     it('stays free when nothing is written', async () => {
