@@ -1563,3 +1563,10 @@ is a checkbox that fills with a solid square and opens a drawer with the photo; 
 replace Close, and nothing changes until Save. An empty square still opens the editor. Claude's
 choices: photos are kept when taken rather than drafted, and rubbing out a goal's words keeps the
 old ones (Delete goal empties a square). `docs/features/square-details.md`.
+
+## 2026-12-13 — The Done box is daubed; no clear button on the board's name
+
+Jay, after trying the new details on his phone. A ticked Done box keeps the green paper and gets a
+tomato blot in the box, in the board's own colours, instead of turning the row tomato with a black
+square in it. The board name's field loses iOS's clear button: the circled X read as "close" and threw
+the name away, and the keyboard's delete key already empties it.

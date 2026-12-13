@@ -11,6 +11,7 @@ import {
   BLOT_INSET,
   blotInsetY,
   blotRotation,
+  BLOT_CORNERS,
   SQUARE_PADDING,
   squareTextFit,
 } from '@/components/square-text';
@@ -269,10 +270,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: BLOT_INSET,
     left: BLOT_INSET,
-    borderTopLeftRadius: '46%',
-    borderTopRightRadius: '42%',
-    borderBottomRightRadius: '47%',
-    borderBottomLeftRadius: '41%',
+    ...BLOT_CORNERS,
     overflow: 'hidden',
   },
   // The size of the square again, centred on the blot and turned back, so

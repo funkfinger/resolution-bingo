@@ -133,7 +133,8 @@ const styles = StyleSheet.create({
   // it sits in the middle, not at the left.
   picture: { width: '100%', maxHeight: TALLEST, borderWidth: 4, alignSelf: 'center' },
   pair: { flexDirection: 'row', gap: 10 },
-  half: { flex: 1 },
+  // Room either side of the words, and for them to take two lines.
+  half: { flex: 1, height: 'auto', minHeight: 60, paddingHorizontal: 12, paddingVertical: 6 },
   quiet: { alignSelf: 'flex-start', paddingVertical: 4 },
   quietLabel: { fontFamily: fonts.semiBold, fontSize: 16, textDecorationLine: 'underline' },
   invite: { fontFamily: fonts.bold, fontSize: 13, letterSpacing: 1.8, textTransform: 'uppercase' },

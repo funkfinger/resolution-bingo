@@ -15,7 +15,7 @@ import { isCompleted, isFree, type Board } from '@/board/board';
 import { squareHint, squareLabel } from '@/components/board-grid';
 import { CheerPill } from '@/components/cheer-pill';
 import { NauticalStar } from '@/components/nautical-star';
-import { blotRotation } from '@/components/square-text';
+import { BLOT_CORNERS, blotRotation } from '@/components/square-text';
 import { fonts, usePalette } from '@/theme';
 
 type Props = {
@@ -257,6 +257,7 @@ export function BoardList({
                       testID={`row-blot-${index}`}
                       style={[
                         styles.blot,
+                        BLOT_CORNERS,
                         {
                           backgroundColor: palette.done,
                           transform: [{ rotate: `${blotRotation(index)}deg` }],
@@ -340,10 +341,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     marginTop: -20,
-    borderTopLeftRadius: '46%',
-    borderTopRightRadius: '42%',
-    borderBottomRightRadius: '47%',
-    borderBottomLeftRadius: '41%',
   },
   where: { width: 40, alignItems: 'center', justifyContent: 'center' },
   place: { width: CELL * 5 + 2, height: CELL * 5 + 2, borderWidth: 1 },

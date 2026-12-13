@@ -19,6 +19,8 @@ Status: built, not yet on a device. The server half needs the
   current title with it selected. Return or tapping away saves.
 - Up to 30 characters. Emptying it, or typing the default, goes back to the
   default.
+- No clear button in the field (removed 2026-12-13): iOS's circled X read as
+  "close" and threw the name away. The keyboard's delete key does the job.
 - The title is saved on the device with the board. Signed in, it syncs by the
   same rules as squares: a title chosen before signing in is kept unless the
   account already has one; after that the server wins except for a rename it

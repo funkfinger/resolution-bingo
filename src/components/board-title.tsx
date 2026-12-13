@@ -40,7 +40,6 @@ export function BoardTitle({ title, fallback, onChange }: Props) {
           autoFocus
           placeholder={fallback}
           placeholderTextColor={palette.squareEmptyText}
-          clearButtonMode="while-editing"
           value={draft}
           onChangeText={setDraft}
           onSubmitEditing={finish}

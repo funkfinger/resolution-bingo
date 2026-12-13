@@ -18,6 +18,7 @@ import { doneLine } from '@/board/done-date';
 import { pickSampleGoal } from '@/board/sample-goals';
 import { ActionButton } from '@/components/action-button';
 import { CardPiece } from '@/components/board-grid';
+import { BLOT_CORNERS, blotRotation } from '@/components/square-text';
 import { IdeaBar } from '@/components/idea-bar';
 import { MAX_TITLE_LENGTH } from '@/components/square-editor';
 import { deviceHaptics, type Haptics } from '@/haptics/haptics';
@@ -321,24 +322,27 @@ export function SquareDetails({
                       styles.check,
                       {
                         borderColor: palette.squareBorder,
-                        backgroundColor: ticked ? palette.accent : palette.backgroundDeep,
+                        backgroundColor: palette.backgroundDeep,
                       },
                       pressed && styles.pressed,
                     ]}>
-                    <View
-                      style={[
-                        styles.box,
-                        { borderColor: ticked ? palette.accentText : palette.squareBorder },
-                      ]}>
+                    {/* Ticked, the box is daubed as a done square is on the card. */}
+                    <View style={[styles.box, { borderColor: palette.squareBorder }]}>
                       {ticked && (
-                        <View style={[styles.fill, { backgroundColor: palette.accentText }]} />
+                        <View
+                          testID="done-blot"
+                          style={[
+                            styles.blot,
+                            BLOT_CORNERS,
+                            {
+                              backgroundColor: palette.done,
+                              transform: [{ rotate: `${blotRotation(index)}deg` }],
+                            },
+                          ]}
+                        />
                       )}
                     </View>
-                    <Text
-                      style={[
-                        styles.checkText,
-                        { color: ticked ? palette.accentText : palette.squareText },
-                      ]}>
+                    <Text style={[styles.checkText, { color: palette.squareText }]}>
                       {ticked ? doneLine(doneAt) : 'Done'}
                     </Text>
                   </Pressable>
@@ -460,7 +464,7 @@ const styles = StyleSheet.create({
   quietText: { fontFamily: fonts.semiBold, fontSize: 16, textDecorationLine: 'underline' },
   status: { fontFamily: fonts.bold, fontSize: 15, letterSpacing: 1.4, textTransform: 'uppercase' },
   more: { gap: 12 },
-  // The Done checkbox: an empty square box that fills with a solid square, never an X.
+  // The Done checkbox: an empty square box that is daubed when ticked, never an X.
   check: {
     height: 56,
     borderWidth: 3,
@@ -469,8 +473,8 @@ const styles = StyleSheet.create({
     gap: 14,
     paddingHorizontal: 14,
   },
-  box: { width: 28, height: 28, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
-  fill: { width: 12, height: 12 },
+  box: { width: 34, height: 34, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
+  blot: { width: 24, height: 24 },
   checkText: {
     fontFamily: fonts.bold,
     fontSize: 18,
