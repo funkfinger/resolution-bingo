@@ -18,6 +18,11 @@ describe('AppVersion', () => {
     expect(screen.getByText('Update 197 · 5 Dec 2026 · a63b68d')).toBeOnTheScreen();
   });
 
+  it('signs it with the Funkfinger logo', async () => {
+    await render(<AppVersion />);
+    expect(screen.getByTestId('funkfinger-logo')).toBeOnTheScreen();
+  });
+
   it('reads this copy of the app when it is not told', async () => {
     await render(<AppVersion />);
     expect(screen.getByTestId('app-version')).toBeOnTheScreen();

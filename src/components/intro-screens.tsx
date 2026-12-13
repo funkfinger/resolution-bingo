@@ -18,6 +18,7 @@ import { SignFace } from '@/components/bingo-sign';
 import { BannerLetters } from '@/components/board-banner';
 import { CardPiece } from '@/components/board-grid';
 import { CheerPill } from '@/components/cheer-pill';
+import { FunkfingerLogo } from '@/components/funkfinger-logo';
 import { Stripes } from '@/components/outlined-text';
 import { introPages, type IntroPicture } from '@/intro/intro';
 import { useWideMargin } from '@/layout';
@@ -27,6 +28,9 @@ import { fonts, usePalette } from '@/theme';
 const FLOAT = 12;
 const FLOAT_MS = 1400;
 const FLOAT_STAGGER_MS = 180;
+
+/** The Funkfinger logo's height on the splash: the maker's mark over the name, not the title. */
+const LOGO_SIZE = 96;
 
 /**
  * The picture's panel gives way to the words: it is `PANEL` tall when there is room and
@@ -135,6 +139,13 @@ function Splash({ onNext }: { onNext: () => void }) {
         edges={['top', 'bottom']}
         style={[styles.splashContent, { paddingHorizontal: 16 + wide }]}>
         <View style={styles.splashMiddle}>
+          <View
+            style={[
+              styles.logoPlate,
+              { borderColor: palette.squareBorder, backgroundColor: palette.background },
+            ]}>
+            <FunkfingerLogo size={LOGO_SIZE} color={palette.squareText} />
+          </View>
           <View
             style={[
               styles.plate,
@@ -317,6 +328,7 @@ const styles = StyleSheet.create({
   splashContent: { flex: 1, paddingBottom: 24 },
   splashMiddle: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 34 },
   plate: { borderWidth: 4, paddingHorizontal: 18, paddingVertical: 9 },
+  logoPlate: { borderWidth: 4, padding: 14 },
   plateText: {
     fontFamily: fonts.bold,
     fontSize: 24,
