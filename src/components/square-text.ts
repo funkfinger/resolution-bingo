@@ -120,6 +120,14 @@ export function squareTextFit(title: string, square: Size): SquareTextFit {
 /** The dauber blot is turned a little differently on each square, in degrees. */
 const BLOT_TURNS = [-8, 5, 12, -4] as const;
 
+/** The dauber blot's not-quite-round corners, shared by everything that draws one. */
+export const BLOT_CORNERS = {
+  borderTopLeftRadius: '46%',
+  borderTopRightRadius: '42%',
+  borderBottomRightRadius: '47%',
+  borderBottomLeftRadius: '41%',
+} as const;
+
 export function blotRotation(index: number): number {
   return BLOT_TURNS[index % BLOT_TURNS.length];
 }

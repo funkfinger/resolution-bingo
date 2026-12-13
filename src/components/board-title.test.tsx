@@ -36,6 +36,12 @@ describe('BoardTitle', () => {
     expect(field()).toHaveProp('value', 'Mine');
   });
 
+  it('has no clear button: it read as close, and threw the name away', async () => {
+    const { user } = await renderTitle('Mine');
+    await user.press(screen.getByRole('button', { name: 'Mine' }));
+    expect(field().props.clearButtonMode ?? 'never').toBe('never');
+  });
+
   it('saves a new title from the keyboard, once', async () => {
     const { user, onChange } = await renderTitle();
     await user.press(screen.getByRole('button', { name: 'My Goals 2027' }));

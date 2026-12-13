@@ -81,6 +81,13 @@ describe('SquarePhoto', () => {
     expect(screen.getByRole('button', { name: PHOTO_COPY.choose })).toBeOnTheScreen();
   });
 
+  it('leaves room either side of the buttons\' words', async () => {
+    await draw(undefined);
+    expect(screen.getByRole('button', { name: PHOTO_COPY.take })).toHaveStyle({
+      paddingHorizontal: 12,
+    });
+  });
+
   describe("on a friend's goal", () => {
     it('is the picture alone: nothing to take it off with', async () => {
       await render(<SquarePhoto friend photo={{ ...spare, width: 0, height: 0 }} />);

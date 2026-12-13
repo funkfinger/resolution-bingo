@@ -6,6 +6,7 @@ import { type Square } from '@/board/board';
 import { SAMPLE_GOALS } from '@/board/sample-goals';
 import { type Reading } from '@/shake/motion';
 import { JOLTS } from '@/shake/shake';
+import { lightPalette } from '@/theme';
 
 import { FREE_WORDS, SquareDetails, squarePlace } from './square-details';
 
@@ -93,6 +94,7 @@ describe('SquareDetails', () => {
     expect(button('Save')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
     expect(screen.queryByTestId('done-drawer')).toBeNull();
+    expect(screen.queryByTestId('done-blot')).toBeNull();
   });
 
   it('ticks Done, which opens the drawer with the photo; nothing changes until Save', async () => {
@@ -100,6 +102,11 @@ describe('SquareDetails', () => {
     await user.press(check());
     expect(check().props.accessibilityState).toMatchObject({ checked: true });
     expect(within(check()).getByText('Done today')).toBeOnTheScreen();
+    // Daubed as on the card: a tomato blot on the green paper, not a tomato row.
+    expect(within(check()).getByTestId('done-blot')).toHaveStyle({
+      backgroundColor: lightPalette.done,
+    });
+    expect(check()).toHaveStyle({ backgroundColor: lightPalette.backgroundDeep });
     expect(within(screen.getByTestId('done-drawer')).getByText('The photo')).toBeOnTheScreen();
     expect(onSave).not.toHaveBeenCalled();
     await user.press(button('Save'));

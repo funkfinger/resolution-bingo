@@ -293,9 +293,10 @@ What I see when I tap a square:
   Under the field: **Make it a free square** and **Delete goal**. "Give me an
   idea" sits on the bar above the keyboard, as in the editor, and shaking the
   phone asks for one too.
-- **The Done checkbox** is an empty square box. Ticked, the row turns tomato,
-  the box fills with a solid square (never an X, which would read as crossed
-  out), the row says when it was done ("Done today"), and a drawer opens under
+- **The Done checkbox** is an empty square box. Ticked, the box is daubed with
+  a tomato blot on the green paper, as a done square is on the card (Jay, after
+  trying it on a phone: at first the row turned tomato and the box filled with a
+  black square). Never an X, which would read as crossed out. The row says when it was done ("Done today"), and a drawer opens under
   it, ruled in cream: "Add photographic evidence?" (Jay's words) over Take photo and Choose photo,
   or the photo with Remove photo. Unticked, the drawer folds away.
 - **A goal that is already done** opens with the box ticked and the drawer open.
@@ -321,8 +322,11 @@ swept and celebrated, as before. Friends hear of a goal done when it is saved.
   done, the photo is hidden, as when a goal is marked not done.
 - A friend's square is only looked at: no pencil, no checkbox, just Close.
 
-Later, noted by Jay the same day: the X in the board name's editor is confusing
-and destructive.
+Noted by Jay the same day: the X in the board name's editor was confusing and
+destructive. It is gone (`docs/features/board-title.md`).
+
+Also after trying it on a phone: Take photo and Choose photo have room either
+side of their words, and may take two lines.
 
 ## Not decided
 
