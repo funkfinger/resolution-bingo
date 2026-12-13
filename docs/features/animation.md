@@ -31,11 +31,11 @@ is at a moment is a pure function (`src/components/confetti.ts`), so tests check
 without a canvas. On the web, where Skia would need CanvasKit, the same pieces are moved with
 React Native's `Animated`, sampled from that function.
 
-Ink specks (2026-12-12, after the sweep): as a daub lands, four small drops of ink flick out
-from the blot and fade over 300 ms (`src/components/ink-specks.tsx`, the design spec's "Square
+Ink specks (2026-12-12, after the sweep): as a daub lands, six drops of ink (5 to 7 points) flick
+out from the blot and fade over 420 ms (`src/components/ink-specks.tsx`, the design spec's "Square
 done" step 3). They fly past the square's edge, so the landing square and its row are kept over
-their neighbours while they do. None with reduced motion. Tested against fakes; not yet seen on a
-phone.
+their neighbours while they do. None with reduced motion. First drawn as four smaller drops over 300 ms; on his phone Jay found
+them hard to see (he thought they were working), so they were made bolder the same night.
 
 Jay (2026-12-10) liked adding an animation package for visual enhancements. Skia
 (`@shopify/react-native-skia`) draws, which suits the printed-card look: ink splats when a

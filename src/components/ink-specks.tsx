@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from 'react-native';
 
-/** How long the specks fly and fade (`docs/design/design-spec.md`, "Square done"). */
-export const SPECKS_MS = 300;
-/** How many specks a daub throws. */
-export const SPECKS = 4;
+/**
+ * How long the specks fly and fade, and how many a daub throws (`docs/design/design-spec.md`,
+ * "Square done"). Bolder than the spec's first numbers: at 300 ms and 3 to 5 points they were
+ * hard to see on a phone (Jay, 2026-12-12).
+ */
+export const SPECKS_MS = 420;
+export const SPECKS = 6;
 
 /**
  * The specks a daub throws, for the square at `index`: which way each flies (radians), how
@@ -16,9 +19,9 @@ export function specksFor(index: number) {
     const wobble = ((index * 7 + k * 3) % 5) / 5;
     return {
       angle: index * 1.3 + (k * Math.PI * 2) / SPECKS + wobble * 0.6,
-      size: 3 + ((index + k) % 3),
-      from: 0.4,
-      to: 0.58 + wobble * 0.08,
+      size: 5 + ((index + k) % 3),
+      from: 0.38,
+      to: 0.72 + wobble * 0.12,
     };
   });
 }
@@ -32,7 +35,7 @@ type Props = {
 };
 
 /**
- * Three or four drops of ink flicked out from a dauber as it lands, flying a little way and
+ * A few drops of ink flicked out from a dauber as it lands, flying a little way and
  * fading. Drawn over the square and past its edge; whoever draws the card keeps the square on
  * top while they fly. With reduced motion there are none.
  */
@@ -85,7 +88,7 @@ export function InkSpecks({ index, width, height, color }: Props) {
                 marginLeft: -speck.size / 2,
                 marginTop: -speck.size / 2,
                 backgroundColor: color,
-                opacity: flight.interpolate({ inputRange: [0, 0.6, 1], outputRange: [1, 1, 0] }),
+                opacity: flight.interpolate({ inputRange: [0, 0.7, 1], outputRange: [1, 1, 0] }),
                 transform: [
                   {
                     translateX: flight.interpolate({

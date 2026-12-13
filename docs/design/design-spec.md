@@ -147,7 +147,7 @@ Mustard and the dauber do all three; a blackout is the bingo sweep applied to th
 
 1. Press: scale to 0.93 and `squarePressed`, about 80 ms.
 2. On release the blot drops from 125% to 100% on a spring, fading in over 180 ms; text flips to `doneText` halfway. Light haptic.
-3. Three or four ink specks flick outward and fade over 300 ms.
+3. Six ink specks (5 to 7pt) flick outward past the square's edge and fade over 420 ms. (First drawn as three or four over 300 ms; too hard to see on a phone, Jay, 2026-12-12.)
 
 Reduced motion: blot cross-fades in over 150 ms. Haptic stays.
 
