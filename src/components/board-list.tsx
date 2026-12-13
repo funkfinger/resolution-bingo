@@ -210,6 +210,7 @@ export function BoardList({
           const lifted = dragging === index;
           const landing = target === index && dragging !== null && !lifted;
           const name = empty ? 'empty square' : free ? 'free square' : square.title;
+          const cheers = cheerCounts?.get(index) ?? 0;
           return (
             <Animated.View
               key={index}
@@ -288,26 +289,25 @@ export function BoardList({
                       <Text style={[styles.title, styles.free, { color: ink }]}>Free square</Text>
                     </>
                   ) : (
-                    <>
-                      {/* Cheers sit under the goal, so the goal keeps the row's width (Jay, 2026-12-12). */}
-                      <View testID={`row-words-${index}`} style={styles.words}>
-                        <Text
-                          style={[
-                            styles.title,
-                            styles.stacked,
-                            heavy && styles.heavy,
-                            { color: ink },
-                          ]}>
-                          {square.title}
-                        </Text>
-                        {(cheerCounts?.get(index) ?? 0) > 0 && (
-                          <View style={styles.cheers}>
-                            <CheerPill count={cheerCounts?.get(index) ?? 0} />
-                          </View>
-                        )}
-                      </View>
-                      {done && <Text style={[styles.cue, { color: ink }]}>Done</Text>}
-                    </>
+                    // "Done" and the cheers sit under the goal, so the goal keeps the row's
+                    // width (Jay, 2026-12-12).
+                    <View testID={`row-words-${index}`} style={styles.words}>
+                      <Text
+                        style={[
+                          styles.title,
+                          styles.stacked,
+                          heavy && styles.heavy,
+                          { color: ink },
+                        ]}>
+                        {square.title}
+                      </Text>
+                      {(done || cheers > 0) && (
+                        <View testID={`row-under-${index}`} style={styles.under}>
+                          {done && <Text style={[styles.cue, { color: ink }]}>Done</Text>}
+                          {cheers > 0 && <CheerPill count={cheers} />}
+                        </View>
+                      )}
+                    </View>
                   )}
                 </View>
               </Pressable>
@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
   },
   // The goal, with its cheers under it.
   words: { flex: 1, gap: 4 },
-  cheers: { flexDirection: 'row' },
+  under: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   // In the column the goal is as tall as its lines, not stretched.
   stacked: { flex: 0 },
   title: { flex: 1, fontFamily: fonts.semiBold, fontSize: 18, lineHeight: 21 },

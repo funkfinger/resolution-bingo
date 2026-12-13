@@ -78,7 +78,10 @@ describe('BoardList', () => {
     // Under the goal, not beside it: the two share a column.
     const words = within(screen.getByTestId('row-words-1'));
     expect(words.getByText('See a comet')).toBeOnTheScreen();
-    expect(words.getByTestId('cheer-pill')).toBeOnTheScreen();
+    // "Done" and the cheers on one line under the goal, in that order.
+    const under = within(screen.getByTestId('row-under-1'));
+    expect(under.getByText('Done')).toBeOnTheScreen();
+    expect(under.getByTestId('cheer-pill')).toBeOnTheScreen();
     expect(screen.getByLabelText('Square 2, See a comet, done, 2 cheers')).toBeOnTheScreen();
     expect(screen.getByLabelText('Square 1, Try pottery, to do')).toBeOnTheScreen();
   });
