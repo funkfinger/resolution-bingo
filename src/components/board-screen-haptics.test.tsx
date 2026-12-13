@@ -1,9 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { render, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { AccessibilityInfo, StyleSheet } from 'react-native';
 
 import { createBoard, setSquareTitle, toggleSquare, type Board } from '@/board/board';
-import { saveBoard } from '@/board/board-storage';
+import { loadBoard, saveBoard } from '@/board/board-storage';
 import { saveBoardView } from '@/board/board-view';
 import { type Haptics } from '@/haptics/haptics';
 import { lightPalette } from '@/theme';
@@ -210,5 +210,26 @@ describe('a sign that is earned', () => {
     await new Promise((done) => setTimeout(done, 400));
     expect(felt).toEqual(['daub']);
     expect(heard).toEqual(['thump']);
+  });
+});
+
+describe('moving a square on the card', () => {
+  it('picks a held square up with a light tap, and plays nothing more', async () => {
+    await renderWith(titled(3));
+    await fireEvent(screen.getByTestId('square-0'), 'longPress');
+    expect(felt).toEqual(['daub']);
+    expect(heard).toEqual([]);
+    expect(screen.getByTestId('lifted-0')).toBeOnTheScreen();
+  });
+
+  it('swaps two squares on the card and keeps them that way', async () => {
+    await renderWith(titled(3));
+    await fireEvent(screen.getByTestId('square-0'), 'accessibilityAction', {
+      nativeEvent: { actionName: 'moveRight' },
+    });
+    await screen.findByLabelText('Square 1, Goal 2, to do');
+    expect(screen.getByLabelText('Square 2, Goal 1, to do')).toBeOnTheScreen();
+    expect((await loadBoard()).squares[1].title).toBe('Goal 1');
+    expect(felt).toEqual([]);
   });
 });

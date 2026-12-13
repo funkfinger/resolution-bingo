@@ -322,7 +322,8 @@ Also in `../open-questions.md`, under "Square details".
     never shown.
   - "Edit" opens the goal editor as it is today. Save or Cancel there goes
     back to the board.
-- There is no hold (2026-12-06): holding a square does what a tap does.
+- There is no hold (2026-12-06): holding a square did what a tap does. Since 2026-12-12 holding a
+  square on the card picks it up to move it (`docs/features/move-squares.md`); a tap still opens it.
 - Tapping an empty square opens the editor: there is nothing to show.
 - Tapping a free square opens details that say what a free square
   is, with "Edit" and "Close" and no "Mark done".

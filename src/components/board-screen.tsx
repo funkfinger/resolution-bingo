@@ -186,7 +186,7 @@ export function BoardScreen({
     bingoSquares: new Set(bingos.flat().filter((index) => !unswept.has(index))),
     // A tap never changes anything by itself: a goal or a free square opens
     // its details (where "Mark done" is), an empty square opens the editor.
-    // There is nothing else to do to a square; holding one is a tap.
+    // Holding a square picks it up to move it (`docs/features/move-squares.md`).
     onPressSquare: (index: number) => {
       const square = board.squares[index];
       if (square.title === '' && !isFree(square)) setEditing(index);
@@ -299,15 +299,24 @@ export function BoardScreen({
           cheerCounts={counts}
           landing={landing}
           onLanded={landed}
-          sweep={sweep}>
+          sweep={sweep}
+          onLift={haptics.daub}
+          onMoveSquare={(from, to) => void moveSquare(from, to)}>
           {sign}
         </BoardGrid>
       )}
 
       <View style={styles.footer}>
-        <Text style={[styles.hint, { color: palette.textMuted }]}>
-          Tap a goal to see it, and to daub it done.
-        </Text>
+        {/* On the card, a move that couldn't happen says so here, in place of the hint. */}
+        {view !== 'list' && moveNote !== null ? (
+          <Text accessibilityRole="alert" style={[styles.hint, { color: palette.squareText }]}>
+            {moveNote}
+          </Text>
+        ) : (
+          <Text style={[styles.hint, { color: palette.textMuted }]}>
+            Tap a goal to see it, and to daub it done.
+          </Text>
+        )}
         {/* Under the card and its hint: these change how the card is seen, not the card. */}
         <View testID="board-controls" style={styles.controls}>
           <ViewSwitch view={view} onChange={setView} />

@@ -328,3 +328,156 @@ describe('CardPiece', () => {
     expect(look(screen.getByText('Nap', hidden)).color).toBe('#2A1A14');
   });
 });
+
+describe('BoardGrid, moving squares', () => {
+  async function renderMovable(friend = false) {
+    const onMoveSquare = jest.fn();
+    const onLift = jest.fn();
+    const onPressSquare = jest.fn();
+    await render(
+      <BoardGrid
+        board={sample()}
+        bingoSquares={new Set()}
+        onPressSquare={onPressSquare}
+        onMoveSquare={onMoveSquare}
+        onLift={onLift}
+        friend={friend}
+      />,
+    );
+    // 375 wide: the card is 375 - 2×4 outer rule, five squares of 70.2 with 3 between.
+    await giveRoom(375, 375);
+    return { onMoveSquare, onLift, onPressSquare };
+  }
+
+  /** A finger on the screen, as the responder system reports it to the card. */
+  function finger() {
+    const touch = {
+      touchActive: true,
+      startPageX: 0,
+      startPageY: 0,
+      startTimeStamp: 0,
+      currentPageX: 0,
+      currentPageY: 0,
+      currentTimeStamp: 0,
+      previousPageX: 0,
+      previousPageY: 0,
+      previousTimeStamp: 0,
+    };
+    const history = {
+      numberActiveTouches: 1,
+      indexOfSingleActiveTouch: 0,
+      mostRecentTimeStamp: 0,
+      touchBank: [touch],
+    };
+    const event = () => ({ touchHistory: history, nativeEvent: { touches: [{}] } });
+    const card = () => screen.getByTestId('board-card');
+    let granted = false;
+    /** The card's own handler, called as the responder system would. */
+    const send = (name: string) =>
+      act(async () => {
+        card().props[name](event());
+      });
+    return {
+      down: async () => {
+        await send('onStartShouldSetResponderCapture');
+      },
+      /** Moves the finger to `dx`, `dy` from where it went down; says whether the card took it. */
+      to: async (dx: number, dy: number) => {
+        history.mostRecentTimeStamp += 16;
+        Object.assign(touch, {
+          previousPageX: touch.currentPageX,
+          previousPageY: touch.currentPageY,
+          previousTimeStamp: touch.currentTimeStamp,
+          currentPageX: dx,
+          currentPageY: dy,
+          currentTimeStamp: history.mostRecentTimeStamp,
+        });
+        // Once the card has the finger, the responder system sends it moves without asking.
+        const taken = granted ? false : card().props.onMoveShouldSetResponderCapture(event());
+        if (taken) {
+          granted = true;
+          await send('onResponderGrant');
+        }
+        await send('onResponderMove');
+        return taken as boolean;
+      },
+      up: async () => {
+        touch.touchActive = false;
+        history.numberActiveTouches = 0;
+        await send('onResponderRelease');
+      },
+    };
+  }
+
+  it('picks up a held square, with a tap, and drops it on the square it is let go over', async () => {
+    const { onMoveSquare, onLift, onPressSquare } = await renderMovable();
+    const hand = finger();
+    await hand.down();
+    await fireEvent(screen.getByTestId('square-0'), 'longPress');
+    expect(onLift).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('lifted-0')).toBeOnTheScreen();
+    // Two squares right and one down.
+    expect(await hand.to(2 * 73 - 5, 70)).toBe(true);
+    // The square is told the finger has gone (on the web, before the card has it): it stays up.
+    await fireEvent(screen.getByTestId('square-0'), 'pressOut');
+    expect(screen.getByTestId('lifted-0')).toBeOnTheScreen();
+    // The card takes the finger on its first move and follows it from the next.
+    expect(await hand.to(2 * 73, 73)).toBe(false);
+    expect(flat(screen.getByTestId('square-7'))).toMatchObject({ outlineWidth: 3 });
+    await hand.up();
+    expect(onMoveSquare).toHaveBeenCalledWith(0, 7);
+    expect(onPressSquare).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('lifted-0')).toBeNull();
+  });
+
+  it('puts a square back when it is let go where it started', async () => {
+    const { onMoveSquare } = await renderMovable();
+    const hand = finger();
+    await hand.down();
+    await fireEvent(screen.getByTestId('square-6'), 'longPress');
+    await hand.to(20, -10);
+    await hand.up();
+    expect(onMoveSquare).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('lifted-6')).toBeNull();
+  });
+
+  it('puts a square back when it is held and let go without moving', async () => {
+    const { onMoveSquare } = await renderMovable();
+    await fireEvent(screen.getByTestId('square-2'), 'longPress');
+    expect(screen.getByTestId('lifted-2')).toBeOnTheScreen();
+    await fireEvent(screen.getByTestId('square-2'), 'pressOut');
+    expect(screen.queryByTestId('lifted-2')).toBeNull();
+    expect(onMoveSquare).not.toHaveBeenCalled();
+  });
+
+  it('leaves a finger to the squares until one is held', async () => {
+    await renderMovable();
+    const hand = finger();
+    await hand.down();
+    expect(await hand.to(100, 0)).toBe(false);
+  });
+
+  it('moves a square one place at a time with VoiceOver', async () => {
+    const { onMoveSquare } = await renderMovable();
+    const act = (index: number, actionName: string) =>
+      fireEvent(screen.getByTestId(`square-${index}`), 'accessibilityAction', {
+        nativeEvent: { actionName },
+      });
+    expect(screen.getByTestId('square-0').props.accessibilityActions).toHaveLength(4);
+    await act(0, 'moveRight');
+    await act(0, 'moveUp');
+    await act(12, 'moveDown');
+    expect(onMoveSquare.mock.calls).toEqual([
+      [0, 1],
+      [12, 17],
+    ]);
+  });
+
+  it("can't rearrange a friend's card", async () => {
+    const { onLift } = await renderMovable(true);
+    expect(screen.getByTestId('square-0').props.accessibilityActions).toBeUndefined();
+    expect(screen.getByTestId('board-card').props.onMoveShouldSetResponderCapture).toBeUndefined();
+    await fireEvent(screen.getByTestId('square-0'), 'longPress');
+    expect(onLift).not.toHaveBeenCalled();
+  });
+});
