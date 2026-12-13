@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
-import { AccessibilityInfo, StyleSheet } from 'react-native';
+import { AccessibilityInfo, Animated, StyleSheet } from 'react-native';
 
 import { createBoard, setSquareTitle, toggleSquare, type Board } from '@/board/board';
 import { loadBoard, saveBoard } from '@/board/board-storage';
@@ -53,6 +53,8 @@ beforeEach(async () => {
   await AsyncStorage.clear();
 });
 
+afterEach(() => jest.restoreAllMocks());
+
 describe('the daub landing', () => {
   it('waits for the details to close: the card behind them is not daubed yet', async () => {
     const user = await renderWith(titled(5));
@@ -76,6 +78,10 @@ describe('the daub landing', () => {
   });
 
   it('flicks ink from the blot as it lands, and only then', async () => {
+    // Held mid-flight: the specks are gone in 420 ms, which a slow CI runner could miss (2026-12-13).
+    const never = { start: () => {}, stop: () => {}, reset: () => {} };
+    jest.spyOn(Animated, 'timing').mockReturnValue(never);
+    jest.spyOn(Animated, 'spring').mockReturnValue(never);
     const user = await renderWith(titled(5, [1]));
     expect(screen.queryAllByTestId('ink-speck')).toHaveLength(0);
     await user.press(screen.getByTestId('square-0'));
@@ -167,6 +173,31 @@ describe('a sign that is earned', () => {
     expect([0, 1, 2, 3, 4].every(mustard)).toBe(true);
     // A thump for the daub, then a cheer with the sign.
     expect(heard).toEqual(['thump', 'yay']);
+  });
+
+  it.each([
+    ['after the sign has gone', true],
+    ['while the sign is still up', false],
+  ])('is felt again for the same line, taken back and done again %s', async (_, waitForSign) => {
+    const user = await renderWith(titled(5, [0, 1, 2, 3]));
+    const daub = async () => {
+      await user.press(screen.getByTestId('square-4'));
+      await press(user, 'Mark done');
+      await press(user, 'Close');
+    };
+    await daub();
+    await waitFor(() => expect(felt).toEqual(['daub', 'bingo']), { timeout: 5000 });
+    const sign = await screen.findByTestId('sign', {}, { timeout: 5000 });
+    if (waitForSign) await user.press(sign);
+    await user.press(screen.getByTestId('square-4'));
+    await press(user, 'Not done yet');
+    await daub();
+    await waitFor(() => expect(felt).toEqual(['daub', 'bingo', 'daub', 'bingo']), {
+      timeout: 5000,
+    });
+    await waitFor(() => expect(heard).toEqual(['thump', 'yay', 'thump', 'yay']), {
+      timeout: 5000,
+    });
   });
 
   it('gives the success one for a blackout', async () => {

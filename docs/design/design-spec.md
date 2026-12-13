@@ -155,7 +155,7 @@ Reduced motion: blot cross-fades in over 150 ms. Haptic stays.
 
 1. The fifth dauber lands as above; the line starts 200 ms after it settles.
 2. `bingo` fills in behind the daubers one square at a time along the line, 60 ms apart.
-3. Each dauber bounces to 108% as the sweep passes. Medium haptic.
+3. Each dauber bounces to 108% as the sweep passes. A roll of five heavy taps, 80 ms apart, one for each square (2026-12-13; one medium tap was too light on Jay's phone).
 4. A "BINGO!" sign pops in over the centre of the card, rocks side to side, and fades after about 2.6 s. Confetti falls across the board while it is up. Nothing is left under the board.
 
 The sign: 300pt wide, striped like the banner (2pt `squareBorder` / 2pt `background`), 4pt `squareBorder` border, hard shadow 8pt below at 25% black, letters as on the banner. It does not take touches. Rocking, as keyframes over 2.6 s: in from 30% scale at -8°, overshoot to 112% at 7°, then -6°, 6°, -5°, 3°, settling to 0° while fading out over the last fifth. Confetti: about 20 small rectangles (6 to 9pt) in `done`, `bingo` and `text`, falling roughly 430pt over 1.7 s with staggered starts.
@@ -166,7 +166,7 @@ Reduced motion: all five squares fade to `bingo` together over 200 ms; the sign 
 
 1. The last dauber lands.
 2. `bingo` floods every remaining square row by row from the top, 80 ms per row.
-3. A "BLACKOUT!" sign pops over the board and rocks like the bingo sign while the five banner letters hop in turn, left to right. Full-screen confetti for 1.5 s. Success haptic.
+3. A "BLACKOUT!" sign pops over the board and rocks like the bingo sign while the five banner letters hop in turn, left to right. Full-screen confetti for 1.5 s. A roll of ten heavy taps, 80 ms apart, then the success haptic.
 4. Rest state: the sign fades; the whole card stays `bingo` behind its daubers.
 
 Reduced motion: the card fades to `bingo` in 300 ms; the sign fades in and out.
