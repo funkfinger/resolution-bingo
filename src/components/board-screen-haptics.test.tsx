@@ -68,9 +68,9 @@ describe('the daub landing', () => {
 
     await press(user, 'Close');
     expect(screen.getByText(/1 of 25 done/)).toBeOnTheScreen();
-    // The blot arrives: out of sight and too big, then dropping in.
-    const blot = StyleSheet.flatten(screen.getByTestId('blot-0').props.style);
-    expect(blot.opacity).toBe(0);
+    // The blot arrives on the card. How it drops in is `landing-blot.test.tsx`'s: read here, its
+    // first frame raced the clock and was sometimes over on a slow CI runner (2026-12-13).
+    expect(screen.getByTestId('blot-0')).toBeOnTheScreen();
     expect(felt).toEqual(['daub']);
     expect(heard).toEqual(['thump']);
   });
