@@ -1,7 +1,9 @@
 # Move squares
 
 Status: first slice built (2026-12-12), in the list view. Tested against fakes and seen in a
-browser; the migration is not applied and nothing has been tried on a phone.
+browser. Migration `20261212000000` was applied on 2026-12-12 and the app merged and published
+straight after (read back: `swap_squares` is callable when signed in, not by anon). Nothing has
+been tried on a phone.
 
 ## The story
 
