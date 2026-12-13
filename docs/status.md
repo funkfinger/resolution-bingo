@@ -159,3 +159,5 @@ Move squares (`docs/features/move-squares.md`), 2026-12-12: in the list, drag a 
 Build 22 (1.3.0) was built on mac-ai.local on 2026-12-12 from main at `7d845a3`, after Jay tried it all over the air on build 21 (hold to move on the card "feels good"). It has the same native side as build 21 (`3397ef9e`). Verified by `build.sh` and uploaded to TestFlight the same night (Apple accepted the upload; processing takes a few minutes).
 
 Version 1.3.0 was prepared in App Store Connect on 2026-12-12 with build 22: What's New, "Free and open source" in the description, and new review notes (`docs/app-store/README.md`, "Submission"). Read back after a reload. Not submitted.
+
+Jay submitted 1.3.0 (build 22) to App Review on 2026-12-12 (read back from App Store Connect: "1.3.0 Waiting for Review"; 1.2.0 is still the version on the store). Release is manual: once Apple approves it, Jay releases it.

@@ -191,7 +191,7 @@ session had expired. Not submitted.
 - Not touched: the product page header (it reads "funk finger Bingo", from before the name was
   settled), the build, What's New, review notes and everything else.
 
-Version 1.3.0 (build 22) was prepared on 2026-12-12. The version already existed (it carried
+Version 1.3.0 (build 22) was prepared on 2026-12-12 and submitted to App Review the same day. The version already existed (it carried
 the captioned screenshots, above). Jay asked for the release to be set up and for "Free and
 Open Source" up front in the description; the words were shown to him first. Entered that day
 and read back after a reload:
@@ -216,7 +216,8 @@ and read back after a reload:
   It can be changed at any time without review.
 - Left as they were: name, subtitle, price and availability. Release is manual,
   "Sign-in required" is off. No attachment.
-- Not submitted: "Add for Review" is Jay's to press.
+- Submitted: Jay pressed "Add for Review" on 2026-12-12 and sent build 22 to App Review.
+  Read back that evening: "1.3.0 Waiting for Review". Not yet approved.
 
 Known going in: build 10's built-in code is from before the Apple token change
 (`docs/features/delete-account.md`), so on a first launch "Delete my account" removes the
