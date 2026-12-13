@@ -120,3 +120,7 @@ Proposed, not designed or started. In no agreed order.
 - Moving squares on the card itself (drag on the grid), not only in the list.
 - Goal text inside the daub: when a square is daubed, give its text enough
   padding that the words sit inside the blot instead of running past its edges.
+- Shake the board on a bingo (Jay, 2026-12-13): the card gives a small shake as the daub that
+  finishes a line lands with its thump, before the mustard sweep. Not designed: how far and for
+  how long, whether a blackout shakes more, and none with reduced motion
+  (`docs/features/animation.md`). JavaScript only.
