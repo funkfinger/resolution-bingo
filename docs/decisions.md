@@ -1583,3 +1583,11 @@ tells friends nothing; friends see "Not sealed yet" and no daubs on an unsealed 
 keeps the state but refuses nothing, so 1.2.0 phones keep working; free squares made by sealing
 stay free. Claude's choices: the details no longer edit (the editor does that while unsealed), and
 print and the widget show the card as its owner sees it. `docs/features/seal-the-card.md`.
+
+## 2026-12-14 — The launch screen: the app icon on the page colour
+
+Jay noticed a flash of blue with a white mark when the app starts: the launch screen was still
+Expo's template (`#208AEF` and Expo's logo). He chose the app icon in the middle. It is the icon
+with rounded corners (`assets/images/splash-icon.png`, made from `icon.png`), 160pt wide, on the
+page colour: `#F3E9D2` in light, `#12332B` in dark, so the flash blends into the first screen. It
+is native (`app.json`), so it needs a build and starts 1.4.0.

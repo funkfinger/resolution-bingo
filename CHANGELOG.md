@@ -10,6 +10,7 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+- The app opens on its own icon, on the card's cream (or dark green in dark mode), instead of a flash of blue. Needs the next build (1.4.0).
 - The alert boxes on Friends catch up when you come back to the app, so a change made on another device shows.
 - Seal your card! A new card starts unsealed while you set it up: tap a square to fill it in, hold one to move it. Seal it when you're happy (any empty squares become free squares) and start daubing. Unseal it any time to change things; your daubs wait for you.
 - A goal's details are just for playing now: Done, the photo and its caption, and friends' cheers. Change a goal's words while the card is unsealed.
