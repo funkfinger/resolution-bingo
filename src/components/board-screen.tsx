@@ -68,7 +68,10 @@ function celebrationBetween(before: Board, after: Board): Celebration | null {
 
 /** What the card says under it, while it is set up and once it is sealed. */
 export const BOARD_HINT = {
+  /** Setting up, on the card: squares are held to move. */
   unsealed: 'Tap a square to fill it in. Hold one to move it.',
+  /** Setting up, as a list: rows move by the handle on their left. */
+  unsealedList: 'Tap a row to fill it in. Drag its handle to move it.',
   sealed: 'Tap a goal to see it, and to daub it done.',
   emptyOnSealed: 'Unseal your card to fill this square.',
 } as const;
@@ -369,7 +372,9 @@ export function BoardScreen({
               ? BOARD_HINT.sealed
               : holding
                 ? SEAL_COPY.sealing(empties)
-                : BOARD_HINT.unsealed}
+                : view === 'list'
+                  ? BOARD_HINT.unsealedList
+                  : BOARD_HINT.unsealed}
           </Text>
         )}
         {/* Under the card and its hint: how the card is seen, then sealing it while it is set
@@ -482,7 +487,14 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
     textTransform: 'uppercase',
   },
-  controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 },
+  // As wide as the card, so the stamp can give way on a narrow phone rather than spill off it.
+  controls: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+  },
   list: { flex: 1, alignSelf: 'stretch' },
   moveNote: { fontFamily: fonts.semiBold, fontSize: 15, lineHeight: 19, paddingBottom: 8 },
   footer: { alignSelf: 'stretch', gap: 8, alignItems: 'center' },

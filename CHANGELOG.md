@@ -10,6 +10,8 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+- In the list, the hint says what the list does: tap a row to fill it in, drag its handle to move it.
+- The buttons under the card stay centred and on screen on every phone; the seal stamp's words shrink a little if there isn't room.
 - Sealing is a ritual now: hold the wax stamp beside Board / List until the ring fills, and your card is sealed. While you hold it, it tells you what happens to any empty squares.
 - A sealed card wears a faint SEALED stamp behind its name. To change things, tap the name and choose Unseal to edit (or Rename).
 - Print and share appear once the card is sealed, in the stamp's place. While you're setting up, the count shows how many squares are filled.

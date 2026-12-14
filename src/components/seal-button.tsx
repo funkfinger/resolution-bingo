@@ -135,7 +135,11 @@ export function SealButton({ empties, onSeal, onHolding, onTick }: Props) {
         </Svg>
         <Text style={[styles.letter, { color: palette.accentText }]}>B</Text>
       </View>
-      <Text numberOfLines={1} style={[styles.label, { color: palette.accent }]}>
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.7}
+        style={[styles.label, { color: palette.accent }]}>
         {holding ? SEAL_COPY.holding : SEAL_COPY.hold}
       </Text>
     </Pressable>
@@ -151,6 +155,7 @@ const styles = StyleSheet.create({
   button: {
     height: 48,
     borderWidth: 2,
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -159,5 +164,11 @@ const styles = StyleSheet.create({
   },
   wax: { width: SIZE, height: SIZE, alignItems: 'center', justifyContent: 'center' },
   letter: { position: 'absolute', fontFamily: fonts.display, fontSize: 18 },
-  label: { fontFamily: fonts.bold, fontSize: 16, letterSpacing: 1.5, textTransform: 'uppercase' },
+  label: {
+    flexShrink: 1,
+    fontFamily: fonts.bold,
+    fontSize: 16,
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
+  },
 });
