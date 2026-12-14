@@ -296,6 +296,22 @@ project with the migrations applied, `psql "$DATABASE_URL" -f data.sql`, with
 triggers firing. For one lost table or row, take the lines from `data.sql` by
 hand.
 
+### Resetting someone's progress
+
+When the owner of an account asks for their card to start over (done marks, photos and
+captions cleared, goals kept), with the account's id:
+
+```bash
+scripts/reset-progress.sh <user id>
+```
+
+That says what would go and changes nothing. With `--apply` it backs up, then clears done marks
+and captions (`scripts/reset-progress.sql`), the account's photo files, and the record of which
+goals, bingos and blackouts friends were told about, so they hear about them again. Goals, free
+squares, the card's name, friends and cheers stay. It prints counts only. The phone takes the
+cleared marks the next time the app comes to the front; a photo the phone still holds stays on
+that phone until it is taken off there. First used 2026-12-14.
+
 ## Building on a Mac instead of on EAS
 
 The free EAS plan has a monthly limit on cloud builds and a long queue for
