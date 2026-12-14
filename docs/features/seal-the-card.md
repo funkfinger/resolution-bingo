@@ -29,7 +29,7 @@ playing become two clear modes instead of one screen that does both.
 | Hold a square, the list's grip | Moves it | Nothing (no moves) |
 | The pencil in the details | Not needed: tapping already edits | Gone |
 | Done box, photos, captions | Not shown | As today |
-| Under the card | "Seal my card" | "Unseal to edit" (the extra step) |
+| Under the card | "Seal my card" (until 2026-12-14's rework, below) | "Unseal to edit" (until the rework) |
 | Friends told | Nothing | Goals, bingos and blackouts, as today |
 
 This takes out two things that exist only because one screen did both: the rule that a done
@@ -68,3 +68,30 @@ nothing, `move-squares.md`).
 - App: the sealed state in the board and its sync, like the card's name; the board screen,
   list, details and editor switched by it; the seal and unseal step under the card; the
   printed card and the share page unchanged unless decided otherwise.
+
+## The seal, reworked (Jay, 2026-12-14)
+
+Jay asked for a better seal button. Claude proposed four changes and drew them; Jay moved the
+stamp into the toolbar and unsealing behind the pencil. Mockup: a drawing in the app's colours,
+light and dark, shown in the conversation (not kept in the repo).
+
+- **Hold to seal.** While the card is set up, the toolbar under the card is Board | List and a
+  wax stamp with the B, "Hold to seal", in the place print and share take once sealed (nothing
+  to print or share yet). Holding it fills a ring around the stamp over about a second; let go
+  early and nothing happens. Then the thump and the SEALED! sign, as before. No question first:
+  while it is held, the hint says what happens to empty squares ("Sealing: 2 empty squares
+  will become free squares."). VoiceOver: a double tap seals, with the same words as its hint.
+- **The stamp lives behind the title.** A sealed card shows a large, faint SEALED stamp behind
+  its title. Nothing is under the card but the hint and the toolbar, now Board | List, print
+  and share.
+- **Unsealing is behind the pencil.** On a sealed card, tapping the title opens a small card:
+  Rename, Unseal to edit (saying the daubs, photos and captions are kept and come back on
+  sealing again), and Not now. On an unsealed card the title renames straight away, as before.
+- **The count says how far along setting up is:** "22 of 24 filled • 2 empty" while unsealed;
+  "7 of 24 done • 1 bingo" once sealed.
+
+- **The introduction tells it** (Jay, 2026-12-14): a screen after "Fill your card", "All set?
+  Seal it.", with a sealed piece of card and the SEALED! sign (`new-board-onboarding.md`).
+
+Not done from the proposals: a dashed outline on empty squares (they already show a plus).
+

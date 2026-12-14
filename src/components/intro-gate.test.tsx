@@ -56,7 +56,7 @@ describe('IntroGate', () => {
 
   it('offers to connect to someone signed out', async () => {
     const { user, onConnect } = await renderGate(true);
-    await toLastScreen(user, 4);
+    await toLastScreen(user, 5);
     await user.press(screen.getByRole('button', { name: 'Connect!' }));
     expect(onConnect).toHaveBeenCalledTimes(1);
   });
@@ -64,7 +64,7 @@ describe('IntroGate', () => {
   it('does not offer to connect to someone already signed in', async () => {
     account.mockReturnValue('me');
     const { user, onDone } = await renderGate(true);
-    await toLastScreen(user, 3);
+    await toLastScreen(user, 4);
     expect(screen.queryByRole('button', { name: 'Connect!' })).not.toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Start my card' }));
     expect(onDone).toHaveBeenCalledTimes(1);

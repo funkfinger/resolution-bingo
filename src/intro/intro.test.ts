@@ -9,12 +9,25 @@ beforeEach(async () => {
 describe('introPages', () => {
   it('ends by offering to connect when there is something to connect to', () => {
     const pages = introPages(true);
-    expect(pages.map((page) => page.picture)).toEqual(['fill', 'daub', 'bingo', 'friends']);
-    expect(pages[3].headline).toBe('Better with friends');
+    expect(pages.map((page) => page.picture)).toEqual(['fill', 'seal', 'daub', 'bingo', 'friends']);
+    expect(pages[4].headline).toBe('Better with friends');
   });
 
   it('leaves that screen out otherwise', () => {
-    expect(introPages(false).map((page) => page.picture)).toEqual(['fill', 'daub', 'bingo']);
+    expect(introPages(false).map((page) => page.picture)).toEqual([
+      'fill',
+      'seal',
+      'daub',
+      'bingo',
+    ]);
+  });
+
+  it('tells how sealing works, between filling the card and daubing it', () => {
+    const seal = introPages(false)[1];
+    expect(seal.headline).toBe('All set? Seal it.');
+    expect(seal.body).toMatch(/Hold the stamp/);
+    expect(seal.body).toMatch(/Empty squares become free squares/);
+    expect(seal.body).toMatch(/Unseal it from the pencil/);
   });
 
   it('says something on every screen, and never nags', () => {

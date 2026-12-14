@@ -10,6 +10,10 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+- Sealing is a ritual now: hold the wax stamp beside Board / List until the ring fills, and your card is sealed. While you hold it, it tells you what happens to any empty squares.
+- A sealed card wears a faint SEALED stamp behind its name. To change things, tap the name and choose Unseal to edit (or Rename).
+- Print and share appear once the card is sealed, in the stamp's place. While you're setting up, the count shows how many squares are filled.
+- The introduction has a new screen on sealing your card.
 - The alert boxes on Friends catch up when you come back to the app, so a change made on another device shows.
 - Seal your card! A new card starts unsealed while you set it up: tap a square to fill it in, hold one to move it. Seal it when you're happy (any empty squares become free squares) and start daubing. Unseal it any time to change things; your daubs wait for you.
 - A goal's details are just for playing now: Done, the photo and its caption, and friends' cheers. Change a goal's words while the card is unsealed.

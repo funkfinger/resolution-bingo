@@ -73,12 +73,18 @@ describe('the splash', () => {
 });
 
 describe('the screens', () => {
-  it('walks through four screens, each with its picture', async () => {
+  it('walks through five screens, each with its picture', async () => {
     const { user } = await renderIntro();
     await user.press(next());
     expect(screen.getByRole('header', { name: 'Fill your card' })).toBeOnTheScreen();
     expect(screen.getByTestId('intro-picture-fill', hidden)).toBeOnTheScreen();
-    expect(screen.getByLabelText('Step 1 of 4')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Step 1 of 5')).toBeOnTheScreen();
+
+    await user.press(next());
+    expect(screen.getByRole('header', { name: 'All set? Seal it.' })).toBeOnTheScreen();
+    expect(screen.getByTestId('intro-picture-seal', hidden)).toBeOnTheScreen();
+    // The board's own sign, as sealing shows it.
+    expect(screen.getAllByText('SEALED!', hidden).length).toBeGreaterThan(0);
 
     await user.press(next());
     expect(screen.getByRole('header', { name: 'Did the thing? Daub it.' })).toBeOnTheScreen();
@@ -87,7 +93,7 @@ describe('the screens', () => {
     await user.press(next());
     expect(screen.getByRole('header', { name: 'Five in a row is a bingo' })).toBeOnTheScreen();
     expect(screen.getByTestId('intro-picture-bingo', hidden)).toBeOnTheScreen();
-    expect(screen.getByLabelText('Step 3 of 4')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Step 4 of 5')).toBeOnTheScreen();
 
     await user.press(next());
     expect(screen.getByRole('header', { name: 'Better with friends' })).toBeOnTheScreen();
@@ -113,7 +119,7 @@ describe('the screens', () => {
     );
   });
 
-  it.each([1, 2, 3])('can be skipped from screen %i', async (presses) => {
+  it.each([1, 2, 3, 4])('can be skipped from screen %i', async (presses) => {
     const { user, onDone, onConnect } = await renderIntro();
     for (let i = 0; i < presses; i += 1) await user.press(next());
     await user.press(screen.getByRole('button', { name: 'Skip' }));
@@ -123,7 +129,7 @@ describe('the screens', () => {
 
   it('ends on two equal choices, with no Skip', async () => {
     const { user, onDone, onConnect } = await renderIntro();
-    for (let i = 0; i < 4; i += 1) await user.press(next());
+    for (let i = 0; i < 5; i += 1) await user.press(next());
     expect(screen.queryByText('Skip')).not.toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Next' })).not.toBeOnTheScreen();
 
@@ -162,10 +168,11 @@ describe('when the words need more room (larger text, a short phone)', () => {
 });
 
 describe('with nothing to connect to', () => {
-  it('has three screens and ends by starting the card', async () => {
+  it('has four screens and ends by starting the card', async () => {
     const { user, onDone } = await renderIntro(false);
     await user.press(next());
-    expect(screen.getByLabelText('Step 1 of 3')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Step 1 of 4')).toBeOnTheScreen();
+    await user.press(next());
     await user.press(next());
     await user.press(next());
     expect(screen.getByRole('header', { name: 'Five in a row is a bingo' })).toBeOnTheScreen();
@@ -177,7 +184,7 @@ describe('with nothing to connect to', () => {
 
   it('stays on the last screen if the friends screen goes away under it', async () => {
     const { user } = await renderIntro(true);
-    for (let i = 0; i < 4; i += 1) await user.press(next());
+    for (let i = 0; i < 5; i += 1) await user.press(next());
     await screen.rerender(
       <IntroScreens offerConnect={false} onDone={jest.fn()} onConnect={jest.fn()} />,
     );

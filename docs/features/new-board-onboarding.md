@@ -1,7 +1,7 @@
 # New-board onboarding
 
 **Status:** built, not yet on a device. The ideas button, free squares, the
-list view and the introduction (a splash and four screens) are all built.
+list view and the introduction (a splash and five screens) are all built.
 
 ## Who and why
 
@@ -91,3 +91,7 @@ Each is useful alone and can ship separately, in roughly this order:
    on "Start my card". Every picture is made from the board's own components
    (`SquareTile` and `CardPiece`, `BannerLetters`, `SignFace`,
    `ActionButton`), so a change to the board's look changes them too.
+   **Sealing added (Jay, 2026-12-14):** a screen between "Fill your card" and the daub, "All set?
+   Seal it.", with the fill screen's card sealed (its empty square now free) under the board's
+   own SEALED! sign: hold the stamp to seal, empty squares become free, unseal from the pencil
+   by the name (`seal-the-card.md`). Five screens with Connect!, four without.
