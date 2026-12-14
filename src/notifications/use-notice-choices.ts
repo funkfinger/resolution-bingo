@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 
 import {
   loadNoticeChoices,
@@ -13,11 +14,21 @@ const NONE: NoticeChoices = new Map();
 
 /**
  * What I have chosen to hear about each friend, and a way to change it.
- * Loaded only while `wanted` (notifications are on for this phone). A change
- * shows at once and is put back if the server did not take it.
+ * Loaded only while `wanted` (notifications are on for this phone), and read
+ * again each time the app comes back to the front: another device may have
+ * changed them. A change shows at once and is put back if the server did not
+ * take it.
  */
 export function useNoticeChoices(client: SupabaseClient, wanted: boolean) {
   const [choices, setChoices] = useState<NoticeChoices>(NONE);
+  const [reads, setReads] = useState(0);
+
+  useEffect(() => {
+    const appState = AppState.addEventListener('change', (state) => {
+      if (state === 'active') setReads((now) => now + 1);
+    });
+    return () => appState.remove();
+  }, []);
 
   useEffect(() => {
     if (!wanted) return;
@@ -32,7 +43,7 @@ export function useNoticeChoices(client: SupabaseClient, wanted: boolean) {
     return () => {
       cancelled = true;
     };
-  }, [client, wanted]);
+  }, [client, wanted, reads]);
 
   const choose = useCallback(
     (friendId: string, news: News, on: boolean) => {
