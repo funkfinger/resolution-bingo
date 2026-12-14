@@ -218,7 +218,8 @@ and read back after a reload:
 - Left as they were: name, subtitle, price and availability. Release is manual,
   "Sign-in required" is off. No attachment.
 - Submitted: Jay pressed "Add for Review" on 2026-12-12 and sent build 22 to App Review.
-  Read back that evening: "1.3.0 Waiting for Review". Not yet approved.
+  Read back that evening: "1.3.0 Waiting for Review".
+- Approved by Apple on 2026-12-13 and released by Jay by 2026-12-14 (his word, not read back).
 
 Known going in: build 10's built-in code is from before the Apple token change
 (`docs/features/delete-account.md`), so on a first launch "Delete my account" removes the
