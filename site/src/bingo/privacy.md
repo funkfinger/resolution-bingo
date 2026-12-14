@@ -6,7 +6,7 @@
 layout: page.njk
 title: Funkfinger Bingo privacy policy
 description: What Funkfinger Bingo keeps, where, and how to delete it.
-updated: December 13, 2026
+updated: December 14, 2026
 ---
 
 Funkfinger Bingo is a bingo card of fun things you want to do this year. This page says
@@ -44,8 +44,8 @@ our server keeps:
   don’t ask Apple for your email address and we don’t keep one.
 - **Your account id and invite code.** The id is how the server knows which board is
   yours. The invite code is what you give someone to become friends.
-- **Your board.** Its title, your goals, which squares are free, and when you marked
-  each one done.
+- **Your board.** Its title, your goals, which squares are free, whether you have sealed
+  it, and when you marked each one done.
 - **Photos you add.** When you’ve done a goal you can add a photo to it. Nobody has to.
   If you do, the photo is kept with your board, one per goal, made smaller first. Photos
   you added before signing in are sent when you sign in. A photo is removed when you
@@ -196,6 +196,8 @@ a big one, we’ll say so in the app.
 
 What has changed so far:
 
+- **December 14, 2026:** added sealing. Your board now keeps whether you have sealed it
+  (a yes or no, not when), and friends can see whether it is sealed.
 - **December 13, 2026:** added captions. You can write a short caption under a photo on
   your goal; it is kept with the photo, friends can read it, and a report about a friend
   copies their captions along with their goals.

@@ -10,6 +10,8 @@ import {
   goalCount,
   isCompleted,
   isFree,
+  isSealed,
+  seenBoard,
   type Board,
 } from '@/board/board';
 import { BoardBanner, progressLine } from '@/components/board-banner';
@@ -40,6 +42,9 @@ export function possessive(name: string): string {
   if (name === '') return "Your friend's";
   return /s$/i.test(name) ? `${name}'` : `${name}'s`;
 }
+
+/** Under a friend's card while they are still setting it up. */
+export const FRIEND_NOT_SEALED = 'Not sealed yet: they are still setting up their card.';
 
 /** What a friend's board is called until they name it. */
 export function friendBoardTitle(name: string, year: number = boardYear()): string {
@@ -194,7 +199,9 @@ export function FriendBoard({
     );
   }
 
-  const { board, id } = loaded;
+  const { id } = loaded;
+  // As they see it: nothing daubed while their card is being set up (`seal-the-card.md`).
+  const board = seenBoard(loaded.board);
   const bingos = findBingos(board);
   const bingoSquares = new Set(bingos.flat());
   const progress = progressLine({
@@ -261,7 +268,7 @@ export function FriendBoard({
       />
 
       <Text style={[styles.hint, { color: palette.textMuted }]}>
-        Tap a goal to read it and cheer.
+        {isSealed(board) ? 'Tap a goal to read it and cheer.' : FRIEND_NOT_SEALED}
       </Text>
 
       {showing !== null && (

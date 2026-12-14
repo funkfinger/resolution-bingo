@@ -33,9 +33,58 @@ export type Board = {
    * boards saved before titles existed still load; see `defaultBoardTitle`.
    */
   title?: string;
+  /**
+   * Sealed: the goals are set and squares are daubed. Unsealed (left out): the card is being set
+   * up, and squares are edited and moved, not daubed (`docs/features/seal-the-card.md`).
+   */
+  sealed?: true;
 };
 
 export const BOARD_TITLE_MAX = 30;
+
+export function isSealed(board: Board): boolean {
+  return board.sealed === true;
+}
+
+/** Squares with neither a goal nor free: what sealing would make free. */
+export function emptyPlaces(board: Board): number[] {
+  return board.squares.flatMap((square, index) =>
+    square.title === '' && !isFree(square) ? [index] : [],
+  );
+}
+
+/** Seals the card: every empty square becomes a free square. */
+export function sealBoard(board: Board): Board {
+  const squares = board.squares.map((square) =>
+    square.title === '' && !isFree(square)
+      ? { title: '', completedAt: null, free: true as const }
+      : square,
+  );
+  return { ...board, squares, sealed: true };
+}
+
+/** Unseals the card to edit it. Done marks stay, out of sight until it is sealed again. */
+export function unsealBoard(board: Board): Board {
+  if (!isSealed(board)) return board;
+  const { sealed: _sealed, ...rest } = board;
+  return rest;
+}
+
+/**
+ * The card as its owner sees it: while it is unsealed, nothing is daubed. Done marks kept from
+ * before unsealing (or sent by a phone from before sealing) show again once it is sealed.
+ */
+export function seenBoard(board: Board): Board {
+  if (isSealed(board) || !board.squares.some((square) => square.completedAt !== null)) {
+    return board;
+  }
+  return {
+    ...board,
+    squares: board.squares.map((square) =>
+      square.completedAt === null ? square : { ...square, completedAt: null },
+    ),
+  };
+}
 
 /**
  * The year a board started now belongs to. From November on, people are
@@ -69,6 +118,7 @@ export function createStarterBoard(): Board {
 export function isUntouchedStarter(board: Board): boolean {
   return (
     (board.title ?? '') === '' &&
+    !isSealed(board) &&
     board.squares.every((square, index) =>
       index === CENTER_SQUARE
         ? isFree(square)
@@ -90,7 +140,10 @@ export function setBoardTitle(board: Board, title: string, year: number = boardY
   const trimmed = title.trim().slice(0, BOARD_TITLE_MAX).trim();
   const next = trimmed === defaultBoardTitle(year) ? '' : trimmed;
   if (next === (board.title ?? '')) return board;
-  if (next === '') return { squares: board.squares };
+  if (next === '') {
+    const { title: _old, ...rest } = board;
+    return rest;
+  }
   return { ...board, title: next };
 }
 

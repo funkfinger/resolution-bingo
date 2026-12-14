@@ -10,6 +10,9 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+- Seal your card! A new card starts unsealed while you set it up: tap a square to fill it in, hold one to move it. Seal it when you're happy (any empty squares become free squares) and start daubing. Unseal it any time to change things; your daubs wait for you.
+- A goal's details are just for playing now: Done, the photo and its caption, and friends' cheers. Change a goal's words while the card is unsealed.
+- A friend's card they're still setting up says "Not sealed yet".
 - A photo on a finished goal can have a caption, written on the strip under the picture. Friends see it too.
 - Ticking Done in a goal's details daubs the box with a tomato blot, like the card. The photo buttons have more room for their words.
 - The board's name no longer has a clear button while you edit it: it looked like "close" and wiped the name. Use the delete key instead.

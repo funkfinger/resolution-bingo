@@ -275,3 +275,42 @@ describe('swapSquares', () => {
     );
   });
 });
+
+describe('the seal', () => {
+  it('is read from the board, and a new board starts unsealed', async () => {
+    const tables: Tables = {
+      boards: [{ id: 'mine', owner_id: 'me', year: 2027, sealed: true }],
+      squares: [],
+    };
+    expect((await openRemoteBoard(fakeClient(tables).client, 'me', 2027)).sealed).toBe(true);
+    const fresh: Tables = { boards: [], squares: [] };
+    expect((await openRemoteBoard(fakeClient(fresh).client, 'me', 2027)).sealed).toBe(false);
+    const unsealed: Tables = {
+      boards: [{ id: 'mine', owner_id: 'me', year: 2027, sealed: false }],
+      squares: [],
+    };
+    expect((await openRemoteBoard(fakeClient(unsealed).client, 'me', 2027)).sealed).toBe(false);
+  });
+
+  it('is saved to this board only, sealed and unsealed', async () => {
+    const tables: Tables = {
+      boards: [
+        { id: 'mine', owner_id: 'me', year: 2027, sealed: false },
+        { id: 'friend', owner_id: 'friend', year: 2027, sealed: false },
+      ],
+      squares: [],
+    };
+    const board = await openRemoteBoard(fakeClient(tables).client, 'me', 2027);
+    await board.saveSealed(true);
+    expect(tables.boards[0].sealed).toBe(true);
+    expect(tables.boards[1].sealed).toBe(false);
+    await board.saveSealed(false);
+    expect(tables.boards[0].sealed).toBe(false);
+  });
+
+  it('reports a failure to save', async () => {
+    const tables: Tables = { boards: [{ id: 'mine', owner_id: 'me', year: 2027 }], squares: [] };
+    const board = await openRemoteBoard(fakeClient(tables, 'update boards').client, 'me', 2027);
+    await expect(board.saveSealed(true)).rejects.toThrow('update boards failed');
+  });
+});

@@ -278,6 +278,10 @@ removing a reported photo in the dashboard.
 
 ## Edit in place, a done checkbox, Cancel and Save (designed 2026-12-13)
 
+Since sealing (2026-12-14, `seal-the-card.md`) the details no longer edit: the pencil, "Make it a
+free square" and "Delete goal" are gone, because a sealed card isn't edited and an unsealed card's
+squares open the goal editor. What follows about them is history.
+
 Jay, from his phone: after "Mark done" the details stayed open with the photo
 buttons and "Close", and Close looked like the step that would really mark it
 done. Worked through in mocks the same day; these are his calls.

@@ -1,11 +1,8 @@
-import { act, render, screen, userEvent, within } from '@testing-library/react-native';
+import { render, screen, userEvent, within } from '@testing-library/react-native';
 import { StyleSheet, Text, TextInput } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { type Square } from '@/board/board';
-import { SAMPLE_GOALS } from '@/board/sample-goals';
-import { type Reading } from '@/shake/motion';
-import { JOLTS } from '@/shake/shake';
 import { lightPalette } from '@/theme';
 
 import { FREE_WORDS, SquareDetails, squarePlace, type PhotoCaption } from './square-details';
@@ -14,45 +11,20 @@ const todo: Square = { title: 'Fly a kite on a windy beach', completedAt: null }
 const free: Square = { title: '', completedAt: null, free: true };
 const doneNow = (): Square => ({ title: 'Go bowling', completedAt: new Date().toISOString() });
 
-/** A phone that can be shaken by the test, and says whether anything is listening. */
-function fakePhone() {
-  let listener: ((reading: Reading) => void) | null = null;
-  return {
-    motion: {
-      listen: (onReading: (reading: Reading) => void) => {
-        listener = onReading;
-        return () => {
-          listener = null;
-        };
-      },
-    },
-    listening: () => listener !== null,
-    shake: () =>
-      act(async () => {
-        for (let k = 0; k < JOLTS; k++) listener?.({ x: 2.6, y: 0, z: -1 });
-      }),
-  };
-}
-
-const quiet = () => ({ daub: jest.fn(), bingo: jest.fn(), blackout: jest.fn() });
-
 async function renderDetails(props: Partial<React.ComponentProps<typeof SquareDetails>> = {}) {
   const onSave = jest.fn();
   const onClose = jest.fn();
-  const phone = fakePhone();
   await render(
     <SquareDetails
       square={todo}
       index={6}
       onSave={onSave}
       onClose={onClose}
-      motion={phone.motion}
-      haptics={quiet()}
       photo={() => <Text>The photo</Text>}
       {...props}
     />,
   );
-  return { user: userEvent.setup(), onSave, onClose, phone };
+  return { user: userEvent.setup(), onSave, onClose };
 }
 
 const check = () => screen.getByRole('checkbox', { name: 'Done' });
@@ -110,12 +82,7 @@ describe('SquareDetails', () => {
     expect(within(screen.getByTestId('done-drawer')).getByText('The photo')).toBeOnTheScreen();
     expect(onSave).not.toHaveBeenCalled();
     await user.press(button('Save'));
-    expect(onSave).toHaveBeenCalledWith({
-      kind: 'goal',
-      title: 'Fly a kite on a windy beach',
-      done: true,
-      caption: '',
-    });
+    expect(onSave).toHaveBeenCalledWith({ done: true, caption: '' });
   });
 
   it('opens a done goal ticked, with the drawer out, and unticking folds it away', async () => {
@@ -125,12 +92,7 @@ describe('SquareDetails', () => {
     await user.press(check());
     expect(screen.queryByTestId('done-drawer')).toBeNull();
     await user.press(button('Save'));
-    expect(onSave).toHaveBeenCalledWith({
-      kind: 'goal',
-      title: 'Go bowling',
-      done: false,
-      caption: '',
-    });
+    expect(onSave).toHaveBeenCalledWith({ done: false, caption: '' });
   });
 
   it('carries the caption written under the photo into Save, trimmed', async () => {
@@ -145,12 +107,7 @@ describe('SquareDetails', () => {
     await user.clear(screen.getByLabelText('Caption'));
     await user.type(screen.getByLabelText('Caption'), ' strike! ');
     await user.press(button('Save'));
-    expect(onSave).toHaveBeenCalledWith({
-      kind: 'goal',
-      title: 'Go bowling',
-      done: true,
-      caption: 'strike!',
-    });
+    expect(onSave).toHaveBeenCalledWith({ done: true, caption: 'strike!' });
   });
 
   it('cancels without saving anything', async () => {
@@ -161,119 +118,21 @@ describe('SquareDetails', () => {
     expect(onSave).not.toHaveBeenCalled();
   });
 
-  describe('the pencil', () => {
-    it('turns the goal into a field, and Save keeps the new words', async () => {
-      const { user, onSave } = await renderDetails();
-      await user.press(button('Edit goal'));
-      const field = screen.getByLabelText('Goal');
-      expect(field.props.value).toBe('Fly a kite on a windy beach');
-      await user.clear(field);
-      await user.type(field, 'Fly a stunt kite');
-      await user.press(button('Save'));
-      expect(onSave).toHaveBeenCalledWith({
-        kind: 'goal',
-        title: 'Fly a stunt kite',
-        done: false,
-        caption: '',
-      });
-    });
-
-    it('keeps the old words when they are all rubbed out', async () => {
-      const { user, onSave } = await renderDetails();
-      await user.press(button('Edit goal'));
-      await user.clear(screen.getByLabelText('Goal'));
-      await user.press(button('Save'));
-      expect(onSave).toHaveBeenCalledWith({
-        kind: 'goal',
-        title: 'Fly a kite on a windy beach',
-        done: false,
-        caption: '',
-      });
-    });
-
-    it('is not there on a goal that is done, and ticking Done closes the field', async () => {
-      const { user } = await renderDetails();
-      await user.press(button('Edit goal'));
-      expect(screen.getByLabelText('Goal')).toBeOnTheScreen();
-      await user.press(check());
-      expect(screen.queryByLabelText('Goal')).toBeNull();
-      expect(screen.queryByRole('button', { name: 'Edit goal' })).toBeNull();
-    });
-
-    it('offers an idea above the keyboard, and on a shake', async () => {
-      const { user, phone } = await renderDetails();
-      expect(phone.listening()).toBe(false);
-      await user.press(button('Edit goal'));
-      expect(phone.listening()).toBe(true);
-      await user.press(screen.getByText('Give me an idea'));
-      expect(SAMPLE_GOALS).toContain(screen.getByLabelText('Goal').props.value);
-      await phone.shake();
-      expect(screen.getByText('Another one')).toBeOnTheScreen();
-    });
-
-    it('makes it a free square, or takes that back', async () => {
-      const { user, onSave } = await renderDetails();
-      await user.press(button('Edit goal'));
-      await user.press(button('Make it a free square'));
-      expect(screen.getByTestId('square-details-goal')).toHaveTextContent(FREE_WORDS);
-      expect(screen.queryByRole('checkbox')).toBeNull();
-      await user.press(button('Make it a goal again'));
-      expect(screen.getByTestId('square-details-goal')).toHaveTextContent(
-        'Fly a kite on a windy beach',
-      );
-      await user.press(button('Edit goal'));
-      await user.press(button('Make it a free square'));
-      await user.press(button('Save'));
-      expect(onSave).toHaveBeenCalledWith({ kind: 'free' });
-    });
-
-    it('deletes the goal, or keeps it', async () => {
-      const { user, onSave } = await renderDetails();
-      await user.press(button('Edit goal'));
-      await user.press(button('Delete goal'));
-      expect(screen.getByText('This square will be empty when you save.')).toBeOnTheScreen();
-      await user.press(button('Keep the goal'));
-      await user.press(button('Edit goal'));
-      await user.press(button('Delete goal'));
-      await user.press(button('Save'));
-      expect(onSave).toHaveBeenCalledWith({ kind: 'empty' });
-    });
+  it('has no way to change the goal: that is the editor, while the card is unsealed', async () => {
+    await renderDetails();
+    expect(screen.queryByRole('button', { name: 'Edit goal' })).toBeNull();
+    expect(screen.queryByLabelText('Goal')).toBeNull();
   });
 
-  describe('a free square', () => {
-    it('says what it is, with no Done box', async () => {
-      await renderDetails({ square: free });
-      expect(screen.getByText('Free square')).toBeOnTheScreen();
-      expect(screen.getByTestId('square-details-goal')).toHaveTextContent(FREE_WORDS);
-      expect(screen.queryByRole('checkbox')).toBeNull();
-    });
-
-    it('becomes a goal when one is written there', async () => {
-      const { user, onSave } = await renderDetails({ square: free });
-      await user.press(button('Write a goal here'));
-      await user.type(screen.getByLabelText('Goal'), 'Bake bread');
-      await user.press(button('Save'));
-      expect(onSave).toHaveBeenCalledWith({
-        kind: 'goal',
-        title: 'Bake bread',
-        done: false,
-        caption: '',
-      });
-    });
-
-    it('stays free when nothing is written', async () => {
-      const { user, onSave } = await renderDetails({ square: free });
-      await user.press(button('Write a goal here'));
-      await user.press(button('Save'));
-      expect(onSave).toHaveBeenCalledWith({ kind: 'free' });
-    });
-
-    it('goes back to free with "Keep it free"', async () => {
-      const { user } = await renderDetails({ square: free });
-      await user.press(button('Write a goal here'));
-      await user.press(button('Keep it free'));
-      expect(screen.getByTestId('square-details-goal')).toHaveTextContent(FREE_WORDS);
-    });
+  it('shows a free square with Close only, and no Done box', async () => {
+    const { user, onClose, onSave } = await renderDetails({ square: free });
+    expect(screen.getByText('Free square')).toBeOnTheScreen();
+    expect(screen.getByTestId('square-details-goal')).toHaveTextContent(FREE_WORDS);
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+    await user.press(button('Close'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onSave).not.toHaveBeenCalled();
   });
 
   it('is only to look at when it is given nothing to change', async () => {

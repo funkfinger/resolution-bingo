@@ -1570,3 +1570,16 @@ Jay, after trying the new details on his phone. A ticked Done box keeps the gree
 tomato blot in the box, in the board's own colours, instead of turning the row tomato with a black
 square in it. The board name's field loses iOS's clear button: the circled X read as "close" and threw
 the name away, and the keyboard's delete key already empties it.
+
+## 2026-12-14 — Seal the card: set up unsealed, daub only once sealed
+
+Jay's rules: a card can be sealed at any time, and its empty squares become free squares (he is
+told first if there are any); it can be unsealed at any time to edit, as one extra step; a new card
+starts unsealed; squares are marked done only on a sealed card; and the screens get simpler, since
+sealed and unsealed switch between editing and daubing. He took Claude's proposals for the rest:
+unsealing keeps done marks, photos and captions out of sight until the card is sealed again; cards
+with a done square start sealed, others unsealed; sealing plays a SEALED! sign with the thump and
+tells friends nothing; friends see "Not sealed yet" and no daubs on an unsealed card; the server
+keeps the state but refuses nothing, so 1.2.0 phones keep working; free squares made by sealing
+stay free. Claude's choices: the details no longer edit (the editor does that while unsealed), and
+print and the widget show the card as its owner sees it. `docs/features/seal-the-card.md`.

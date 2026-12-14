@@ -1,40 +1,21 @@
-import { useContext, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { useContext, useState, type ReactNode } from 'react';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
 
 import { BOARD_SIZE, isCompleted, isFree, type Square } from '@/board/board';
 import { doneLine } from '@/board/done-date';
-import { pickSampleGoal } from '@/board/sample-goals';
 import { ActionButton } from '@/components/action-button';
 import { CardPiece } from '@/components/board-grid';
 import { BLOT_CORNERS, blotRotation } from '@/components/square-text';
-import { IdeaBar } from '@/components/idea-bar';
-import { MAX_TITLE_LENGTH } from '@/components/square-editor';
-import { deviceHaptics, type Haptics } from '@/haptics/haptics';
 import { useWideMargin } from '@/layout';
-import { deviceMotion, type Motion } from '@/shake/motion';
-import { useShake } from '@/shake/shake';
 import { fonts, usePalette } from '@/theme';
 
 /**
- * What the square is to become when the details are saved. Nothing changes until then
- * (`docs/features/square-details.md`, "Edit in place").
+ * What a goal on my sealed card is to become when its details are saved: done or not, and the
+ * caption under its photo. Nothing changes until then. Its words are changed only while the card
+ * is unsealed, in the goal editor (`docs/features/seal-the-card.md`).
  */
-export type DetailsDraft =
-  | { kind: 'goal'; title: string; done: boolean; caption: string }
-  | { kind: 'free' }
-  | { kind: 'empty' };
+export type DetailsDraft = { done: boolean; caption: string };
 
 type Props = {
   /** A goal or a free square. An empty square has nothing to show. */
@@ -52,8 +33,6 @@ type Props = {
   onClose: () => void;
   /** A friend's square: the picture is in the friend's ink. */
   friend?: boolean;
-  /** Goals already on the board, so ideas don't repeat them. */
-  taken?: readonly string[];
   /**
    * In the drawer under a ticked Done: the photo, or ways to add one. Kept the moment it is
    * taken, not part of the draft; its caption is, so the draft's is handed in.
@@ -61,9 +40,6 @@ type Props = {
   photo?: (caption: PhotoCaption) => ReactNode;
   /** What else belongs to this square, under the goal: friends' cheers. */
   children?: ReactNode;
-  /** Tests pass fakes: what was felt, and a phone to shake. */
-  haptics?: Haptics;
-  motion?: Motion;
 };
 
 /** The caption under the photo, as the draft has it, and a way to change it. */
@@ -78,10 +54,9 @@ export function squarePlace(index: number): string {
 export const FREE_WORDS = 'No goal needed. It fills its place in a bingo.';
 
 /**
- * Everything about one square: which it is, its goal in full, whether it is done and when, and
- * what can be done with it. On my own card the goal is changed in place (the pencil), done is a
- * checkbox that opens a drawer for the photo, and nothing changes until Save. Drawn as a ruled
- * card over the board, like the goal editor. Mount it only while it is open.
+ * Everything about one square: which it is, its goal in full, whether it is done and when. On my
+ * own sealed card, done is a checkbox that opens a drawer for the photo, and nothing changes until
+ * Save. Drawn as a ruled card over the board, like the goal editor. Mount it only while it is open.
  */
 export function SquareDetails({
   square,
@@ -90,11 +65,8 @@ export function SquareDetails({
   onSave,
   onClose,
   friend = false,
-  taken = [],
   photo,
   children,
-  haptics = deviceHaptics,
-  motion = deviceMotion,
 }: Props) {
   const palette = usePalette();
   // Read from the app's own measurement: a SafeAreaView here, alone in a Modal,
@@ -103,83 +75,26 @@ export function SquareDetails({
   // Phone-wide in the middle of an iPad, like the goal editor.
   const wide = useWideMargin();
   const mine = onSave !== undefined;
-  const wasFree = isFree(square);
+  const goal = !isFree(square) && square.title !== '';
+  // Only a goal of mine has anything to change: a free square is only to look at.
+  const changeable = mine && goal;
 
-  const [kind, setKind] = useState<DetailsDraft['kind']>(wasFree ? 'free' : 'goal');
-  const [title, setTitle] = useState(square.title);
   const [done, setDone] = useState(isCompleted(square));
   const [caption, setCaption] = useState(square.caption ?? '');
-  const [editing, setEditing] = useState(false);
-  const [ideas, setIdeas] = useState<string[]>([]);
   // When it was ticked in this visit, so the picture and the date have one to show.
   const [openedAt] = useState(() => new Date().toISOString());
-  const input = useRef<ComponentRef<typeof TextInput>>(null);
-
-  // The words the goal would be saved with: rubbed out entirely, it keeps its old ones.
-  const words = title.trim() === '' ? (wasFree ? '' : square.title) : title.trim();
-  const isGoal = kind === 'goal' && words !== '';
-  const ticked = isGoal && done;
   const doneAt = square.completedAt ?? openedAt;
 
-  const suggest = () => {
-    const idea = pickSampleGoal([...taken, ...ideas]);
-    setIdeas([...ideas, idea]);
-    setTitle(idea);
-  };
-  // Shaking the phone asks for an idea too, while the goal is being typed.
-  useShake(
-    () => {
-      suggest();
-      haptics.daub();
-    },
-    editing,
-    motion,
-  );
-
-  const startEditing = () => {
-    if (kind === 'free') {
-      // A free square becomes a goal once it has words.
-      setKind('goal');
-      setTitle('');
-    }
-    setEditing(true);
-  };
-  const toKind = (next: 'free' | 'empty') => {
-    setKind(next);
-    setEditing(false);
-  };
-  const backToGoal = () => {
-    setKind('goal');
-    setTitle(square.title);
-  };
-  const tick = () => {
-    // A done goal's words are not changed: ticking closes the field (Jay, 2026-12-13).
-    if (!done) {
-      setEditing(false);
-      setTitle(words);
-    }
-    setDone(!done);
-  };
-  const save = () => {
-    if (onSave === undefined) return;
-    if (kind === 'goal' && words === '') onSave({ kind: 'free' });
-    else if (kind === 'goal') onSave({ kind: 'goal', title: words, done, caption: caption.trim() });
-    else onSave({ kind });
-  };
+  const save = () => onSave?.({ done, caption: caption.trim() });
 
   // The square as it would be saved, for the picture in the header.
-  const pictured: Square =
-    kind === 'free' || (kind === 'goal' && words === '')
-      ? { title: '', completedAt: null, free: true }
-      : kind === 'empty'
-        ? { title: '', completedAt: null }
-        : { title: words, completedAt: done ? doneAt : null };
+  const pictured: Square = goal
+    ? { title: square.title, completedAt: done ? doneAt : null }
+    : square;
 
   return (
     <Modal transparent animationType="fade" onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={[styles.backdrop, { backgroundColor: palette.overlay }]}>
+      <View style={[styles.backdrop, { backgroundColor: palette.overlay }]}>
         {/* Held at the top, where the editor opens. */}
         <View
           testID="square-details-top"
@@ -187,7 +102,7 @@ export function SquareDetails({
             styles.top,
             {
               paddingTop: (insets?.top ?? 0) + TOP_GAP,
-              paddingBottom: editing ? BOTTOM_GAP : (insets?.bottom ?? 0) + BOTTOM_GAP,
+              paddingBottom: (insets?.bottom ?? 0) + BOTTOM_GAP,
               paddingHorizontal: SIDE_GAP + wide,
             },
           ]}>
@@ -204,7 +119,7 @@ export function SquareDetails({
                 squares={[pictured]}
                 columns={1}
                 width={PICTURE}
-                bingo={inBingo && kind === 'goal' && done === isCompleted(square)}
+                bingo={inBingo && done === isCompleted(square)}
                 friend={friend}
               />
               <View style={styles.which}>
@@ -229,83 +144,22 @@ export function SquareDetails({
               contentContainerStyle={styles.body}
               keyboardShouldPersistTaps="handled"
               alwaysBounceVertical={false}>
-              {editing ? (
-                <View style={styles.field}>
-                  <View style={styles.fieldTop}>
-                    <Text style={[styles.label, { color: palette.squareText }]}>Goal</Text>
-                    <Text style={[styles.count, { color: palette.textMuted }]}>
-                      {`${title.length} of ${MAX_TITLE_LENGTH}`}
-                    </Text>
-                  </View>
-                  <TextInput
-                    ref={input}
-                    accessibilityLabel="Goal"
-                    autoFocus
-                    value={title}
-                    onChangeText={setTitle}
-                    onSubmitEditing={() => setEditing(false)}
-                    placeholder="What sounds fun?"
-                    placeholderTextColor={palette.squareEmptyText}
-                    maxLength={MAX_TITLE_LENGTH}
-                    returnKeyType="done"
-                    style={[
-                      styles.input,
-                      { color: palette.text, borderColor: palette.squareBorder },
-                    ]}
-                  />
-                  <View style={styles.links}>
-                    {wasFree ? (
-                      <Quiet label="Keep it free" onPress={() => toKind('free')} />
-                    ) : (
-                      <>
-                        <Quiet label="Make it a free square" onPress={() => toKind('free')} />
-                        <Quiet label="Delete goal" onPress={() => toKind('empty')} warn />
-                      </>
-                    )}
-                  </View>
-                </View>
-              ) : (
-                <View style={styles.field}>
-                  <Text style={[styles.label, { color: palette.squareText }]}>
-                    {kind === 'goal' ? 'Goal' : kind === 'free' ? 'Free square' : 'Empty square'}
+              <View style={styles.field}>
+                <Text style={[styles.label, { color: palette.squareText }]}>
+                  {goal ? 'Goal' : isFree(square) ? 'Free square' : 'Empty square'}
+                </Text>
+                <Text testID="square-details-goal" style={[styles.goal, { color: palette.text }]}>
+                  {goal ? square.title : isFree(square) ? FREE_WORDS : ''}
+                </Text>
+                {/* Looking at someone's goal there is no checkbox to say it. */}
+                {!mine && goal && (
+                  <Text
+                    testID="square-details-status"
+                    style={[styles.status, { color: palette.text }]}>
+                    {isCompleted(square) ? doneLine(square.completedAt as string) : 'Not done yet'}
                   </Text>
-                  <View style={styles.goalRow}>
-                    <Text
-                      testID="square-details-goal"
-                      style={[styles.goal, { color: palette.text }]}>
-                      {kind === 'goal'
-                        ? words
-                        : kind === 'free'
-                          ? FREE_WORDS
-                          : 'This square will be empty when you save.'}
-                    </Text>
-                    {mine && kind !== 'empty' && !ticked && (
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={kind === 'free' ? 'Write a goal here' : 'Edit goal'}
-                        hitSlop={10}
-                        onPress={startEditing}
-                        style={({ pressed }) => [styles.pencil, pressed && styles.pressed]}>
-                        <Pencil color={palette.squareText} />
-                      </Pressable>
-                    )}
-                  </View>
-                  {mine && !wasFree && kind === 'free' && (
-                    <Quiet label="Make it a goal again" onPress={backToGoal} />
-                  )}
-                  {mine && kind === 'empty' && <Quiet label="Keep the goal" onPress={backToGoal} />}
-                  {/* Looking at someone's goal there is no checkbox to say it. */}
-                  {!mine && !wasFree && (
-                    <Text
-                      testID="square-details-status"
-                      style={[styles.status, { color: palette.text }]}>
-                      {isCompleted(square)
-                        ? doneLine(square.completedAt as string)
-                        : 'Not done yet'}
-                    </Text>
-                  )}
-                </View>
-              )}
+                )}
+              </View>
 
               {/* A friend's photo, to look at. */}
               {!mine && photo?.({ caption: square.caption ?? '', onCaption: () => {} })}
@@ -316,14 +170,14 @@ export function SquareDetails({
                 </View>
               )}
 
-              {mine && isGoal && (
+              {changeable && (
                 <View>
                   <Pressable
                     testID="done-check"
                     accessibilityRole="checkbox"
                     accessibilityLabel="Done"
-                    accessibilityState={{ checked: ticked }}
-                    onPress={tick}
+                    accessibilityState={{ checked: done }}
+                    onPress={() => setDone(!done)}
                     style={({ pressed }) => [
                       styles.check,
                       {
@@ -334,7 +188,7 @@ export function SquareDetails({
                     ]}>
                     {/* Ticked, the box is daubed as a done square is on the card. */}
                     <View style={[styles.box, { borderColor: palette.squareBorder }]}>
-                      {ticked && (
+                      {done && (
                         <View
                           testID="done-blot"
                           style={[
@@ -349,10 +203,10 @@ export function SquareDetails({
                       )}
                     </View>
                     <Text style={[styles.checkText, { color: palette.squareText }]}>
-                      {ticked ? doneLine(doneAt) : 'Done'}
+                      {done ? doneLine(doneAt) : 'Done'}
                     </Text>
                   </Pressable>
-                  {ticked && photo !== undefined && (
+                  {done && photo !== undefined && (
                     <View
                       testID="done-drawer"
                       style={[styles.drawer, { borderColor: palette.squareBorder }]}>
@@ -364,7 +218,7 @@ export function SquareDetails({
             </ScrollView>
 
             <View testID="square-details-actions" style={styles.actions}>
-              {mine ? (
+              {changeable ? (
                 <View style={styles.pair}>
                   <ActionButton
                     label="Cancel"
@@ -380,44 +234,8 @@ export function SquareDetails({
             </View>
           </View>
         </View>
-        {editing && <IdeaBar onPress={suggest} another={ideas.length > 0} />}
-      </KeyboardAvoidingView>
+      </View>
     </Modal>
-  );
-}
-
-/** A quiet underlined choice, under the goal. */
-function Quiet({
-  label,
-  onPress,
-  warn = false,
-}: {
-  label: string;
-  onPress: () => void;
-  warn?: boolean;
-}) {
-  const palette = usePalette();
-  return (
-    <Pressable accessibilityRole="button" onPress={onPress} hitSlop={8} style={styles.quiet}>
-      <Text style={[styles.quietText, { color: warn ? palette.accent : palette.textMuted }]}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
-function Pencil({ color }: { color: string }) {
-  return (
-    <Svg width={24} height={24} viewBox="0 0 24 24">
-      <Path
-        d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19 4 20zM14 6.500l3.500 3.500"
-        fill="none"
-        stroke={color}
-        strokeWidth={2.2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Svg>
   );
 }
 
@@ -451,23 +269,9 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 0, flexShrink: 1 },
   body: { paddingTop: 18, paddingHorizontal: 16, paddingBottom: 6, gap: 18 },
   field: { gap: 6 },
-  fieldTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   label: { fontFamily: fonts.bold, fontSize: 13, letterSpacing: 1.8, textTransform: 'uppercase' },
-  count: { fontFamily: fonts.semiBold, fontSize: 13, letterSpacing: 0.8 },
-  goalRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   goal: { flex: 1, fontFamily: fonts.semiBold, fontSize: 26, lineHeight: 30 },
-  pencil: { paddingTop: 3 },
   pressed: { opacity: 0.7 },
-  input: {
-    height: 48,
-    paddingHorizontal: 8,
-    borderWidth: 3,
-    fontFamily: fonts.semiBold,
-    fontSize: 22,
-  },
-  links: { flexDirection: 'row', gap: 20, paddingTop: 4 },
-  quiet: { alignSelf: 'flex-start', paddingVertical: 2 },
-  quietText: { fontFamily: fonts.semiBold, fontSize: 16, textDecorationLine: 'underline' },
   status: { fontFamily: fonts.bold, fontSize: 15, letterSpacing: 1.4, textTransform: 'uppercase' },
   more: { gap: 12 },
   // The Done checkbox: an empty square box that is daubed when ticked, never an X.

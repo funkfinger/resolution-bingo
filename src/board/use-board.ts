@@ -3,13 +3,16 @@ import { AppState } from 'react-native';
 
 import {
   findBingos,
+  emptyPlaces,
   isCompleted,
+  sealBoard,
   setBoardTitle,
   setSquareCaption,
   setSquareFree,
   setSquareTitle,
   swapSquares,
   toggleSquare,
+  unsealBoard,
   type Board,
 } from './board';
 import { openMyBoard, type RemoteBoard } from './board-remote';
@@ -44,6 +47,10 @@ export type UseBoard = {
   rename: (title: string) => void;
   /** Swaps two squares: each goes to the other's place, with its cheers and anything else on it. */
   move: (from: number, to: number) => void;
+  /** Seals the card: its empty squares become free, and squares can be daubed. */
+  seal: () => void;
+  /** Unseals the card to edit it. Done marks are kept, out of sight until it is sealed again. */
+  unseal: () => void;
 };
 
 /**
@@ -180,6 +187,25 @@ export function useBoard(
     });
   }, []);
 
+  const sendSealed = useCallback(() => {
+    sending.current = sending.current.then(async () => {
+      const target = remote.current;
+      const current = latest.current;
+      if (target === null || current === null) return;
+      const sealed = current.sealed === true;
+      try {
+        await target.saveSealed(sealed);
+      } catch {
+        return; // Stays pending; retried the next time the board is opened.
+      }
+      // Signed out meanwhile, or sealed or unsealed again (that has its own send queued).
+      if (remote.current !== target || (latest.current?.sealed === true) !== sealed) return;
+      const { sealedPending: _sent, ...rest } = sync.current;
+      sync.current = rest;
+      await saveSyncState(sync.current);
+    });
+  }, []);
+
   /** Reads the account's board and settles this device's copy with it. */
   const meet = useCallback(() => {
     sending.current = sending.current.then(async () => {
@@ -195,7 +221,7 @@ export function useBoard(
       // Signed out, or someone else signed in, while the answer was on its way.
       if (who.current !== id || current === null) return;
       // A change made here meanwhile is in `pending`, so it is kept and sent.
-      const plan = planSync(current, sync.current, id, opened.squares, opened.title);
+      const plan = planSync(current, sync.current, id, opened.squares, opened.title, opened.sealed);
       latest.current = plan.board;
       sync.current = plan.state;
       remote.current = opened;
@@ -206,8 +232,9 @@ export function useBoard(
       (plan.state.moves ?? []).forEach(() => sendMove());
       plan.state.pending.forEach(send);
       if (plan.state.titlePending) sendTitle();
+      if (plan.state.sealedPending) sendSealed();
     });
-  }, [openRemote, send, sendMove, sendTitle]);
+  }, [openRemote, send, sendMove, sendTitle, sendSealed]);
 
   useEffect(() => {
     if (!loaded || userId === null) return;
@@ -326,5 +353,38 @@ export function useBoard(
     [sendMove],
   );
 
-  return { board, setTitle, toggle, tellFriends, setFree, setCaption, rename, move };
+  /** Seals or unseals the card: squares sealing makes free are sent, then the seal itself. */
+  const setSealed = useCallback(
+    (sealed: boolean) => {
+      const current = latest.current;
+      if (current === null || (current.sealed === true) === sealed) return;
+      const freed = sealed ? emptyPlaces(current) : [];
+      const next = sealed ? sealBoard(current) : unsealBoard(current);
+      latest.current = next;
+      setBoard(next);
+      const pending = [...sync.current.pending];
+      for (const index of freed) if (!pending.includes(index)) pending.push(index);
+      sync.current = { ...sync.current, pending, sealedPending: true };
+      void saveBoard(next);
+      void saveSyncState(sync.current);
+      freed.forEach(send);
+      sendSealed();
+    },
+    [send, sendSealed],
+  );
+  const seal = useCallback(() => setSealed(true), [setSealed]);
+  const unseal = useCallback(() => setSealed(false), [setSealed]);
+
+  return {
+    board,
+    setTitle,
+    toggle,
+    tellFriends,
+    setFree,
+    setCaption,
+    rename,
+    move,
+    seal,
+    unseal,
+  };
 }

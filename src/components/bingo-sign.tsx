@@ -6,7 +6,15 @@ import { ConfettiCanvas } from '@/components/confetti-canvas';
 import { OutlinedText, Stripes } from '@/components/outlined-text';
 import { fonts, usePalette } from '@/theme';
 
-export type Celebration = 'BINGO!' | 'BLACKOUT!';
+/** A finished line, a full card, or a card just sealed (`docs/features/seal-the-card.md`). */
+export type Celebration = 'BINGO!' | 'BLACKOUT!' | 'SEALED!';
+
+/** What VoiceOver says as the sign comes up. */
+const SAID: Record<Celebration, string> = {
+  'BINGO!': 'Bingo!',
+  'BLACKOUT!': 'Blackout!',
+  'SEALED!': 'Card sealed!',
+};
 
 /** How long the sign is up; the confetti falls while it is. */
 export const SIGN_MS = 2600;
@@ -18,7 +26,11 @@ export const SIGN_WIDTH = 300;
  * edge to edge on Jay's phone and lost its "!", and "BLACKOUT!" at 40pt nearly
  * met the edges too (2026-12-13). Both words are now about 220pt wide in a browser.
  */
-export const LETTER_SIZE: Record<Celebration, number> = { 'BINGO!': 54, 'BLACKOUT!': 34 };
+export const LETTER_SIZE: Record<Celebration, number> = {
+  'BINGO!': 54,
+  'BLACKOUT!': 34,
+  'SEALED!': 44,
+};
 
 /**
  * The sign itself, standing still: a striped plate with a hard shadow and the
@@ -74,7 +86,7 @@ export function BingoSign({ text, onDone }: Props) {
 
   useEffect(() => {
     let cancelled = false;
-    AccessibilityInfo.announceForAccessibility(text === 'BINGO!' ? 'Bingo!' : 'Blackout!');
+    AccessibilityInfo.announceForAccessibility(SAID[text]);
     AccessibilityInfo.isReduceMotionEnabled()
       .catch(() => false)
       .then((reduced) => {

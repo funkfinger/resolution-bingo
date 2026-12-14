@@ -18,7 +18,7 @@ export async function loadFriendBoard(
 ): Promise<FriendBoardData | null> {
   const found = await client
     .from('boards')
-    .select('id, title')
+    .select('id, title, sealed')
     .eq('owner_id', friendId)
     .eq('year', year)
     .maybeSingle();
@@ -38,7 +38,18 @@ export async function loadFriendBoard(
       board.squares[row.position] = squareFromRow(row);
     }
   }
-  const { id, title: stored } = found.data as { id: string; title: string | null };
+  const {
+    id,
+    title: stored,
+    sealed,
+  } = found.data as { id: string; title: string | null; sealed?: boolean };
   const title = (stored ?? '').trim();
-  return { id, board: title === '' ? board : { ...board, title } };
+  return {
+    id,
+    board: {
+      ...board,
+      ...(title === '' ? {} : { title }),
+      ...(sealed === true ? { sealed: true as const } : {}),
+    },
+  };
 }

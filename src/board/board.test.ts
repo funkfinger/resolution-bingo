@@ -7,7 +7,12 @@ import {
   CENTER_SQUARE,
   createBoard,
   createStarterBoard,
+  emptyPlaces,
+  isSealed,
   isUntouchedStarter,
+  sealBoard,
+  seenBoard,
+  unsealBoard,
   defaultBoardTitle,
   findBingos,
   goalCount,
@@ -381,5 +386,49 @@ describe('a caption on a photo', () => {
 
   it('moves with its square', () => {
     expect(swapSquares(captioned, 0, 7).squares[7].caption).toBe('still warm!');
+  });
+});
+
+describe('sealing the card', () => {
+  const card = toggleSquare(setSquareTitle(createStarterBoard(), 0, 'Kayak a lake'), 0, NOW);
+
+  it('starts unsealed', () => {
+    expect(isSealed(createStarterBoard())).toBe(false);
+    expect(isSealed(createBoard())).toBe(false);
+  });
+
+  it('makes every empty square free, and keeps goals and done marks', () => {
+    expect(emptyPlaces(card)).toHaveLength(SQUARE_COUNT - 2);
+    const sealed = sealBoard(card);
+    expect(isSealed(sealed)).toBe(true);
+    expect(emptyPlaces(sealed)).toEqual([]);
+    expect(sealed.squares[0]).toBe(card.squares[0]);
+    expect(goalCount(sealed)).toBe(1);
+  });
+
+  it('unseals keeping everything, free squares made by sealing included', () => {
+    const unsealed = unsealBoard(sealBoard(card));
+    expect(isSealed(unsealed)).toBe(false);
+    expect(unsealed.squares).toEqual(sealBoard(card).squares);
+    expect(unsealBoard(card)).toBe(card);
+  });
+
+  it('shows no daubs while unsealed, and shows them again once sealed', () => {
+    const unsealed = unsealBoard(sealBoard(card));
+    expect(completedCount(seenBoard(unsealed))).toBe(0);
+    expect(seenBoard(unsealed).squares[0].title).toBe('Kayak a lake');
+    const sealed = sealBoard(card);
+    expect(seenBoard(sealed)).toBe(sealed);
+    expect(completedCount(seenBoard(sealed))).toBe(1);
+  });
+
+  it('keeps the seal when the card is renamed or its name cleared', () => {
+    const sealed = sealBoard(card);
+    expect(isSealed(setBoardTitle(sealed, 'Mine', 2027))).toBe(true);
+    expect(isSealed(setBoardTitle(setBoardTitle(sealed, 'Mine', 2027), '', 2027))).toBe(true);
+  });
+
+  it('is not an untouched card once sealed', () => {
+    expect(isUntouchedStarter(sealBoard(createStarterBoard()))).toBe(false);
   });
 });
