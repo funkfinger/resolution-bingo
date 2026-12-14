@@ -31,7 +31,7 @@ async function renderBoard(camera: Camera) {
   board = toggleSquare(board, 0);
   board = setSquareTitle(board, 1, 'Go bowling');
   board = setSquareFree(board, 2, true);
-  await saveBoard(board);
+  await saveBoard({ ...board, sealed: true });
   await render(<BoardScreen camera={camera} />);
   await screen.findByLabelText('My bingo board');
   return userEvent.setup();
@@ -186,7 +186,7 @@ describe('a photo on a goal', () => {
       await savePhotos({ 0: kite });
       let board = setSquareTitle(createBoard(), 0, 'Fly a kite');
       board = setSquareCaption(toggleSquare(board, 0), 0, 'windy!');
-      await saveBoard(board);
+      await saveBoard({ ...board, sealed: true });
       await render(<BoardScreen camera={fakeCamera()} />);
       await screen.findByLabelText('My bingo board');
       const user = userEvent.setup();

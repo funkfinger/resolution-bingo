@@ -3,6 +3,7 @@ import {
   createBoard,
   createStarterBoard,
   isFree,
+  isSealed,
   isUntouchedStarter,
   type Board,
   type Square,
@@ -16,6 +17,8 @@ export type SyncState = {
   pending: number[];
   /** The board's title was changed here and the server has not confirmed it. Left out otherwise. */
   titlePending?: true;
+  /** The card was sealed or unsealed here and the server has not confirmed it. Left out otherwise. */
+  sealedPending?: true;
   /**
    * Squares moved here that the server has not confirmed, oldest first. Left out when there
    * are none, so states saved before moves existed still load.
@@ -73,7 +76,8 @@ const isFilled = (square: Square | undefined) =>
  * An account with no board yet gets the starting card, middle square free.
  *
  * The board's title follows the same three rules; an empty title means
- * "not named yet".
+ * "not named yet". So does the seal: on a first sign-in, a card sealed here
+ * seals the account's, but an unsealed one leaves the account's as it is.
  */
 export function planSync(
   local: Board,
@@ -81,6 +85,7 @@ export function planSync(
   userId: string,
   remote: RemoteSquares,
   remoteTitle = '',
+  remoteSealed = false,
 ): { board: Board; state: SyncState } {
   const localTitle = local.title ?? '';
   // No squares and no name: this account has not had a card before.
@@ -88,13 +93,16 @@ export function planSync(
   let base = local;
   let pending: number[];
   let titlePending = false;
+  let sealedPending = false;
   let moves: Move[] = [];
   if (state.userId === userId) {
     pending = state.pending;
     titlePending = state.titlePending === true;
+    sealedPending = state.sealedPending === true;
     moves = state.moves ?? [];
   } else if (state.userId === null) {
     titlePending = localTitle !== '' && remoteTitle === '';
+    sealedPending = isSealed(local) && !remoteSealed;
     pending =
       isUntouchedStarter(local) && !firstCard
         ? []
@@ -112,9 +120,11 @@ export function planSync(
   // A move not yet sent speaks for its two places, as an unsent change does.
   const unsent = new Set([...pending, ...moves.flatMap((move) => [move.a, move.b])]);
   const title = titlePending ? localTitle : remoteTitle;
+  const sealed = sealedPending ? isSealed(local) : remoteSealed;
   return {
     board: {
       ...(title === '' ? {} : { title }),
+      ...(sealed ? { sealed: true as const } : {}),
       squares: base.squares.map((square, position) =>
         unsent.has(position) ? square : (remote.get(position) ?? EMPTY_SQUARE),
       ),
@@ -123,6 +133,7 @@ export function planSync(
       userId,
       pending,
       ...(titlePending ? { titlePending } : {}),
+      ...(sealedPending ? { sealedPending: true as const } : {}),
       ...(moves.length > 0 ? { moves } : {}),
     },
   };

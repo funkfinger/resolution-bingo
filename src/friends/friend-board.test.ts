@@ -36,7 +36,13 @@ const tables = (): Tables => ({
   boards: [
     { id: 'mine', owner_id: 'me', year: 2027, title: 'Mine' },
     { id: 'old', owner_id: 'ada', year: 2026, title: 'Last year' },
-    { id: 'adas', owner_id: 'ada', year: 2027, title: ' Year of Yes ' },
+    {
+      id: 'adas',
+      owner_id: 'ada',
+      year: 2027,
+      title: ' Year of Yes ',
+      sealed: true,
+    },
     { id: 'bobs', owner_id: 'bob', year: 2027, title: null },
   ],
   squares: [
@@ -84,6 +90,7 @@ describe('loadFriendBoard', () => {
     expect(found?.id).toBe('adas');
     const board = found!.board;
     expect(board.title).toBe('Year of Yes');
+    expect(board.sealed).toBe(true);
     expect(board.squares).toHaveLength(25);
     expect(board.squares[3]).toEqual({ title: 'Pottery', completedAt: null });
     expect(board.squares[4]).toEqual({ title: 'Nap', completedAt: '2027-02-03T04:05:06.000Z' });
@@ -96,6 +103,8 @@ describe('loadFriendBoard', () => {
     const found = await loadFriendBoard(fakeClient(tables()).client, 'bob', 2027);
     expect(found?.id).toBe('bobs');
     expect(found?.board).not.toHaveProperty('title');
+    // Not sealed: still being set up.
+    expect(found?.board).not.toHaveProperty('sealed');
   });
 
   it('says there is none when the friend has no board this year, without asking for squares', async () => {

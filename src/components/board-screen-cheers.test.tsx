@@ -17,7 +17,7 @@ async function renderBoard() {
   let board = setSquareTitle(createBoard(), 0, 'Fly a kite');
   board = setSquareTitle(board, 1, 'Go bowling');
   board = setSquareFree(board, 2, true);
-  await saveBoard(board);
+  await saveBoard({ ...board, sealed: true });
   await render(<BoardScreen />);
   await screen.findByLabelText('My bingo board');
   return userEvent.setup();

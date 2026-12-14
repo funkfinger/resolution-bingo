@@ -44,7 +44,7 @@ const camera: Camera = {
 async function renderBoard() {
   let board = setSquareTitle(createBoard(), 0, 'Fly a kite');
   board = toggleSquare(setSquareTitle(board, 1, 'Go bowling'), 1);
-  await saveBoard(board);
+  await saveBoard({ ...board, sealed: true });
   await render(<BoardScreen camera={camera} />);
   await screen.findByLabelText('My bingo board');
   return userEvent.setup();

@@ -2,7 +2,16 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { AppState, type AppStateStatus } from 'react-native';
 
-import { createBoard, createStarterBoard, setSquareTitle, type Board, type Square } from './board';
+import {
+  createBoard,
+  createStarterBoard,
+  isFree,
+  isSealed,
+  sealBoard,
+  setSquareTitle,
+  type Board,
+  type Square,
+} from './board';
 import type { RemoteBoard } from './board-remote';
 import type { Move } from './board-sync';
 import { loadBoard, loadSyncState, saveBoard, saveSyncState } from './board-storage';
@@ -24,17 +33,21 @@ function boardWith(goals: Record<number, string>): Board {
 /** A server board held in memory. `saved` is what the server would have. */
 function fakeServer(initial: [number, Square][] = []) {
   const saved = new Map(initial);
+  // Every call, in order, so a test can see a save waited for a move.
+  const log: string[] = [];
   const saveSquare = jest.fn(async (position: number, square: Square) => {
     saved.set(position, square);
   });
-  const name = { title: '' };
+  const name = { title: '', sealed: false };
+  const saveSealed = jest.fn(async (sealed: boolean) => {
+    log.push(sealed ? 'seal' : 'unseal');
+    name.sealed = sealed;
+  });
   const saveTitle = jest.fn(async (title: string) => {
     name.title = title;
   });
   const announceBingo = jest.fn(async () => {});
   const announceGoal = jest.fn(async (_position: number, _photo?: boolean) => {});
-  // Every call, in order, so a test can see a save waited for a move.
-  const log: string[] = [];
   saveSquare.mockImplementation(async (position: number, square: Square) => {
     log.push(`save ${position}`);
     saved.set(position, square);
@@ -47,8 +60,10 @@ function fakeServer(initial: [number, Square][] = []) {
   const open = jest.fn(async (): Promise<RemoteBoard> => ({
     squares: new Map(saved),
     title: name.title,
+    sealed: name.sealed,
     saveSquare,
     saveTitle,
+    saveSealed,
     swapSquares,
     announceGoal,
     announceBingo,
@@ -59,6 +74,7 @@ function fakeServer(initial: [number, Square][] = []) {
     log,
     saveSquare,
     saveTitle,
+    saveSealed,
     swapSquares,
     announceGoal,
     announceBingo,
@@ -701,5 +717,82 @@ describe('moving squares', () => {
     await settled(async () => expect((await loadSyncState()).moves).toBeUndefined());
     expect(server.announceBingo).not.toHaveBeenCalled();
     expect(server.announceGoal).not.toHaveBeenCalled();
+  });
+});
+
+describe('sealing the card', () => {
+  it('seals on the phone when signed out: empty squares become free', async () => {
+    await saveBoard(boardWith({ 0: 'Kayak a lake' }));
+    const server = fakeServer();
+    const { result } = await mount(null, server.open);
+    await act(async () => result.current.seal());
+    const board = result.current.board as Board;
+    expect(isSealed(board)).toBe(true);
+    expect(board.squares[0].title).toBe('Kayak a lake');
+    expect(board.squares.slice(1).every(isFree)).toBe(true);
+    expect(server.saveSealed).not.toHaveBeenCalled();
+    await settled(async () => expect(isSealed(await loadBoard())).toBe(true));
+  });
+
+  it('sends the freed squares, then the seal', async () => {
+    await saveBoard(boardWith({ 0: 'Kayak a lake', 1: 'Nap' }));
+    const server = fakeServer([
+      [0, goal('Kayak a lake')],
+      [1, goal('Nap')],
+    ]);
+    const { result } = await mount('me', server.open);
+    await settled(async () => expect((await loadSyncState()).userId).toBe('me'));
+    server.log.length = 0;
+    await act(async () => result.current.seal());
+    await settled(() => expect(server.name.sealed).toBe(true));
+    expect(server.log.at(-1)).toBe('seal');
+    expect(server.log.filter((call) => call.startsWith('save'))).toHaveLength(23);
+    expect(isFree(server.saved.get(24) as Square)).toBe(true);
+    await settled(async () => expect(await loadSyncState()).toEqual({ userId: 'me', pending: [] }));
+  });
+
+  it('unseals keeping everything, and tells the server', async () => {
+    await saveBoard(sealBoard(boardWith({ 0: 'Kayak a lake' })));
+    const server = fakeServer();
+    server.name.sealed = true;
+    const { result } = await mount('me', server.open);
+    await settled(async () => expect((await loadSyncState()).userId).toBe('me'));
+    const before = result.current.board as Board;
+    await act(async () => result.current.unseal());
+    expect(isSealed(result.current.board as Board)).toBe(false);
+    expect((result.current.board as Board).squares).toEqual(before.squares);
+    await settled(() => expect(server.name.sealed).toBe(false));
+  });
+
+  it("takes the account's seal from another device", async () => {
+    const server = fakeServer([[0, goal('Kayak a lake')]]);
+    server.name.sealed = true;
+    const { result } = await mount('me', server.open);
+    await settled(() => expect(isSealed(result.current.board as Board)).toBe(true));
+    expect(server.saveSealed).not.toHaveBeenCalled();
+  });
+
+  it('keeps a seal that could not be sent and sends it next time', async () => {
+    const server = fakeServer();
+    server.saveSealed.mockRejectedValueOnce(new Error('offline'));
+    const first = await mount('me', server.open);
+    await settled(async () => expect((await loadSyncState()).userId).toBe('me'));
+    await act(async () => first.result.current.seal());
+    await settled(() => expect(server.saveSealed).toHaveBeenCalledTimes(1));
+    expect(server.name.sealed).toBe(false);
+    expect((await loadSyncState()).sealedPending).toBe(true);
+    await first.unmount();
+
+    const second = await mount('me', server.open);
+    await settled(() => expect(server.name.sealed).toBe(true));
+    expect(isSealed(second.result.current.board as Board)).toBe(true);
+  });
+
+  it('does nothing when already sealed', async () => {
+    await saveBoard(sealBoard(createStarterBoard()));
+    const { result } = await mount(null, fakeServer().open);
+    const before = result.current.board;
+    await act(async () => result.current.seal());
+    expect(result.current.board).toBe(before);
   });
 });

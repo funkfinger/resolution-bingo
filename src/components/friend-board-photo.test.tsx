@@ -33,7 +33,7 @@ const link = (index: number) => ({
 function adasBoard(): Board {
   let board = setSquareTitle(createBoard(), 0, 'Fly a kite');
   board = setSquareCaption(toggleSquare(board, 0), 0, 'so windy');
-  return setSquareTitle(board, 1, 'Go bowling');
+  return { ...setSquareTitle(board, 1, 'Go bowling'), sealed: true };
 }
 
 async function renderBoard(loadPhotos: () => Promise<KeptPhotos>) {

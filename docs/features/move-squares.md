@@ -30,6 +30,9 @@ takes its place.
 
 ## Decided (Jay, 2026-12-12)
 
+Since sealing (2026-12-14, `seal-the-card.md`) squares move only while the card is unsealed, when
+nothing on it shows as done; a sealed card's squares don't move.
+
 1. Anything moves, done goals included. A move celebrates nothing and tells friends nothing,
    even one that lines up a bingo. Jay may seal the card once the goals are in (backlog, "Seal
    the card", `docs/product.md`), which would change this.

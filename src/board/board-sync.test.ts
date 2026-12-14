@@ -2,6 +2,8 @@ import {
   CENTER_SQUARE,
   createBoard,
   createStarterBoard,
+  isSealed,
+  sealBoard,
   setSquareFree,
   setSquareTitle,
   type Board,
@@ -268,5 +270,44 @@ describe('moves the server has not had yet', () => {
     const state = { userId: 'someone', pending: [], moves: [move(0, 1, 'B', 'A')] };
     const plan = planSync(boardWith({ 0: 'B', 1: 'A' }), state, 'me', new Map([[0, goal('X')]]));
     expect(plan.state).toEqual({ userId: 'me', pending: [] });
+  });
+});
+
+describe('planSync and the seal', () => {
+  const sealed = sealBoard(boardWith({ 0: 'Kayak a lake' }));
+  const unsealed = boardWith({ 0: 'Kayak a lake' });
+  const neverSynced = { userId: null, pending: [] };
+
+  it("takes the account's seal when nothing was changed here", () => {
+    const synced = { userId: 'me', pending: [] };
+    expect(isSealed(planSync(unsealed, synced, 'me', new Map(), '', true).board)).toBe(true);
+    expect(isSealed(planSync(sealed, synced, 'me', new Map(), '', false).board)).toBe(false);
+  });
+
+  it('keeps a seal or unseal made here that the server has not had', () => {
+    const unsent = { userId: 'me', pending: [], sealedPending: true as const };
+    const plan = planSync(sealed, unsent, 'me', new Map(), '', false);
+    expect(isSealed(plan.board)).toBe(true);
+    expect(plan.state.sealedPending).toBe(true);
+    expect(isSealed(planSync(unsealed, unsent, 'me', new Map(), '', true).board)).toBe(false);
+  });
+
+  it('on a first sign-in, seals the account with a card sealed here, and nothing else', () => {
+    const plan = planSync(sealed, neverSynced, 'me', new Map(), '', false);
+    expect(isSealed(plan.board)).toBe(true);
+    expect(plan.state.sealedPending).toBe(true);
+    const kept = planSync(unsealed, neverSynced, 'me', new Map(), '', true);
+    expect(isSealed(kept.board)).toBe(true);
+    expect(kept.state.sealedPending).toBeUndefined();
+  });
+
+  it("takes another account's seal as it is", () => {
+    const other = { userId: 'them', pending: [] };
+    expect(
+      isSealed(planSync(sealed, other, 'me', new Map([[0, goal('Nap')]]), '', false).board),
+    ).toBe(false);
+    expect(
+      isSealed(planSync(unsealed, other, 'me', new Map([[0, goal('Nap')]]), '', true).board),
+    ).toBe(true);
   });
 });

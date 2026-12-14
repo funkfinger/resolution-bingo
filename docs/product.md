@@ -111,12 +111,6 @@ Proposed, not designed or started. In no agreed order.
   JavaScript only (`board-print.ts`), so it can come over the air at any time.
 - Colour themes (Jay, 2026-12-10): card colours beyond light and dark, perhaps chosen with
   an app icon (`docs/features/app-icons.md`). JavaScript only.
-- Seal the card (Jay, 2026-12-12, to be talked through): once the goals are in, the card is
-  locked, and only then can goals be daubed. That would settle whether done goals should move
-  ([Move squares](features/move-squares.md): for now anything moves, and a move celebrates
-  nothing). Open: must every square be filled first, can goals still be edited or the card
-  unsealed, what happens to cards already daubed, and whether sealing is a celebrated moment
-  (a stamp, friends told).
 - Moving squares on the card itself (drag on the grid), not only in the list.
 - Goal text inside the daub: when a square is daubed, give its text enough
   padding that the words sit inside the blot instead of running past its edges.

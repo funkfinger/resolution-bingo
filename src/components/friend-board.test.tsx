@@ -15,7 +15,7 @@ import { announce } from '@/notifications/notifications';
 import { loadFriendBoard } from '@/friends/friend-board';
 import { lightPalette } from '@/theme';
 
-import { FriendBoard, friendBoardTitle, possessive } from './friend-board';
+import { FRIEND_NOT_SEALED, FriendBoard, friendBoardTitle, possessive } from './friend-board';
 
 jest.mock('@/notifications/notifications', () => ({ announce: jest.fn(async () => {}) }));
 jest.mock('@/friends/friend-board', () => ({ loadFriendBoard: jest.fn() }));
@@ -40,7 +40,7 @@ function adasBoard(): Board {
     board = toggleSquare(setSquareTitle(board, index, goal), index);
   });
   board = setSquareFree(board, 4, true);
-  return setSquareTitle(board, 7, 'Learn three chords on the ukulele');
+  return { ...setSquareTitle(board, 7, 'Learn three chords on the ukulele'), sealed: true };
 }
 
 async function renderBoard(board: Board | null = adasBoard(), friend = ada) {
@@ -70,6 +70,20 @@ describe('possessive and friendBoardTitle', () => {
     expect(possessive('Chris')).toBe("Chris'");
     expect(possessive('')).toBe("Your friend's");
     expect(friendBoardTitle('Ada', 2027)).toBe("Ada's Goals 2027");
+  });
+});
+
+describe('a friend still setting up their card', () => {
+  it('says it is not sealed yet, and shows no daubs or bingos', async () => {
+    const { sealed: _sealed, ...unsealed } = adasBoard();
+    await renderBoard(unsealed);
+    expect(screen.getByText(FRIEND_NOT_SEALED)).toBeOnTheScreen();
+    expect(screen.getByText('0 of 24 done')).toBeOnTheScreen();
+  });
+
+  it('says nothing of it once sealed', async () => {
+    await renderBoard();
+    expect(screen.queryByText(FRIEND_NOT_SEALED)).toBeNull();
   });
 });
 

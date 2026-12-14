@@ -1,6 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { createBoard, createStarterBoard, setSquareFree, setSquareTitle, toggleSquare } from './board';
+import {
+  createBoard,
+  createStarterBoard,
+  isSealed,
+  sealBoard,
+  setSquareFree,
+  setSquareTitle,
+  toggleSquare,
+  unsealBoard,
+} from './board';
 import {
   BOARD_STORAGE_KEY,
   SYNC_STORAGE_KEY,
@@ -135,5 +144,32 @@ describe('the board title in storage', () => {
       JSON.stringify({ userId: 'me', pending: [], titlePending: 'yes' }),
     );
     expect(await loadSyncState()).toEqual({ userId: null, pending: [] });
+  });
+});
+
+describe('the seal', () => {
+  it('is kept, sealed or not', async () => {
+    const sealed = sealBoard(createStarterBoard());
+    await saveBoard(sealed);
+    expect(await loadBoard()).toEqual(sealed);
+    await saveBoard(unsealBoard(sealed));
+    expect(await loadBoard()).toEqual(unsealBoard(sealed));
+  });
+
+  it('is worked out for a board saved before sealing: sealed if a goal is done', async () => {
+    const played = toggleSquare(setSquareTitle(createBoard(), 0, 'Kayak a lake'), 0);
+    await AsyncStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(played));
+    expect(isSealed(await loadBoard())).toBe(true);
+    await AsyncStorage.setItem(
+      BOARD_STORAGE_KEY,
+      JSON.stringify(setSquareTitle(createBoard(), 0, 'Kayak a lake')),
+    );
+    expect(isSealed(await loadBoard())).toBe(false);
+  });
+
+  it('is never read as from before once saved unsealed, even with a goal done', async () => {
+    const played = toggleSquare(setSquareTitle(createBoard(), 0, 'Kayak a lake'), 0);
+    await saveBoard(played);
+    expect(isSealed(await loadBoard())).toBe(false);
   });
 });

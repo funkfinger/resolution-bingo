@@ -19,10 +19,17 @@ jest.mock('@/components/bingo-sign', () => {
   };
 });
 
+/** A sealed card, being played, with its first `count` squares goals and `done` of them done. */
 function titled(count: number, done: number[] = []): Board {
   let board = createBoard();
   for (let i = 0; i < count; i++) board = setSquareTitle(board, i, `Goal ${i + 1}`);
   for (const i of done) board = toggleSquare(board, i);
+  return { ...board, sealed: true };
+}
+
+/** The same card being set up, where squares are moved. */
+function settingUp(count: number): Board {
+  const { sealed: _sealed, ...board } = titled(count);
   return board;
 }
 
@@ -107,15 +114,14 @@ describe('the daub landing', () => {
     );
   });
 
-  it('is felt when the goal was reworded in the same visit', async () => {
-    const user = await renderWith(titled(5));
+  it('is not felt for rewording a goal while the card is set up', async () => {
+    const user = await renderWith(settingUp(5));
     await user.press(screen.getByTestId('square-0'));
-    await press(user, 'Edit goal');
     await user.type(screen.getByLabelText('Goal'), '!');
-    await tick(user);
     await press(user, 'Save');
-    expect(felt).toEqual(['daub']);
-    expect(screen.getByLabelText('Square 1, Goal 1!, done')).toBeOnTheScreen();
+    expect(felt).toEqual([]);
+    expect(heard).toEqual([]);
+    expect(screen.getByLabelText('Square 1, Goal 1!, to do')).toBeOnTheScreen();
   });
 
   it('is not felt for looking at a goal, or at one already done', async () => {
@@ -255,7 +261,7 @@ describe('a sign that is earned', () => {
 
 describe('moving a square on the card', () => {
   it('picks a held square up with a light tap, and plays nothing more', async () => {
-    await renderWith(titled(3));
+    await renderWith(settingUp(3));
     await fireEvent(screen.getByTestId('square-0'), 'longPress');
     expect(felt).toEqual(['daub']);
     expect(heard).toEqual([]);
@@ -263,7 +269,7 @@ describe('moving a square on the card', () => {
   });
 
   it('swaps two squares on the card and keeps them that way', async () => {
-    await renderWith(titled(3));
+    await renderWith(settingUp(3));
     await fireEvent(screen.getByTestId('square-0'), 'accessibilityAction', {
       nativeEvent: { actionName: 'moveRight' },
     });

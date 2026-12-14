@@ -7,12 +7,14 @@ import { useUserId } from '@/account/use-user-id';
 import {
   defaultBoardTitle,
   completedCount,
+  emptyPlaces,
   findBingos,
   goalCount,
   isBlackout,
   isCompleted,
   isFree,
-  setSquareTitle,
+  isSealed,
+  seenBoard,
   toggleSquare,
   type Board,
 } from '@/board/board';
@@ -25,6 +27,7 @@ import { BoardList } from '@/components/board-list';
 import { BoardTitle } from '@/components/board-title';
 import { CheerList } from '@/components/cheers';
 import { PrintButton } from '@/components/print-button';
+import { SealButton } from '@/components/seal-button';
 import { ShareButton } from '@/components/share-button';
 import { SquareDetails, type DetailsDraft } from '@/components/square-details';
 import { SquareEditor } from '@/components/square-editor';
@@ -63,6 +66,13 @@ function celebrationBetween(before: Board, after: Board): Celebration | null {
   return findBingos(after).some((line) => !had.has(line.join())) ? 'BINGO!' : null;
 }
 
+/** What the card says under it, while it is set up and once it is sealed. */
+export const BOARD_HINT = {
+  unsealed: 'Tap a square to fill it in. Hold one to move it.',
+  sealed: 'Tap a goal to see it, and to daub it done.',
+  emptyOnSealed: 'Unseal your card to fill this square.',
+} as const;
+
 /** How long after the daub's tap the tap for a sign comes, so they are felt as two. */
 export const SIGN_HAPTIC_MS = 300;
 
@@ -89,9 +99,21 @@ export function BoardScreen({
   const palette = usePalette();
   const wide = useBoardMargin();
   const userId = useUserId(supabase);
-  const { board, setTitle, toggle, tellFriends, setFree, setCaption, rename, move } =
-    useBoard(userId);
-  // The Home and Lock Screen widget shows the card as it is here.
+  const {
+    board: kept,
+    setTitle,
+    toggle,
+    tellFriends,
+    setFree,
+    setCaption,
+    rename,
+    move,
+    seal,
+    unseal,
+  } = useBoard(userId);
+  // The card as its owner sees it: nothing daubed while it is being set up
+  // (`docs/features/seal-the-card.md`). The widget shows the same.
+  const board = kept === null ? null : seenBoard(kept);
   useCardWidget(board, widget);
   const { view, setView } = useBoardView();
   // What friends have left on my squares. Empty unless signed in and reachable.
@@ -137,6 +159,7 @@ export function BoardScreen({
     );
   }
 
+  const sealed = isSealed(board);
   const bingos = findBingos(board);
   // Squares the sweep has yet to reach are not mustard yet.
   const unswept = new Set((waiting?.steps ?? []).map((step) => step.index));
@@ -146,31 +169,13 @@ export function BoardScreen({
     bingos: bingos.length,
   });
   /**
-   * Saves what was changed in a square's details (`docs/features/square-details.md`, "Edit in
-   * place"). A goal just done is daubed now, back on the card: the daub drops, and a line it
+   * Saves what was changed in a goal's details on the sealed card: done or not, and its photo's
+   * caption. A goal just done is daubed now, back on the card: the daub drops, and a line it
    * finished is swept and celebrated.
    */
   const saveDetails = (index: number, draft: DetailsDraft) => {
     const before = board.squares[index];
     setShowing(null);
-    if (draft.kind === 'empty') {
-      // An emptied square is no longer done, so its photo goes too.
-      remove(index);
-      setTitle(index, '');
-      return;
-    }
-    if (draft.kind === 'free') {
-      if (!isFree(before)) {
-        remove(index);
-        setFree(index, true);
-      }
-      return;
-    }
-    let worded = board;
-    if (draft.title !== before.title) {
-      setTitle(index, draft.title);
-      worded = setSquareTitle(worded, index, draft.title);
-    }
     // A caption is the photo's, so it is kept only on a goal that has one.
     const caption = photos[index] === undefined ? '' : draft.caption;
     if (caption !== (before.caption ?? '')) setCaption(index, caption);
@@ -181,8 +186,8 @@ export function BoardScreen({
       toggle(index);
       return;
     }
-    const daubed = toggleSquare(worded, index);
-    const earned = celebrationBetween(worded, daubed);
+    const daubed = toggleSquare(board, index);
+    const earned = celebrationBetween(board, daubed);
     toggle(index, true);
     // Friends hear of it now, and whether it got a photo.
     tellFriends(index, photos[index] !== undefined);
@@ -192,7 +197,7 @@ export function BoardScreen({
     haptics.daub();
     sounds.daub();
     if (earned !== null && onCard) {
-      setWaiting({ steps: sweepOrder(worded, daubed), text: earned });
+      setWaiting({ steps: sweepOrder(board, daubed), text: earned });
     } else if (earned !== null) {
       // The sign's tap and its cheer come together, a moment after the daub's.
       const feel = earned === 'BLACKOUT!' ? haptics.blackout : haptics.bingo;
@@ -203,17 +208,29 @@ export function BoardScreen({
       setCelebration({ id: (celebration?.id ?? 0) + 1, text: earned });
     }
   };
+
+  /** Seals the card with a thump and a SEALED! sign. Friends are not told. */
+  const sealCard = () => {
+    seal();
+    haptics.daub();
+    sounds.daub();
+    setMoveNote(null);
+    setCelebration({ id: (celebration?.id ?? 0) + 1, text: 'SEALED!' });
+  };
+
   // The grid and the list are two views of one board, so they share these.
   const squares = {
     board,
     bingoSquares: new Set(bingos.flat().filter((index) => !unswept.has(index))),
-    // A tap never changes anything by itself: a goal or a free square opens
-    // its details (where "Mark done" is), an empty square opens the editor.
-    // Holding a square picks it up to move it (`docs/features/move-squares.md`).
+    // A tap never changes anything by itself. While the card is set up it opens the goal
+    // editor; once sealed, a goal or a free square opens its details (where Done is).
+    // Holding a square picks it up to move it, only while unsealed (`seal-the-card.md`).
     onPressSquare: (index: number) => {
       const square = board.squares[index];
-      if (square.title === '' && !isFree(square)) setEditing(index);
+      if (!sealed) setEditing(index);
+      else if (square.title === '' && !isFree(square)) setMoveNote(BOARD_HINT.emptyOnSealed);
       else {
+        setMoveNote(null);
         setShowing(index);
         // A friend may have cheered since the board was opened.
         friendsCheers.refresh();
@@ -269,8 +286,9 @@ export function BoardScreen({
       text={celebration.text}
       onDone={() => {
         setCelebration(null);
-        // The sign has had its moment: now, sometimes, Apple's "rate this app?".
-        void askForRating(reviews);
+        // The sign has had its moment: now, sometimes, Apple's "rate this app?". Not for sealing:
+        // nothing has been done yet.
+        if (celebration.text !== 'SEALED!') void askForRating(reviews);
       }}
     />
   );
@@ -312,7 +330,7 @@ export function BoardScreen({
           <BoardList
             {...squares}
             cheerCounts={counts}
-            onMoveSquare={(from, to) => void moveSquare(from, to)}
+            onMoveSquare={sealed ? undefined : (from, to) => void moveSquare(from, to)}
           />
           {sign}
         </View>
@@ -323,8 +341,8 @@ export function BoardScreen({
           landing={landing}
           onLanded={landed}
           sweep={sweep}
-          onLift={haptics.daub}
-          onMoveSquare={(from, to) => void moveSquare(from, to)}>
+          onLift={sealed ? undefined : haptics.daub}
+          onMoveSquare={sealed ? undefined : (from, to) => void moveSquare(from, to)}>
           {sign}
         </BoardGrid>
       )}
@@ -337,9 +355,18 @@ export function BoardScreen({
           </Text>
         ) : (
           <Text style={[styles.hint, { color: palette.textMuted }]}>
-            Tap a goal to see it, and to daub it done.
+            {sealed ? BOARD_HINT.sealed : BOARD_HINT.unsealed}
           </Text>
         )}
+        <SealButton
+          sealed={sealed}
+          empties={emptyPlaces(board).length}
+          onSeal={sealCard}
+          onUnseal={() => {
+            setMoveNote(null);
+            unseal();
+          }}
+        />
         {/* Under the card and its hint: these change how the card is seen, not the card. */}
         <View testID="board-controls" style={styles.controls}>
           <ViewSwitch view={view} onChange={setView} />
@@ -357,11 +384,9 @@ export function BoardScreen({
         <SquareDetails
           // A new visit to a square starts from the square as it is.
           key={showing}
-          haptics={haptics}
           square={board.squares[showing]}
           index={showing}
           inBingo={bingos.flat().includes(showing)}
-          taken={board.squares.map((square) => square.title)}
           onSave={(draft) => saveDetails(showing, draft)}
           onClose={() => setShowing(null)}
           photo={({ caption, onCaption }) => (

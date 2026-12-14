@@ -30,8 +30,9 @@ const reviews = {
 };
 const quiet = { daub: () => {}, bingo: () => {}, blackout: () => {} };
 
-async function renderWith(board: Board) {
-  await saveBoard(board);
+/** Sealed unless `settingUp`: squares are daubed only on a sealed card. */
+async function renderWith(board: Board, settingUp = false) {
+  await saveBoard(settingUp ? board : { ...board, sealed: true });
   await render(<BoardScreen reviews={reviews} haptics={quiet} />);
   await screen.findByLabelText('My bingo board');
   return userEvent.setup();
@@ -77,6 +78,17 @@ describe('asking for a rating', () => {
   it('does not ask for a goal that finishes no line', async () => {
     const user = await renderWith(titled(5, []));
     await daub(user, 'square-0');
+    expect(reviews.available).not.toHaveBeenCalled();
+    expect(reviews.ask).not.toHaveBeenCalled();
+  });
+
+  it('does not ask after the SEALED! sign: nothing has been done yet', async () => {
+    const user = await renderWith(titled(25, []), true);
+    await user.press(screen.getByRole('button', { name: 'Seal my card' }));
+    const sign = await theSign();
+    expect(sign).toHaveTextContent('SEALED!');
+    await user.press(sign);
+    expect(screen.queryByTestId('sign')).toBeNull();
     expect(reviews.available).not.toHaveBeenCalled();
     expect(reviews.ask).not.toHaveBeenCalled();
   });

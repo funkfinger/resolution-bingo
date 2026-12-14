@@ -11,8 +11,12 @@ export type RemoteBoard = {
   squares: RemoteSquares;
   /** Empty until the owner names the board. */
   title: string;
+  /** Whether the owner has sealed the card (`docs/features/seal-the-card.md`). */
+  sealed: boolean;
   saveSquare: (position: number, square: Square) => Promise<void>;
   saveTitle: (title: string) => Promise<void>;
+  /** Seals the card, or unseals it. */
+  saveSealed: (sealed: boolean) => Promise<void>;
   /**
    * Swaps two squares on the server, with the cheers on them. Fine to send twice: the server
    * does nothing if it already holds what the move says.
@@ -52,7 +56,7 @@ export async function openRemoteBoard(
   // Friends' boards are visible too, so ask for our own explicitly.
   const found = await client
     .from('boards')
-    .select('id, title')
+    .select('id, title, sealed')
     .eq('owner_id', userId)
     .eq('year', year)
     .maybeSingle();
@@ -60,14 +64,17 @@ export async function openRemoteBoard(
 
   let boardId: string;
   let title: string;
+  let sealed: boolean;
   if (found.data) {
     boardId = found.data.id;
     title = found.data.title ?? '';
+    sealed = found.data.sealed === true;
   } else {
     const created = await client.from('boards').insert({ year }).select('id, title').single();
     if (created.error) throw created.error;
     boardId = created.data.id;
     title = created.data.title ?? '';
+    sealed = false;
   }
 
   const rows = await client
@@ -84,8 +91,13 @@ export async function openRemoteBoard(
   return {
     squares,
     title,
+    sealed,
     async saveTitle(next) {
       const updated = await client.from('boards').update({ title: next }).eq('id', boardId);
+      if (updated.error) throw updated.error;
+    },
+    async saveSealed(next) {
+      const updated = await client.from('boards').update({ sealed: next }).eq('id', boardId);
       if (updated.error) throw updated.error;
     },
     // Update first, insert if there was nothing to update. An upsert would also
