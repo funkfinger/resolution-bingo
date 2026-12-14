@@ -56,12 +56,13 @@ describe('resetting progress', () => {
       `insert into public.cheers (board_id, position, from_user, emoji) values ($1, 0, $2, '🎉')`,
       [anaBoard, ben],
     );
-    await db.pool.query(
-      `insert into private.sent_notices (key, about) values
-       ('goal:' || $1 || ':0', $2), ('bingo:' || $1 || ':3', $2), ('blackout:' || $1, $2),
-       ('cheer:' || $1 || ':' || $3, $2), ('goal:' || $4 || ':0', $3)`,
-      [anaBoard, ana, ben, benBoard],
-    );
+    const notice = (key, about) =>
+      db.pool.query('insert into private.sent_notices (key, about) values ($1, $2)', [key, about]);
+    await notice(`goal:${anaBoard}:0`, ana);
+    await notice(`bingo:${anaBoard}:3`, ana);
+    await notice(`blackout:${anaBoard}`, ana);
+    await notice(`cheer:${anaBoard}:${ben}`, ana);
+    await notice(`goal:${benBoard}:0`, ben);
   });
 
   it('clears done marks and captions, and keeps the goals and free squares', async () => {
