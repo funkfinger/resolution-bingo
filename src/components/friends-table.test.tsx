@@ -6,7 +6,12 @@ import {
   userEvent,
   waitFor,
 } from "@testing-library/react-native";
-import { Linking, StyleSheet } from "react-native";
+import {
+  AppState,
+  Linking,
+  StyleSheet,
+  type AppStateStatus,
+} from "react-native";
 
 import { NOTIFICATIONS_STORAGE_KEY } from "@/notifications/notifications";
 import type { Permission, Push } from "@/notifications/push";
@@ -69,13 +74,51 @@ async function renderHearing(onOpen = jest.fn()) {
   return userEvent.setup();
 }
 
+let heard: ((state: AppStateStatus) => void)[];
+
 beforeEach(async () => {
   jest.clearAllMocks();
   await AsyncStorage.clear();
   server();
+  heard = [];
+  jest.spyOn(AppState, "addEventListener").mockImplementation((_type, listener) => {
+    heard.push(listener as (state: AppStateStatus) => void);
+    return { remove: () => {} } as unknown as ReturnType<
+      typeof AppState.addEventListener
+    >;
+  });
 });
 
 describe("FriendsTable", () => {
+  it("reads the choices again when the app comes back to the front", async () => {
+    await renderHearing();
+    // Another device ticks Ada's goals back on and turns off Bo's bingos.
+    rpc.mockImplementation(async (name: string) =>
+      name === "my_notice_choices"
+        ? {
+            data: [
+              { friend: "ada", goals: true, bingos: true, blackouts: true },
+              { friend: "bo", goals: true, bingos: false, blackouts: true },
+            ],
+            error: null,
+          }
+        : { error: null },
+    );
+    heard.forEach((listener) => listener("background"));
+    expect(
+      screen.getByRole("checkbox", { name: "Ada: square" }),
+    ).not.toBeChecked();
+    heard.forEach((listener) => listener("active"));
+    await waitFor(() =>
+      expect(
+        screen.getByRole("checkbox", { name: "Ada: square" }),
+      ).toBeChecked(),
+    );
+    expect(
+      screen.getByRole("checkbox", { name: `${UNNAMED_FRIEND}: bingo` }),
+    ).not.toBeChecked();
+  });
+
   it("has a row for each friend that opens their card, and no heading row", async () => {
     const onOpen = jest.fn();
     await render(
