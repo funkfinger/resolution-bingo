@@ -1,7 +1,8 @@
 # Seal the card
 
-Status: designed (2026-12-14), being built. Jay set the rules and took the proposed answers to
-the open questions the same day.
+Status: built and rolled out (2026-12-14, pull request 165). Jay set the rules and took the
+proposed answers to the open questions the same day. Policy published, migration applied and the
+app published over the air that day; seen in a browser, not yet tried on a phone.
 
 ## The story
 
