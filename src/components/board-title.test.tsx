@@ -2,7 +2,7 @@ import { fireEvent, render, screen, userEvent } from '@testing-library/react-nat
 
 import { BOARD_TITLE_MAX } from '@/board/board';
 
-import { BoardTitle } from './board-title';
+import { BoardTitle, TITLE_COPY } from './board-title';
 
 async function renderTitle(title = '') {
   const onChange = jest.fn();
@@ -27,6 +27,11 @@ describe('BoardTitle', () => {
     expect(field()).toHaveProp('value', '');
     expect(field()).toHaveProp('placeholder', 'My Goals 2027');
     expect(field()).toHaveProp('maxLength', BOARD_TITLE_MAX);
+  });
+
+  it('has no stamp while the card is set up', async () => {
+    await renderTitle('Mine');
+    expect(screen.queryByTestId('sealed-stamp')).not.toBeOnTheScreen();
   });
 
   it('opens a named board starting from its name', async () => {
@@ -72,5 +77,57 @@ describe('BoardTitle', () => {
     await user.press(screen.getByRole('button', { name: 'Mine' }));
     await user.clear(field());
     expect(onChange).toHaveBeenCalledWith('');
+  });
+
+  describe('on a sealed card', () => {
+    async function renderSealed() {
+      const onChange = jest.fn();
+      const onUnseal = jest.fn();
+      await render(
+        <BoardTitle
+          title="Mine"
+          fallback="My Goals 2027"
+          onChange={onChange}
+          sealed
+          onUnseal={onUnseal}
+        />,
+      );
+      return { user: userEvent.setup(), onChange, onUnseal };
+    }
+    const title = () => screen.getByRole('button', { name: 'Mine, sealed' });
+
+    it('shows a SEALED stamp behind the name', async () => {
+      await renderSealed();
+      expect(screen.getByTestId('sealed-stamp')).toBeOnTheScreen();
+      expect(screen.getByText('SEALED')).toBeOnTheScreen();
+    });
+
+    it('asks first: unseal to edit, rename, or not now', async () => {
+      const { user, onUnseal } = await renderSealed();
+      await user.press(title());
+      expect(screen.getByRole('header', { name: TITLE_COPY.choose })).toBeOnTheScreen();
+      expect(screen.getByText(TITLE_COPY.about)).toBeOnTheScreen();
+      expect(screen.queryByLabelText('Board title')).not.toBeOnTheScreen();
+      await user.press(screen.getByRole('button', { name: TITLE_COPY.unseal }));
+      expect(onUnseal).toHaveBeenCalledTimes(1);
+      expect(screen.queryByText(TITLE_COPY.choose)).not.toBeOnTheScreen();
+    });
+
+    it('renames from there, without unsealing', async () => {
+      const { user, onUnseal } = await renderSealed();
+      await user.press(title());
+      await user.press(screen.getByRole('button', { name: TITLE_COPY.rename }));
+      expect(field()).toHaveProp('value', 'Mine');
+      expect(onUnseal).not.toHaveBeenCalled();
+    });
+
+    it('closes on Not now, changing nothing', async () => {
+      const { user, onUnseal, onChange } = await renderSealed();
+      await user.press(title());
+      await user.press(screen.getByRole('button', { name: TITLE_COPY.notNow }));
+      expect(screen.queryByText(TITLE_COPY.choose)).not.toBeOnTheScreen();
+      expect(onUnseal).not.toHaveBeenCalled();
+      expect(onChange).not.toHaveBeenCalled();
+    });
   });
 });

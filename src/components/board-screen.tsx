@@ -21,13 +21,13 @@ import {
 import { useBoard } from '@/board/use-board';
 import { useBoardView } from '@/board/use-board-view';
 import { BingoSign, type Celebration } from '@/components/bingo-sign';
-import { BoardBanner, progressLine } from '@/components/board-banner';
+import { BoardBanner, progressLine, setupLine } from '@/components/board-banner';
 import { BoardGrid } from '@/components/board-grid';
 import { BoardList } from '@/components/board-list';
 import { BoardTitle } from '@/components/board-title';
 import { CheerList } from '@/components/cheers';
 import { PrintButton } from '@/components/print-button';
-import { SealButton } from '@/components/seal-button';
+import { SEAL_COPY, SealButton } from '@/components/seal-button';
 import { ShareButton } from '@/components/share-button';
 import { SquareDetails, type DetailsDraft } from '@/components/square-details';
 import { SquareEditor } from '@/components/square-editor';
@@ -122,6 +122,8 @@ export function BoardScreen({
   const { photos, busy, problem, add, remove, move: movePhotos } = usePhotos(camera, userId);
   // Why the last move didn't happen, shown over the list until the next one does.
   const [moveNote, setMoveNote] = useState<string | null>(null);
+  // The seal stamp is being held: the hint says what sealing will do.
+  const [holding, setHolding] = useState(false);
   const [editing, setEditing] = useState<number | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
   // A tapped notification about a cheer opens that goal's details.
@@ -163,11 +165,10 @@ export function BoardScreen({
   const bingos = findBingos(board);
   // Squares the sweep has yet to reach are not mustard yet.
   const unswept = new Set((waiting?.steps ?? []).map((step) => step.index));
-  const progress = progressLine({
-    done: completedCount(board),
-    goals: goalCount(board),
-    bingos: bingos.length,
-  });
+  const empties = emptyPlaces(board).length;
+  const progress = sealed
+    ? progressLine({ done: completedCount(board), goals: goalCount(board), bingos: bingos.length })
+    : setupLine({ goals: goalCount(board), empties });
   /**
    * Saves what was changed in a goal's details on the sealed card: done or not, and its photo's
    * caption. A goal just done is daubed now, back on the card: the daub drops, and a line it
@@ -306,7 +307,16 @@ export function BoardScreen({
       <BoardBanner />
       {/* The name and the count read as one heading, so they sit close. */}
       <View style={styles.heading}>
-        <BoardTitle title={board.title ?? ''} fallback={defaultBoardTitle()} onChange={rename} />
+        <BoardTitle
+          title={board.title ?? ''}
+          fallback={defaultBoardTitle()}
+          onChange={rename}
+          sealed={sealed}
+          onUnseal={() => {
+            setMoveNote(null);
+            unseal();
+          }}
+        />
         <Text
           accessibilityLabel={progress.replace(' • ', ', ')}
           numberOfLines={1}
@@ -355,28 +365,39 @@ export function BoardScreen({
           </Text>
         ) : (
           <Text style={[styles.hint, { color: palette.textMuted }]}>
-            {sealed ? BOARD_HINT.sealed : BOARD_HINT.unsealed}
+            {sealed
+              ? BOARD_HINT.sealed
+              : holding
+                ? SEAL_COPY.sealing(empties)
+                : BOARD_HINT.unsealed}
           </Text>
         )}
-        <SealButton
-          sealed={sealed}
-          empties={emptyPlaces(board).length}
-          onSeal={sealCard}
-          onUnseal={() => {
-            setMoveNote(null);
-            unseal();
-          }}
-        />
-        {/* Under the card and its hint: these change how the card is seen, not the card. */}
+        {/* Under the card and its hint: how the card is seen, then sealing it while it is set
+            up, or printing and sharing it once it is sealed (nothing to print or share before). */}
         <View testID="board-controls" style={styles.controls}>
           <ViewSwitch view={view} onChange={setView} />
-          <PrintButton board={board} title={board.title ?? defaultBoardTitle()} photos={photos} />
-          <ShareButton
-            client={supabase}
-            userId={userId}
-            board={board}
-            title={board.title ?? defaultBoardTitle()}
-          />
+          {sealed ? (
+            <>
+              <PrintButton
+                board={board}
+                title={board.title ?? defaultBoardTitle()}
+                photos={photos}
+              />
+              <ShareButton
+                client={supabase}
+                userId={userId}
+                board={board}
+                title={board.title ?? defaultBoardTitle()}
+              />
+            </>
+          ) : (
+            <SealButton
+              empties={empties}
+              onSeal={sealCard}
+              onHolding={setHolding}
+              onTick={haptics.daub}
+            />
+          )}
         </View>
       </View>
 

@@ -58,6 +58,15 @@ const PICTURES = {
     FREE,
     goal('Nap'),
   ],
+  // The card from "Fill your card", sealed: its empty square is now free.
+  seal: [
+    goal('Try a pottery class'),
+    goal('See a comet'),
+    FREE,
+    goal('Karaoke night'),
+    FREE,
+    goal('Nap'),
+  ],
   daub: [goal('Kayak a lake'), done('See a comet'), goal('Bake sourdough')],
   bingo: [
     done('Nap'),
@@ -189,6 +198,16 @@ function Picture({ picture }: { picture: IntroPicture }) {
   switch (picture) {
     case 'fill':
       return <CardPiece squares={PICTURES.fill} columns={3} width={288} />;
+    case 'seal':
+      return (
+        <View style={styles.centred}>
+          <CardPiece squares={PICTURES.seal} columns={3} width={288} />
+          {/* The board's own sign, as it shows when a card is sealed. */}
+          <View style={styles.sign}>
+            <SignFace text="SEALED!" />
+          </View>
+        </View>
+      );
     case 'daub':
       return <CardPiece squares={PICTURES.daub} columns={3} width={288} />;
     case 'bingo':
