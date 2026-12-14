@@ -18,7 +18,7 @@ When a build is made, give those lines its number and date.
 - The photo buttons on a finished goal say "Take photo" and "Choose photo", so they fit their boxes.
 - A goal's details are new: change its words in place with the pencil, tick Done to open a drawer for photographic evidence, and Cancel or Save. Nothing changes until Save, and then the daub lands on the card. Make it a free square or delete it from under the pencil too.
 
-## 1.3.0, build 22 (2026-12-12, TestFlight; sent to App Review)
+## 1.3.0, build 22 (2026-12-12, TestFlight; on the App Store)
 
 Everything here also reached build 21 over the air; build 22 has it built in.
 
