@@ -365,10 +365,12 @@ As built:
   the field for it.
 - **Report email** (`supabase/functions/report-email`): each photo's line gains its caption.
 
-Before it reaches anyone, in this order (`release-server-change`, each step Jay's yes): apply
-the migration (the app reads the new column, so an app without the migration would lose the
-card), deploy `report-email`, publish the privacy policy's new line, then merge. App Privacy's
-answers already have "Other User Content", which covers it.
+Rolled out 2026-12-13, in this order, on Jay's yes ("do all 4"): the database backed up, the
+migration applied (read back from the migration list), `report-email` deployed (answers 401 to
+someone not signed in), the privacy policy published (the live page mentions captions), then
+pull request 161 merged and published over the air. App Privacy's answers already have "Other
+User Content", which covers it. Seen in a browser (write, Save, reopen, light and dark); not yet
+on a phone, and no caption has yet travelled to a friend or into a report email.
 
 Claude's choices, open to change: 80 characters; one line; nothing shown when it is empty; the
 words "Add a caption".
