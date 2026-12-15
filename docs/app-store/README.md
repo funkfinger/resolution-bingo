@@ -63,9 +63,11 @@ new (`08` now shows Done ticked, so the blot and the photo buttons are in it); `
 and `06` are not used by the captioned set and were left as they were. The pictures came from a
 Release build on the simulator, since Expo Go can't run the app any more (the skill says how).
 The widget shot is unchanged. The iPad set's five were retaken the same way the same day, on the
-iPad Pro 13-inch (M5) simulator (the comet crop in `shots.json` moved a little). Not uploaded:
-they go up under new names (`iphone-1-fun-things-140.png`, `ipad-1-fun-things-140.png` and so
-on) once Jay says go.
+iPad Pro 13-inch (M5) simulator (the comet crop in `shots.json` moved a little). Uploaded to 1.4.0
+the same day through the API, under new names (`iphone-1-fun-things-140.png` to
+`iphone-5-share-your-progress-140.png`, then the unchanged `iphone-6-progress-at-a-glance.png`;
+`ipad-1-fun-things-140.png` to `ipad-5-share-your-progress-140.png`), and read back with `look`:
+six on iPhone, five on iPad, in that order.
 
 ## Retaking them
 
