@@ -11,11 +11,21 @@ import { usePalette } from '@/theme';
 /** What the question before printing says. */
 export const PRINT_COPY = {
   title: 'Print your card',
-  ask: 'Print it with your daubs on, or clean, to daub by hand?',
-  daubed: 'With my daubs',
-  clean: 'Clean card',
+  /** With a goal done. */
+  ask: 'With your daubs on, or clean, to daub by hand? Black and white saves ink.',
+  /** With nothing done yet. */
+  askLook: 'In colour, or in black and white to save ink?',
+  colourDaubed: 'Colour, with my daubs',
+  colourClean: 'Colour, clean',
+  blackDaubed: 'Black and white, with my daubs',
+  blackClean: 'Black and white, clean',
+  colour: 'Colour',
+  black: 'Black and white',
   cancel: 'Not now',
 } as const;
+
+/** How a card is printed: with its daubs or clean, in colour or black and white. */
+export type PrintLook = { daubed: boolean; colour: boolean };
 
 /**
  * The photos on done goals, each made small and ready for the page. The
@@ -55,13 +65,20 @@ export async function photosForPrint(
 export async function printBoard(
   board: Board,
   title: string,
-  daubed: boolean,
+  { daubed, colour }: PrintLook,
   photos: ShownPhotos = {},
   picture: PrintPicture = printPicture,
 ): Promise<void> {
   try {
     const pictures = daubed ? await photosForPrint(board, photos, picture) : {};
-    await Print.printAsync({ html: boardPrintHtml(board, title, { daubed, photos: pictures }) });
+    await Print.printAsync({
+      html: boardPrintHtml(board, title, {
+        daubed,
+        colour,
+        photos: pictures,
+        ios: Platform.OS === 'ios',
+      }),
+    });
   } catch {
     // On iOS, closing the dialog without printing is reported as a failure.
     // It can't be told apart from a real one, and the dialog shows its own
@@ -80,25 +97,30 @@ type Props = {
 };
 
 /**
- * The printer button in the board's header. With goals done it asks first
- * whether to print the daubs; with none there is nothing to choose.
+ * The printer button in the board's header. It asks first: colour or black and white and, with
+ * goals done, whether to print the daubs. One question, so printing stays one more tap.
  */
 export function PrintButton({ board, title, photos, picture }: Props) {
   const palette = usePalette();
   // On the web the print call prints the page on screen, not the card.
   if (Platform.OS === 'web') return null;
 
+  const print = (look: PrintLook) => () => void printBoard(board, title, look, photos, picture);
   const onPress = () => {
+    // Nothing done: nothing to daub, so only colour or black and white.
     if (completedCount(board) === 0) {
-      void printBoard(board, title, false);
+      Alert.alert(PRINT_COPY.title, PRINT_COPY.askLook, [
+        { text: PRINT_COPY.colour, onPress: print({ daubed: false, colour: true }) },
+        { text: PRINT_COPY.black, onPress: print({ daubed: false, colour: false }) },
+        { text: PRINT_COPY.cancel, style: 'cancel' },
+      ]);
       return;
     }
     Alert.alert(PRINT_COPY.title, PRINT_COPY.ask, [
-      {
-        text: PRINT_COPY.daubed,
-        onPress: () => void printBoard(board, title, true, photos, picture),
-      },
-      { text: PRINT_COPY.clean, onPress: () => void printBoard(board, title, false) },
+      { text: PRINT_COPY.colourDaubed, onPress: print({ daubed: true, colour: true }) },
+      { text: PRINT_COPY.colourClean, onPress: print({ daubed: false, colour: true }) },
+      { text: PRINT_COPY.blackDaubed, onPress: print({ daubed: true, colour: false }) },
+      { text: PRINT_COPY.blackClean, onPress: print({ daubed: false, colour: false }) },
       { text: PRINT_COPY.cancel, style: 'cancel' },
     ]);
   };

@@ -73,6 +73,10 @@ because I have been away.
   **Changed 2026-12-08 (Jay):** the card and the button are gone. The
   checkboxes under each friend are always there, empty until notifications
   are on, and a tap on one asks. The dialog with a new friend's news stays.
+  **Changed 2026-12-14 (Jay):** empty boxes while this phone had
+  notifications off looked like the choices had been lost. Now they are
+  greyed and still show what the account chose, under "Notifications are off
+  on this phone. Tap a box to turn them on." Each word sits under its box.
 - One notification per cheer. Changing the emoji on a cheer sends nothing.
   No bundling.
 - Tapping a cheer notification opens that goal's details.
@@ -158,7 +162,9 @@ change before this ships** (`docs/website-handoff.md`,
   quiet button after a "Not now". Now the per-friend checkboxes in
   `FriendsTable` show whenever the phone has notifications at all (never in a
   browser). While notifications are off (never asked, "not now", or switched
-  off on Account) every box is empty and a tap on any of them turns
+  off on Account) every box is greyed, with a line over the table saying so;
+  once the phone has been asked, the boxes show the account's choices, faint
+  (never asked, they are empty), and a tap on any of them turns
   notifications on: Apple's question if the phone was never asked, and after a
   yes everything is ticked for every friend, cheers and new friends included,
   as before. Nothing is saved about the box that was tapped. If the phone's

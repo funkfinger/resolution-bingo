@@ -751,17 +751,19 @@ describe('sealing the card', () => {
     await settled(async () => expect(await loadSyncState()).toEqual({ userId: 'me', pending: [] }));
   });
 
-  it('unseals keeping everything, and tells the server', async () => {
-    await saveBoard(sealBoard(boardWith({ 0: 'Kayak a lake' })));
+  it('unseals, giving back the squares that were empty, and tells the server', async () => {
+    const set = boardWith({ 0: 'Kayak a lake' });
+    await saveBoard(sealBoard(set));
     const server = fakeServer();
     server.name.sealed = true;
     const { result } = await mount('me', server.open);
     await settled(async () => expect((await loadSyncState()).userId).toBe('me'));
-    const before = result.current.board as Board;
     await act(async () => result.current.unseal());
     expect(isSealed(result.current.board as Board)).toBe(false);
-    expect((result.current.board as Board).squares).toEqual(before.squares);
+    expect((result.current.board as Board).squares).toEqual(set.squares);
     await settled(() => expect(server.name.sealed).toBe(false));
+    // The squares made empty again reach the server too.
+    expect(server.saved.get(1)).toEqual({ title: '', completedAt: null });
   });
 
   it("takes the account's seal from another device", async () => {

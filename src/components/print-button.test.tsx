@@ -17,7 +17,11 @@ const printAsync = jest.mocked(Print.printAsync);
 let alert: jest.SpyInstance;
 
 const TITLE = 'My Goals 2027';
-const goals: Board = setSquareTitle(setSquareTitle(createBoard(), 0, 'Try pottery'), 1, 'See a play');
+const goals: Board = setSquareTitle(
+  setSquareTitle(createBoard(), 0, 'Try pottery'),
+  1,
+  'See a play',
+);
 const daubed: Board = toggleSquare(goals, 0);
 
 beforeEach(() => {
@@ -42,40 +46,47 @@ function answers(): Record<string, AlertButton> {
 }
 
 describe('PrintButton', () => {
-  it('prints straight away when nothing is done yet', async () => {
+  it('asks only colour or black and white when nothing is done yet', async () => {
     await pressPrint(goals);
-    expect(alert).not.toHaveBeenCalled();
-    expect(printAsync).toHaveBeenCalledTimes(1);
-    expect(printAsync).toHaveBeenCalledWith({
-      html: boardPrintHtml(goals, TITLE, { daubed: false }),
-    });
+    expect(alert).toHaveBeenCalledWith(PRINT_COPY.title, PRINT_COPY.askLook, expect.any(Array));
+    expect(Object.keys(answers())).toEqual([
+      PRINT_COPY.colour,
+      PRINT_COPY.black,
+      PRINT_COPY.cancel,
+    ]);
+    expect(printAsync).not.toHaveBeenCalled();
+    answers()[PRINT_COPY.black].onPress?.();
+    await waitFor(() =>
+      expect(printAsync).toHaveBeenCalledWith({
+        html: boardPrintHtml(goals, TITLE, { daubed: false, colour: false, ios: true }),
+      }),
+    );
   });
 
-  it('asks daubed or clean when a goal is done, and prints nothing until answered', async () => {
+  it('asks colour or black and white, with daubs or clean, when a goal is done', async () => {
     await pressPrint(daubed);
     expect(alert).toHaveBeenCalledWith(PRINT_COPY.title, PRINT_COPY.ask, expect.any(Array));
     expect(Object.keys(answers())).toEqual([
-      PRINT_COPY.daubed,
-      PRINT_COPY.clean,
+      PRINT_COPY.colourDaubed,
+      PRINT_COPY.colourClean,
+      PRINT_COPY.blackDaubed,
+      PRINT_COPY.blackClean,
       PRINT_COPY.cancel,
     ]);
     expect(printAsync).not.toHaveBeenCalled();
   });
 
-  it('prints the daubs when asked to', async () => {
+  it.each([
+    [PRINT_COPY.colourDaubed, { daubed: true, colour: true }],
+    [PRINT_COPY.colourClean, { daubed: false, colour: true }],
+    [PRINT_COPY.blackDaubed, { daubed: true, colour: false }],
+    [PRINT_COPY.blackClean, { daubed: false, colour: false }],
+  ])('prints "%s" as chosen', async (answer, look) => {
     await pressPrint(daubed);
-    answers()[PRINT_COPY.daubed].onPress?.();
-    const html = boardPrintHtml(daubed, TITLE, { daubed: true });
-    expect(html).toContain('class="blot"');
+    answers()[answer].onPress?.();
+    const html = boardPrintHtml(daubed, TITLE, { ...look, ios: true });
+    expect(html.includes('class="blot"')).toBe(look.daubed);
     await waitFor(() => expect(printAsync).toHaveBeenCalledWith({ html }));
-  });
-
-  it('prints a clean card when asked to', async () => {
-    await pressPrint(daubed);
-    answers()[PRINT_COPY.clean].onPress?.();
-    const html = boardPrintHtml(daubed, TITLE, { daubed: false });
-    expect(html).not.toContain('class="blot"');
-    expect(printAsync).toHaveBeenCalledWith({ html });
   });
 
   it('prints nothing on "Not now"', async () => {
@@ -94,18 +105,36 @@ describe('PrintButton', () => {
   });
 });
 
+const colourClean = { daubed: false, colour: true };
+const colourDaubed = { daubed: true, colour: true };
+
 describe('printBoard', () => {
+  it('lays the page out for iOS on an iPhone, and for a browser elsewhere', async () => {
+    await printBoard(goals, TITLE, colourClean);
+    expect(printAsync).toHaveBeenLastCalledWith({
+      html: boardPrintHtml(goals, TITLE, { ...colourClean, ios: true }),
+    });
+    const os = jest.replaceProperty(Platform, 'OS', 'android');
+    await printBoard(goals, TITLE, colourClean);
+    expect(printAsync).toHaveBeenLastCalledWith({
+      html: boardPrintHtml(goals, TITLE, colourClean),
+    });
+    os.restore();
+  });
+
   it('says nothing when the dialog is closed without printing', async () => {
     printAsync.mockRejectedValue(new Error('Printing did not complete'));
-    await expect(printBoard(goals, TITLE, false)).resolves.toBeUndefined();
+    await expect(printBoard(goals, TITLE, colourClean)).resolves.toBeUndefined();
   });
 
   it('says nothing when a photo cannot be made ready either', async () => {
     const picture = jest.fn(async () => {
       throw new Error('no');
     });
-    await expect(printBoard(daubed, TITLE, true, photos, picture)).resolves.toBeUndefined();
-    expect(printAsync).toHaveBeenCalledWith({ html: boardPrintHtml(daubed, TITLE, { daubed: true }) });
+    await expect(printBoard(daubed, TITLE, colourDaubed, photos, picture)).resolves.toBeUndefined();
+    expect(printAsync).toHaveBeenCalledWith({
+      html: boardPrintHtml(daubed, TITLE, { ...colourDaubed, ios: true }),
+    });
   });
 });
 
@@ -119,9 +148,13 @@ describe('photos on the printed card', () => {
     const picture = jest.fn(async (uri: string) => made(uri));
     await render(<PrintButton board={daubed} title={TITLE} photos={photos} picture={picture} />);
     await userEvent.setup().press(screen.getByRole('button', { name: 'Print your board' }));
-    answers()[PRINT_COPY.daubed].onPress?.();
+    answers()[PRINT_COPY.colourDaubed].onPress?.();
 
-    const html = boardPrintHtml(daubed, TITLE, { daubed: true, photos: { 0: made(kite.uri) } });
+    const html = boardPrintHtml(daubed, TITLE, {
+      ...colourDaubed,
+      photos: { 0: made(kite.uri) },
+      ios: true,
+    });
     await waitFor(() => expect(printAsync).toHaveBeenCalledWith({ html }));
     expect(html).toContain('class="photo"');
     expect(picture).toHaveBeenCalledTimes(1);
@@ -130,10 +163,10 @@ describe('photos on the printed card', () => {
 
   it('are not on a clean card, and are not even made ready', async () => {
     const picture = jest.fn(async (uri: string) => made(uri));
-    await printBoard(daubed, TITLE, false, photos, picture);
+    await printBoard(daubed, TITLE, colourClean, photos, picture);
     expect(picture).not.toHaveBeenCalled();
     expect(printAsync).toHaveBeenCalledWith({
-      html: boardPrintHtml(daubed, TITLE, { daubed: false }),
+      html: boardPrintHtml(daubed, TITLE, { ...colourClean, ios: true }),
     });
   });
 

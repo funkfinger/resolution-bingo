@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { render, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
 
 import { createBoard, setSquareTitle, toggleSquare, type Board } from '@/board/board';
 import { saveBoard } from '@/board/board-storage';
@@ -84,7 +84,10 @@ describe('asking for a rating', () => {
 
   it('does not ask after the SEALED! sign: nothing has been done yet', async () => {
     const user = await renderWith(titled(25, []), true);
-    await user.press(screen.getByRole('button', { name: 'Seal my card' }));
+    // Sealed as VoiceOver does it, at once.
+    await fireEvent(screen.getByRole('button', { name: 'Seal my card' }), 'accessibilityAction', {
+      nativeEvent: { actionName: 'activate' },
+    });
     const sign = await theSign();
     expect(sign).toHaveTextContent('SEALED!');
     await user.press(sign);

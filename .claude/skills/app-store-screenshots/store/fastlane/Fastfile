@@ -143,3 +143,30 @@ lane :place do |options|
   } })
   UI.message("After: #{placed(api, localization.id, group).map { |p| p[:name] }.join(', ')}")
 end
+
+desc 'List the app\'s versions and their states. Changes nothing.'
+lane :versions do
+  connect
+  app = Spaceship::ConnectAPI::App.find(BUNDLE_ID)
+  app.get_app_store_versions.each { |v| UI.message("#{v.version_string}: #{v.app_store_state} (#{v.platform})") }
+end
+
+desc 'Create a new iOS App Store version, in Prepare for Submission. version:1.4.0'
+lane :create_version do |options|
+  api = connect
+  app = Spaceship::ConnectAPI::App.find(BUNDLE_ID)
+  number = options.fetch(:version)
+  if app.get_app_store_versions.any? { |v| v.version_string == number }
+    UI.message("#{number} exists already; nothing done.")
+    next
+  end
+  api.post('v1/appStoreVersions', {
+    data: {
+      type: 'appStoreVersions',
+      attributes: { platform: 'IOS', versionString: number },
+      relationships: { app: { data: { type: 'apps', id: app.id } } }
+    }
+  })
+  version = version_named(app, number)
+  UI.message("Created #{version.version_string}: #{version.app_store_state}")
+end

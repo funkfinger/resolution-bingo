@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   AccessibilityInfo,
   Animated,
@@ -9,6 +9,7 @@ import {
   Text,
   View,
   useWindowDimensions,
+  type GestureResponderEvent,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -20,7 +21,7 @@ import { CardPiece } from '@/components/board-grid';
 import { CheerPill } from '@/components/cheer-pill';
 import { FunkfingerLogo } from '@/components/funkfinger-logo';
 import { Stripes } from '@/components/outlined-text';
-import { introPages, type IntroPicture } from '@/intro/intro';
+import { introPages, swipeStep, type IntroPicture } from '@/intro/intro';
 import { useWideMargin } from '@/layout';
 import { fonts, usePalette } from '@/theme';
 
@@ -58,6 +59,15 @@ const PICTURES = {
     FREE,
     goal('Nap'),
   ],
+  // The card from "Fill your card", sealed: its empty square is now free.
+  seal: [
+    goal('Try a pottery class'),
+    goal('See a comet'),
+    FREE,
+    goal('Karaoke night'),
+    FREE,
+    goal('Nap'),
+  ],
   daub: [goal('Kayak a lake'), done('See a comet'), goal('Bake sourdough')],
   bingo: [
     done('Nap'),
@@ -69,6 +79,27 @@ const PICTURES = {
   mine: [DAUBED, EMPTY, EMPTY, EMPTY, DAUBED, DAUBED, EMPTY, EMPTY, EMPTY],
   theirs: [EMPTY, DAUBED, EMPTY, EMPTY, DAUBED, EMPTY, EMPTY, DAUBED, DAUBED],
 } as const;
+
+/**
+ * A sideways swipe anywhere on a screen: to the left goes on, to the right goes back. Taps and
+ * scrolls pass through untouched (`swipeStep`). The buttons stay; this is a second way.
+ */
+function useSwipe(onNext: (() => void) | null, onBack: (() => void) | null) {
+  const start = useRef<{ x: number; y: number } | null>(null);
+  return {
+    onTouchStart: (event: GestureResponderEvent) => {
+      start.current = { x: event.nativeEvent.pageX, y: event.nativeEvent.pageY };
+    },
+    onTouchEnd: (event: GestureResponderEvent) => {
+      const from = start.current;
+      start.current = null;
+      if (from === null) return;
+      const step = swipeStep(event.nativeEvent.pageX - from.x, event.nativeEvent.pageY - from.y);
+      if (step === 'next') onNext?.();
+      if (step === 'back') onBack?.();
+    },
+  };
+}
 
 /** One splash letter, drifting up and down for as long as it is on screen. */
 function Floating({
@@ -114,6 +145,7 @@ function Splash({ onNext }: { onNext: () => void }) {
   const wide = useWideMargin();
   // Still until the reduced-motion setting is known, and for good if it is on.
   const [still, setStill] = useState(true);
+  const swipe = useSwipe(onNext, null);
 
   useEffect(() => {
     let cancelled = false;
@@ -132,7 +164,10 @@ function Splash({ onNext }: { onNext: () => void }) {
   const lineHeight = Math.round(size * 1.3);
 
   return (
-    <View testID="intro-splash" style={[styles.splash, { backgroundColor: palette.background }]}>
+    <View
+      testID="intro-splash"
+      {...swipe}
+      style={[styles.splash, { backgroundColor: palette.background }]}>
       {/* Heavier than the banner's 2pt: fine stripes over a whole screen shimmer. */}
       <Stripes color={palette.squareBorder} height={height} size={3} />
       <SafeAreaView
@@ -189,6 +224,16 @@ function Picture({ picture }: { picture: IntroPicture }) {
   switch (picture) {
     case 'fill':
       return <CardPiece squares={PICTURES.fill} columns={3} width={288} />;
+    case 'seal':
+      return (
+        <View style={styles.centred}>
+          <CardPiece squares={PICTURES.seal} columns={3} width={288} />
+          {/* The board's own sign, as it shows when a card is sealed. */}
+          <View style={styles.sign}>
+            <SignFace text="SEALED!" />
+          </View>
+        </View>
+      );
     case 'daub':
       return <CardPiece squares={PICTURES.daub} columns={3} width={288} />;
     case 'bingo':
@@ -243,18 +288,22 @@ export function IntroScreens({ offerConnect, onDone, onConnect }: Props) {
   // How tall the panel came out, once it has been laid out.
   const [panelShown, setPanelShown] = useState<number | null>(null);
   const pages = introPages(offerConnect);
+  // The pages can get shorter while one is showing (signing in elsewhere).
+  const number = Math.min(step, pages.length);
+  const last = number === pages.length;
+  // The last screen is a choice, so a swipe only goes back from it.
+  const swipe = useSwipe(last ? null : () => setStep(number + 1), () => setStep(number - 1));
 
   if (step === 0) return <Splash onNext={() => setStep(1)} />;
 
-  // The pages can get shorter while one is showing (signing in elsewhere).
-  const number = Math.min(step, pages.length);
   const page = pages[number - 1];
-  const last = number === pages.length;
   const panelHeight = Math.min(PANEL, Math.round(height * 0.36));
   const pictureScale = Math.min(1, (panelShown ?? panelHeight) / PICTURE_ROOM);
 
   return (
     <SafeAreaView
+      testID="intro-screen"
+      {...swipe}
       edges={['top', 'bottom']}
       style={[
         styles.screen,

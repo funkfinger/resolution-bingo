@@ -2,7 +2,7 @@ import { fireEvent, render, screen, userEvent } from '@testing-library/react-nat
 
 import { BOARD_TITLE_MAX } from '@/board/board';
 
-import { BoardTitle } from './board-title';
+import { BoardTitle, SealedStamp, TITLE_COPY } from './board-title';
 
 async function renderTitle(title = '') {
   const onChange = jest.fn();
@@ -72,5 +72,71 @@ describe('BoardTitle', () => {
     await user.press(screen.getByRole('button', { name: 'Mine' }));
     await user.clear(field());
     expect(onChange).toHaveBeenCalledWith('');
+  });
+
+  describe('on a sealed card', () => {
+    async function renderSealed() {
+      const onChange = jest.fn();
+      const onUnseal = jest.fn();
+      await render(
+        <BoardTitle
+          title="Mine"
+          fallback="My Goals 2027"
+          onChange={onChange}
+          sealed
+          onUnseal={onUnseal}
+        />,
+      );
+      return { user: userEvent.setup(), onChange, onUnseal };
+    }
+    const title = () => screen.getByRole('button', { name: 'Mine, sealed' });
+
+    it('draws no stamp of its own: the stamp sits on the count line, clear of the name', async () => {
+      await renderSealed();
+      expect(
+        screen.queryByTestId('sealed-stamp', { includeHiddenElements: true }),
+      ).not.toBeOnTheScreen();
+      expect(title()).toHaveTextContent('Mine');
+    });
+
+    it('asks first: unseal to edit, rename, or not now', async () => {
+      const { user, onUnseal } = await renderSealed();
+      await user.press(title());
+      expect(screen.getByRole('header', { name: TITLE_COPY.choose })).toBeOnTheScreen();
+      expect(screen.getByText(TITLE_COPY.about)).toBeOnTheScreen();
+      expect(screen.queryByLabelText('Board title')).not.toBeOnTheScreen();
+      await user.press(screen.getByRole('button', { name: TITLE_COPY.unseal }));
+      expect(onUnseal).toHaveBeenCalledTimes(1);
+      expect(screen.queryByText(TITLE_COPY.choose)).not.toBeOnTheScreen();
+    });
+
+    it('renames from there, without unsealing', async () => {
+      const { user, onUnseal } = await renderSealed();
+      await user.press(title());
+      await user.press(screen.getByRole('button', { name: TITLE_COPY.rename }));
+      expect(field()).toHaveProp('value', 'Mine');
+      expect(onUnseal).not.toHaveBeenCalled();
+    });
+
+    it('closes on Not now, changing nothing', async () => {
+      const { user, onUnseal, onChange } = await renderSealed();
+      await user.press(title());
+      await user.press(screen.getByRole('button', { name: TITLE_COPY.notNow }));
+      expect(screen.queryByText(TITLE_COPY.choose)).not.toBeOnTheScreen();
+      expect(onUnseal).not.toHaveBeenCalled();
+      expect(onChange).not.toHaveBeenCalled();
+    });
+  });
+});
+
+describe('SealedStamp', () => {
+  it('says SEALED as a small tilted stamp, hidden from VoiceOver, which hears it with the name', async () => {
+    await render(<SealedStamp />);
+    // Hidden from VoiceOver, so looked for among hidden elements too.
+    const stamp = screen.getByTestId('sealed-stamp', { includeHiddenElements: true });
+    expect(stamp).toHaveTextContent('SEALED');
+    expect(stamp).toHaveStyle({ transform: [{ rotate: '-7deg' }] });
+    expect(stamp.props.accessibilityElementsHidden).toBe(true);
+    expect(stamp.props.importantForAccessibility).toBe('no-hide-descendants');
   });
 });

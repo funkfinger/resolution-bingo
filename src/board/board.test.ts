@@ -27,6 +27,7 @@ import {
   swapSquares,
   toggleSquare,
   type Board,
+  sealFreedPlaces,
 } from './board';
 
 const NOW = new Date('2027-01-01T12:00:00.000Z');
@@ -406,11 +407,31 @@ describe('sealing the card', () => {
     expect(goalCount(sealed)).toBe(1);
   });
 
-  it('unseals keeping everything, free squares made by sealing included', () => {
-    const unsealed = unsealBoard(sealBoard(card));
+  it('marks the squares sealing makes free, and only those', () => {
+    const sealed = sealBoard(card);
+    expect(sealed.squares[1]).toEqual({ title: '', completedAt: null, free: true, bySeal: true });
+    // The middle square was free from the start: no mark.
+    expect(sealed.squares[CENTER_SQUARE]).toEqual(card.squares[CENTER_SQUARE]);
+    expect(sealFreedPlaces(sealed)).toHaveLength(23);
+    expect(sealFreedPlaces(sealed)).not.toContain(CENTER_SQUARE);
+    expect(sealFreedPlaces(card)).toEqual([]);
+  });
+
+  it('unseals keeping everything, and gives back the squares that were empty', () => {
+    const byHand = setSquareFree(card, 4, true);
+    const unsealed = unsealBoard(sealBoard(byHand));
     expect(isSealed(unsealed)).toBe(false);
-    expect(unsealed.squares).toEqual(sealBoard(card).squares);
+    // Goals, the done mark, the middle square and one made free by hand are as they were.
+    expect(unsealed.squares).toEqual(byHand.squares);
+    expect(isFree(unsealed.squares[4])).toBe(true);
+    expect(isFree(unsealed.squares[1])).toBe(false);
     expect(unsealBoard(card)).toBe(card);
+  });
+
+  it('drops the mark once a sealed free square is given a goal', () => {
+    const goal = setSquareTitle(sealBoard(card), 1, 'Fly a kite');
+    expect(goal.squares[1]).not.toHaveProperty('bySeal');
+    expect(unsealBoard(goal).squares[1].title).toBe('Fly a kite');
   });
 
   it('shows no daubs while unsealed, and shows them again once sealed', () => {

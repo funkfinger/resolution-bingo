@@ -21,13 +21,13 @@ import {
 import { useBoard } from '@/board/use-board';
 import { useBoardView } from '@/board/use-board-view';
 import { BingoSign, type Celebration } from '@/components/bingo-sign';
-import { BoardBanner, progressLine } from '@/components/board-banner';
+import { BoardBanner, progressLine, setupLine } from '@/components/board-banner';
 import { BoardGrid } from '@/components/board-grid';
 import { BoardList } from '@/components/board-list';
-import { BoardTitle } from '@/components/board-title';
+import { BoardTitle, SealedStamp } from '@/components/board-title';
 import { CheerList } from '@/components/cheers';
 import { PrintButton } from '@/components/print-button';
-import { SealButton } from '@/components/seal-button';
+import { SEAL_COPY, SealButton } from '@/components/seal-button';
 import { ShareButton } from '@/components/share-button';
 import { SquareDetails, type DetailsDraft } from '@/components/square-details';
 import { SquareEditor } from '@/components/square-editor';
@@ -68,7 +68,10 @@ function celebrationBetween(before: Board, after: Board): Celebration | null {
 
 /** What the card says under it, while it is set up and once it is sealed. */
 export const BOARD_HINT = {
+  /** Setting up, on the card: squares are held to move. */
   unsealed: 'Tap a square to fill it in. Hold one to move it.',
+  /** Setting up, as a list: rows move by the handle on their left. */
+  unsealedList: 'Tap a row to fill it in. Drag its handle to move it.',
   sealed: 'Tap a goal to see it, and to daub it done.',
   emptyOnSealed: 'Unseal your card to fill this square.',
 } as const;
@@ -122,6 +125,8 @@ export function BoardScreen({
   const { photos, busy, problem, add, remove, move: movePhotos } = usePhotos(camera, userId);
   // Why the last move didn't happen, shown over the list until the next one does.
   const [moveNote, setMoveNote] = useState<string | null>(null);
+  // The seal stamp is being held: the hint says what sealing will do.
+  const [holding, setHolding] = useState(false);
   const [editing, setEditing] = useState<number | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
   // A tapped notification about a cheer opens that goal's details.
@@ -163,11 +168,10 @@ export function BoardScreen({
   const bingos = findBingos(board);
   // Squares the sweep has yet to reach are not mustard yet.
   const unswept = new Set((waiting?.steps ?? []).map((step) => step.index));
-  const progress = progressLine({
-    done: completedCount(board),
-    goals: goalCount(board),
-    bingos: bingos.length,
-  });
+  const empties = emptyPlaces(board).length;
+  const progress = sealed
+    ? progressLine({ done: completedCount(board), goals: goalCount(board), bingos: bingos.length })
+    : setupLine({ goals: goalCount(board), empties });
   /**
    * Saves what was changed in a goal's details on the sealed card: done or not, and its photo's
    * caption. A goal just done is daubed now, back on the card: the daub drops, and a line it
@@ -306,15 +310,28 @@ export function BoardScreen({
       <BoardBanner />
       {/* The name and the count read as one heading, so they sit close. */}
       <View style={styles.heading}>
-        <BoardTitle title={board.title ?? ''} fallback={defaultBoardTitle()} onChange={rename} />
-        <Text
-          accessibilityLabel={progress.replace(' • ', ', ')}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.7}
-          style={[styles.progress, { color: palette.squareText }]}>
-          {progress}
-        </Text>
+        <BoardTitle
+          title={board.title ?? ''}
+          fallback={defaultBoardTitle()}
+          onChange={rename}
+          sealed={sealed}
+          onUnseal={() => {
+            setMoveNote(null);
+            unseal();
+          }}
+        />
+        {/* The count, and on a sealed card its stamp at the end of the line, clear of the name. */}
+        <View testID="progress-line" style={styles.progressLine}>
+          <Text
+            accessibilityLabel={progress.replace(' • ', ', ')}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+            style={[styles.progress, { color: palette.squareText }]}>
+            {progress}
+          </Text>
+          {sealed && <SealedStamp />}
+        </View>
       </View>
 
       {/* The grid grows into the room it has; the sign goes over the card itself. */}
@@ -355,28 +372,41 @@ export function BoardScreen({
           </Text>
         ) : (
           <Text style={[styles.hint, { color: palette.textMuted }]}>
-            {sealed ? BOARD_HINT.sealed : BOARD_HINT.unsealed}
+            {sealed
+              ? BOARD_HINT.sealed
+              : holding
+                ? SEAL_COPY.sealing(empties)
+                : view === 'list'
+                  ? BOARD_HINT.unsealedList
+                  : BOARD_HINT.unsealed}
           </Text>
         )}
-        <SealButton
-          sealed={sealed}
-          empties={emptyPlaces(board).length}
-          onSeal={sealCard}
-          onUnseal={() => {
-            setMoveNote(null);
-            unseal();
-          }}
-        />
-        {/* Under the card and its hint: these change how the card is seen, not the card. */}
+        {/* Under the card and its hint: how the card is seen, then sealing it while it is set
+            up, or printing and sharing it once it is sealed (nothing to print or share before). */}
         <View testID="board-controls" style={styles.controls}>
           <ViewSwitch view={view} onChange={setView} />
-          <PrintButton board={board} title={board.title ?? defaultBoardTitle()} photos={photos} />
-          <ShareButton
-            client={supabase}
-            userId={userId}
-            board={board}
-            title={board.title ?? defaultBoardTitle()}
-          />
+          {sealed ? (
+            <>
+              <PrintButton
+                board={board}
+                title={board.title ?? defaultBoardTitle()}
+                photos={photos}
+              />
+              <ShareButton
+                client={supabase}
+                userId={userId}
+                board={board}
+                title={board.title ?? defaultBoardTitle()}
+              />
+            </>
+          ) : (
+            <SealButton
+              empties={empties}
+              onSeal={sealCard}
+              onHolding={setHolding}
+              onTick={haptics.daub}
+            />
+          )}
         </View>
       </View>
 
@@ -452,16 +482,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   heading: { alignSelf: 'stretch' },
-  // Its own line under the name; a long count shrinks to fit.
+  // Its own line under the name; a long count shrinks to fit, the stamp keeping its size.
+  progressLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    marginTop: -2,
+  },
   progress: {
+    flexShrink: 1,
     fontFamily: fonts.bold,
     fontSize: 20,
     lineHeight: 24,
-    marginTop: -2,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
   },
-  controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 },
+  // As wide as the card, so the stamp can give way on a narrow phone rather than spill off it.
+  controls: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+  },
   list: { flex: 1, alignSelf: 'stretch' },
   moveNote: { fontFamily: fonts.semiBold, fontSize: 15, lineHeight: 19, paddingBottom: 8 },
   footer: { alignSelf: 'stretch', gap: 8, alignItems: 'center' },

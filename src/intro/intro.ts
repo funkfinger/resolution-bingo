@@ -6,7 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
  */
 export const INTRO_STORAGE_KEY = 'intro.v1';
 
-export type IntroPicture = 'fill' | 'daub' | 'bingo' | 'friends';
+export type IntroPicture = 'fill' | 'seal' | 'daub' | 'bingo' | 'friends';
 
 export type IntroPage = {
   picture: IntroPicture;
@@ -18,6 +18,11 @@ const FILL: IntroPage = {
   picture: 'fill',
   headline: 'Fill your card',
   body: 'Twenty-five squares for things you’d enjoy this year. Big, small or silly. Stuck on one? Ask for an idea, or make it a free square.',
+};
+const SEAL: IntroPage = {
+  picture: 'seal',
+  headline: 'All set? Seal it.',
+  body: 'Hold the stamp to seal your card, and the daubing starts. Empty squares become free squares. Want to change something later? Unseal it from the pencil by its name.',
 };
 const DAUB: IntroPage = {
   picture: 'daub',
@@ -40,7 +45,7 @@ const FRIENDS: IntroPage = {
  * out when there is nothing to connect to, or the person already has.
  */
 export function introPages(offerConnect: boolean): IntroPage[] {
-  return offerConnect ? [FILL, DAUB, BINGO, FRIENDS] : [FILL, DAUB, BINGO];
+  return offerConnect ? [FILL, SEAL, DAUB, BINGO, FRIENDS] : [FILL, SEAL, DAUB, BINGO];
 }
 
 /** Whether this device has been through the introduction. */
@@ -50,4 +55,16 @@ export async function loadIntroSeen(): Promise<boolean> {
 
 export async function saveIntroSeen(): Promise<void> {
   await AsyncStorage.setItem(INTRO_STORAGE_KEY, 'seen');
+}
+
+/** How far a finger has to travel sideways for a swipe between screens, in points. */
+export const SWIPE_MIN = 50;
+
+/**
+ * What a drag across the introduction means: to the left goes on, to the right goes back. Too
+ * short, or more up and down than sideways, it is a tap or a scroll of the words: nothing.
+ */
+export function swipeStep(dx: number, dy: number): 'next' | 'back' | null {
+  if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) <= Math.abs(dy)) return null;
+  return dx < 0 ? 'next' : 'back';
 }

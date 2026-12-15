@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { fireEvent, render, screen, userEvent, within } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, userEvent, within } from '@testing-library/react-native';
 import * as Print from 'expo-print';
-import { StyleSheet } from 'react-native';
+import { Alert, StyleSheet, type AlertButton } from 'react-native';
 
 import {
   boardYear,
@@ -17,7 +17,9 @@ import { loadBoardView, saveBoardView } from '@/board/board-view';
 
 import { type CardWidgetProps } from '@/widget/card-widget';
 
-import { SEAL_COPY } from './seal-button';
+import { TITLE_COPY } from './board-title';
+import { PRINT_COPY } from './print-button';
+import { HOLD_MS, SEAL_COPY } from './seal-button';
 import { BOARD_HINT, BoardScreen, celebrationFor } from './board-screen';
 
 async function renderWith(board?: Board) {
@@ -137,14 +139,43 @@ describe('BoardScreen, moving squares in the list', () => {
   });
 });
 
+/** The seal stamp while the card is set up. */
+const stamp = () => screen.getByRole('button', { name: SEAL_COPY.name });
+
+/** Seals the card as VoiceOver does, at once (holding is tested on its own). */
+const sealIt = () =>
+  fireEvent(stamp(), 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
+
+/** Unseals the card from the pencil by its name. */
+async function unsealIt(user: ReturnType<typeof userEvent.setup>) {
+  await user.press(screen.getByRole('button', { name: /, sealed$/ }));
+  await user.press(screen.getByRole('button', { name: TITLE_COPY.unseal }));
+}
+
+// The question before sealing a card with empty squares is answered "Seal it" unless a test says
+// otherwise (`seal-button.test.tsx` covers the question itself).
+let sealAnswer: string = SEAL_COPY.yes;
+let alert: jest.SpyInstance;
+beforeEach(() => {
+  sealAnswer = SEAL_COPY.yes;
+  alert = jest
+    .spyOn(Alert, 'alert')
+    .mockImplementation((title, _message, buttons?: AlertButton[]) => {
+      if (title === SEAL_COPY.askTitle) buttons?.find((b) => b.text === sealAnswer)?.onPress?.();
+      if (title === PRINT_COPY.title)
+        buttons?.find((b) => b.text === PRINT_COPY.colour)?.onPress?.();
+    });
+});
+afterEach(() => alert.mockRestore());
+
 describe('BoardScreen', () => {
   it('prints the board under its own name from the header, in both views', async () => {
-    const board = titled(3);
+    const board = sealed(titled(3));
     const user = await renderWith(board);
     await user.press(screen.getByRole('button', { name: 'Print your board' }));
     await user.press(screen.getByLabelText('Show as a list'));
     await user.press(screen.getByRole('button', { name: 'Print your board' }));
-    const html = boardPrintHtml(board, `My Goals ${boardYear()}`, { daubed: false });
+    const html = boardPrintHtml(board, `My Goals ${boardYear()}`, { daubed: false, ios: true });
     expect(jest.mocked(Print.printAsync).mock.calls).toEqual([[{ html }], [{ html }]]);
   });
 
@@ -159,9 +190,10 @@ describe('BoardScreen', () => {
 
   it('shows an empty card with a free middle square on first launch', async () => {
     await renderWith();
-    // 25 squares, the board’s title, the print and share buttons, and "Seal my card".
-    expect(screen.getAllByRole('button')).toHaveLength(29);
-    expect(screen.getByText(/0 of 24 done/)).toBeOnTheScreen();
+    // 25 squares, the board’s title and the seal stamp: nothing to print or share yet.
+    expect(screen.getAllByRole('button')).toHaveLength(27);
+    expect(screen.queryByRole('button', { name: 'Print your board' })).toBeNull();
+    expect(screen.getByText('0 of 24 filled • 24 empty')).toBeOnTheScreen();
     expect(screen.getByLabelText('Square 1, empty')).toBeOnTheScreen();
     expect(screen.getByLabelText('Square 13, free')).toBeOnTheScreen();
   });
@@ -339,7 +371,7 @@ describe('BoardScreen', () => {
     board = setSquareTitle(board, 4, '');
     for (const i of [0, 1, 2, 3]) board = toggleSquare(board, i);
     const user = await renderWith(board);
-    expect(screen.getByText(/0 of 25 done/)).toBeOnTheScreen();
+    expect(screen.getByText('24 of 25 filled • 1 empty')).toBeOnTheScreen();
 
     await user.press(screen.getByLabelText('Square 5, empty'));
     await user.press(screen.getByRole('radio', { name: 'Free square' }));
@@ -348,7 +380,7 @@ describe('BoardScreen', () => {
     expect(screen.queryByLabelText('Goal')).not.toBeOnTheScreen();
 
     // Sealed: the marks kept are seen again, and the free square finishes the line.
-    await user.press(screen.getByRole('button', { name: SEAL_COPY.seal }));
+    await sealIt();
     expect(screen.getByText(/4 of 24 done • 1 bingo/)).toBeOnTheScreen();
     // A line finished by a free square counts, but only a goal done gets the sign.
     expect(sign('BINGO!')).toHaveLength(0);
@@ -397,53 +429,88 @@ describe('BoardScreen', () => {
       // Saved unsealed on purpose: a done goal from before the card was unsealed.
       await renderWith();
       expect(screen.getByLabelText('Square 1, Goal 1, to do')).toBeOnTheScreen();
-      expect(screen.getByText(/0 of 25 done/)).toBeOnTheScreen();
+      expect(screen.getByText('2 of 25 filled • 23 empty')).toBeOnTheScreen();
+      expect(screen.queryByText(/done/)).toBeNull();
     });
 
-    it('asks before sealing a card with empty squares, and "Not yet" changes nothing', async () => {
-      const user = await renderWith(titled(2));
-      await user.press(screen.getByRole('button', { name: SEAL_COPY.seal }));
-      expect(screen.getByText(SEAL_COPY.title)).toBeOnTheScreen();
-      expect(screen.getByText(SEAL_COPY.empties(23))).toBeOnTheScreen();
-      await user.press(screen.getByRole('button', { name: SEAL_COPY.no }));
-      expect(screen.queryByText(SEAL_COPY.title)).toBeNull();
-      expect(screen.getByLabelText('Square 3, empty')).toBeOnTheScreen();
-      expect(screen.getByRole('button', { name: SEAL_COPY.seal })).toBeOnTheScreen();
-      expect(screen.queryByTestId('sign')).toBeNull();
+    it('says what sealing does to empty squares while the stamp is held, and nothing if let go', async () => {
+      jest.useFakeTimers();
+      try {
+        await renderWith(titled(2));
+        await fireEvent(stamp(), 'pressIn');
+        expect(screen.getByText(SEAL_COPY.sealing(23))).toBeOnTheScreen();
+        await act(async () => jest.advanceTimersByTime(HOLD_MS / 2));
+        await fireEvent(stamp(), 'pressOut');
+        expect(screen.getByText(BOARD_HINT.unsealed)).toBeOnTheScreen();
+        expect(screen.getByLabelText('Square 3, empty')).toBeOnTheScreen();
+        expect(screen.queryByTestId('sign')).toBeNull();
+      } finally {
+        jest.useRealTimers();
+      }
     });
 
-    it('seals on "Seal it": empty squares become free, with the SEALED! sign', async () => {
-      const user = await renderWith(titled(2));
-      await user.press(screen.getByRole('button', { name: SEAL_COPY.seal }));
-      await user.press(screen.getByRole('button', { name: SEAL_COPY.yes }));
+    it('seals when the stamp is held: empty squares become free, with the SEALED! sign', async () => {
+      jest.useFakeTimers();
+      try {
+        await renderWith(titled(2));
+        await fireEvent(stamp(), 'pressIn');
+        // Sealed while still held: the stamp has gone by the time the finger lifts.
+        await act(async () => jest.advanceTimersByTime(HOLD_MS));
+      } finally {
+        jest.useRealTimers();
+      }
       expect(screen.getByLabelText('Square 3, free')).toBeOnTheScreen();
       expect(screen.getByText(/0 of 2 done/)).toBeOnTheScreen();
       expect(screen.getByTestId('sign')).toHaveTextContent('SEALED!');
-      expect(screen.getByRole('button', { name: SEAL_COPY.unseal })).toBeOnTheScreen();
       expect(screen.getByText(BOARD_HINT.sealed)).toBeOnTheScreen();
       expect((await loadBoard()).sealed).toBe(true);
     });
 
-    it('seals straight away when no square is empty', async () => {
-      const user = await renderWith(titled(25));
-      await user.press(screen.getByRole('button', { name: SEAL_COPY.seal }));
-      expect(screen.queryByText(SEAL_COPY.title)).toBeNull();
-      expect(screen.getByTestId('sign')).toHaveTextContent('SEALED!');
-      expect(screen.getByRole('button', { name: SEAL_COPY.unseal })).toBeOnTheScreen();
+    it('leaves the card as it was when the question about empty squares is answered "Keep filling"', async () => {
+      sealAnswer = SEAL_COPY.no;
+      jest.useFakeTimers();
+      try {
+        await renderWith(titled(2));
+        await fireEvent(stamp(), 'pressIn');
+        await act(async () => jest.advanceTimersByTime(HOLD_MS));
+      } finally {
+        jest.useRealTimers();
+      }
+      expect(alert).toHaveBeenCalledWith(SEAL_COPY.askTitle, SEAL_COPY.ask(23), expect.any(Array));
+      expect(screen.getByLabelText('Square 3, empty')).toBeOnTheScreen();
+      expect(screen.queryByTestId('sign')).toBeNull();
+      expect(screen.getByRole('button', { name: SEAL_COPY.name })).toBeOnTheScreen();
+      expect((await loadBoard()).sealed).toBeFalsy();
+    });
+
+    it('swaps the stamp for print and share once sealed, with SEALED on the count line', async () => {
+      await renderWith(titled(25));
+      expect(screen.queryByTestId('sealed-stamp', { includeHiddenElements: true })).toBeNull();
+      await sealIt();
+      expect(screen.queryByRole('button', { name: SEAL_COPY.name })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Print your board' })).toBeOnTheScreen();
+      // At the end of the count's line, not over the name.
+      expect(
+        within(screen.getByTestId('progress-line')).getByTestId('sealed-stamp', {
+          includeHiddenElements: true,
+        }),
+      ).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: /, sealed$/ })).toBeOnTheScreen();
     });
 
     it('unseals to edit, keeping the done marks, seen again on resealing with only SEALED!', async () => {
       const user = await renderWith(sealed(toggleSquare(titled(25), 0)));
       expect(screen.getByLabelText('Square 1, Goal 1, done')).toBeOnTheScreen();
-      await user.press(screen.getByRole('button', { name: SEAL_COPY.unseal }));
+      await unsealIt(user);
       expect(screen.getByLabelText('Square 1, Goal 1, to do')).toBeOnTheScreen();
+      expect(screen.queryByTestId('sealed-stamp', { includeHiddenElements: true })).toBeNull();
       expect(screen.getByText(BOARD_HINT.unsealed)).toBeOnTheScreen();
       await user.press(screen.getByLabelText('Square 2, Goal 2, to do'));
       expect(screen.getByLabelText('Edit square')).toBeOnTheScreen();
       await user.press(screen.getByText('Cancel'));
       expect((await loadBoard()).squares[0].completedAt).not.toBeNull();
 
-      await user.press(screen.getByRole('button', { name: SEAL_COPY.seal }));
+      await sealIt();
       expect(screen.getByLabelText('Square 1, Goal 1, done')).toBeOnTheScreen();
       expect(screen.getAllByTestId('sign').map((s) => s.props.children)).toEqual(['SEALED!']);
     });
@@ -454,6 +521,27 @@ describe('BoardScreen', () => {
       expect(screen.getByText(BOARD_HINT.emptyOnSealed)).toBeOnTheScreen();
       expect(screen.queryByLabelText('Edit square')).toBeNull();
       expect(screen.queryByLabelText('Square details')).toBeNull();
+    });
+
+    it('says how to fill and move squares in each view, and how to daub once sealed', async () => {
+      const user = await renderWith(titled(25));
+      expect(screen.getByText(BOARD_HINT.unsealed)).toBeOnTheScreen();
+      await user.press(screen.getByLabelText('Show as a list'));
+      // The list moves rows by their handle, not by holding them.
+      expect(screen.getByText(BOARD_HINT.unsealedList)).toBeOnTheScreen();
+      expect(screen.queryByText(BOARD_HINT.unsealed)).toBeNull();
+      await sealIt();
+      expect(screen.getByText(BOARD_HINT.sealed)).toBeOnTheScreen();
+      await user.press(screen.getByLabelText('Show as a board'));
+      expect(screen.getByText(BOARD_HINT.sealed)).toBeOnTheScreen();
+      await unsealIt(user);
+      expect(screen.getByText(BOARD_HINT.unsealed)).toBeOnTheScreen();
+    });
+
+    it('keeps the toolbar as wide as the card, letting the stamp give way', async () => {
+      await renderWith(titled(2));
+      expect(screen.getByTestId('board-controls')).toHaveStyle({ alignSelf: 'stretch' });
+      expect(stamp()).toHaveStyle({ flexShrink: 1 });
     });
 
     it('offers moves only while the card is unsealed', async () => {
@@ -475,8 +563,8 @@ describe('BoardScreen', () => {
       await user.press(screen.getByLabelText('Show as a list'));
       expect(screen.getByTestId('board-list')).toBeOnTheScreen();
       expect(screen.queryByTestId('square-0')).not.toBeOnTheScreen();
-      // 25 rows, the board’s title, the print and share buttons, and "Seal my card".
-      expect(screen.getAllByRole('button')).toHaveLength(29);
+      // 25 rows, the board’s title and the seal stamp.
+      expect(screen.getAllByRole('button')).toHaveLength(27);
       expect(screen.getByRole('tab', { name: 'Show as a list' })).toBeSelected();
 
       await user.press(screen.getByLabelText('Show as a board'));
@@ -547,7 +635,7 @@ describe('BoardScreen', () => {
       expect(screen.getByLabelText('Square details')).toBeOnTheScreen();
       expect(screen.getByTestId('square-details-goal')).toHaveTextContent('Goal 1');
       await user.press(cancel());
-      await user.press(screen.getByRole('button', { name: SEAL_COPY.unseal }));
+      await unsealIt(user);
       await user.press(screen.getByTestId('row-0'));
       expect(screen.getByLabelText('Goal').props.value).toBe('Goal 1');
     });
@@ -596,16 +684,18 @@ describe('BoardScreen header', () => {
 
   it('keeps the count on one line of its own under the name, shrinking it if need be', async () => {
     await renderWith();
-    const count = screen.getByText(/0 of 24 done/);
+    const count = screen.getByText(/0 of 24 filled/);
     expect(count).toHaveProp('numberOfLines', 1);
     expect(count).toHaveProp('adjustsFontSizeToFit', true);
     expect(count).toHaveStyle({ fontSize: 20 });
     // Nothing shares its line any more.
-    expect(within(screen.getByTestId('board-controls')).queryByText(/done/)).not.toBeOnTheScreen();
+    expect(
+      within(screen.getByTestId('board-controls')).queryByText(/filled/),
+    ).not.toBeOnTheScreen();
   });
 
   it('puts the Board / List switch and the print button under the card and its hint', async () => {
-    await renderWith();
+    await renderWith(sealed(titled(3)));
     const controls = screen.getByTestId('board-controls');
     expect(within(controls).getByLabelText('Show as a list')).toBeOnTheScreen();
     expect(within(controls).getByRole('button', { name: /print/i })).toBeOnTheScreen();
@@ -615,7 +705,7 @@ describe('BoardScreen header', () => {
       .map((element) => element.props.testID);
     expect(order).toEqual(['board-card', 'board-controls']);
     const footer = controls.parent;
-    expect(within(footer!).getByText(BOARD_HINT.unsealed)).toBeOnTheScreen();
+    expect(within(footer!).getByText(BOARD_HINT.sealed)).toBeOnTheScreen();
   });
 
   it('puts the board and the list on the same darker background', async () => {

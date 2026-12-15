@@ -36,6 +36,7 @@ import { clearDestination, useDestination } from '@/notifications/opened';
 import { inviteLink } from '@/friends/invite-link';
 import { clearInvite, useInvite } from '@/friends/invited';
 import { InviteDialog } from '@/components/invite-dialog';
+import { useTappedAgain } from '@/menu-again';
 import { fonts, usePalette } from '@/theme';
 
 export { UNNAMED_FRIEND };
@@ -96,6 +97,11 @@ export function FriendsScreen({ client = supabase, clipboard }: Props) {
   const [viewing, setViewing] = useState<Friend | null>(null);
   // A tapped notification about a friend opens their card.
   const destination = useDestination();
+  // Friends tapped in the menu while a card is open: back to the list, as the card's back does.
+  useTappedAgain('friends', () => {
+    setViewing(null);
+    if (destination?.screen === 'friends') clearDestination();
+  });
   // The last tap acted on, and how many there have been: each one reads the list again.
   const [sought, setSought] = useState(destination);
   const [taps, setTaps] = useState(0);

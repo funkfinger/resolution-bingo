@@ -56,6 +56,19 @@ phone's island. `uv run --no-project --with pillow python compose.py …` works.
 Pillow draws the first five a few pixels differently from the committed files, so they were
 left as they are (they are what App Store Connect holds).
 
+On 2026-12-15, for version 1.4.0, the iPhone set's first five were retaken from `main`
+(`1128422`): the board now has print and share beside Board / List, the details have the photo
+buttons, and Friends has the alert choices. The raw `03`, `04`, `07`, `08`, `09` and `10` are
+new (`08` now shows Done ticked, so the blot and the photo buttons are in it); `01`, `02`, `05`
+and `06` are not used by the captioned set and were left as they were. The pictures came from a
+Release build on the simulator, since Expo Go can't run the app any more (the skill says how).
+The widget shot is unchanged. The iPad set's five were retaken the same way the same day, on the
+iPad Pro 13-inch (M5) simulator (the comet crop in `shots.json` moved a little). Uploaded to 1.4.0
+the same day through the API, under new names (`iphone-1-fun-things-140.png` to
+`iphone-5-share-your-progress-140.png`, then the unchanged `iphone-6-progress-at-a-glance.png`;
+`ipad-1-fun-things-140.png` to `ipad-5-share-your-progress-140.png`), and read back with `look`:
+six on iPhone, five on iPad, in that order.
+
 ## Retaking them
 
 Retake them when the look of the board changes. The steps, the sample board and a helper
@@ -258,3 +271,19 @@ Not done, and not planned: the name in the app as well (`expo.name` in
 `app.json` is part of the native side, and the home screen shows about
 twelve characters under the icon, so the longer name would be cut short
 there.
+
+### Planned for 1.4.0 (Jay, 2026-12-15)
+
+Searches for "new year bingo" found the app about 139th on 2026-12-15, under casino bingo
+games, and "new year's bingo" not at all; "resolution bingo" found it 2nd (Apple's public search
+API, close to the store's search but not the same). "Year", "years" and "year's" are matched as
+different words, so all three are covered. To enter when 1.4.0 is prepared, not before:
+
+- Name: unchanged, `Funkfinger Resolution Bingo`.
+- Subtitle: `New Year's goals with friends` (29 of 30).
+- Keywords: `year,years,resolutions,bucket list,vision board,intentions,printable,print,challenge,2027,free,card`
+  (99 of 100). Out: goals, new year, friends (now in the subtitle), yearly, fun, tracker, planner;
+  then nye and habit, to make room for printable and print (Jay, the same day: some people may use
+  the app just to print their card, and printing now has colour and black and white).
+
+Check the same searches again a week or two after 1.4.0 is on the store.

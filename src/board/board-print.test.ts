@@ -1,7 +1,7 @@
 import { lightPalette } from '@/theme';
 
 import { createBoard, setSquareFree, setSquareTitle, toggleSquare, type Board } from './board';
-import { boardPrintHtml, escapeHtml, printTextSize } from './board-print';
+import { boardPrintHtml, escapeHtml, printTextSize, titleSize } from './board-print';
 
 /** A board with goals in its first `count` squares. */
 function titled(count: number): Board {
@@ -59,7 +59,7 @@ describe('boardPrintHtml', () => {
     expect(html).toContain(
       '<div class="banner" role="img" aria-label="Bingo"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>',
     );
-    expect(html).toContain('<h1 class="title">My Goals 2027</h1>');
+    expect(html).toContain('<h1 class="title" style="font-size: 34pt">My Goals 2027</h1>');
     expect(html).toContain('<title>My Goals 2027</title>');
     expect(squaresOf(html)).toHaveLength(25);
   });
@@ -94,7 +94,9 @@ describe('boardPrintHtml', () => {
     expect(squaresOf(html)[0]).toContain(
       '>Read &lt;i&gt;Emma&lt;/i&gt; &amp; &quot;Persuasion&quot;<',
     );
-    expect(html).toContain('<h1 class="title">Jay&#39;s &lt;script&gt;alert(1)&lt;/script&gt;</h1>');
+    expect(html).toContain(
+      '<h1 class="title" style="font-size: 21pt">Jay&#39;s &lt;script&gt;alert(1)&lt;/script&gt;</h1>',
+    );
     expect(html).not.toContain('<script>');
     expect(html).not.toContain('<i>');
   });
@@ -173,7 +175,7 @@ describe('boardPrintHtml', () => {
       );
     });
 
-    it('escapes the goal under a photo and the picture\'s address', () => {
+    it("escapes the goal under a photo and the picture's address", () => {
       const board = done(setSquareTitle(createBoard(), 0, 'Tom & <Jerry>'), 0);
       const [square] = squaresOf(
         boardPrintHtml(board, 'T', { daubed: true, photos: { 0: 'x" onerror="alert(1)' } }),
@@ -213,5 +215,101 @@ describe('boardPrintHtml', () => {
 
   it('is 7 inches wide, which fits Letter and A4', () => {
     expect(boardPrintHtml(createBoard(), 'T', { daubed: true })).toContain('width: 504pt');
+  });
+  it('ends with a small line saying where it came from, in colour and black and white', () => {
+    for (const colour of [true, false]) {
+      const html = boardPrintHtml(createBoard(), 'T', { daubed: false, colour });
+      expect(html).toContain('<p class="made">Generated with Funkfinger Bingo</p>');
+      // Under the card, not in the grid.
+      expect(html.indexOf('class="made"')).toBeGreaterThan(html.indexOf('<div class="grid">'));
+    }
+  });
+
+  it('has the Funkfinger logo and a QR code to the app’s page at its foot', () => {
+    for (const colour of [true, false]) {
+      const html = boardPrintHtml(createBoard(), 'T', { daubed: false, colour });
+      const foot = html.slice(html.indexOf('<footer class="foot">'), html.indexOf('</footer>'));
+      expect(foot).toContain('<svg class="logo"');
+      expect(foot).toContain('aria-label="Funkfinger"');
+      expect(foot).toContain('<svg class="qr"');
+      expect(foot).toContain('QR code: https://www.funkfinger.com/bingo/');
+    }
+  });
+});
+
+describe('the page on iOS', () => {
+  // iOS's renderer lays the page out narrower by a CSS page margin and then enlarges it to the
+  // paper, so with a margin the card ran onto a second page (2026-12-15).
+  it('has no CSS page margin on iOS, and room above the card instead', () => {
+    const html = boardPrintHtml(createBoard(), 'T', { daubed: false, ios: true });
+    expect(html).toContain('@page { margin: 0; }');
+    expect(html).toMatch(/\.card \{[^}]*padding-top: 22pt;/);
+  });
+
+  it('keeps a half-inch page margin in a browser', () => {
+    const html = boardPrintHtml(createBoard(), 'T', { daubed: false });
+    expect(html).toContain('@page { margin: 0.5in; }');
+    expect(html).toMatch(/\.card \{[^}]*padding-top: 4pt;/);
+  });
+});
+
+describe('titleSize', () => {
+  it('is 34pt for a title up to 20 characters', () => {
+    expect(titleSize('My Goals 2027')).toBe(34);
+    expect(titleSize('x'.repeat(20))).toBe(34);
+  });
+
+  it('shrinks a longer title, never below 20pt', () => {
+    expect(titleSize('x'.repeat(21))).toBe(32);
+    expect(titleSize('x'.repeat(30))).toBe(22);
+    expect(titleSize('x'.repeat(35))).toBe(20);
+    expect(titleSize('x'.repeat(60))).toBe(20);
+  });
+
+  it('is set on the printed title', () => {
+    const html = boardPrintHtml(createBoard(), 'x'.repeat(30), { daubed: false });
+    expect(html).toContain('<h1 class="title" style="font-size: 22pt">');
+  });
+});
+
+describe('boardPrintHtml in black and white', () => {
+  const card = done(titled(5), 0, 1, 2, 3, 4);
+  const black = boardPrintHtml(card, 'T', { daubed: true, colour: false, photos: { 2: 'data:x' } });
+
+  it('is colour unless asked', () => {
+    expect(boardPrintHtml(card, 'T', { daubed: true })).toBe(
+      boardPrintHtml(card, 'T', { daubed: true, colour: true }),
+    );
+  });
+
+  it('has no colour from the palette: ink on white', () => {
+    for (const colour of [
+      lightPalette.squareBorder,
+      lightPalette.done,
+      lightPalette.bingo,
+      lightPalette.background,
+    ]) {
+      expect(black).not.toContain(colour);
+    }
+    expect(black).toContain(`background: ${lightPalette.text}`);
+  });
+
+  it('keeps the striped banner, in black', () => {
+    expect(black).toMatch(/\.banner \{[^}]*repeating-linear-gradient\(to bottom, #2A1A14 0/);
+  });
+
+  it('prints the same squares as colour: daubs, the finished line and the photo', () => {
+    expect(squaresOf(black)).toEqual(
+      squaresOf(boardPrintHtml(card, 'T', { daubed: true, photos: { 2: 'data:x' } })),
+    );
+    expect(count(black, 'class="blot"')).toBe(4);
+    expect(black).toContain('class="photo"');
+  });
+
+  it('outlines the daubs, hatches them and the line, and greys the photos', () => {
+    expect(black).toContain('.blot { border: 2pt solid #2A1A14; }');
+    expect(black).toMatch(/\.blot \{[^}]*repeating-linear-gradient\(45deg/);
+    expect(black).toMatch(/\.line \{[^}]*repeating-linear-gradient\(-45deg/);
+    expect(black).toContain('.photo { filter: grayscale(1); }');
   });
 });

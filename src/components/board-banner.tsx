@@ -23,6 +23,15 @@ export function progressLine({ done, goals, bingos }: Progress): string {
   return parts.join(' • ');
 }
 
+/**
+ * The line under the name while the card is set up: how many squares are filled in, and how many
+ * are still empty (`docs/features/seal-the-card.md`).
+ */
+export function setupLine({ goals, empties }: { goals: number; empties: number }): string {
+  const filled = `${goals - empties} of ${goals} filled`;
+  return empties === 0 ? filled : `${filled} • ${empties} empty`;
+}
+
 type LettersProps = {
   /** Letter size in points. */
   size: number;

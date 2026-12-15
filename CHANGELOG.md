@@ -10,6 +10,20 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+- Print your card in colour or in black and white, which saves ink. Both keep your daubs and photos, and end with the Funkfinger logo, a small "Generated with Funkfinger Bingo" and a QR code to the app's page.
+- The introduction: swipe left to go on and right to go back, as well as the Next button.
+- On a friend's card, tapping Friends in the bottom menu goes back to your list of friends.
+- Sealing a card that still has empty squares asks first: they would turn into free squares, and you can keep filling instead.
+- Unsealing a card gives back the squares that were empty when you sealed it, instead of leaving them free. The middle square, and any you made free yourself, stay free.
+- A sealed card shows a small SEALED stamp at the end of the line under its name, instead of a big faint one behind the name that was hard to read.
+- Friends: the words Square, Bingo and Blackout sit under their boxes now, bigger and easier to read, and the boxes are a little larger.
+- Friends: with notifications off on your phone, the boxes are greyed and still show what you chose, under a line saying they're off. Before, they all looked empty, as if your choices had gone.
+- In the list, the hint says what the list does: tap a row to fill it in, drag its handle to move it.
+- The buttons under the card stay centred and on screen on every phone; the seal stamp's words shrink a little if there isn't room.
+- Sealing is a ritual now: hold the wax stamp beside Board / List until the ring fills, and your card is sealed. While you hold it, it tells you what happens to any empty squares.
+- A sealed card wears a faint SEALED stamp behind its name. To change things, tap the name and choose Unseal to edit (or Rename).
+- Print and share appear once the card is sealed, in the stamp's place. While you're setting up, the count shows how many squares are filled.
+- The introduction has a new screen on sealing your card.
 - The app opens on its own icon, on the card's cream (or dark green in dark mode), instead of a flash of blue. Needs the next build (1.4.0).
 - The alert boxes on Friends catch up when you come back to the app, so a change made on another device shows.
 - Seal your card! A new card starts unsealed while you set it up: tap a square to fill it in, hold one to move it. Seal it when you're happy (any empty squares become free squares) and start daubing. Unseal it any time to change things; your daubs wait for you.

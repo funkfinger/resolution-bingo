@@ -99,6 +99,22 @@ describe('free squares in storage', () => {
   });
 });
 
+describe('squares sealing made free, in storage', () => {
+  it('keep their mark, so unsealing after a restart still gives them back', async () => {
+    const set = setSquareTitle(createStarterBoard(), 0, 'Bake bread');
+    await saveBoard(sealBoard(set));
+    expect(unsealBoard(await loadBoard()).squares).toEqual(set.squares);
+  });
+
+  it('reject a board whose mark is not understood', async () => {
+    const broken = {
+      squares: createStarterBoard().squares.map((s, i) => (i === 0 ? { ...s, bySeal: 'yes' } : s)),
+    };
+    await AsyncStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(broken));
+    expect(await loadBoard()).toEqual(createStarterBoard());
+  });
+});
+
 describe('captions in storage', () => {
   const captioned = () => {
     const board = createBoard();

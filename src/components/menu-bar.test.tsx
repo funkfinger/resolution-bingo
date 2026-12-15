@@ -52,6 +52,18 @@ describe('MenuBar', () => {
     expect(onGo).toHaveBeenCalledWith('connect');
   });
 
+  it('says so when the place already showing is tapped again', async () => {
+    const onGo = jest.fn();
+    const onAgain = jest.fn();
+    await render(
+      <MenuBar routes={['index', 'friends']} current="friends" onGo={onGo} onAgain={onAgain} />,
+    );
+    const user = userEvent.setup();
+    await user.press(screen.getByRole('tab', { name: 'Friends' }));
+    expect(onAgain).toHaveBeenCalledWith('friends');
+    expect(onGo).not.toHaveBeenCalled();
+  });
+
   it('shows no menu when there is nowhere else to go', async () => {
     await render(<MenuBar routes={[]} current="index" onGo={jest.fn()} bottomInset={34} />);
     expect(screen.queryByRole('tab')).not.toBeOnTheScreen();
