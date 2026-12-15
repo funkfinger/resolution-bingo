@@ -24,6 +24,9 @@ begin
 end;
 $$;
 
+-- Run only by the trigger: nobody calls it.
+revoke all on function private.clear_free_by_seal() from public, anon, authenticated;
+
 create trigger squares_free_by_seal_only_on_free
   before insert or update on public.squares
   for each row execute function private.clear_free_by_seal();
