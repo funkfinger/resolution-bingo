@@ -22,6 +22,7 @@ import {
   ALERTS_COPY,
   FriendsTable,
   NEWS_LEAD,
+  PAUSED_OPACITY,
   UNNAMED_FRIEND,
 } from "./friends-table";
 
@@ -144,7 +145,7 @@ describe("FriendsTable", () => {
     expect(onOpen).toHaveBeenCalledWith(friends[1]);
   });
 
-  it("shows the checkboxes empty, and asks the server nothing, before the phone has been asked", async () => {
+  it("shows the checkboxes greyed and empty, and asks the server nothing, before the phone has been asked", async () => {
     const push = phone("undetermined");
     await render(
       <FriendsTable
@@ -160,6 +161,7 @@ describe("FriendsTable", () => {
     }
     expect(rpc).not.toHaveBeenCalled();
     expect(push.ask).not.toHaveBeenCalled();
+    expect(screen.getByText(ALERTS_COPY.paused)).toBeOnTheScreen();
   });
 
   it("asks Apple's question on a tap, and after a yes ticks everything for every friend", async () => {
@@ -215,6 +217,43 @@ describe("FriendsTable", () => {
     );
     // As the server has them: Ada's squares were unticked before.
     expect(screen.getByRole("checkbox", { name: "Ada: square" })).not.toBeChecked();
+  });
+
+  it("greys the boxes while notifications are off, still showing what the account chose", async () => {
+    await AsyncStorage.setItem(
+      NOTIFICATIONS_STORAGE_KEY,
+      JSON.stringify({ choice: "off" }),
+    );
+    await render(
+      <FriendsTable
+        client={client}
+        friends={friends}
+        onOpen={jest.fn()}
+        push={phone("granted")}
+      />,
+    );
+    expect(await screen.findByText(ALERTS_COPY.paused)).toBeOnTheScreen();
+    const bingo = screen.getByRole("checkbox", { name: "Ada: bingo" });
+    expect(bingo).toHaveStyle({ opacity: PAUSED_OPACITY });
+    expect(bingo.props.accessibilityHint).toBe(ALERTS_COPY.pausedHint);
+    // Not ticked to VoiceOver, since nothing comes; but drawn as the account has them.
+    expect(bingo).not.toBeChecked();
+    await waitFor(() =>
+      expect(screen.getByTestId("box-ada-bingos")).toHaveStyle({
+        backgroundColor: lightPalette.accent,
+      }),
+    );
+    expect(screen.getByTestId("box-ada-goals")).toHaveStyle({
+      backgroundColor: lightPalette.backgroundDeep,
+    });
+  });
+
+  it("shows the boxes neither greyed nor with the line once notifications are on", async () => {
+    await renderHearing();
+    expect(screen.queryByText(ALERTS_COPY.paused)).not.toBeOnTheScreen();
+    expect(
+      screen.getByRole("checkbox", { name: "Ada: bingo" }),
+    ).not.toHaveStyle({ opacity: PAUSED_OPACITY });
   });
 
   it("says where to turn them on when the phone's Settings say no, and asks nothing", async () => {
@@ -318,12 +357,21 @@ describe("FriendsTable", () => {
     expect(row).not.toContainElement(screen.getAllByText(NEWS_LEAD)[0]);
   });
 
+  it("puts each word under its box, in three equal columns, at a size that can be read", async () => {
+    await renderHearing();
+    const check = screen.getByRole("checkbox", { name: "Ada: square" });
+    // A column: the box, then its word below it.
+    expect(check).toHaveStyle({ flex: 1, alignItems: "center" });
+    expect(check).not.toHaveStyle({ flexDirection: "row" });
+    expect(screen.getAllByText("Square")[0]).toHaveStyle({ fontSize: 16 });
+  });
+
   it("draws a checkbox as a ruled square: the page colour empty, filled with an X when ticked", async () => {
     await renderHearing();
     const empty = screen.getByTestId("box-ada-goals");
     expect(empty).toHaveStyle({
-      width: 24,
-      height: 24,
+      width: 28,
+      height: 28,
       borderWidth: 3,
       borderColor: lightPalette.squareBorder,
       backgroundColor: lightPalette.backgroundDeep,
