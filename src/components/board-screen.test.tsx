@@ -175,7 +175,7 @@ describe('BoardScreen', () => {
     await user.press(screen.getByRole('button', { name: 'Print your board' }));
     await user.press(screen.getByLabelText('Show as a list'));
     await user.press(screen.getByRole('button', { name: 'Print your board' }));
-    const html = boardPrintHtml(board, `My Goals ${boardYear()}`, { daubed: false });
+    const html = boardPrintHtml(board, `My Goals ${boardYear()}`, { daubed: false, ios: true });
     expect(jest.mocked(Print.printAsync).mock.calls).toEqual([[{ html }], [{ html }]]);
   });
 
