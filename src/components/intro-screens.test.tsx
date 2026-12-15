@@ -192,3 +192,56 @@ describe('with nothing to connect to', () => {
     expect(screen.getByRole('button', { name: 'Start my card' })).toBeOnTheScreen();
   });
 });
+
+describe('swiping', () => {
+  /** A finger dragged across `testID` from one point to another. */
+  async function drag(testID: string, dx: number, dy = 0) {
+    const target = screen.getByTestId(testID);
+    await fireEvent(target, 'touchStart', { nativeEvent: { pageX: 200, pageY: 400 } });
+    await fireEvent(target, 'touchEnd', { nativeEvent: { pageX: 200 + dx, pageY: 400 + dy } });
+  }
+  const headline = (name: string) => screen.getByRole('header', { name });
+
+  it('goes on with a swipe to the left, from the splash too, and back with one to the right', async () => {
+    await renderIntro();
+    await drag('intro-splash', -120);
+    expect(headline('Fill your card')).toBeOnTheScreen();
+    await drag('intro-screen', -120);
+    expect(headline('All set? Seal it.')).toBeOnTheScreen();
+    await drag('intro-screen', 120);
+    expect(headline('Fill your card')).toBeOnTheScreen();
+    await drag('intro-screen', 120);
+    expect(screen.getByTestId('intro-splash')).toBeOnTheScreen();
+    // The splash has nowhere to go back to.
+    await drag('intro-splash', 120);
+    expect(screen.getByTestId('intro-splash')).toBeOnTheScreen();
+  });
+
+  it('keeps the Next button', async () => {
+    const { user } = await renderIntro();
+    await drag('intro-splash', -120);
+    await user.press(next());
+    expect(headline('All set? Seal it.')).toBeOnTheScreen();
+  });
+
+  it('ignores a short drag and an up-and-down scroll', async () => {
+    await renderIntro();
+    await drag('intro-splash', -120);
+    await drag('intro-screen', -30);
+    await drag('intro-screen', -80, 200);
+    expect(headline('Fill your card')).toBeOnTheScreen();
+  });
+
+  it('leaves the last choice to a tap: a swipe only goes back from it', async () => {
+    const { onDone, onConnect } = await renderIntro();
+    await drag('intro-splash', -120);
+    for (let screens = 0; screens < 4; screens += 1) await drag('intro-screen', -120);
+    expect(headline('Better with friends')).toBeOnTheScreen();
+    await drag('intro-screen', -120);
+    expect(headline('Better with friends')).toBeOnTheScreen();
+    expect(onDone).not.toHaveBeenCalled();
+    expect(onConnect).not.toHaveBeenCalled();
+    await drag('intro-screen', 120);
+    expect(headline('Five in a row is a bingo')).toBeOnTheScreen();
+  });
+});

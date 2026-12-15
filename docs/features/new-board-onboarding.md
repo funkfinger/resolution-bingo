@@ -95,3 +95,7 @@ Each is useful alone and can ship separately, in roughly this order:
    Seal it.", with the fill screen's card sealed (its empty square now free) under the board's
    own SEALED! sign: hold the stamp to seal, empty squares become free, unseal from the pencil
    by the name (`seal-the-card.md`). Five screens with Connect!, four without.
+   **Swipe (Jay, 2026-12-15):** a swipe to the left goes on, as Next does, from the splash and
+   every screen but the last (where the choice is the person's to tap); a swipe to the right
+   goes back a screen, down to the splash. The buttons stay. A swipe is a mostly sideways drag
+   of at least 50pt; anything shorter, or more up and down, is a tap or a scroll of the words.

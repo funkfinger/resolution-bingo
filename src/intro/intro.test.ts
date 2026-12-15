@@ -1,6 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { INTRO_STORAGE_KEY, introPages, loadIntroSeen, saveIntroSeen } from './intro';
+import {
+  INTRO_STORAGE_KEY,
+  SWIPE_MIN,
+  introPages,
+  loadIntroSeen,
+  saveIntroSeen,
+  swipeStep,
+} from './intro';
 
 beforeEach(async () => {
   await AsyncStorage.clear();
@@ -52,5 +59,19 @@ describe('remembering the introduction', () => {
   it('does not count anything else stored there as seen', async () => {
     await AsyncStorage.setItem(INTRO_STORAGE_KEY, 'true');
     expect(await loadIntroSeen()).toBe(false);
+  });
+});
+
+describe('swipeStep', () => {
+  it('goes on to the left and back to the right', () => {
+    expect(swipeStep(-SWIPE_MIN, 0)).toBe('next');
+    expect(swipeStep(120, 10)).toBe('back');
+  });
+
+  it('ignores a tap, a short drag and a scroll', () => {
+    expect(swipeStep(0, 0)).toBeNull();
+    expect(swipeStep(-(SWIPE_MIN - 1), 0)).toBeNull();
+    expect(swipeStep(-80, 90)).toBeNull();
+    expect(swipeStep(60, -60)).toBeNull();
   });
 });

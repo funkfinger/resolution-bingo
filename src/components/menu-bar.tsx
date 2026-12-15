@@ -71,12 +71,14 @@ type BarProps = {
   routes: readonly MenuRoute[];
   current: string;
   onGo: (route: MenuRoute) => void;
+  /** The place already showing was tapped (on Friends, back to the list from a card). */
+  onAgain?: (route: MenuRoute) => void;
   /** Room to leave under the menu for the home indicator. */
   bottomInset?: number;
 };
 
 /** The bottom menu: an icon over a caps label for each place, a bar over the current one. */
-export function MenuBar({ routes, current, onGo, bottomInset: bottom = 0 }: BarProps) {
+export function MenuBar({ routes, current, onGo, onAgain, bottomInset: bottom = 0 }: BarProps) {
   const palette = usePalette();
   // The bar runs edge to edge; its items stay under the screen's column.
   const wide = useWideMargin();
@@ -108,7 +110,8 @@ export function MenuBar({ routes, current, onGo, bottomInset: bottom = 0 }: BarP
             accessibilityLabel={LABELS[route]}
             accessibilityState={{ selected }}
             onPress={() => {
-              if (!selected) onGo(route);
+              if (selected) onAgain?.(route);
+              else onGo(route);
             }}
             style={({ pressed }) => [
               styles.item,
