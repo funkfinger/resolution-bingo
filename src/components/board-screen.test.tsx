@@ -484,6 +484,27 @@ describe('BoardScreen', () => {
       expect(screen.queryByLabelText('Square details')).toBeNull();
     });
 
+    it('says how to fill and move squares in each view, and how to daub once sealed', async () => {
+      const user = await renderWith(titled(25));
+      expect(screen.getByText(BOARD_HINT.unsealed)).toBeOnTheScreen();
+      await user.press(screen.getByLabelText('Show as a list'));
+      // The list moves rows by their handle, not by holding them.
+      expect(screen.getByText(BOARD_HINT.unsealedList)).toBeOnTheScreen();
+      expect(screen.queryByText(BOARD_HINT.unsealed)).toBeNull();
+      await sealIt();
+      expect(screen.getByText(BOARD_HINT.sealed)).toBeOnTheScreen();
+      await user.press(screen.getByLabelText('Show as a board'));
+      expect(screen.getByText(BOARD_HINT.sealed)).toBeOnTheScreen();
+      await unsealIt(user);
+      expect(screen.getByText(BOARD_HINT.unsealed)).toBeOnTheScreen();
+    });
+
+    it('keeps the toolbar as wide as the card, letting the stamp give way', async () => {
+      await renderWith(titled(2));
+      expect(screen.getByTestId('board-controls')).toHaveStyle({ alignSelf: 'stretch' });
+      expect(stamp()).toHaveStyle({ flexShrink: 1 });
+    });
+
     it('offers moves only while the card is unsealed', async () => {
       await saveBoardView('list');
       await renderWith(titled(2));
