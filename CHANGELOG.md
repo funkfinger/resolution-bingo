@@ -10,6 +10,7 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+- Sealing a card that still has empty squares asks first: they would turn into free squares, and you can keep filling instead.
 - Unsealing a card gives back the squares that were empty when you sealed it, instead of leaving them free. The middle square, and any you made free yourself, stay free.
 - A sealed card shows a small SEALED stamp at the end of the line under its name, instead of a big faint one behind the name that was hard to read.
 - Friends: the words Square, Bingo and Blackout sit under their boxes now, bigger and easier to read, and the boxes are a little larger.
