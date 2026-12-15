@@ -1,9 +1,46 @@
 # App Review notes
 
-Three sets of notes: the ones on version 1.2.0 now, the ones that went with 1.0.1, and the ones
-that went back to Apple with 1.0. Pat's invite code goes where `<CODE>` is. The code is not kept in this repository, which
+The notes on each version, newest first, down to the ones that went back to Apple with 1.0. Pat's invite code goes where `<CODE>` is. The code is not kept in this repository, which
 is public; the `prepare-store-version` skill says how to carry it from the field without
 reading it, and how to check it against the database.
+
+## Version 1.4.0: the Notes field
+
+Entered in App Store Connect on 2026-12-15 through the API (3,074 characters with the code),
+drafted by Claude and shown to Jay before it went in ("Enter them"). Framed as what has changed
+since 1.3.0, the last approved version. The invite code was carried from the notes already on the
+version without being read, and matches Pat's in the database (compared by fingerprint).
+
+```text
+Funkfinger Bingo 1.4.0. These notes say what has changed since version 1.3.0 (build 22), which was approved in December 2026, and then what has not.
+
+NATIVE CODE
+The only native change is the launch screen: the app icon on the app's own background colour, in place of the template's. No new packages, permissions or extensions.
+
+NEW SINCE 1.3.0
+1. Seal your card. A new card starts unsealed while you set it up: tap a square to write a goal, hold one to move it. Hold the wax stamp beside Board / List until its ring fills to seal the card; any empty squares become free squares (the app asks first). Goals are marked done only on a sealed card. To change things later, tap the card's name and choose "Unseal to edit". A friend's card that is not sealed yet says so and shows no daubs.
+2. A goal's details are for playing: tick Done (a drawer offers a photo), add a photo and a caption, see friends' cheers. Cancel or Save.
+3. Captions: a short line of text under a goal's photo. Friends see it on that goal.
+4. Print: on a sealed card, the print button beside Board / List, in colour or black and white. The page ends with the app's logo and a QR code to the app's web page.
+5. Smaller things: the introduction has a screen about sealing and can be swiped; a bingo is felt as five taps; Friends' alert boxes are easier to read.
+
+WHAT THAT CHANGES IN OUR EARLIER ANSWERS
+- Captions are new user content. They are seen only by the photo owner's friends, and a friend's captions are included when that friend is reported with "Report" under their card, as before. They are deleted with the account.
+- No new outside services. The privacy policy (https://www.funkfinger.com/bingo/privacy/) was updated for captions before they shipped. The App Privacy answers did not change.
+
+UNCHANGED
+- Purpose: a bingo card of fun things you want to do this year, 24 goals and a free square. For adults and teenagers, alone or with a few friends. Free and open source (Apache 2.0), with no ads, purchases or subscriptions.
+- No account is needed. The app opens on an introduction, then your card.
+- Friends are optional: menu, "Connect!", Sign in with Apple. Any Apple ID works; there is no other sign-in and no demo account.
+- To see a friend's card, open Friends and type <CODE> where it asks for a friend's invite code. That is our test account, "Pat Pretend (test)". Pat's card is sealed; the "Fly a kite on a windy beach" goal has a photo. Tap a goal on Pat's card to send a cheer.
+- Under a friend's card: "Report", and "Remove friend", which ends the friendship for both people and gives you a new invite code.
+- Menu, Account, "Delete my account" removes the account and everything in it, tells Apple to revoke Sign in with Apple, and clears the phone.
+- Notifications are optional, asked for only after you have a friend, never marketing, and can be turned off in Account.
+- The widget, sharing, copying and crash reports (Sentry: no name, account, goals or photos) work as in 1.3.0.
+- No regional differences. No regulated or third-party content.
+
+Contact: info@funkfinger.com
+```
 
 ## Version 1.3.0: the Notes field
 

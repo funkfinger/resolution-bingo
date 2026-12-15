@@ -8,6 +8,7 @@
 require 'spaceship'
 require 'json'
 require 'net/http'
+require 'digest'
 
 BUNDLE_ID = 'com.funkfinger.bingo'
 
@@ -169,4 +170,97 @@ lane :create_version do |options|
   })
   version = version_named(app, number)
   UI.message("Created #{version.version_string}: #{version.app_store_state}")
+end
+
+# The review notes hold the test friend's invite code, so they are never printed:
+# only their length, and whether the code's sentence is there.
+CODE_SENTENCE = /open Friends and type (\S+) where it asks/
+
+desc 'A version\'s listing text: name, subtitle, keywords, promotional text, description, What\'s New; the review notes by length only. Changes nothing. version:1.4.0'
+lane :listing do |options|
+  api = connect
+  app = Spaceship::ConnectAPI::App.find(BUNDLE_ID)
+  version = version_named(app, options.fetch(:version))
+  UI.message("#{version.version_string}: #{version.app_store_state}")
+  build = api.get("v1/appStoreVersions/#{version.id}/build").body['data']
+  UI.message("build: #{build ? build['attributes']['version'] : 'none'}")
+  # The app info being prepared (name, subtitle) is the one not yet on the store.
+  infos = api.get("v1/apps/#{app.id}/appInfos").body['data']
+  infos.each do |info|
+    state = info['attributes']['appStoreState'] || info['attributes']['state']
+    api.get("v1/appInfos/#{info['id']}/appInfoLocalizations").body['data'].each do |l|
+      a = l['attributes']
+      UI.message("[#{a['locale']}, app info #{state}] name (#{a['name'].to_s.length}): #{a['name']}")
+      UI.message("[#{a['locale']}, app info #{state}] subtitle (#{a['subtitle'].to_s.length}): #{a['subtitle']}")
+    end
+  end
+  version.get_app_store_version_localizations.each do |l|
+    %w[keywords promotional_text whats_new description].each do |field|
+      text = l.public_send(field).to_s
+      UI.message("[#{l.locale}] #{field} (#{text.length}):\n#{text}\n")
+    end
+  end
+  detail = api.get("v1/appStoreVersions/#{version.id}/appStoreReviewDetail").body['data']
+  notes = detail ? detail['attributes']['notes'].to_s : ''
+  code = notes[CODE_SENTENCE, 1]
+  # A fingerprint of the code, to compare with the database's; never the code.
+  print = code ? Digest::SHA256.hexdigest(code) : 'MISSING'
+  UI.message("review notes: #{notes.length} characters, code fingerprint #{print}")
+end
+
+# Sets a version's listing text from files in dir: (each optional): subtitle.txt,
+# keywords.txt, promo.txt, whats_new.txt, description.txt, notes.txt. In notes.txt,
+# <CODE> stands for the test friend's invite code, which is taken from the notes
+# already on the version and never printed.
+desc 'Set a version\'s listing text from files. version:1.4.0 dir:path'
+lane :set_listing do |options|
+  api = connect
+  dir = File.expand_path(options.fetch(:dir), ENV.fetch('STORE_CALLED_FROM', Dir.pwd))
+  read = ->(name) { path = File.join(dir, name); File.file?(path) ? File.read(path).sub(/\n\z/, '') : nil }
+  app = Spaceship::ConnectAPI::App.find(BUNDLE_ID)
+  version = version_named(app, options.fetch(:version))
+  raise "#{version.version_string} is #{version.app_store_state}" unless version.app_store_state == 'PREPARE_FOR_SUBMISSION'
+
+  if (subtitle = read.('subtitle.txt'))
+    info = api.get("v1/apps/#{app.id}/appInfos").body['data']
+              .find { |i| (i['attributes']['appStoreState'] || i['attributes']['state']) != 'READY_FOR_SALE' }
+    raise 'No app info being prepared' unless info
+    loc = api.get("v1/appInfos/#{info['id']}/appInfoLocalizations").body['data'].find { |l| l['attributes']['locale'] == 'en-US' }
+    api.patch("v1/appInfoLocalizations/#{loc['id']}", { data: { type: 'appInfoLocalizations', id: loc['id'], attributes: { subtitle: subtitle } } })
+    UI.message("subtitle set (#{subtitle.length})")
+  end
+
+  fields = { 'keywords.txt' => :keywords, 'promo.txt' => :promotionalText, 'whats_new.txt' => :whatsNew, 'description.txt' => :description }
+  attributes = fields.each_with_object({}) { |(file, key), h| text = read.(file); h[key] = text if text }
+  unless attributes.empty?
+    loc = version.get_app_store_version_localizations.find { |l| l.locale == 'en-US' }
+    api.patch("v1/appStoreVersionLocalizations/#{loc.id}", { data: { type: 'appStoreVersionLocalizations', id: loc.id, attributes: attributes } })
+    UI.message("set: #{attributes.map { |k, v| "#{k} (#{v.length})" }.join(', ')}")
+  end
+
+  if (template = read.('notes.txt'))
+    detail = api.get("v1/appStoreVersions/#{version.id}/appStoreReviewDetail").body['data']
+    raise 'No review details on this version' unless detail
+    code = detail['attributes']['notes'].to_s[CODE_SENTENCE, 1]
+    raise 'The invite code was not found in the notes already there' unless code
+    notes = template.gsub('<CODE>', code)
+    raise "Notes too long (#{notes.length})" if notes.length > 4000
+    api.patch("v1/appStoreReviewDetails/#{detail['id']}", { data: { type: 'appStoreReviewDetails', id: detail['id'], attributes: { notes: notes } } })
+    UI.message("review notes set: #{notes.length} characters, code carried over #{notes.include?(code) ? 'yes' : 'NO'}")
+  end
+end
+
+desc 'Put a processed build on a version. version:1.4.0 build:23'
+lane :choose_build do |options|
+  api = connect
+  app = Spaceship::ConnectAPI::App.find(BUNDLE_ID)
+  version = version_named(app, options.fetch(:version))
+  number = options.fetch(:build).to_s
+  build = api.get('v1/builds', { 'filter[app]' => app.id, 'filter[version]' => number,
+                                 'filter[preReleaseVersion.version]' => version.version_string }).body['data'].first
+  raise "No build #{number} for #{version.version_string} yet" unless build
+  state = build['attributes']['processingState']
+  raise "Build #{number} is #{state}; wait for VALID" unless state == 'VALID'
+  api.patch("v1/appStoreVersions/#{version.id}/relationships/build", { data: { type: 'builds', id: build['id'] } })
+  UI.message("Build #{number} is on #{version.version_string}")
 end
