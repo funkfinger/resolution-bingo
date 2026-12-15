@@ -18,6 +18,7 @@ import { loadBoardView, saveBoardView } from '@/board/board-view';
 import { type CardWidgetProps } from '@/widget/card-widget';
 
 import { TITLE_COPY } from './board-title';
+import { PRINT_COPY } from './print-button';
 import { HOLD_MS, SEAL_COPY } from './seal-button';
 import { BOARD_HINT, BoardScreen, celebrationFor } from './board-screen';
 
@@ -161,6 +162,8 @@ beforeEach(() => {
     .spyOn(Alert, 'alert')
     .mockImplementation((title, _message, buttons?: AlertButton[]) => {
       if (title === SEAL_COPY.askTitle) buttons?.find((b) => b.text === sealAnswer)?.onPress?.();
+      if (title === PRINT_COPY.title)
+        buttons?.find((b) => b.text === PRINT_COPY.colour)?.onPress?.();
     });
 });
 afterEach(() => alert.mockRestore());
