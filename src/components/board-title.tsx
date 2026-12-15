@@ -11,7 +11,7 @@ export const TITLE_COPY = {
   stamp: 'Sealed',
   choose: 'Your card',
   about:
-    'Unseal it to change goals and move squares. Your daubs, photos and captions are kept, and come back when you seal it again.',
+    'Unseal it to change goals and move squares. Squares that were empty when you sealed it are empty again. Your daubs, photos and captions are kept, and come back when you seal it again.',
   rename: 'Rename',
   unseal: 'Unseal to edit',
   notNow: 'Not now',

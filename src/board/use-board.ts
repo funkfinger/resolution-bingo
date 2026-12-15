@@ -6,6 +6,7 @@ import {
   emptyPlaces,
   isCompleted,
   sealBoard,
+  sealFreedPlaces,
   setBoardTitle,
   setSquareCaption,
   setSquareFree,
@@ -358,7 +359,8 @@ export function useBoard(
     (sealed: boolean) => {
       const current = latest.current;
       if (current === null || (current.sealed === true) === sealed) return;
-      const freed = sealed ? emptyPlaces(current) : [];
+      // The squares that change with the seal: empty ones made free, or made empty again.
+      const freed = sealed ? emptyPlaces(current) : sealFreedPlaces(current);
       const next = sealed ? sealBoard(current) : unsealBoard(current);
       latest.current = next;
       setBoard(next);
