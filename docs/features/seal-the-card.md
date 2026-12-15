@@ -78,9 +78,13 @@ light and dark, shown in the conversation (not kept in the repo).
 - **Hold to seal.** While the card is set up, the toolbar under the card is Board | List and a
   wax stamp with the B, "Hold to seal", in the place print and share take once sealed (nothing
   to print or share yet). Holding it fills a ring around the stamp over about a second; let go
-  early and nothing happens. Then the thump and the SEALED! sign, as before. No question first:
-  while it is held, the hint says what happens to empty squares ("Sealing: 2 empty squares
-  will become free squares."). VoiceOver: a double tap seals, with the same words as its hint.
+  early and nothing happens. Then the thump and the SEALED! sign, as before. While it is held,
+  the hint says what happens to empty squares ("Sealing: 2 empty squares will become free
+  squares."). VoiceOver: a double tap seals, with the same words as its hint.
+  **Changed 2026-12-15 (Jay):** a card with empty squares is asked about first, once the hold
+  is done (or on VoiceOver's double tap): "Seal it with empty squares?", "Your card has 2 empty
+  squares. Seal it now and they will turn into free squares. Do you want to go on?", with
+  Keep filling (backs out, nothing changes) and Seal it. A full card seals with no question.
 - **The stamp sits on the count's line.** A sealed card shows a small, tilted SEALED rubber
   stamp at the end of the line under its name ("1 of 24 done"). Nothing is under the card but
   the hint and the toolbar, now Board | List, print and share.

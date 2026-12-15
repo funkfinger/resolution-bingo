@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen, userEvent, within } from '@testing-library/react-native';
 import * as Print from 'expo-print';
-import { StyleSheet } from 'react-native';
+import { Alert, StyleSheet, type AlertButton } from 'react-native';
 
 import {
   boardYear,
@@ -150,6 +150,20 @@ async function unsealIt(user: ReturnType<typeof userEvent.setup>) {
   await user.press(screen.getByRole('button', { name: /, sealed$/ }));
   await user.press(screen.getByRole('button', { name: TITLE_COPY.unseal }));
 }
+
+// The question before sealing a card with empty squares is answered "Seal it" unless a test says
+// otherwise (`seal-button.test.tsx` covers the question itself).
+let sealAnswer: string = SEAL_COPY.yes;
+let alert: jest.SpyInstance;
+beforeEach(() => {
+  sealAnswer = SEAL_COPY.yes;
+  alert = jest
+    .spyOn(Alert, 'alert')
+    .mockImplementation((title, _message, buttons?: AlertButton[]) => {
+      if (title === SEAL_COPY.askTitle) buttons?.find((b) => b.text === sealAnswer)?.onPress?.();
+    });
+});
+afterEach(() => alert.mockRestore());
 
 describe('BoardScreen', () => {
   it('prints the board under its own name from the header, in both views', async () => {
@@ -447,6 +461,23 @@ describe('BoardScreen', () => {
       expect(screen.getByTestId('sign')).toHaveTextContent('SEALED!');
       expect(screen.getByText(BOARD_HINT.sealed)).toBeOnTheScreen();
       expect((await loadBoard()).sealed).toBe(true);
+    });
+
+    it('leaves the card as it was when the question about empty squares is answered "Keep filling"', async () => {
+      sealAnswer = SEAL_COPY.no;
+      jest.useFakeTimers();
+      try {
+        await renderWith(titled(2));
+        await fireEvent(stamp(), 'pressIn');
+        await act(async () => jest.advanceTimersByTime(HOLD_MS));
+      } finally {
+        jest.useRealTimers();
+      }
+      expect(alert).toHaveBeenCalledWith(SEAL_COPY.askTitle, SEAL_COPY.ask(23), expect.any(Array));
+      expect(screen.getByLabelText('Square 3, empty')).toBeOnTheScreen();
+      expect(screen.queryByTestId('sign')).toBeNull();
+      expect(screen.getByRole('button', { name: SEAL_COPY.name })).toBeOnTheScreen();
+      expect((await loadBoard()).sealed).toBeFalsy();
     });
 
     it('swaps the stamp for print and share once sealed, with SEALED on the count line', async () => {
