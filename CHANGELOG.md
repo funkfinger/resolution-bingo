@@ -10,6 +10,7 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+- Print your card in colour or in black and white, which saves ink. Both keep your daubs and photos, and end with the Funkfinger logo, a small "Generated with Funkfinger Bingo" and a QR code to the app's page.
 - The introduction: swipe left to go on and right to go back, as well as the Next button.
 - On a friend's card, tapping Friends in the bottom menu goes back to your list of friends.
 - Sealing a card that still has empty squares asks first: they would turn into free squares, and you can keep filling instead.

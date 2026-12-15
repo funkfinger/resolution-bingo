@@ -53,6 +53,32 @@ Tested against a fake picture maker; seen as a PDF made in Chrome with
 made-up pictures. Merged and published on 2026-12-06; the photo showed in the
 print dialog on Jay's phone that day (build 17). Not seen on paper.
 
+## Colour or black and white (Jay, 2026-12-15)
+
+Some people may use the app just to print their card. Five templates were mocked (today's,
+an ink saver, a fridge sheet with dates and a seal to sign, two cards on one sheet, a blank card
+to write by hand); Jay chose two, both with daubs and photos.
+
+- **Colour:** the card as it prints today.
+- **Black and white:** the same card in black on white, kind to a home printer. The banner keeps
+  its stripes, in black. A done goal's blot is an outline with light grey hatching, the goal over it
+  with the hatching showing through; a finished line is hatched light grey; a photo prints in grey with the goal on a
+  white band. Free squares, the star and the title as in colour, in black.
+- **Both** end with a foot under the card: the Funkfinger logo on the left, a small "Generated
+  with Funkfinger Bingo" in the middle, and on the right a QR code to the app's page,
+  `https://www.funkfinger.com/bingo/`, which links to the App Store. The page, not the store
+  itself: it lasts for good, and where it leads can change without reprinting. The code is a
+  fixed drawing in the app (`src/board/print-qr.ts`), made once, so the app carries no encoder.
+  Checked: both pages, printed to PDF, scan back to that address (macOS's own reader).
+- **Photos** are not a choice: a card printed with its daubs has them, a clean card doesn't, as
+  before.
+- **The question** (Claude's pick; Jay didn't choose between one question and two): one question.
+  With a goal done: Colour, with my daubs / Colour, clean / Black and white, with my daubs /
+  Black and white, clean / Not now. With none done: Colour / Black and white / Not now.
+- Not built: the blank card (Jay: other sites already offer one), the fridge sheet and two up.
+
+JavaScript only: `expo-print` is already in the app.
+
 ## Needs
 
 Printing is a native package (`expo-print`), so this reaches testers in a new
