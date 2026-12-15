@@ -26,31 +26,47 @@ Files go in `docs/app-store/screenshots/` (iPhone) and `docs/app-store/screensho
 
 | File | Shows | How to get there |
 |---|---|---|
-| `01-splash.png` | The introduction's splash | First screen after seeding |
+| `01-splash.png` | The introduction's splash | Seed, then take `intro.v1` out of the manifest |
 | `02-fill-your-card.png` | Introduction: "Fill your card" | Tap Next |
 | `03-board.png` | The board with two bingos | After the BINGO! sign has gone (so take it after 04) |
 | `04-bingo.png` | The BINGO! sign and confetti | Tap "Swim in the sea" (row 3, column 5), "Mark done", then "Close" during a burst |
 | `05-list.png` | The list view | Tap List |
 | `06-goal-editor.png` | The goal editor with "Give me an idea" | Tap "See a comet", tap Edit |
 | `07-board-dark.png` | The board in dark | `xcrun simctl ui <udid> appearance dark` |
-| `08-details.png` | A square's details | Tap "See a comet" |
+| `08-details.png` | A square's details | Tap "See a comet", then tick Done (the blot and the photo buttons show) |
 
 Upload order on the product page: 03, 04, 02, 05, 08, 06, 07, 01.
 
 ## Steps, per simulator
 
-1. Start the dev server (`npm start`, or the `expo` entry in `.claude/launch.json`) on `main`
-   or the branch being shown.
+Since 2026-12-15 the app no longer runs in Expo Go (it has native modules Expo Go lacks, such as
+the widget's), so the pictures come from a Release build of the app, made once and installed on
+each simulator. No dev server is needed.
+
+1. Build it for the simulator, on `main` or the branch being shown. `ios/` is made by prebuild
+   and is ignored by git. Never use `npx expo run:ios`: it fails on signing here and rewrites
+   `package.json`'s scripts (put them back with `git checkout package.json` if it ran).
+
+   ```bash
+   npx expo prebuild --platform ios --no-install && cd ios && LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 pod install
+   ```
+   ```bash
+   cd ios && SENTRY_DISABLE_AUTO_UPLOAD=true xcodebuild -workspace FunkfingerBingo.xcworkspace -scheme FunkfingerBingo -configuration Release -sdk iphonesimulator -destination 'id=<udid>' -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+   ```
+
+   The app is `ios/build/Build/Products/Release-iphonesimulator/FunkfingerBingo.app`. One build
+   serves both simulators. Without the `LANG` setting, `pod install` stops on a Ruby encoding error.
 2. Boot the simulator. A first boot can take ten minutes; if `simctl` commands hang
    afterwards, shut it down and boot it again.
-3. Expo Go must be installed. Copy it from a simulator that has it:
-   `xcrun simctl install <udid> "$(xcrun simctl get_app_container <other-udid> host.exp.Exponent)"`.
-4. Open `exp://127.0.0.1:8081` once (`xcrun simctl openurl`), accept "Open in Expo Go?",
-   press Continue on the developer menu notice, and turn **Tools button** off in that menu so
-   the blue gear is not in the pictures.
-5. `shots.sh seed <udid>`: stops Expo Go, writes `sample-board.json` into the app's storage,
-   sets the status bar to 9:41 with full bars, and sets light mode. Then open the URL again.
-   The sample board is one tap from a second bingo.
+3. `xcrun simctl install <udid> <the .app>`, then launch it once and stop it, so its folders exist.
+4. If someone has been testing on that simulator, copy the app's `Library` folder
+   (`xcrun simctl get_app_container <udid> com.funkfinger.bingo data`) somewhere first, and
+   put it back afterwards.
+5. `shots.sh seed <udid>`: stops the app, writes `sample-board.json` (sealed) into its storage
+   with the introduction marked seen and the rating prompt put off, sets the status bar to 9:41
+   with full bars, and sets light mode. Then `xcrun simctl launch <udid> com.funkfinger.bingo`.
+   The sample board is one tap from a second bingo. `shots.sh seed <udid> 1` marks "See a
+   comet" done too, for `10-comet-done.png`.
 6. Take each shot with `shots.sh shot <udid> <file>`. For the BINGO! sign, start
    `shots.sh burst <udid> <dir>` in the background, wait about a second, press "Close" on the
    goal's details (after tapping the square and "Mark done"), then pick the frame with the sign
@@ -70,30 +86,32 @@ Upload order on the product page: 03, 04, 02, 05, 08, 06, 07, 01.
   survives. The simulator tool's `set_appearance` also sets dark.
 - After "Edit" on the details page the editor takes a second to appear, and once took five
   to seven. Take a screenshot to check before going on.
-- When the BINGO! sign has gone, the app asks for a rating, and in Expo Go Apple's prompt
-  shows ("Enjoying Expo Go?"). Press "Not Now" before taking 03.
+- When the BINGO! sign has gone the app may ask for a rating. Seeding sets `rating.v1` so it
+  doesn't; if Apple's prompt shows anyway, press "Not Now" before taking 03.
+- The first tap after launching the app is sometimes swallowed. Check with a screenshot.
+- The simulator tool asks the person once per device for leave to tap. If nobody answers,
+  taps on that simulator wait; `simctl` screenshots still work.
 - The first tap after closing a goal's details is sometimes swallowed. Check with a
   screenshot and tap again.
 - The 9:41 status bar stays on the simulator afterwards. Put it back with
   `xcrun simctl status_bar <udid> clear`.
 - `xcrun simctl io screenshot` sometimes draws the Dynamic Island and sometimes not. Either is
   accepted.
-- Seeding replaces whatever board was on that simulator. If the person has been testing there,
-  copy the `RCTAsyncLocalStorage` folder first and put it back afterwards.
+- Seeding replaces whatever board was on that simulator (step 4).
 
 ## The captioned set
 
-What goes on the product page since version 1.2.1 is not the raw screenshots but five captioned
-ones made from them: a headline and a line of words over each screen, in a plain device outline,
+What goes on the product page since version 1.2.1 is not the raw screenshots but captioned
+ones (six on iPhone, five on iPad) made from them: a headline and a line of words over each screen, in a plain device outline,
 on a ground from the app's palette. The look and the words are Jay's, from his design session of
 2026-12-08 (`docs/design/handoff-2026-12-08/store-screenshots/` on that session's branch).
 `captions/compose.py` makes them for iPhone and iPad from `captions/shots.json`:
 
 ```bash
-python3 .claude/skills/app-store-screenshots/captions/compose.py .claude/skills/app-store-screenshots/captions/shots.json iphone docs/app-store/screenshots docs/app-store/screenshots/captioned
+uv run --no-project --with pillow python .claude/skills/app-store-screenshots/captions/compose.py .claude/skills/app-store-screenshots/captions/shots.json iphone docs/app-store/screenshots docs/app-store/screenshots/captioned
 ```
 ```bash
-python3 .claude/skills/app-store-screenshots/captions/compose.py .claude/skills/app-store-screenshots/captions/shots.json ipad docs/app-store/screenshots/ipad docs/app-store/screenshots/ipad/captioned
+uv run --no-project --with pillow python .claude/skills/app-store-screenshots/captions/compose.py .claude/skills/app-store-screenshots/captions/shots.json ipad docs/app-store/screenshots/ipad docs/app-store/screenshots/ipad/captioned
 ```
 
 It needs Python with Pillow (`pip install pillow`, in a virtual environment) and `npm ci` (the
@@ -106,12 +124,13 @@ fonts are the app's own files). Output is the slot's size, RGB, no alpha.
 | `3-connect-with-your-people.png` | `09-friends.png` | |
 | `4-earn-your-bingos.png` | `04-bingo.png` | |
 | `5-share-your-progress.png` | `07-board-dark.png` | Print and share enlarged |
+| `6-progress-at-a-glance.png` | `11-home-widgets.png` | iPhone only: the Home Screen with the widgets |
 
 Two raw screenshots are only for this set:
 
 - `10-comet-done.png`: the board with "See a comet" done, so the enlarged square is the goal
-  whose details are showing. Seed as `shots.sh seed` does, with that square's `completedAt`
-  set and `intro.v1` set to `seen` in the manifest, and take one screenshot of the board.
+  whose details are showing. `shots.sh seed <udid> 1`, or save the details with Done ticked
+  from `08-details`, then take one screenshot of the board.
 - `09-friends.png`: the Friends page with three made-up friends, from the `sample-screenshots`
   skill, since a simulator has no account: `n=3&scheme=light&push=on` with `w=402&h=874` and
   `SCALE=3` for iPhone, `w=1032&h=1376` (`SCALE=2`) for iPad. A browser has no status bar, so

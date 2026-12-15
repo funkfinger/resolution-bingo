@@ -34,8 +34,8 @@
       "head": "Daub it done",
       "sub": "Did the thing? Drop a blot on its square.",
       "pop": {
-        "iphone": { "from": "10-comet-done", "crop": [0.2322, 0.2593, 0.4129, 0.3638], "width": 0.3977, "at": [0.539, 0.6712] },
-        "ipad": { "from": "10-comet-done", "crop": [0.3125, 0.1795, 0.4385, 0.319], "width": 0.24, "at": [0.6, 0.6] }
+        "iphone": { "from": "10-comet-done", "crop": [0.2347, 0.267, 0.4121, 0.3696], "width": 0.3977, "at": [0.539, 0.6712] },
+        "ipad": { "from": "10-comet-done", "crop": [0.3135, 0.1845, 0.4385, 0.3232], "width": 0.24, "at": [0.6, 0.6] }
       }
     },
     {
@@ -59,7 +59,7 @@
       "head": "Share your progress",
       "sub": "Print your card, or send it as a picture or a link.",
       "pop": {
-        "iphone": { "from": "07-board-dark", "crop": [0.539, 0.8162, 0.8342, 0.8833], "width": 0.5609, "at": [0.2488, 0.7475] },
+        "iphone": { "from": "07-board-dark", "crop": [0.5456, 0.8165, 0.8255, 0.8835], "width": 0.5609, "at": [0.2488, 0.7475] },
         "ipad": { "from": "07-board-dark", "crop": [0.51, 0.893, 0.635, 0.937], "width": 0.36, "at": [0.32, 0.76] }
       }
     },

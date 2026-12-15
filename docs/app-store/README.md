@@ -56,6 +56,17 @@ phone's island. `uv run --no-project --with pillow python compose.py …` works.
 Pillow draws the first five a few pixels differently from the committed files, so they were
 left as they are (they are what App Store Connect holds).
 
+On 2026-12-15, for version 1.4.0, the iPhone set's first five were retaken from `main`
+(`1128422`): the board now has print and share beside Board / List, the details have the photo
+buttons, and Friends has the alert choices. The raw `03`, `04`, `07`, `08`, `09` and `10` are
+new (`08` now shows Done ticked, so the blot and the photo buttons are in it); `01`, `02`, `05`
+and `06` are not used by the captioned set and were left as they were. The pictures came from a
+Release build on the simulator, since Expo Go can't run the app any more (the skill says how).
+The widget shot is unchanged. The iPad set's five were retaken the same way the same day, on the
+iPad Pro 13-inch (M5) simulator (the comet crop in `shots.json` moved a little). Not uploaded:
+they go up under new names (`iphone-1-fun-things-140.png`, `ipad-1-fun-things-140.png` and so
+on) once Jay says go.
+
 ## Retaking them
 
 Retake them when the look of the board changes. The steps, the sample board and a helper
