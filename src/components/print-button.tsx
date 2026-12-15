@@ -72,7 +72,12 @@ export async function printBoard(
   try {
     const pictures = daubed ? await photosForPrint(board, photos, picture) : {};
     await Print.printAsync({
-      html: boardPrintHtml(board, title, { daubed, colour, photos: pictures }),
+      html: boardPrintHtml(board, title, {
+        daubed,
+        colour,
+        photos: pictures,
+        ios: Platform.OS === 'ios',
+      }),
     });
   } catch {
     // On iOS, closing the dialog without printing is reported as a failure.

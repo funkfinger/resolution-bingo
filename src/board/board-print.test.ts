@@ -1,7 +1,7 @@
 import { lightPalette } from '@/theme';
 
 import { createBoard, setSquareFree, setSquareTitle, toggleSquare, type Board } from './board';
-import { boardPrintHtml, escapeHtml, printTextSize } from './board-print';
+import { boardPrintHtml, escapeHtml, printTextSize, titleSize } from './board-print';
 
 /** A board with goals in its first `count` squares. */
 function titled(count: number): Board {
@@ -59,7 +59,7 @@ describe('boardPrintHtml', () => {
     expect(html).toContain(
       '<div class="banner" role="img" aria-label="Bingo"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>',
     );
-    expect(html).toContain('<h1 class="title">My Goals 2027</h1>');
+    expect(html).toContain('<h1 class="title" style="font-size: 34pt">My Goals 2027</h1>');
     expect(html).toContain('<title>My Goals 2027</title>');
     expect(squaresOf(html)).toHaveLength(25);
   });
@@ -95,7 +95,7 @@ describe('boardPrintHtml', () => {
       '>Read &lt;i&gt;Emma&lt;/i&gt; &amp; &quot;Persuasion&quot;<',
     );
     expect(html).toContain(
-      '<h1 class="title">Jay&#39;s &lt;script&gt;alert(1)&lt;/script&gt;</h1>',
+      '<h1 class="title" style="font-size: 21pt">Jay&#39;s &lt;script&gt;alert(1)&lt;/script&gt;</h1>',
     );
     expect(html).not.toContain('<script>');
     expect(html).not.toContain('<i>');
@@ -234,6 +234,41 @@ describe('boardPrintHtml', () => {
       expect(foot).toContain('<svg class="qr"');
       expect(foot).toContain('QR code: https://www.funkfinger.com/bingo/');
     }
+  });
+});
+
+describe('the page on iOS', () => {
+  // iOS's renderer lays the page out narrower by a CSS page margin and then enlarges it to the
+  // paper, so with a margin the card ran onto a second page (2026-12-15).
+  it('has no CSS page margin on iOS, and room above the card instead', () => {
+    const html = boardPrintHtml(createBoard(), 'T', { daubed: false, ios: true });
+    expect(html).toContain('@page { margin: 0; }');
+    expect(html).toMatch(/\.card \{[^}]*padding-top: 22pt;/);
+  });
+
+  it('keeps a half-inch page margin in a browser', () => {
+    const html = boardPrintHtml(createBoard(), 'T', { daubed: false });
+    expect(html).toContain('@page { margin: 0.5in; }');
+    expect(html).toMatch(/\.card \{[^}]*padding-top: 4pt;/);
+  });
+});
+
+describe('titleSize', () => {
+  it('is 34pt for a title up to 20 characters', () => {
+    expect(titleSize('My Goals 2027')).toBe(34);
+    expect(titleSize('x'.repeat(20))).toBe(34);
+  });
+
+  it('shrinks a longer title, never below 20pt', () => {
+    expect(titleSize('x'.repeat(21))).toBe(32);
+    expect(titleSize('x'.repeat(30))).toBe(22);
+    expect(titleSize('x'.repeat(35))).toBe(20);
+    expect(titleSize('x'.repeat(60))).toBe(20);
+  });
+
+  it('is set on the printed title', () => {
+    const html = boardPrintHtml(createBoard(), 'x'.repeat(30), { daubed: false });
+    expect(html).toContain('<h1 class="title" style="font-size: 22pt">');
   });
 });
 

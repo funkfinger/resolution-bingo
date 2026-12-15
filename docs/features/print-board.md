@@ -71,6 +71,14 @@ to write by hand); Jay chose two, both with daubs and photos.
   itself: it lasts for good, and where it leads can change without reprinting. The code is a
   fixed drawing in the app (`src/board/print-qr.ts`), made once, so the app carries no encoder.
   Checked: both pages, printed to PDF, scan back to that address (macOS's own reader).
+- **One page on an iPhone** (fixed 2026-12-15, after Jay's card printed on two pages with the
+  foot on the second): iOS's print renderer does not treat a CSS page margin as a margin. It
+  lays the page out narrower by the margin and then enlarges it to the paper's width, so a
+  half-inch margin made the card about a sixth taller. On iOS the page has no CSS margin and the
+  card 22pt of room at the top; a browser keeps the half inch. A title over 20 characters is set
+  smaller (down to 20pt) so a long one stays on one line. Checked with expo-print's own renderer
+  (WKWebView and `UIPrintPageRenderer`, Letter) in the simulator: Jay's card, black and white, a
+  37-character title and a 30-wide-letter title each come out on one page, with the QR code scanning.
 - **Photos** are not a choice: a card printed with its daubs has them, a clean card doesn't, as
   before.
 - **The question** (Claude's pick; Jay didn't choose between one question and two): one question.
