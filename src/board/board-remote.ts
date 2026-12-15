@@ -33,13 +33,22 @@ export type SquareRow = {
   title: string;
   completed_at: string | null;
   is_free: boolean;
+  /** Made free by sealing (`docs/features/seal-the-card.md`). Left out where it is not asked for. */
+  free_by_seal?: boolean;
   /** Empty when there is none. Left out by a server from before captions. */
   photo_caption?: string;
 };
 
 /** A square as the app holds it, from its row on the server. */
 export function squareFromRow(row: SquareRow): Square {
-  if (row.is_free) return { title: '', completedAt: null, free: true };
+  if (row.is_free) {
+    return {
+      title: '',
+      completedAt: null,
+      free: true,
+      ...(row.free_by_seal ? { bySeal: true } : {}),
+    };
+  }
   return {
     title: row.title,
     completedAt: row.completed_at === null ? null : new Date(row.completed_at).toISOString(),
@@ -79,7 +88,7 @@ export async function openRemoteBoard(
 
   const rows = await client
     .from('squares')
-    .select('position, title, completed_at, is_free, photo_caption')
+    .select('position, title, completed_at, is_free, free_by_seal, photo_caption')
     .eq('board_id', boardId);
   if (rows.error) throw rows.error;
 
@@ -107,6 +116,7 @@ export async function openRemoteBoard(
         title: square.title,
         completed_at: square.completedAt,
         is_free: isFree(square),
+        free_by_seal: isFree(square) && square.bySeal === true,
         photo_caption: square.caption ?? '',
       };
       const updated = await client

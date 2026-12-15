@@ -89,6 +89,13 @@ light and dark, shown in the conversation (not kept in the repo).
   in place of the pencil, a word in the count, a postmark, a small stamp); Jay chose the small
   stamp. Beside the name it cut a 22-letter name short on an iPhone SE, so it went on the
   count's line, where the name keeps the whole width but the pencil's.
+- **Unsealing gives back the empty squares** (Jay, 2026-12-15). Sealing remembers which free
+  squares it made from empty ones. Unsealing turns those back to empty, so they don't stay
+  free while the card is filled in again. The middle square, and any square made free by hand,
+  stay free. The server keeps the mark (`squares.free_by_seal`), so another phone or a reinstall
+  unseals the same way. A square that stops being free loses the mark (on the server too, so a
+  phone on an older build can't leave it behind). Cards sealed before this have no marks: their
+  free squares stay free on unsealing, as before.
 - **Unsealing is behind the pencil.** On a sealed card, tapping the title opens a small card:
   Rename, Unseal to edit (saying the daubs, photos and captions are kept and come back on
   sealing again), and Not now. On an unsealed card the title renames straight away, as before.

@@ -14,6 +14,7 @@ function isSquare(value: unknown): value is Square {
     typeof square.title === 'string' &&
     (square.completedAt === null || typeof square.completedAt === 'string') &&
     (square.free === undefined || square.free === true) &&
+    (square.bySeal === undefined || square.bySeal === true) &&
     (square.caption === undefined || typeof square.caption === 'string')
   );
 }

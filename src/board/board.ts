@@ -15,6 +15,12 @@ export type Square = {
    */
   free?: true;
   /**
+   * On a free square only: sealing made it free from an empty one, so unsealing makes it empty
+   * again (`docs/features/seal-the-card.md`). Left out otherwise, as on the middle square or one
+   * made free by hand.
+   */
+  bySeal?: true;
+  /**
    * A short line under the goal's photo, like the strip under a Polaroid. Left out when there
    * is none, so boards saved before captions still load. It stays with a goal reworded or
    * marked not done, and goes when the goal does.
@@ -53,21 +59,34 @@ export function emptyPlaces(board: Board): number[] {
   );
 }
 
-/** Seals the card: every empty square becomes a free square. */
+/** Seals the card: every empty square becomes a free square, marked as made free by sealing. */
 export function sealBoard(board: Board): Board {
   const squares = board.squares.map((square) =>
     square.title === '' && !isFree(square)
-      ? { title: '', completedAt: null, free: true as const }
+      ? { title: '', completedAt: null, free: true as const, bySeal: true as const }
       : square,
   );
   return { ...board, squares, sealed: true };
 }
 
-/** Unseals the card to edit it. Done marks stay, out of sight until it is sealed again. */
+/** Free squares that sealing made: what unsealing makes empty again. */
+export function sealFreedPlaces(board: Board): number[] {
+  return board.squares.flatMap((square, index) =>
+    isFree(square) && square.bySeal === true ? [index] : [],
+  );
+}
+
+/**
+ * Unseals the card to edit it. Done marks stay, out of sight until it is sealed again. Squares
+ * that sealing made free are empty again; any other free square stays free.
+ */
 export function unsealBoard(board: Board): Board {
   if (!isSealed(board)) return board;
   const { sealed: _sealed, ...rest } = board;
-  return rest;
+  const squares = rest.squares.map((square) =>
+    isFree(square) && square.bySeal === true ? { title: '', completedAt: null } : square,
+  );
+  return { ...rest, squares };
 }
 
 /**

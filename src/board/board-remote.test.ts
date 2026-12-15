@@ -115,6 +115,7 @@ describe('openRemoteBoard', () => {
         title: 'Karaoke',
         completed_at: null,
         is_free: false,
+        free_by_seal: false,
         photo_caption: '',
       },
     ]);
@@ -134,6 +135,30 @@ describe('openRemoteBoard', () => {
       caption: 'nailed it',
     });
     expect(tables.squares[0].photo_caption).toBe('nailed it');
+  });
+
+  it('saves and reads the mark on a square sealing made free', async () => {
+    const tables: Tables = {
+      boards: [{ id: 'mine', owner_id: 'me', year: 2027 }],
+      squares: [],
+    };
+    const { client } = fakeClient(tables);
+    const board = await openRemoteBoard(client, 'me', 2027);
+    await board.saveSquare(3, { title: '', completedAt: null, free: true, bySeal: true });
+    expect(tables.squares[0]).toMatchObject({ is_free: true, free_by_seal: true });
+    await board.saveSquare(3, { title: '', completedAt: null });
+    expect(tables.squares[0]).toMatchObject({ is_free: false, free_by_seal: false });
+
+    const row = { position: 3, title: '', completed_at: null, is_free: true };
+    expect(squareFromRow({ ...row, free_by_seal: true })).toEqual({
+      title: '',
+      completedAt: null,
+      free: true,
+      bySeal: true,
+    });
+    expect(squareFromRow({ ...row, free_by_seal: false })).not.toHaveProperty('bySeal');
+    // From a friend's card, or a server from before the mark.
+    expect(squareFromRow(row)).not.toHaveProperty('bySeal');
   });
 
   it('reads a caption with its square, and none from an older server', () => {
