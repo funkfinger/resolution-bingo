@@ -64,8 +64,9 @@ to write by hand); Jay chose two, both with daubs and photos.
   its stripes, in black. A done goal's blot is an outline with light grey hatching, the goal over it
   with the hatching showing through; a finished line is hatched light grey; a photo prints in grey with the goal on a
   white band. Free squares, the star and the title as in colour, in black.
-- **Both** end with a foot under the card: the Funkfinger logo on the left, a small "Generated
-  with Funkfinger Bingo" in the middle, and on the right a QR code to the app's page,
+- **Both** end with a foot under the card, all at the left (Jay, the same day): the Funkfinger
+  logo and beside it a QR code, with a small "Generated with Funkfinger Bingo" on the line under
+  them. The code opens the app's page,
   `https://www.funkfinger.com/bingo/`, which links to the App Store. The page, not the store
   itself: it lasts for good, and where it leads can change without reprinting. The code is a
   fixed drawing in the app (`src/board/print-qr.ts`), made once, so the app carries no encoder.

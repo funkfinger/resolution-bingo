@@ -193,10 +193,10 @@ function css(colour: boolean): string {
 * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 html, body { margin: 0; padding: 0; background: #fff; }
 body { font-family: 'Barlow Condensed', 'Avenir Next Condensed', 'Arial Narrow', sans-serif; color: ${p.text}; }
-.card { width: ${CARD}pt; margin: 0 auto; padding-top: 18pt; break-inside: avoid; page-break-inside: avoid; }
+.card { width: ${CARD}pt; margin: 0 auto; padding-top: 4pt; break-inside: avoid; page-break-inside: avoid; }
 .banner { display: grid; grid-template-columns: repeat(${BOARD_SIZE}, 1fr); column-gap: ${RULE}pt; padding: 0 ${OUTER_RULE}pt; height: 90pt; overflow: hidden; background: repeating-linear-gradient(to bottom, ${p.rule} 0, ${p.rule} ${stripe}pt, ${p.paper} ${stripe}pt, ${p.paper} ${stripe * 2}pt); }
 .banner span { font-family: 'Alfa Slab One', Rockwell, Georgia, serif; font-size: 64pt; line-height: 90pt; text-align: center; color: ${p.paper}; text-shadow: ${letterShadow}; }
-.title { margin: 10pt 0 8pt; font-size: 34pt; line-height: 1.05; font-weight: 700; color: ${p.squareText}; overflow-wrap: anywhere; }
+.title { margin: 6pt 0 6pt; font-size: 34pt; line-height: 1.05; font-weight: 700; color: ${p.squareText}; overflow-wrap: anywhere; }
 .grid { display: grid; grid-template-columns: repeat(${BOARD_SIZE}, ${SQUARE}pt); grid-auto-rows: ${SQUARE}pt; gap: ${RULE}pt; padding: ${OUTER_RULE}pt; background: ${p.rule}; }
 .square { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: ${PADDING}pt; overflow: hidden; background: ${p.square}; color: ${p.squareText}; }
 .goal { font-weight: 600; line-height: 1.05; text-align: center; overflow-wrap: anywhere; }
@@ -210,10 +210,11 @@ body { font-family: 'Barlow Condensed', 'Avenir Next Condensed', 'Arial Narrow',
 .line .caption { background: ${p.line}; color: ${p.lineText}; }
 .free-label { font-size: 16pt; font-weight: 700; font-style: italic; letter-spacing: 0.12em; }
 .star { width: 46pt; height: 46pt; margin-top: 2pt; }
-.foot { display: flex; align-items: center; justify-content: space-between; gap: 12pt; margin-top: 10pt; }
-.logo { height: 34pt; width: auto; }
-.made { margin: 0; flex: 1; font-size: 10pt; font-weight: 600; letter-spacing: 0.08em; text-align: center; color: ${p.quiet}; }
-.qr { width: 44pt; height: 44pt; }
+.foot { margin-top: 8pt; }
+.marks { display: flex; align-items: center; gap: 8pt; }
+.logo { height: 32pt; width: auto; }
+.made { margin: 3pt 0 0; font-size: 9pt; font-weight: 600; letter-spacing: 0.08em; color: ${p.quiet}; }
+.qr { width: 40pt; height: 40pt; }
 ${colour ? '' : blackAndWhite(p)}`;
 }
 
@@ -275,9 +276,11 @@ export function boardPrintHtml(
 ${squares}
 </div>
 <footer class="foot">
+<div class="marks">
 ${logoSvg(colour ? lightPalette.squareBorder : lightPalette.text)}
-<p class="made">Generated with ${escapeHtml(APP_NAME)}</p>
 ${qrSvg(lightPalette.text)}
+</div>
+<p class="made">Generated with ${escapeHtml(APP_NAME)}</p>
 </footer>
 </main>
 </body>
