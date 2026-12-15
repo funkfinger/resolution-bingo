@@ -39,6 +39,24 @@ when done. Leave their own tabs alone.
 
 If a page shows a sign-in, stop and ask the person to sign in. Never type a password or a code.
 
+## Through the API instead (first used for 1.4.0, 2026-12-15)
+
+Most of this can be done without the browser, with the App Store Connect key that
+`local-build` uses, through `.claude/skills/app-store-screenshots/store.sh` (fastlane lanes in
+that skill's `store/fastlane/Fastfile`). The same yeses are needed.
+
+- `store.sh versions`, `store.sh create_version version:1.4.0`.
+- `store.sh listing version:1.4.0` changes nothing: the build, name, subtitle, keywords,
+  promotional text, What's New and description, and the review notes by length and a
+  fingerprint of the invite code only. Compare that fingerprint with the database's (below).
+- `store.sh set_listing version:1.4.0 dir:<folder>` sets whichever of `subtitle.txt`,
+  `keywords.txt`, `promo.txt`, `whats_new.txt`, `description.txt` and `notes.txt` the folder
+  holds. In `notes.txt`, `<CODE>` is replaced by the code taken from the notes already on the
+  version; it stops if it finds none. Keep the folder in the scratchpad, not the repository.
+- `store.sh choose_build version:1.4.0 build:23`, once Apple has processed the build.
+- Not covered: the name, App Privacy, release options, the attachment. Use the pages for those,
+  and to look at the result.
+
 ## Steps
 
 ### 1. What changed since the last approved version

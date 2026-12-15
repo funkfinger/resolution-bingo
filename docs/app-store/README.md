@@ -234,6 +234,30 @@ and read back after a reload:
   Read back that evening: "1.3.0 Waiting for Review".
 - Approved by Apple on 2026-12-13 and released by Jay by 2026-12-14 (his word, not read back).
 
+Version 1.4.0 (build 23) was created on 2026-12-15 through the API (`store.sh create_version`) and
+prepared the same day, also through the API (`store.sh set_listing` and `choose_build`; the
+`prepare-store-version` skill). Each text was shown to Jay first ("Enter them"). Read back with
+`store.sh listing`, each field equal to what was drafted:
+
+- Build: 23 (1.4.0).
+- Subtitle: `New Year's goals with friends` (29 of 30), and keywords as planned below ("Planned for
+  1.4.0").
+- Promotional text (Jay's words, 158 of 170): "Twenty-five squares of fun things you'd love to do
+  this year. Daub them off as you go for BINGO! Share your progress with friends - it's free and
+  open source."
+- What's New: "Seal your card! Fill it in, then hold the wax stamp to seal it and start daubing.
+  Unseal it any time to change things. Print your card in colour or ink-saving black and white,
+  photos and all. Write a caption under a goal's photo for your friends to see. A bingo now rolls
+  through your hand as five strong taps, and the app opens on its own icon."
+- Description (1,011): the first two paragraphs and the last line as before; the middle now says
+  "Seal your card" and lists photos with captions, friends, sharing and printing, and the widget.
+- Review notes: `review-notes.md`, "Version 1.4.0" (3,074 characters with the code). The invite
+  code in them matches Pat's in the database (compared by fingerprint), and Pat's card is sealed
+  with six goals done (read from the database, counts only).
+- Screenshots: the 2026-12-15 set, six on iPhone and five on iPad (above).
+- Left as they were: name, price and availability; release, "Sign-in required" and App Privacy
+  were not touched. Not submitted.
+
 Known going in: build 10's built-in code is from before the Apple token change
 (`docs/features/delete-account.md`), so on a first launch "Delete my account" removes the
 account without telling Apple. From the second launch the over-the-air update is running
@@ -277,7 +301,7 @@ there.
 Searches for "new year bingo" found the app about 139th on 2026-12-15, under casino bingo
 games, and "new year's bingo" not at all; "resolution bingo" found it 2nd (Apple's public search
 API, close to the store's search but not the same). "Year", "years" and "year's" are matched as
-different words, so all three are covered. To enter when 1.4.0 is prepared, not before:
+different words, so all three are covered. Entered on 1.4.0 on 2026-12-15 and read back:
 
 - Name: unchanged, `Funkfinger Resolution Bingo`.
 - Subtitle: `New Year's goals with friends` (29 of 30).
