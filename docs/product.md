@@ -118,3 +118,8 @@ Proposed, not designed or started. In no agreed order.
   finishes a line lands with its thump, before the mustard sweep. Not designed: how far and for
   how long, whether a blackout shakes more, and none with reduced motion
   (`docs/features/animation.md`). JavaScript only.
+- A usage alert on Supabase (Jay, 2026-12-15): an email before the project nears a free-plan
+  limit (photo storage and data sent out run out first), so there is time to act before
+  something stops working. Set in Supabase's dashboard by Jay; no code. Not urgent: 10 accounts
+  and 2 photos that day. Costs and limits: `docs/open-questions.md`, "What it costs, and Jay's
+  ceiling".
