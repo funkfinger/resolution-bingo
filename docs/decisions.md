@@ -1583,3 +1583,19 @@ tells friends nothing; friends see "Not sealed yet" and no daubs on an unsealed 
 keeps the state but refuses nothing, so 1.2.0 phones keep working; free squares made by sealing
 stay free. Claude's choices: the details no longer edit (the editor does that while unsealed), and
 print and the widget show the card as its owner sees it. `docs/features/seal-the-card.md`.
+
+## 2026-12-15 — Unsealing gives back the empty squares; sealing asks first
+
+Jay: sealing a card with empty squares asks first, with a way to back out ("Keep filling"). And
+squares that sealing made free go back to empty on unsealing, so a card being filled in again
+doesn't keep free squares where the empty ones were. This replaces "free squares made by sealing
+stay free" above. Jay chose a flag on the server (`squares.free_by_seal`) over a magic word in the
+title, which every place that shows a title would have had to hide. `docs/features/seal-the-card.md`.
+
+## 2026-12-15 — The store listing aims at "resolution bingo" and "New Year bingo"
+
+Jay: the searches to win are "resolution bingo", "new year bingo" and "new years resolution
+bingo". Apple's search treats "year", "years" and "year's" as different words, and words in the
+name and subtitle count for more than keywords. So for 1.4.0 the subtitle becomes "New Year's
+goals with friends" and the keywords carry "year" and "years" (Jay's pick of two drafts).
+`docs/app-store/README.md`, "The store name".

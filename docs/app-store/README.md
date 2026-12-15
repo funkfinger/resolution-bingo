@@ -258,3 +258,17 @@ Not done, and not planned: the name in the app as well (`expo.name` in
 `app.json` is part of the native side, and the home screen shows about
 twelve characters under the icon, so the longer name would be cut short
 there.
+
+### Planned for 1.4.0 (Jay, 2026-12-15)
+
+Searches for "new year bingo" found the app about 139th on 2026-12-15, under casino bingo
+games, and "new year's bingo" not at all; "resolution bingo" found it 2nd (Apple's public search
+API, close to the store's search but not the same). "Year", "years" and "year's" are matched as
+different words, so all three are covered. To enter when 1.4.0 is prepared, not before:
+
+- Name: unchanged, `Funkfinger Resolution Bingo`.
+- Subtitle: `New Year's goals with friends` (29 of 30).
+- Keywords: `year,years,resolutions,nye,bucket list,vision board,intentions,habit,challenge,2027,free,card`
+  (93 of 100). Out: goals, new year, friends (now in the subtitle), yearly, fun, tracker, planner.
+
+Check the same searches again a week or two after 1.4.0 is on the store.
