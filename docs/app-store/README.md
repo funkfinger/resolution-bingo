@@ -268,7 +268,9 @@ different words, so all three are covered. To enter when 1.4.0 is prepared, not 
 
 - Name: unchanged, `Funkfinger Resolution Bingo`.
 - Subtitle: `New Year's goals with friends` (29 of 30).
-- Keywords: `year,years,resolutions,nye,bucket list,vision board,intentions,habit,challenge,2027,free,card`
-  (93 of 100). Out: goals, new year, friends (now in the subtitle), yearly, fun, tracker, planner.
+- Keywords: `year,years,resolutions,bucket list,vision board,intentions,printable,print,challenge,2027,free,card`
+  (99 of 100). Out: goals, new year, friends (now in the subtitle), yearly, fun, tracker, planner;
+  then nye and habit, to make room for printable and print (Jay, the same day: some people may use
+  the app just to print their card, and printing now has colour and black and white).
 
 Check the same searches again a week or two after 1.4.0 is on the store.
