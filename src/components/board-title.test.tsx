@@ -2,7 +2,7 @@ import { fireEvent, render, screen, userEvent } from '@testing-library/react-nat
 
 import { BOARD_TITLE_MAX } from '@/board/board';
 
-import { BoardTitle, TITLE_COPY } from './board-title';
+import { BoardTitle, SealedStamp, TITLE_COPY } from './board-title';
 
 async function renderTitle(title = '') {
   const onChange = jest.fn();
@@ -27,11 +27,6 @@ describe('BoardTitle', () => {
     expect(field()).toHaveProp('value', '');
     expect(field()).toHaveProp('placeholder', 'My Goals 2027');
     expect(field()).toHaveProp('maxLength', BOARD_TITLE_MAX);
-  });
-
-  it('has no stamp while the card is set up', async () => {
-    await renderTitle('Mine');
-    expect(screen.queryByTestId('sealed-stamp')).not.toBeOnTheScreen();
   });
 
   it('opens a named board starting from its name', async () => {
@@ -96,10 +91,12 @@ describe('BoardTitle', () => {
     }
     const title = () => screen.getByRole('button', { name: 'Mine, sealed' });
 
-    it('shows a SEALED stamp behind the name', async () => {
+    it('draws no stamp of its own: the stamp sits on the count line, clear of the name', async () => {
       await renderSealed();
-      expect(screen.getByTestId('sealed-stamp')).toBeOnTheScreen();
-      expect(screen.getByText('SEALED')).toBeOnTheScreen();
+      expect(
+        screen.queryByTestId('sealed-stamp', { includeHiddenElements: true }),
+      ).not.toBeOnTheScreen();
+      expect(title()).toHaveTextContent('Mine');
     });
 
     it('asks first: unseal to edit, rename, or not now', async () => {
@@ -129,5 +126,17 @@ describe('BoardTitle', () => {
       expect(onUnseal).not.toHaveBeenCalled();
       expect(onChange).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('SealedStamp', () => {
+  it('says SEALED as a small tilted stamp, hidden from VoiceOver, which hears it with the name', async () => {
+    await render(<SealedStamp />);
+    // Hidden from VoiceOver, so looked for among hidden elements too.
+    const stamp = screen.getByTestId('sealed-stamp', { includeHiddenElements: true });
+    expect(stamp).toHaveTextContent('SEALED');
+    expect(stamp).toHaveStyle({ transform: [{ rotate: '-7deg' }] });
+    expect(stamp.props.accessibilityElementsHidden).toBe(true);
+    expect(stamp.props.importantForAccessibility).toBe('no-hide-descendants');
   });
 });

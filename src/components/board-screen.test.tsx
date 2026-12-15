@@ -449,13 +449,18 @@ describe('BoardScreen', () => {
       expect((await loadBoard()).sealed).toBe(true);
     });
 
-    it('swaps the stamp for print and share once sealed, with SEALED behind the title', async () => {
+    it('swaps the stamp for print and share once sealed, with SEALED on the count line', async () => {
       await renderWith(titled(25));
-      expect(screen.queryByTestId('sealed-stamp')).toBeNull();
+      expect(screen.queryByTestId('sealed-stamp', { includeHiddenElements: true })).toBeNull();
       await sealIt();
       expect(screen.queryByRole('button', { name: SEAL_COPY.name })).toBeNull();
       expect(screen.getByRole('button', { name: 'Print your board' })).toBeOnTheScreen();
-      expect(screen.getByTestId('sealed-stamp')).toBeOnTheScreen();
+      // At the end of the count's line, not over the name.
+      expect(
+        within(screen.getByTestId('progress-line')).getByTestId('sealed-stamp', {
+          includeHiddenElements: true,
+        }),
+      ).toBeOnTheScreen();
       expect(screen.getByRole('button', { name: /, sealed$/ })).toBeOnTheScreen();
     });
 
@@ -464,7 +469,7 @@ describe('BoardScreen', () => {
       expect(screen.getByLabelText('Square 1, Goal 1, done')).toBeOnTheScreen();
       await unsealIt(user);
       expect(screen.getByLabelText('Square 1, Goal 1, to do')).toBeOnTheScreen();
-      expect(screen.queryByTestId('sealed-stamp')).toBeNull();
+      expect(screen.queryByTestId('sealed-stamp', { includeHiddenElements: true })).toBeNull();
       expect(screen.getByText(BOARD_HINT.unsealed)).toBeOnTheScreen();
       await user.press(screen.getByLabelText('Square 2, Goal 2, to do'));
       expect(screen.getByLabelText('Edit square')).toBeOnTheScreen();

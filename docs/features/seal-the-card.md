@@ -81,9 +81,14 @@ light and dark, shown in the conversation (not kept in the repo).
   early and nothing happens. Then the thump and the SEALED! sign, as before. No question first:
   while it is held, the hint says what happens to empty squares ("Sealing: 2 empty squares
   will become free squares."). VoiceOver: a double tap seals, with the same words as its hint.
-- **The stamp lives behind the title.** A sealed card shows a large, faint SEALED stamp behind
-  its title. Nothing is under the card but the hint and the toolbar, now Board | List, print
-  and share.
+- **The stamp sits on the count's line.** A sealed card shows a small, tilted SEALED rubber
+  stamp at the end of the line under its name ("1 of 24 done"). Nothing is under the card but
+  the hint and the toolbar, now Board | List, print and share.
+  **Changed 2026-12-14 (Jay):** it was first a large, faint stamp behind the name, which collided
+  with a long name and was hard to read, in dark most of all. Four ways were mocked (a wax seal
+  in place of the pencil, a word in the count, a postmark, a small stamp); Jay chose the small
+  stamp. Beside the name it cut a 22-letter name short on an iPhone SE, so it went on the
+  count's line, where the name keeps the whole width but the pencil's.
 - **Unsealing is behind the pencil.** On a sealed card, tapping the title opens a small card:
   Rename, Unseal to edit (saying the daubs, photos and captions are kept and come back on
   sealing again), and Not now. On an unsealed card the title renames straight away, as before.

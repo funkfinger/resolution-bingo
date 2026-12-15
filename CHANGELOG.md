@@ -10,6 +10,7 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+- A sealed card shows a small SEALED stamp at the end of the line under its name, instead of a big faint one behind the name that was hard to read.
 - Friends: the words Square, Bingo and Blackout sit under their boxes now, bigger and easier to read, and the boxes are a little larger.
 - Friends: with notifications off on your phone, the boxes are greyed and still show what you chose, under a line saying they're off. Before, they all looked empty, as if your choices had gone.
 - In the list, the hint says what the list does: tap a row to fill it in, drag its handle to move it.

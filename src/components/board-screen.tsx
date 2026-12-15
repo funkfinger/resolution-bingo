@@ -24,7 +24,7 @@ import { BingoSign, type Celebration } from '@/components/bingo-sign';
 import { BoardBanner, progressLine, setupLine } from '@/components/board-banner';
 import { BoardGrid } from '@/components/board-grid';
 import { BoardList } from '@/components/board-list';
-import { BoardTitle } from '@/components/board-title';
+import { BoardTitle, SealedStamp } from '@/components/board-title';
 import { CheerList } from '@/components/cheers';
 import { PrintButton } from '@/components/print-button';
 import { SEAL_COPY, SealButton } from '@/components/seal-button';
@@ -320,14 +320,18 @@ export function BoardScreen({
             unseal();
           }}
         />
-        <Text
-          accessibilityLabel={progress.replace(' • ', ', ')}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.7}
-          style={[styles.progress, { color: palette.squareText }]}>
-          {progress}
-        </Text>
+        {/* The count, and on a sealed card its stamp at the end of the line, clear of the name. */}
+        <View testID="progress-line" style={styles.progressLine}>
+          <Text
+            accessibilityLabel={progress.replace(' • ', ', ')}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+            style={[styles.progress, { color: palette.squareText }]}>
+            {progress}
+          </Text>
+          {sealed && <SealedStamp />}
+        </View>
       </View>
 
       {/* The grid grows into the room it has; the sign goes over the card itself. */}
@@ -478,12 +482,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   heading: { alignSelf: 'stretch' },
-  // Its own line under the name; a long count shrinks to fit.
+  // Its own line under the name; a long count shrinks to fit, the stamp keeping its size.
+  progressLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    marginTop: -2,
+  },
   progress: {
+    flexShrink: 1,
     fontFamily: fonts.bold,
     fontSize: 20,
     lineHeight: 24,
-    marginTop: -2,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
   },

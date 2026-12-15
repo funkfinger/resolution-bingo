@@ -24,7 +24,7 @@ type Props = {
   fallback: string;
   /** Called with what the person typed, trimmed; may be empty. */
   onChange: (title: string) => void;
-  /** A sealed card shows its stamp behind the title, and the pencil offers to unseal it. */
+  /** On a sealed card the pencil offers to unseal it (its stamp is `SealedStamp`, by the count). */
   sealed?: boolean;
   onUnseal?: () => void;
 };
@@ -34,8 +34,9 @@ type Props = {
  * board that has no name yet starts with an empty field, the default showing
  * faintly behind it, so there is nothing to delete first.
  *
- * A sealed card has a faint SEALED stamp behind its name, and the tap first
- * asks: rename, or unseal to edit (`docs/features/seal-the-card.md`).
+ * On a sealed card the tap first asks: rename, or unseal to edit
+ * (`docs/features/seal-the-card.md`). Its SEALED stamp is `SealedStamp`, on
+ * the count's line, so a long name keeps the whole width.
  */
 export function BoardTitle({ title, fallback, onChange, sealed = false, onUnseal }: Props) {
   const shown = title === '' ? fallback : title;
@@ -76,17 +77,6 @@ export function BoardTitle({ title, fallback, onChange, sealed = false, onUnseal
 
   return (
     <View>
-      {sealed && (
-        <View pointerEvents="none" testID="sealed-stamp" style={styles.behind}>
-          <View style={[styles.stamp, { borderColor: palette.accent }]}>
-            <View style={[styles.stampInner, { borderColor: palette.accent }]}>
-              <Text style={[styles.stampText, { color: palette.accent }]}>
-                {TITLE_COPY.stamp.toUpperCase()}
-              </Text>
-            </View>
-          </View>
-        </View>
-      )}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={sealed ? `${shown}, sealed` : shown}
@@ -156,6 +146,27 @@ export function BoardTitle({ title, fallback, onChange, sealed = false, onUnseal
   );
 }
 
+/**
+ * SEALED, as a small rubber stamp at the end of the count's line under the
+ * name. VoiceOver hears "sealed" with the name instead, so the stamp is hidden from it.
+ */
+export function SealedStamp() {
+  const palette = usePalette();
+  return (
+    <View
+      testID="sealed-stamp"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={[styles.stamp, { borderColor: palette.accent }]}>
+      <View style={[styles.stampInner, { borderColor: palette.accent }]}>
+        <Text style={[styles.stampText, { color: palette.accent }]}>
+          {TITLE_COPY.stamp.toUpperCase()}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   line: { alignSelf: 'stretch', minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 },
   editing: { borderBottomWidth: 3 },
@@ -163,16 +174,10 @@ const styles = StyleSheet.create({
   title: { flex: 1, fontFamily: fonts.bold, fontSize: 30 },
   text: { lineHeight: 32 },
   input: { paddingVertical: 0 },
-  // Behind the name, faint and tilted, as if stamped on the paper.
-  behind: {
-    ...StyleSheet.absoluteFill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    opacity: 0.28,
-  },
-  stamp: { borderWidth: 3, borderRadius: 6, padding: 2, transform: [{ rotate: '-5deg' }] },
-  stampInner: { borderWidth: 1.5, borderRadius: 4, paddingHorizontal: 14 },
-  stampText: { fontFamily: fonts.display, fontSize: 30, letterSpacing: 6, lineHeight: 38 },
+  // A small rubber stamp, tilted as if pressed on by hand.
+  stamp: { borderWidth: 2.5, borderRadius: 6, padding: 2, transform: [{ rotate: '-7deg' }] },
+  stampInner: { borderWidth: 1.5, borderRadius: 4, paddingHorizontal: 6, paddingTop: 1 },
+  stampText: { fontFamily: fonts.display, fontSize: 14, letterSpacing: 1.5, lineHeight: 18 },
   backdrop: { flex: 1, justifyContent: 'center' },
   card: { borderWidth: 4, padding: 20, gap: 12 },
   heading: { fontFamily: fonts.bold, fontSize: 28 },
