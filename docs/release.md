@@ -85,6 +85,9 @@ retired: no more pull requests into it. The ruleset that protects main covers
 change). Its first push published to the 1.0 runtime, the one builds 13 and 16
 share. No fix has been carried onto it yet.
 
+`release/1.3` exists (cut 2026-12-15 from `d0b2aae`, before the 1.4.0 launch screen
+change, fingerprint `3397ef9e`). It carries fixes to 1.3.0 builds.
+
 **Which code a phone is running** is at the foot of Account and Connect!
 (`src/components/app-version.tsx`): the version, then the update's number (the
 count of commits on its branch), the day it was published and its commit. CI
