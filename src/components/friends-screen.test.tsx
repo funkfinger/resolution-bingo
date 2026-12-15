@@ -25,6 +25,7 @@ import { announce, notNow } from '@/notifications/notifications';
 import { clearDestination, openDestination } from '@/notifications/opened';
 import { clearInvite, offerInvite, waitingInvite } from '@/friends/invited';
 import { INVITE_COPY } from './invite-dialog';
+import { tappedAgain } from '@/menu-again';
 import { fonts, lightPalette } from '@/theme';
 
 import {
@@ -180,6 +181,20 @@ describe('FriendsScreen', () => {
     expect(screen.queryByText('AB12C D34EF')).not.toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Back to friends' }));
     expect(screen.getByText('AB12C D34EF')).toBeOnTheScreen();
+  });
+
+  it("goes back to the list from a friend's card when Friends is tapped in the menu", async () => {
+    load.mockResolvedValue(withAda);
+    loadBoard.mockResolvedValue({ id: 'b1', board: setSquareTitle(createBoard(), 0, 'Fly a kite') });
+    const user = await renderReady();
+    await user.press(screen.getByRole('button', { name: 'Ada' }));
+    expect(await screen.findByText('Fly a kite')).toBeOnTheScreen();
+    // Another place tapped again changes nothing here.
+    await act(async () => tappedAgain('account'));
+    expect(screen.getByText('Fly a kite')).toBeOnTheScreen();
+    await act(async () => tappedAgain('friends'));
+    expect(screen.getByText('AB12C D34EF')).toBeOnTheScreen();
+    expect(screen.queryByText('Fly a kite')).not.toBeOnTheScreen();
   });
 
   it('opens the card of a friend with no name yet', async () => {

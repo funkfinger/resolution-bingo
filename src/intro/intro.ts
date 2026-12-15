@@ -56,3 +56,15 @@ export async function loadIntroSeen(): Promise<boolean> {
 export async function saveIntroSeen(): Promise<void> {
   await AsyncStorage.setItem(INTRO_STORAGE_KEY, 'seen');
 }
+
+/** How far a finger has to travel sideways for a swipe between screens, in points. */
+export const SWIPE_MIN = 50;
+
+/**
+ * What a drag across the introduction means: to the left goes on, to the right goes back. Too
+ * short, or more up and down than sideways, it is a tap or a scroll of the words: nothing.
+ */
+export function swipeStep(dx: number, dy: number): 'next' | 'back' | null {
+  if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) <= Math.abs(dy)) return null;
+  return dx < 0 ? 'next' : 'back';
+}

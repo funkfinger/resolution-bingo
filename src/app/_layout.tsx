@@ -14,6 +14,7 @@ import { BuildNoteGate } from '@/components/build-note-gate';
 import { startCrashReporting } from '@/crash/crash';
 import { IntroGate } from '@/components/intro-gate';
 import { AppMenu, type MenuRoute } from '@/components/menu-bar';
+import { tappedAgain } from '@/menu-again';
 import { useIntro } from '@/intro/use-intro';
 import { useNotificationsAtStart } from '@/notifications/use-at-start';
 import { useResetEpoch } from '@/reset';
@@ -86,6 +87,7 @@ function App({ fontsReady, restarted }: { fontsReady: boolean; restarted: boolea
                 const route = state.routes.find((candidate) => candidate.name === name);
                 if (route) navigateToTab(route.key);
               }}
+              onAgain={tappedAgain}
             />
           )}>
           {/* Only screens declared here are shown. */}

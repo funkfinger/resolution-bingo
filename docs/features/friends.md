@@ -56,6 +56,12 @@ itself still works without one.
 - Nothing about friends nags, ranks or compares.
 - Someone who never signs in never sees any of it and loses nothing.
 
+## Back to the list from the menu (Jay, 2026-12-15)
+
+On a friend's card, tapping Friends in the bottom menu goes back to the list, as the card's own
+back does. Tapping it on the list itself does nothing, as before. Board and Account are
+unchanged: a tap on the one you are on still does nothing.
+
 ## The look (2026-12-08)
 
 Friends is drawn like Account (`docs/design/design-spec.md` has no artboard for
