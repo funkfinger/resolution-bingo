@@ -79,7 +79,6 @@ The spec is `design/design-spec.md`; what was built and where it differs is in d
 - The board screen's darker background (board and list views) in dark mode is `#0B241E`, Claude's stand-in; design has not chosen a value.
 - The board title: is "My Goals 2027" the right default, and 30 characters the right limit? Both were Claude's suggestions. Should an empty Apple name ever be offered as "Jay's Goals"?
 - Renaming the board happens in place in the header, with no Cancel: tapping away saves. Fine, or should it get its own small dialog?
-- The launch image and app icon are still the Expo defaults. The introduction's splash is a screen inside the app, shown after launch.
 - The BINGO! sign is built; the rest of the bingo and blackout celebration is not: the mustard sweep along the line, the daubers' bounce, the banner letters hopping and full-screen confetti for a blackout. Haptics (a light tap for a daub, medium for a bingo, success for a blackout) and the dauber drop were built on 2026-12-06 (`docs/features/haptics.md`), and the daub felt good on Jay's phone that day (build 17); the bingo should be more prominent (backlog) and a blackout has not been felt; ink specks around a new blot are not built.
 - The BLACKOUT! sign has only been tested, never seen on a device. Its letters are 40pt to fit; the spec says only "smaller".
 - The sign is drawn for the light theme only; dark follows the tokens.

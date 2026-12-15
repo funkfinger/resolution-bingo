@@ -1599,3 +1599,11 @@ bingo". Apple's search treats "year", "years" and "year's" as different words, a
 name and subtitle count for more than keywords. So for 1.4.0 the subtitle becomes "New Year's
 goals with friends" and the keywords carry "year" and "years" (Jay's pick of two drafts).
 `docs/app-store/README.md`, "The store name".
+
+## 2026-12-14 — The launch screen: the app icon on the page colour
+
+Jay noticed a flash of blue with a white mark when the app starts: the launch screen was still
+Expo's template (`#208AEF` and Expo's logo). He chose the app icon in the middle. It is the icon
+with rounded corners (`assets/images/splash-icon.png`, made from `icon.png`), 160pt wide, on the
+page colour: `#F3E9D2` in light, `#12332B` in dark, so the flash blends into the first screen. It
+is native (`app.json`), so it needs a build and starts 1.4.0.

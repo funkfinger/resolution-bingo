@@ -1,7 +1,7 @@
 import { useColorScheme } from 'react-native';
 
 // The "Vintage card" style: see docs/design/design-spec.md.
-const palettes = {
+export const palettes = {
   light: {
     background: '#F3E9D2',
     /** Behind the board, as a grid or a list, so its squares and rows read as lighter paper. */
