@@ -259,7 +259,9 @@ prepared the same day, also through the API (`store.sh set_listing` and `choose_
   with six goals done (read from the database, counts only).
 - Screenshots: the 2026-12-15 set, six on iPhone and five on iPad (above).
 - Left as they were: name, price and availability; release, "Sign-in required" and App Privacy
-  were not touched. Not submitted.
+  were not touched.
+- Submitted: Jay pressed "Add for Review" on 2026-12-15. Read back through the API that day:
+  "1.4.0 WAITING_FOR_REVIEW" with build 23; 1.3.0 is still the version on the store.
 
 Known going in: build 10's built-in code is from before the Apple token change
 (`docs/features/delete-account.md`), so on a first launch "Delete my account" removes the

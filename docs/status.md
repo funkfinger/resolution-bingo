@@ -175,4 +175,6 @@ Build 23 (1.4.0), 2026-12-15: the launch screen (`docs/decisions.md`, 2026-12-14
 
 Version 1.4.0 was prepared in App Store Connect on 2026-12-15 with build 23, through the API: subtitle, keywords, promotional text, What's New, a new description and review notes (`docs/app-store/README.md`, "Submission"), and the new screenshots. Read back through the API. Not submitted.
 
+Jay submitted 1.4.0 (build 23) to App Review on 2026-12-15 (read back through the API: WAITING_FOR_REVIEW, build 23; 1.3.0 is still on the store). Release is manual: once Apple approves it, Jay releases it.
+
 App Clip, 2026-12-15 (`docs/features/app-clip.md`): Jay agreed an App Clip for invite links, in 1.5.0. The first slice is on the `app-clip` branch (pull request, not merged): the clip (`targets/clip/`), the app taking its code (`src/clip/`), the version raised to 1.5.0 and the fingerprint moved. Checked: `npm run check`, `scripts/clip-check.sh` on this Mac, and a Release build for the simulator with the clip inside, unsigned. Not done: the clip's App ID and profile, a signed build, the App Store Connect side, the website, the privacy policy's words; nothing seen on a phone.
