@@ -1,0 +1,24 @@
+{
+  "note": "Invite links and the code each one carries (null: none). Both src/friends/invite-link.ts (jest) and targets/clip/InviteCode.swift (scripts/clip-check.sh) must agree with every row.",
+  "links": [
+    { "link": "https://bingo.funkfinger.com/invite#AB12CD34EF", "code": "AB12CD34EF" },
+    { "link": "https://bingo.funkfinger.com/invite#ab12c-d34ef", "code": "AB12CD34EF" },
+    { "link": "https://bingo.funkfinger.com/invite#AB12C%20D34EF", "code": "AB12C20D34EF" },
+    { "link": "https://bingo.funkfinger.com/invite/AB12CD34EF", "code": "AB12CD34EF" },
+    { "link": "https://bingo.funkfinger.com/invite/AB12CD34EF/", "code": "AB12CD34EF" },
+    { "link": "https://bingo.funkfinger.com/invite/IGNORED#AB12CD34EF", "code": "AB12CD34EF" },
+    { "link": "https://BINGO.funkfinger.com/INVITE#AB12CD34EF", "code": "AB12CD34EF" },
+    { "link": "http://bingo.funkfinger.com/invite#AB12CD34EF", "code": "AB12CD34EF" },
+    { "link": "https://bingo.funkfinger.com/invite?from=messages#AB12CD34EF", "code": "AB12CD34EF" },
+    { "link": "https://bingo.funkfinger.com/invite", "code": null },
+    { "link": "https://bingo.funkfinger.com/invite#", "code": null },
+    { "link": "https://bingo.funkfinger.com/invite#---", "code": null },
+    { "link": "https://bingo.funkfinger.com/invite#ABCDEFGHIJKLMNOPQRSTU", "code": null },
+    { "link": "https://bingo.funkfinger.com/invite/a/b#AB12CD34EF", "code": null },
+    { "link": "https://bingo.funkfinger.com/invitex#AB12CD34EF", "code": null },
+    { "link": "https://bingo.funkfinger.com/ZmFrZXNoYXJlaWQxMjM0NQ", "code": null },
+    { "link": "https://bingo.funkfinger.com/", "code": null },
+    { "link": "https://example.com/invite#AB12CD34EF", "code": null },
+    { "link": "https://appclip.apple.com/id?p=com.funkfinger.bingo.clip", "code": null }
+  ]
+}

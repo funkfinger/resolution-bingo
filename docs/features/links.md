@@ -35,7 +35,9 @@ type".
   dialog comes up once they've connected (while the app stays open).
 - If they don't have the app, the link opens a page that says what it is,
   shows the code, and links to the App Store. After installing, tapping the
-  link again opens the app with the code in.
+  link again opens the app with the code in. From 1.5.0 an App Clip shows the
+  invite instead, and hands the code to the app once it is installed
+  (`app-clip.md`).
 - Tapping the same link twice does no harm: the dialog opens again.
 - An address the app has no screen for never shows the router's "Unmatched
   Route" page (Jay saw it on 2026-12-06, on a copy of the app from before
@@ -52,7 +54,8 @@ type".
   before the web half is live.
 - The link never adds a friend by itself. It opens the dialog; the person taps.
 - The code is held in memory until the Friends screen has taken it, and
-  nowhere else (`src/friends/invited.ts`).
+  nowhere else (`src/friends/invited.ts`). The one exception is a code the
+  App Clip left in the App Group for the app to take once (`app-clip.md`).
 - Any other address on `bingo.funkfinger.com` that reaches the app goes to
   the board, not to a "page not found" screen.
 - JavaScript only in the app. The native half (`associatedDomains` with

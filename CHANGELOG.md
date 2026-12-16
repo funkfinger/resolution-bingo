@@ -10,6 +10,8 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+- A friend's invite link opens straight away on an iPhone without the app: a small App Clip shows the invite and the App Store panel, and once the app is installed it opens on the invite, with nothing to tap again.
+
 ## 1.4.0, build 23 (2026-12-15, TestFlight)
 
 - The app opens on its own icon, on the card's cream (or dark green in dark mode), instead of a flash of blue.

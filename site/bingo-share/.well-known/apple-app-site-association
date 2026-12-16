@@ -6,5 +6,8 @@
         "components": [{ "/": "/invite" }, { "/": "/invite/*" }]
       }
     ]
+  },
+  "appclips": {
+    "apps": ["4C84FEF592.com.funkfinger.bingo.clip"]
   }
 }

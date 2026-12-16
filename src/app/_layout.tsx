@@ -10,6 +10,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { useClipInviteAtStart } from '@/clip/use-at-start';
 import { BuildNoteGate } from '@/components/build-note-gate';
 import { startCrashReporting } from '@/crash/crash';
 import { IntroGate } from '@/components/intro-gate';
@@ -53,6 +54,8 @@ function App({ fontsReady, restarted }: { fontsReady: boolean; restarted: boolea
   const ready = fontsReady && choice !== null && intro.seen !== null;
   // A tapped notification opens the board or Friends, at the thing it was about.
   useNotificationsAtStart((screen) => router.navigate(screen === 'board' ? '/' : '/friends'));
+  // An invite the App Clip left, the first time the app opens after installing.
+  useClipInviteAtStart(ready, () => router.navigate('/friends'));
 
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();

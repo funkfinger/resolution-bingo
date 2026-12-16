@@ -1,5 +1,8 @@
 # App Store material
 
+Apple's rules for each field of the product page, and how this app applies them, are in
+`product-page.md`. This file records what was entered and when.
+
 ## Screenshots
 
 `screenshots/` holds the iPhone screenshots for the product page (1206 × 2622, the

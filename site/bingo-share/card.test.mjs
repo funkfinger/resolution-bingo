@@ -418,7 +418,7 @@ describe('the page', () => {
     assert.equal(/fetch|askServer|SUPABASE/.test(invite), false);
   });
 
-  it('tells iOS the app opens invite links, and only those', () => {
+  it('tells iOS the app opens invite links, and only those, and names the App Clip', () => {
     const file = JSON.parse(here('.well-known/apple-app-site-association'));
     assert.deepEqual(file, {
       applinks: {
@@ -429,6 +429,8 @@ describe('the page', () => {
           },
         ],
       },
+      // docs/features/app-clip.md: the clip may open from this site's links.
+      appclips: { apps: ['4C84FEF592.com.funkfinger.bingo.clip'] },
     });
     assert.ok(here('deploy.sh').includes('.well-known'));
     // The host answers the address from this twin: it redirects a name with no extension.

@@ -20,6 +20,7 @@ This file is the entry point for AI context. Keep it short; put detail in `docs/
 | `CHANGELOG.md` | What changed for the people using the app, by build | A change people will notice: add a line under "Not yet in a build" in the same PR |
 | `docs/status.md` | What is built, released and checked on a device (a running log) | Something ships, is applied to the server, or is checked on a device |
 | `docs/release.md` | How changes reach testers; one-time EAS/Apple setup; applying database migrations | The pipeline or release steps change |
+| `docs/app-store/product-page.md` | Apple's rules for each product page field, how this app applies them, and a checklist for each version | Apple's page or App Store Connect shows different limits or rules |
 | `docs/website-handoff.md` | The public pages on funkfinger.com (privacy policy, support), where they live (`site/`) and how they are published | The hosting or the addresses change. **Also read it when a change alters what the app or server keeps about a person: the privacy policy must change too** |
 | `docs/design/design-brief.md` | Handoff brief for the visual style | Design constraints change |
 | `docs/design/design-spec.md` | The visual style ("Vintage card"): colours, type, the card, square states, motion | Design decides or changes something |
@@ -99,6 +100,10 @@ sign-in) when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` are unset
   notification arrives, to put a picture on it. Native code, never over the air; `fingerprint.config.js`
   counts the folder in the fingerprint. Checked on a Mac with `scripts/notification-service-check.sh`
   (`docs/features/notifications.md`, "A picture in the notification").
+- `targets/clip/` — the App Clip: SwiftUI that opens from an invite link without the app, shows the invite and
+  leaves the code in the App Group; `src/clip/` is the app taking it once at start (`app-group.ts` is the only file
+  that talks to the App Group's storage). Native, never over the air; checked on a Mac with `scripts/clip-check.sh`
+  (`docs/features/app-clip.md`).
 - `src/board/board-print.ts` — the board as one printed page of HTML (photos included), for the print dialog
   (`src/components/print-button.tsx`). The one place the card is drawn outside the shared
   components; a change to the card's look has to be made there too.

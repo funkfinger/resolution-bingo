@@ -1607,3 +1607,13 @@ Expo's template (`#208AEF` and Expo's logo). He chose the app icon in the middle
 with rounded corners (`assets/images/splash-icon.png`, made from `icon.png`), 160pt wide, on the
 page colour: `#F3E9D2` in light, `#12332B` in dark, so the flash blends into the first screen. It
 is native (`app.json`), so it needs a build and starts 1.4.0.
+
+## 2026-12-15 — An App Clip for invite links, in 1.5.0
+
+Jay: an App Clip that opens a friend's invite link on a phone without the app, shows the invite
+and offers the app; nothing for shared cards (the web page shows those). It hands the code to the
+app, which opens on the invite after installing. It waits for 1.5.0: 1.4.0 goes to the store as
+built (build 23). Claude's choices: plain SwiftUI, not React Native (a clip with React Native
+can't have `expo-updates` and would be far bigger), made by `@bacons/apple-targets` like the
+notification service extension; the code passes through the App Group the widget already uses,
+read with the storage module that plugin already put in the app. `docs/features/app-clip.md`.

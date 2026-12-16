@@ -1,0 +1,16 @@
+{
+  "note": "The App Clip card in App Store Connect (docs/app-store/product-page.md, 'The App Clip card'). Positions are fractions of the source picture, so a retaken screenshot of the same layout still fits.",
+  "subtitle": "A friend invited you to their bingo card",
+  "action": "Open",
+  "header": {
+    "size": [1800, 1200],
+    "source": "docs/app-store/screenshots/ipad/03-board.png",
+    "crop": { "left": 0.183, "top": 0.028, "right": 0.815, "bottom": 0.597 },
+    "height": 0.84,
+    "tilt": -4,
+    "ground": "#F3E9D2",
+    "stripe": "#E4D5B5",
+    "shadow": "#2A1A14"
+  },
+  "limits": { "subtitle": 56 }
+}

@@ -31,7 +31,7 @@ It is served by its own AWS Amplify app, not the one that serves
 | `share.css` | The card's look, light and dark |
 | `fonts/` | The card's two typefaces and their licences (SIL Open Font License) |
 | `card.test.mjs` | Tests |
-| `.well-known/apple-app-site-association` | Tells iOS that the app opens `/invite` links (and no others) |
+| `.well-known/apple-app-site-association` | Tells iOS that the app opens `/invite` links (and no others), and names the App Clip (`docs/features/app-clip.md`) |
 | `deploy.sh` | Tests, then publishes |
 
 ## Rules

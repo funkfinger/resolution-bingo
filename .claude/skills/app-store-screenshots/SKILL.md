@@ -29,7 +29,7 @@ Files go in `docs/app-store/screenshots/` (iPhone) and `docs/app-store/screensho
 | `01-splash.png` | The introduction's splash | Seed, then take `intro.v1` out of the manifest |
 | `02-fill-your-card.png` | Introduction: "Fill your card" | Tap Next |
 | `03-board.png` | The board with two bingos | After the BINGO! sign has gone (so take it after 04) |
-| `04-bingo.png` | The BINGO! sign and confetti | Tap "Swim in the sea" (row 3, column 5), "Mark done", then "Close" during a burst |
+| `04-bingo.png` | The BINGO! sign and confetti | Tap "Swim in the sea" (row 3, column 5), tick "Done", then "Save" during a burst |
 | `05-list.png` | The list view | Tap List |
 | `06-goal-editor.png` | The goal editor with "Give me an idea" | Tap "See a comet", tap Edit |
 | `07-board-dark.png` | The board in dark | `xcrun simctl ui <udid> appearance dark` |
@@ -69,7 +69,7 @@ each simulator. No dev server is needed.
    comet" done too, for `10-comet-done.png`.
 6. Take each shot with `shots.sh shot <udid> <file>`. For the BINGO! sign, start
    `shots.sh burst <udid> <dir>` in the background, wait about a second, press "Close" on the
-   goal's details (after tapping the square and "Mark done"), then pick the frame with the sign
+   goal's details (after tapping the square and ticking "Done": the button is "Save"), then pick the frame with the sign
    fully in and confetti falling. A single screenshot after the close is too late.
 7. `shots.sh finish <dir>` strips alpha and prints the sizes. All files must report the slot's
    size and `hasAlpha: no`.
@@ -182,8 +182,9 @@ Uploading changes the product page, so do it only on the person's say-so, after 
 the pictures, and tell them what went into each slot. As the page was on 2026-12-05:
 
 1. On the app's version page in App Store Connect, under "Product Page Information", open the
-   "App Previews and Screenshots" tab (the first tab, "Header and Search Results", is something
-   else and stays empty).
+   "App Previews and Screenshots" tab. The first tab, "Header and Search Results", holds the
+   creative assets (iOS 27 and later). Those are made and placed by the `store-creative-assets`
+   skill, not this one.
 2. Choose the slot's tab: "iPhone with Dynamic Island (medium display)" or "iPad 13\" display".
    Leave the other slots (iPhone Duo, Apple Watch) alone.
 3. A new version starts with the last version's pictures. "Remove All" takes them off this

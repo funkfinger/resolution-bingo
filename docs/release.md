@@ -390,6 +390,15 @@ public repository). The targets plugin warns about that when the project is
 generated; EAS sets each target's team and profile when it signs, and build 19
 signed without it.
 
+### The App Clip (from 1.5.0)
+
+1.5.0 adds a fourth signed piece, the App Clip (`targets/clip/`, `com.funkfinger.bingo.clip`),
+in the App Group with the app. It is an app of its own inside the app
+(`FunkfingerBingo.app/AppClips/Clip.app`), not an extension, and needs its own App ID and
+profile, made the same way as the widget's. The steps, and the App Store Connect side, are in
+`docs/features/app-clip.md`, "Setup only Jay can do". When its Swift changes, run
+`scripts/clip-check.sh` on a Mac.
+
 When its Swift changes, run `scripts/notification-service-check.sh` on a Mac:
 CI is on Linux and cannot. `fingerprint.config.js` counts `targets/` in the
 fingerprint, so such a change also needs a new version and a new build.
