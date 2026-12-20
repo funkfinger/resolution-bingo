@@ -20,6 +20,8 @@ This file is the entry point for AI context. Keep it short; put detail in `docs/
 | `CHANGELOG.md` | What changed for the people using the app, by build | A change people will notice: add a line under "Not yet in a build" in the same PR |
 | `docs/status.md` | What is built, released and checked on a device (a running log) | Something ships, is applied to the server, or is checked on a device |
 | `docs/release.md` | How changes reach testers; one-time EAS/Apple setup; applying database migrations | The pipeline or release steps change |
+| `docs/app-store/product-page.md` | Apple's rules for each product page field, how this app applies them, and a checklist for each version | Apple's page or App Store Connect shows different limits or rules |
+| `docs/app-store/search.md` | Where the app ranks in App Store search, why, and what can move it (Apple Ads too) | Rankings are checked again, or the name, keywords or ads change |
 | `docs/website-handoff.md` | The public pages on funkfinger.com (privacy policy, support), where they live (`site/`) and how they are published | The hosting or the addresses change. **Also read it when a change alters what the app or server keeps about a person: the privacy policy must change too** |
 | `docs/design/design-brief.md` | Handoff brief for the visual style | Design constraints change |
 | `docs/design/design-spec.md` | The visual style ("Vintage card"): colours, type, the card, square states, motion | Design decides or changes something |
