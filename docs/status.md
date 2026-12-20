@@ -176,3 +176,7 @@ Build 23 (1.4.0), 2026-12-15: the launch screen (`docs/decisions.md`, 2026-12-14
 Version 1.4.0 was prepared in App Store Connect on 2026-12-15 with build 23, through the API: subtitle, keywords, promotional text, What's New, a new description and review notes (`docs/app-store/README.md`, "Submission"), and the new screenshots. Read back through the API. Not submitted.
 
 Jay submitted 1.4.0 (build 23) to App Review on 2026-12-15 (read back through the API: WAITING_FOR_REVIEW, build 23; 1.3.0 is still on the store). Release is manual: once Apple approves it, Jay releases it.
+
+Header and search results assets, 2026-12-15: two looping videos of the bingo moment with stills (`docs/app-store/creative/`), made by the `store-creative-assets` skill from the iPad simulator, and the product page guide (`docs/app-store/product-page.md`). Not uploaded. The App Clip (pull request 187) was closed as not needed (`docs/decisions.md`).
+
+Version 1.4.0 went on sale on 2026-12-16 (read back through the API: READY_FOR_SALE; Apple gives 2026-12-16 18:14 UTC as its release). Where the app shows up in search the day after, and why: `docs/app-store/search.md`.

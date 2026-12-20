@@ -1,7 +1,7 @@
 ---
 name: prepare-store-version
 description: >-
-  Get a new version of Funkfinger Bingo ready for App Review in App Store Connect: create the version, choose the build, fill the listing (name, keywords, What's New), rewrite the review notes, replace the screenshots, and record what was entered. Use when asked to "prepare the release", "get the version ready for the store", "update the App Store fields" or "update the review notes". It stops before "Add for Review", which is the person's to press.
+  Get a new version of Funkfinger Bingo ready for App Review in App Store Connect: create the version, choose the build, fill the listing (name, keywords, What's New), rewrite the review notes, replace the screenshots and the header and search results assets, and record what was entered. Use when asked to "prepare the release", "get the version ready for the store", "update the App Store fields" or "update the review notes". It stops before "Add for Review", which is the person's to press.
 ---
 
 # Prepare a store version
@@ -78,6 +78,12 @@ build (a line under "Not yet in a build" is not). Note separately:
 - Read back the build number shown on the version.
 
 ### 3. The listing
+
+First read `docs/app-store/product-page.md`: Apple's rules for each field (from Apple's
+"Creating Your Product Page"), how this app applies them, and a checklist. Run that checklist on
+every draft before showing it to the person, and again on what you read back in step 6. When
+App Store Connect shows a limit or rule different from that file, trust the page and correct
+the file in the same pull request.
 
 | Field | Where | Limit |
 |---|---|---|
@@ -156,12 +162,19 @@ Retake them with the `app-store-screenshots` skill whenever the board's look cha
 last set (it takes about 25 minutes and can run in a subagent while you do steps 2 to 4). Show
 them to the person. On their go, upload as that skill's "Uploading" section says.
 
+### 5a. Header and search results (iOS 27 and later)
+
+The "Header and Search Results" tab takes a looping video or a still for the header and for search
+results. They are made with the `store-creative-assets` skill. Ask the person whether this version
+should have new ones, keep the last ones, or have none. Upload only on their yes.
+
 ### 6. Read everything back, then record it
 
 Reload the version page and read each field back from the page (`document.querySelector(
-'[name=...]').value` for the text fields, a screenshot for the build and the pictures). Then,
-in one pull request:
+'[name=...]').value` for the text fields, a screenshot for the build and the pictures). Run the
+checklist in `docs/app-store/product-page.md` on what you read. Then, in one pull request:
 
+- `docs/app-store/product-page.md`: any rule or limit that turned out different on the page.
 - `docs/app-store/README.md`: under "Submission", what was entered and the date; the
   screenshots' date; the store name if it changed.
 - `docs/app-store/review-notes.md`: the notes as sent, with `<CODE>`.

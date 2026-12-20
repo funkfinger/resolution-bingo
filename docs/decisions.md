@@ -1607,3 +1607,14 @@ Expo's template (`#208AEF` and Expo's logo). He chose the app icon in the middle
 with rounded corners (`assets/images/splash-icon.png`, made from `icon.png`), 160pt wide, on the
 page colour: `#F3E9D2` in light, `#12332B` in dark, so the flash blends into the first screen. It
 is native (`app.json`), so it needs a build and starts 1.4.0.
+
+## 2026-12-15 — No App Clip for now
+
+An App Clip for invite links was built (pull request 187) and then set aside. It could not do the
+app's real job (making and filling a card needs the app), so it was a nicer landing page plus
+carrying the invite code across the install, for the few people who arrive through an invite link
+without the app. Against that: a second native target, Apple setup, more for App Review, and a
+new native version. Jay: not necessary. The pull request is closed; its branch keeps the work if
+invites turn out to get lost between the link and the app. The product page guide
+(`docs/app-store/product-page.md`) and the header and search results videos
+(`store-creative-assets`) came out of the same work and were kept.
