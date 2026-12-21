@@ -82,7 +82,7 @@ describe('asking for a rating', () => {
     expect(reviews.ask).not.toHaveBeenCalled();
   });
 
-  it('does not ask after the SEALED! sign: nothing has been done yet', async () => {
+  it('asks once the SEALED! sign has finished, the first good moment', async () => {
     const user = await renderWith(titled(25, []), true);
     // Sealed as VoiceOver does it, at once.
     await fireEvent(screen.getByRole('button', { name: 'Seal my card' }), 'accessibilityAction', {
@@ -90,9 +90,19 @@ describe('asking for a rating', () => {
     });
     const sign = await theSign();
     expect(sign).toHaveTextContent('SEALED!');
+    expect(reviews.ask).not.toHaveBeenCalled();
+
     await user.press(sign);
-    expect(screen.queryByTestId('sign')).toBeNull();
-    expect(reviews.available).not.toHaveBeenCalled();
+    await waitFor(() => expect(reviews.ask).toHaveBeenCalledTimes(1));
+    expect(await AsyncStorage.getItem(RATING_STORAGE_KEY)).not.toBeNull();
+  });
+
+  it('does not ask again at a bingo soon after sealing', async () => {
+    await AsyncStorage.setItem(RATING_STORAGE_KEY, String(Date.now()));
+    const user = await renderWith(titled(5, [0, 1, 2, 3]));
+    await daub(user, 'square-4');
+    await user.press(await theSign());
+    await waitFor(() => expect(reviews.available).not.toHaveBeenCalled());
     expect(reviews.ask).not.toHaveBeenCalled();
   });
 });

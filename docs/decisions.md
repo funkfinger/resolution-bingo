@@ -1630,3 +1630,11 @@ over "2027 Bingo: New Year's Goals"; "New Year's Resolution Bingo 2027" is two c
 and the apostrophe makes little difference to search. "funkfinger" moves to the keywords. The
 subtitle stays. The year in the name means a new version each autumn.
 
+
+## 2026-12-21 — Ask for a rating after sealing, too
+
+Apple's rating prompt now may appear after the SEALED! sign, not only after a BINGO! or BLACKOUT!.
+A first bingo can take weeks, and ratings were coming slowly; sealing a full card is effort just
+finished and a good feeling, and it comes first. The 120-day wait on a phone stays, so most people
+are asked at sealing and again after a later bingo at the earliest four months on. Apple's own
+limit (three a year, and never if turned off) is unchanged. Jay's call.

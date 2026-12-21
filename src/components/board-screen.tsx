@@ -290,9 +290,10 @@ export function BoardScreen({
       text={celebration.text}
       onDone={() => {
         setCelebration(null);
-        // The sign has had its moment: now, sometimes, Apple's "rate this app?". Not for sealing:
-        // nothing has been done yet.
-        if (celebration.text !== 'SEALED!') void askForRating(reviews);
+        // The sign has had its moment: now, sometimes, Apple's "rate this app?". Sealing counts:
+        // a filled card is real effort and a good feeling, and far sooner than a first bingo
+        // (`docs/features/rating-prompt.md`). The wait in `askForRating` keeps it rare.
+        void askForRating(reviews);
       }}
     />
   );
