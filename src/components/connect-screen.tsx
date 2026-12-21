@@ -8,6 +8,7 @@ import { signInWithApple } from '@/account/apple-sign-in';
 import { supabase } from '@/account/supabase';
 import { useAccount } from '@/account/use-user-id';
 import { AppVersion } from '@/components/app-version';
+import { GiveBack } from '@/components/give-back';
 import { useWideMargin } from '@/layout';
 import { TERMS_URL } from '@/links';
 import { fonts, usePalette } from '@/theme';
@@ -116,8 +117,7 @@ export function ConnectScreen({ client = supabase, onDone }: Props) {
                   // Nothing to say if it can't be opened: the words above stand without it.
                   Linking.openURL(TERMS_URL).catch(() => {});
                 }}
-                style={[styles.termsLink, { color: palette.accent }]}
-              >
+                style={[styles.termsLink, { color: palette.accent }]}>
                 terms
               </Text>
               .
@@ -147,6 +147,7 @@ export function ConnectScreen({ client = supabase, onDone }: Props) {
         <Text style={[styles.note, { color: palette.textMuted }]}>
           Not for you? Nothing changes. Your board keeps working right here.
         </Text>
+        <GiveBack />
         <AppVersion />
       </ScrollView>
     </SafeAreaView>

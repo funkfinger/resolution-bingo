@@ -10,6 +10,7 @@ import { DeleteAccount } from '@/components/delete-account';
 import { NotificationsSetting } from '@/components/notifications-setting';
 import { ScreenName } from '@/components/screen-name';
 import { AppVersion } from '@/components/app-version';
+import { GiveBack } from '@/components/give-back';
 import { SectionBox } from '@/components/section-box';
 import { Segments } from '@/components/segments';
 import { useWideMargin } from '@/layout';
@@ -65,11 +66,7 @@ export function AccountScreen({ client = supabase, onLeave }: Props) {
             <Text style={[styles.body, { color: palette.text }]}>
               Your board is saved to your account.
             </Text>
-            <ActionButton
-              label="Sign out"
-              kind="outlined"
-              onPress={() => void signOut(client)}
-            />
+            <ActionButton label="Sign out" kind="outlined" onPress={() => void signOut(client)} />
           </SectionBox>
           <ScreenName client={client} userId={account} />
           {choice !== null && (
@@ -87,6 +84,7 @@ export function AccountScreen({ client = supabase, onLeave }: Props) {
           )}
           <NotificationsSetting client={client} />
           <DeleteAccount client={client} onDone={onLeave} />
+          <GiveBack />
           <AppVersion />
         </ScrollView>
       )}

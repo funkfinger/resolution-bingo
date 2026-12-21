@@ -40,6 +40,11 @@ describe('AccountScreen', () => {
     expect(signOut).toHaveBeenCalled();
   });
 
+  it('ends with the link to give to Peer Solutions', async () => {
+    await render(<AccountScreen client={client} onLeave={jest.fn()} />);
+    expect(screen.getByTestId('give-back')).toBeOnTheScreen();
+  });
+
   it('leaves once the person is signed out', async () => {
     const onLeave = jest.fn();
     const view = await render(<AccountScreen client={client} onLeave={onLeave} />);

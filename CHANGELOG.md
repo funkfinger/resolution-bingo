@@ -10,6 +10,8 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+- Having fun? At the foot of Account and Connect!, a link to give to Peer Solutions, a charity for young people in the Phoenix area. It opens their PayPal page in Safari.
+
 ## 1.4.0, build 23 (2026-12-15, TestFlight)
 
 - The app opens on its own icon, on the card's cream (or dark green in dark mode), instead of a flash of blue.
