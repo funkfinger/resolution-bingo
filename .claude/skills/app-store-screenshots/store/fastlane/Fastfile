@@ -208,7 +208,7 @@ lane :listing do |options|
   UI.message("review notes: #{notes.length} characters, code fingerprint #{print}")
 end
 
-# Sets a version's listing text from files in dir: (each optional): subtitle.txt,
+# Sets a version's listing text from files in dir: (each optional): name.txt, subtitle.txt,
 # keywords.txt, promo.txt, whats_new.txt, description.txt, notes.txt. In notes.txt,
 # <CODE> stands for the test friend's invite code, which is taken from the notes
 # already on the version and never printed.
@@ -221,13 +221,16 @@ lane :set_listing do |options|
   version = version_named(app, options.fetch(:version))
   raise "#{version.version_string} is #{version.app_store_state}" unless version.app_store_state == 'PREPARE_FOR_SUBMISSION'
 
-  if (subtitle = read.('subtitle.txt'))
+  # The store name and subtitle belong to the app info being prepared, not the version.
+  info_attributes = { name: read.('name.txt'), subtitle: read.('subtitle.txt') }.compact
+  unless info_attributes.empty?
+    raise "Name too long (#{info_attributes[:name].length})" if info_attributes[:name].to_s.length > 30
     info = api.get("v1/apps/#{app.id}/appInfos").body['data']
               .find { |i| (i['attributes']['appStoreState'] || i['attributes']['state']) != 'READY_FOR_SALE' }
     raise 'No app info being prepared' unless info
     loc = api.get("v1/appInfos/#{info['id']}/appInfoLocalizations").body['data'].find { |l| l['attributes']['locale'] == 'en-US' }
-    api.patch("v1/appInfoLocalizations/#{loc['id']}", { data: { type: 'appInfoLocalizations', id: loc['id'], attributes: { subtitle: subtitle } } })
-    UI.message("subtitle set (#{subtitle.length})")
+    api.patch("v1/appInfoLocalizations/#{loc['id']}", { data: { type: 'appInfoLocalizations', id: loc['id'], attributes: info_attributes } })
+    UI.message("set: #{info_attributes.map { |k, v| "#{k} (#{v.length})" }.join(', ')}")
   end
 
   fields = { 'keywords.txt' => :keywords, 'promo.txt' => :promotionalText, 'whats_new.txt' => :whatsNew, 'description.txt' => :description }
