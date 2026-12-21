@@ -26,8 +26,8 @@ async function lastAsked(): Promise<number | null> {
 }
 
 /**
- * Asks for a rating if this is a good time: called when a BINGO! or BLACKOUT!
- * sign has finished, the happiest moment the app has. Says whether it asked.
+ * Asks for a rating if this is a good time: called when a SEALED!, BINGO! or
+ * BLACKOUT! sign has finished, the happiest moments the app has. Says whether it asked.
  * Never in the way: anything that goes wrong is no ask.
  */
 export async function askForRating(reviews: Reviews, now: number = Date.now()): Promise<boolean> {

@@ -10,6 +10,8 @@ When a build is made, give those lines its number and date.
 
 ## Not yet in a build
 
+- Sealing your card may now bring up Apple's "Enjoying the app?" stars, after the SEALED! sign. Still rare: once in 120 days at most on a phone.
+
 - Having fun? At the foot of Account and Connect!, a link to give to Peer Solutions, a charity for young people in the Phoenix area. It opens their PayPal page in Safari.
 
 ## 1.4.0, build 23 (2026-12-15, TestFlight)
