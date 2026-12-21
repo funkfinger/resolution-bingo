@@ -69,24 +69,31 @@ New Year word. Where we were for them that day (same API, U.S.):
 "2027" is in the keywords and "Bingo" in the name, yet "2027 bingo" doesn't find us: a match spread
 across fields is weak against apps that have the words in their name.
 
-### Draft, not entered: put the target words in the name
+### Chosen for the next version (Jay, 2026-12-21): `New Year Resolution Bingo 2027`
 
-Name, subtitle and keywords together, so no word is spent twice:
+Not entered yet: the name changes only with a new version. Name, subtitle and keywords together,
+so no word is spent twice:
 
-- Name: `2027 Bingo: New Year's Goals` (28 of 30). Carries 2027, bingo, new, year's, goals.
-  Another shape: `New Year's Goal Bingo 2027` (26).
-- Subtitle: `Resolution card with friends` (28 of 30). Keeps "resolution" for "resolution bingo".
+- Name: `New Year Resolution Bingo 2027` (30 of 30). Carries every word of the five searches that
+  matter most: 2027, new, year, resolution, bingo. `New Year's Resolution Bingo 2027` was the
+  other choice but is 32. The apostrophe hardly matters: "New Year's Bingo" is first for "new year
+  bingo", "new years bingo" and "new year's bingo" alike, and names with and without it mix at the
+  top of all three spellings of "new year resolution" (checked 2026-12-21).
+- Subtitle: unchanged, `New Year's goals with friends`. Keeps "goals" and "friends".
 - Keywords: `funkfinger,years,goal,resolutions,bucket list,vision board,printable,print,challenge,free,card,nye`
-  (98 of 100). "funkfinger" keeps a search for our name working; "years" and "goal" cover the
-  other spellings in case Apple doesn't join them.
+  (98 of 100). "funkfinger" keeps a search for our name working; "years", "goal" and
+  "resolutions" cover the other spellings in case Apple doesn't join them.
 
 What it costs:
 
-- "Funkfinger" leaves the store name (it stays on the home screen and in the app). A search for
-  "resolution bingo" may slip from second, with "resolution" only in the subtitle.
+- "Funkfinger" leaves the store name (it stays on the home screen and in the app as "Funkfinger
+  Bingo"; "Bingo" in both keeps them close enough for Apple).
 - "2027" in the name dates it: it has to change to 2028 next autumn, with a version.
 - The name changes only with a new version, which needs a build with the new version number
   (1.4.1, the same code), and App Review. In season, every day counts.
+
+Earlier drafts: `2027 Bingo: New Year's Goals` (28) and `New Year's Goal Bingo 2027` (26), with
+the subtitle `Resolution card with friends`.
 
 ## What can move it
 
@@ -155,3 +162,11 @@ To check: impressions, taps and installs per keyword after a few days, in the Ap
   default and each of the 13 keywords. Budget ($6 a day) and end date (Jan 23) unchanged. Read back
   after a reload. Check the "Search Terms" tab in a few days to see which searches Search Match
   found, and add good ones as exact keywords (and poor ones as negative keywords).
+- 2026-12-21: Search Match has shown the ad 8 times and had 1 tap ($1.32), all as "low volume
+  terms" (Apple doesn't name searches with few users); no installs yet. The 13 exact keywords
+  still had no impressions. Jay paused the three "funkfinger" keywords (funkfinger, funkfinger
+  bingo, funkfinger resolution bingo): nobody searches for the name yet.
+- 2026-12-21, rankings again (Apple's search API, US): 2027 bingo not in the first 173;
+  resolution bingo 2 (behind "Resolution Bingo", 1 rating); new year bingo 146 (was 124);
+  new years bingo 156 (was 162); new year's bingo 124 (was 94). We now have 2 ratings. "New
+  Year's Bingo" (0 ratings) is first for all three New Year searches, on its name alone.

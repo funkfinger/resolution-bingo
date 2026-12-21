@@ -1618,3 +1618,15 @@ new native version. Jay: not necessary. The pull request is closed; its branch k
 invites turn out to get lost between the link and the app. The product page guide
 (`docs/app-store/product-page.md`) and the header and search results videos
 (`store-creative-assets`) came out of the same work and were kept.
+
+## 2026-12-21 — Store name: "New Year Resolution Bingo 2027"
+
+The next version's App Store name becomes `New Year Resolution Bingo 2027` (30 characters, the
+limit), in place of "Funkfinger Resolution Bingo". Outside "resolution bingo" (second), the app
+ranked 124th or lower for the New Year searches and not at all for "2027 bingo"
+(`docs/app-store/search.md`), while apps whose names hold those words came first with no ratings.
+The name is the field search weighs most, and "Funkfinger" in it found nobody but us. Jay chose it
+over "2027 Bingo: New Year's Goals"; "New Year's Resolution Bingo 2027" is two characters too long,
+and the apostrophe makes little difference to search. "funkfinger" moves to the keywords. The
+subtitle stays. The year in the name means a new version each autumn.
+
