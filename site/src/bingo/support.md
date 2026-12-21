@@ -29,3 +29,9 @@ removed from our server for good, and the app comes off your Sign in with Apple 
 ## I can’t get into the app and want my account deleted
 
 Write to [info@funkfinger.com](mailto:info@funkfinger.com) and we’ll delete it for you.
+
+## Having fun? Pass it on
+
+The app is free. If you’d like to give something back, give to
+[Peer Solutions](https://www.paypal.com/donate/?cmd=_s-xclick&hosted_button_id=9NL4XNBLDBLLY), who run youth-led programmes in the Phoenix area that
+stop harm before it starts. It goes through PayPal, straight to them, not to us.

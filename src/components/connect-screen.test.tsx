@@ -51,6 +51,12 @@ describe('ConnectScreen', () => {
     });
   });
 
+  it('ends with the link to give to Peer Solutions', async () => {
+    await render(<ConnectScreen client={client} onDone={jest.fn()} />);
+    await screen.findByLabelText('Sign in with Apple');
+    expect(screen.getByTestId('give-back')).toBeOnTheScreen();
+  });
+
   it('says what signing in agrees to, with the terms a tap away', async () => {
     const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     await render(<ConnectScreen client={client} onDone={jest.fn()} />);

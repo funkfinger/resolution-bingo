@@ -36,12 +36,26 @@ describe('the addresses other things point at', () => {
   });
 });
 
+describe('the donation link (docs/features/donate.md)', () => {
+  const donate = 'https://www.paypal.com/donate/?cmd=_s-xclick&amp;hosted_button_id=9NL4XNBLDBLLY';
+  for (const path of ['bingo/index.html', 'bingo/support/index.html']) {
+    it(`is on /${path}, to Peer Solutions' own PayPal button`, () => {
+      assert.ok(page(path).includes(`href="${donate}"`));
+      assert.ok(page(path).includes('Peer Solutions'));
+    });
+  }
+});
+
 describe('every page', () => {
   it('loads nothing from another site, and runs no script', () => {
     for (const name of pages) {
       const html = page(name);
       assert.equal(/<script\b/i.test(html), false, `${name} has a script`);
-      assert.equal(/<(?:link|img|iframe|source|video|audio)\b[^>]*(?:src|href)="(?:https?:)?\/\//i.test(html), false, `${name} loads from elsewhere`);
+      assert.equal(
+        /<(?:link|img|iframe|source|video|audio)\b[^>]*(?:src|href)="(?:https?:)?\/\//i.test(html),
+        false,
+        `${name} loads from elsewhere`,
+      );
       assert.equal(/\son[a-z]+=/i.test(html), false, `${name} has an inline handler`);
     }
     const css = page('site.css');
