@@ -4,6 +4,41 @@ The notes on each version, newest first, down to the ones that went back to Appl
 is public; the `prepare-store-version` skill says how to carry it from the field without
 reading it, and how to check it against the database.
 
+## Version 1.4.1: the Notes field
+
+Entered in App Store Connect on 2026-12-21 through the API (2,597 characters with the code),
+drafted by Claude and shown to Jay first ("let's do it"). Framed as what has changed since 1.4.0.
+The code was carried over from the notes already on the version without being read, and matches
+Pat's in the database (compared by fingerprint); Pat's card is still sealed (read from the
+database).
+
+```text
+Funkfinger Bingo 1.4.1. These notes say what has changed since version 1.4.0 (build 23), which was approved in December 2026, and then what has not.
+
+NATIVE CODE
+None. 1.4.1 is the same native app as 1.4.0: no new packages, permissions or extensions. Only the version number and the JavaScript changed.
+
+NEW SINCE 1.4.0
+1. The App Store name is now "New Year Resolution Bingo 2027". The name under the icon stays "Funkfinger Bingo".
+2. A charity link. At the foot of Account, and of Connect! for people not signed in (both in the menu), a line reads "Having fun? Pass it on. Give to Peer Solutions". Peer Solutions (peersolutions.org) is a charity running youth-led prevention programs in Arizona. The link opens Peer Solutions' own PayPal donation page in Safari. No money is collected in the app (Guideline 3.2.2(iv)), the app and its developer receive nothing, nothing in the app depends on giving, and the app never asks again. The app stays free.
+
+WHAT THAT CHANGES IN OUR EARLIER ANSWERS
+- Nothing. No new user content, data or outside services; opening the link sends nothing from the app. The privacy policy and App Privacy answers did not change.
+
+UNCHANGED
+- Purpose: a bingo card of fun things you want to do this year, 24 goals and a free square. For adults and teenagers, alone or with a few friends. Free and open source (Apache 2.0), with no ads, purchases or subscriptions.
+- No account is needed. The app opens on an introduction, then your card. A new card is set up unsealed, then sealed by holding the wax stamp; goals are marked done on a sealed card.
+- Friends are optional: menu, "Connect!", Sign in with Apple. Any Apple ID works; there is no other sign-in and no demo account.
+- To see a friend's card, open Friends and type <CODE> where it asks for a friend's invite code. That is our test account, "Pat Pretend (test)". Pat's card is sealed; the "Fly a kite on a windy beach" goal has a photo. Tap a goal on Pat's card to send a cheer.
+- Under a friend's card: "Report", and "Remove friend", which ends the friendship for both people and gives you a new invite code.
+- Menu, Account, "Delete my account" removes the account and everything in it, tells Apple to revoke Sign in with Apple, and clears the phone.
+- Notifications are optional, asked for only after you have a friend, never marketing, and can be turned off in Account.
+- Photos and captions, printing, the widget, sharing, copying and crash reports (Sentry: no name, account, goals or photos) work as in 1.4.0.
+- No regional differences. No regulated or third-party content.
+
+Contact: info@funkfinger.com
+```
+
 ## Version 1.4.0: the Notes field
 
 Entered in App Store Connect on 2026-12-15 through the API (3,074 characters with the code),

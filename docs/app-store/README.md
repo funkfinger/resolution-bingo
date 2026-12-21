@@ -316,3 +316,16 @@ different words, so all three are covered. Entered on 1.4.0 on 2026-12-15 and re
   the app just to print their card, and printing now has colour and black and white).
 
 Check the same searches again a week or two after 1.4.0 is on the store.
+
+Version 1.4.1 was created on 2026-12-21 through the API (`store.sh create_version`), for the new
+store name (`docs/decisions.md`, 2026-12-21). Entered the same day through the API, each shown to
+Jay first, and read back with `store.sh listing`:
+
+- Name: `New Year Resolution Bingo 2027` (30 of 30). Subtitle unchanged.
+- Keywords (98): `funkfinger,years,goal,resolutions,bucket list,vision board,printable,print,challenge,free,card,nye`.
+- What's New (247): "Having fun? Pass it on! At the bottom of Account there's now a link to give
+  to Peer Solutions, a charity that helps young people in Arizona. It opens their own page in
+  Safari, straight to them. Same card, same fun, and a new name on the App Store."
+- Review notes: `review-notes.md`, "Version 1.4.1".
+- Not yet: a build, and screenshots. Promotional text and description carried over from 1.4.0.
+
