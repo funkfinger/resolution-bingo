@@ -327,5 +327,8 @@ Jay first, and read back with `store.sh listing`:
   to Peer Solutions, a charity that helps young people in Arizona. It opens their own page in
   Safari, straight to them. Same card, same fun, and a new name on the App Store."
 - Review notes: `review-notes.md`, "Version 1.4.1".
-- Not yet: a build, and screenshots. Promotional text and description carried over from 1.4.0.
+- Build 24 put on it the same day; screenshots carried over from 1.4.0 (six iPhone, five iPad).
+  Promotional text and description carried over from 1.4.0.
+- Jay submitted it, and it went on sale on 2026-12-22 (read back through the API: READY_FOR_SALE;
+  Apple's lookup gives 2026-12-22 04:54 UTC and the name "New Year Resolution Bingo 2027").
 
