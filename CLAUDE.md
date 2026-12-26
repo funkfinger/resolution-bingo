@@ -178,6 +178,7 @@ saying what state something is in, and add to it when that changes. Standing rul
   test friend kept at Jay's request. Delete it (one row in `auth.users`) only with Jay's yes.
 - Supabase keeps no backups: `scripts/backup-db.sh` takes a copy before every migration (`docs/release.md`, "Backups").
 - Server changes are rolled out with the `release-server-change` skill; pull requests are merged with `merge-pull-request`.
+- Downloads, rankings, ads and accounts are checked with the `check-analytics` skill (`scripts/analytics.mjs`). Its history stays on Jay's Mac, never in this public repository.
 - A fix for 1.0.x goes to main first, then to `release/1.0` (`docs/release.md`).
 - Only a release to the App Store moves the version number; a `v<version>` tag marks one. A version not yet on the
   store can take more native changes.
