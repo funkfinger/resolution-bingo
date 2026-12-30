@@ -100,34 +100,36 @@ the subtitle `Resolution card with friends`.
 Same API, U.S. The 12-21 column is the old name; 12-22 is the day the new one went on sale (the
 midday check). "None" is not in the results at all (about 160 to 180 apps); a blank was not checked.
 
-| Search | 12-21 | 12-22 | 12-25 | 12-26 | 12-27 | 12-28 |
-|---|---|---|---|---|---|---|
-| bingo 2027 | | 3 | 1 | 1 | 10 | 3 |
-| new year resolution bingo | | 1 | 1 | 1 | 1 | 1 |
-| resolution bingo 2027 | | 1 | 1 | 1 | 1 | 1 |
-| resolution bingo | 2 | 2 | 2 | 2 | 2 | 2 |
-| new year resolutions | | 112 | 11 | 11 | 11 | 9 |
-| new year bingo | 146 | 146 | 12 | 12 | 2 | 2 |
-| new year resolution | | 11 | 13 | 13 | 1 | 2 |
-| new years bingo | 156 | 102 | 20 | 20 | 8 | 41 |
-| 2027 bingo | none | none | 34 | 34 | 38 | 27 |
-| goal bingo | | 91 | 36 | 36 | 49 | 9 |
-| new year's bingo | 124 | 113 | 37 | 37 | 27 | 4 |
-| bingo card 2027 | | 162 | 165 | 165 | 145 | 74 |
+| Search | 12-21 | 12-22 | 12-25 | 12-26 | 12-27 | 12-28 | 12-30 |
+|---|---|---|---|---|---|---|---|
+| bingo 2027 | | 3 | 1 | 1 | 10 | 3 | 25 |
+| new year resolution bingo | | 1 | 1 | 1 | 1 | 1 | 1 |
+| resolution bingo 2027 | | 1 | 1 | 1 | 1 | 1 | 1 |
+| resolution bingo | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| new year resolutions | | 112 | 11 | 11 | 11 | 9 | 9 |
+| new year bingo | 146 | 146 | 12 | 12 | 2 | 2 | 3 |
+| new year resolution | | 11 | 13 | 13 | 1 | 2 | 2 |
+| new years bingo | 156 | 102 | 20 | 20 | 8 | 41 | 39 |
+| 2027 bingo | none | none | 34 | 34 | 38 | 27 | 15 |
+| goal bingo | | 91 | 36 | 36 | 49 | 9 | 104 |
+| new year's bingo | 124 | 113 | 37 | 37 | 27 | 4 | 3 |
+| bingo card 2027 | | 162 | 165 | 165 | 145 | 74 | 66 |
 
 What this says:
 
 - **The name change was followed by big gains:** within three days "new year bingo" went from 146 to
-  12, and it has been 2 since 12-27. On 12-28 we were in the first ten for 9 of the 12 searches. The
-  ads ran and downloads grew in the same days, so the name is the likely cause, not a proven one.
-- **Places swing a lot from day to day.** From 12-27 to 12-28 "goal bingo" went from 49 to 9 and "new
-  year's bingo" from 27 to 4, while "new years bingo" fell from 8 to 41. Look at several days before
-  changing anything for one of them.
-- **Word order matters:** "bingo 2027" has found us in the first ten every day, "2027 bingo" never
-  better than 27th.
+  12, and it has been 2 or 3 since 12-27. We were in the first ten for 9 of the 12 searches on 12-28
+  and 7 on 12-30. The ads ran and downloads grew in the same days, so the name is the likely cause,
+  not a proven one.
+- **Places swing a lot from day to day.** "goal bingo" went 49, 9, 104 over the last three
+  checks, and "bingo 2027" went 10, 3, 25. Look at several days before changing anything for one of
+  them.
+- **Word order matters:** "bingo 2027" found us in the first ten every day until 12-30 (25th). "2027
+  bingo" has never done better than 15th, but that was on 12-30, its best day yet.
 - **Spelling matters, but not steadily:** "new year bingo", "new years bingo" and "new year's bingo"
   give us different places each day, and which of the last two does better has changed.
-- "Resolution Bingo" (1 rating) was still ahead of us for its own name on 12-26. We have 2 ratings.
+- "Resolution Bingo" (1 rating) was still ahead of us for its own name on 12-26. We have 3
+  ratings (12-30).
 
 ## What can move it
 
