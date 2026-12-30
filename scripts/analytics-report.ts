@@ -8,7 +8,10 @@ export const GROUPS = ['rankings', 'ratings', 'accounts', 'store', 'ads'] as con
 export type Group = (typeof GROUPS)[number];
 
 /** What one check found. A group that could not be read is left out, never zero. */
-export type Reading = { day: string; note?: string } & Partial<Record<Group, Numbers>>;
+export type Reading = { day: string; note?: string; days?: Days } & Partial<Record<Group, Numbers>>;
+
+/** First-time downloads by day, 'YYYY-MM-DD'. A day that is not there has not been read. */
+export type Days = Record<string, number>;
 
 const TITLES: Record<Group, string> = {
   rankings: 'Search rankings (US, lower is better)',
@@ -63,6 +66,72 @@ export function previous(history: Reading[], group: Group, day: string): Reading
     .filter((reading) => reading.day < day && reading[group])
     .sort((a, b) => (a.day < b.day ? -1 : 1))
     .at(-1);
+}
+
+/** Every day from one to another, both included. */
+export function daysBetween(from: string, to: string): string[] {
+  const days: string[] = [];
+  for (let at = Date.parse(from); at <= Date.parse(to); at += 86_400_000) {
+    days.push(new Date(at).toISOString().slice(0, 10));
+  }
+  return days;
+}
+
+/** The daily downloads kept so far, from every reading. */
+export function keptDays(history: Reading[]): Days {
+  return Object.assign({}, ...history.map((reading) => reading.days ?? {}));
+}
+
+// Apple's product types for an app got for the first time: iPhone, universal, iPad.
+// 3F is a download again and 7F an update.
+const FIRST_TIME = ['1', '1F', '1T'];
+
+/** First-time downloads of one app in a daily sales report (Apple's tab-separated text). */
+export function firstTimeDownloads(tsv: string, app: number): number {
+  const [head = [], ...rows] = tsv
+    .trim()
+    .split('\n')
+    .map((line) => line.split('\t').map((cell) => cell.trim()));
+  const [id, type, units] = ['Apple Identifier', 'Product Type Identifier', 'Units'].map((name) => {
+    const index = head.indexOf(name);
+    if (index === -1) throw new Error(`The sales report has no "${name}" column`);
+    return index;
+  });
+  return rows
+    .filter((row) => row[id] === String(app) && FIRST_TIME.includes(row[type]))
+    .reduce((sum, row) => sum + Number(row[units]), 0);
+}
+
+/** What a refused daily report means: 0 for a day nobody downloaded, null for one not out yet. */
+export function refusedDay(status: number, detail: string): 0 | null {
+  if (status === 404 && /no sales/i.test(detail)) return 0;
+  if (status === 404 && /not available yet/i.test(detail)) return null;
+  throw new Error(`Apple answered ${status}: ${detail}`);
+}
+
+/**
+ * The downloads as plain lines, for the daily graph. "missing" is a number we don't have, never 0.
+ * The days are Pacific ones, so they differ a little from the App Store Connect page (UTC).
+ */
+export function downloadLines(days: Days, launch: string): string {
+  const read = Object.keys(days).sort();
+  const last = read.at(-1);
+  if (!last) {
+    return [
+      'last day covered: missing',
+      'first-time downloads by day: missing',
+      'total first-time downloads since launch: missing',
+    ].join('\n');
+  }
+  const all = daysBetween(launch, last);
+  const whole = all.every((day) => day in days);
+  const total = all.reduce((sum, day) => sum + (days[day] ?? 0), 0);
+  const week = all.slice(-7).map((day) => `${day}=${days[day] ?? 'missing'}`);
+  return [
+    `last day covered: ${last}`,
+    `first-time downloads by day: ${week.join(', ')}`,
+    `total first-time downloads since launch: ${whole ? total : 'missing'}`,
+  ].join('\n');
 }
 
 const show = (value: number | null) => (value === null ? 'not found' : String(value));

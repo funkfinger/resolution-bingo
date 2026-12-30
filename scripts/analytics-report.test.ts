@@ -1,9 +1,14 @@
 import {
+  daysBetween,
+  downloadLines,
+  firstTimeDownloads,
   goalNumbers,
+  keptDays,
   parseHistory,
   parsePairs,
   place,
   previous,
+  refusedDay,
   report,
   type Reading,
 } from './analytics-report';
@@ -86,5 +91,89 @@ describe('report', () => {
 
   it('says when there is nothing to compare with', () => {
     expect(report({ day: '2026-12-25', ads: { taps: 4 } }, [])).toContain('nothing earlier');
+  });
+});
+
+describe('daysBetween', () => {
+  it('has both ends, over a new year', () => {
+    expect(daysBetween('2026-12-30', '2027-01-02')).toEqual([
+      '2026-12-30',
+      '2026-12-31',
+      '2027-01-01',
+      '2027-01-02',
+    ]);
+    expect(daysBetween('2027-01-02', '2027-01-01')).toEqual([]);
+  });
+});
+
+describe('keptDays', () => {
+  it('puts every reading together, and manages without any', () => {
+    expect(
+      keptDays([
+        { day: '2026-12-29', days: { '2026-12-27': 12 } },
+        { day: '2026-12-29', ads: { taps: 1 } },
+        { day: '2026-12-30', days: { '2026-12-28': 18 } },
+      ]),
+    ).toEqual({ '2026-12-27': 12, '2026-12-28': 18 });
+    expect(keptDays([])).toEqual({});
+  });
+});
+
+describe('firstTimeDownloads', () => {
+  const head = 'Provider\tProduct Type Identifier\tUnits\tApple Identifier';
+
+  it('counts first downloads of this app: not updates, downloads again or other apps', () => {
+    const tsv = [
+      head,
+      'APPLE\t1F\t9\t42',
+      'APPLE\t1F\t3\t42',
+      'APPLE\t7F\t14\t42',
+      'APPLE\t3F\t2\t42',
+      'APPLE\t1F\t100\t7',
+      '',
+    ].join('\n');
+    expect(firstTimeDownloads(tsv, 42)).toBe(12);
+    expect(firstTimeDownloads(head, 42)).toBe(0);
+  });
+
+  it('refuses a report without the columns, rather than counting nothing', () => {
+    expect(() => firstTimeDownloads('Provider\tUnits\nAPPLE\t3', 42)).toThrow('Apple Identifier');
+  });
+});
+
+describe('refusedDay', () => {
+  it('tells a day with no downloads from one that is not out yet', () => {
+    expect(refusedDay(404, 'There were no sales for the date specified.')).toBe(0);
+    expect(refusedDay(404, 'Report is not available yet. Daily reports are…')).toBeNull();
+  });
+
+  it('does not take any other refusal for a number', () => {
+    expect(() => refusedDay(403, 'not allowed')).toThrow('403');
+    expect(() => refusedDay(404, 'something new')).toThrow('something new');
+  });
+});
+
+describe('downloadLines', () => {
+  const launch = '2026-12-05';
+
+  it('gives the last seven days and the total', () => {
+    const days = Object.fromEntries(
+      daysBetween(launch, '2026-12-13').map((day, index) => [day, index]),
+    );
+    expect(downloadLines(days, launch).split('\n')).toEqual([
+      'last day covered: 2026-12-13',
+      'first-time downloads by day: 2026-12-07=2, 2026-12-08=3, 2026-12-09=4, 2026-12-10=5, 2026-12-11=6, 2026-12-12=7, 2026-12-13=8',
+      'total first-time downloads since launch: 36',
+    ]);
+  });
+
+  it('says missing for a day not read, and gives no total without it', () => {
+    const text = downloadLines({ '2026-12-05': 3, '2026-12-07': 0 }, launch);
+    expect(text).toContain('2026-12-05=3, 2026-12-06=missing, 2026-12-07=0');
+    expect(text).toContain('since launch: missing');
+  });
+
+  it('says missing for all of it when nothing was read', () => {
+    expect(downloadLines({}, launch).match(/missing/g)).toHaveLength(3);
   });
 });
