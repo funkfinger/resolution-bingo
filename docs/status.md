@@ -179,10 +179,10 @@ Jay submitted 1.4.0 (build 23) to App Review on 2026-12-15 (read back through th
 
 Header and search results assets, 2026-12-15: two looping videos of the bingo moment with stills (`docs/app-store/creative/`), made by the `store-creative-assets` skill from the iPad simulator, and the product page guide (`docs/app-store/product-page.md`). Not uploaded. The App Clip (pull request 187) was closed as not needed (`docs/decisions.md`).
 
-Version 1.4.0 went on sale on 2026-12-16 (read back through the API: READY_FOR_SALE; Apple gives 2026-12-16 18:14 UTC as its release). Where the app shows up in search the day after, and why: `docs/app-store/search.md`.
+Version 1.4.0 went on sale on 2026-12-16 (read back through the API: READY_FOR_SALE; Apple gives 2026-12-16 18:14 UTC as its release).
 
 Version 1.4.1 was created in App Store Connect on 2026-12-21, for the new store name "New Year Resolution Bingo 2027": name, keywords, What's New and review notes entered and read back (`docs/app-store/README.md`). No build on it yet; not submitted.
 
 Build 24 (1.4.1), 2026-12-21: built on mac-ai.local from `fef4478` (tag `v1.4.1-build24`), uploaded to TestFlight, and put on version 1.4.1 through the API (read back: build 24). The same native side as 1.4.0; it carries the new store name and the Peer Solutions link. Screenshots carried over from 1.4.0 (six iPhone, five iPad). `v1.4.0` tagged on build 23. Not submitted: "Add for Review" is Jay's.
 
-Version 1.4.1 (build 24) went on sale on 2026-12-22, under the store name "New Year Resolution Bingo 2027" (read back through the API: READY_FOR_SALE; Apple's lookup gives 2026-12-22 04:54 UTC). Jay submitted it; it was approved and released by the next check. Tagged `v1.4.1` on `fef4478`. Rankings under the new name: check again a few days on (`docs/app-store/search.md`).
+Version 1.4.1 (build 24) went on sale on 2026-12-22, under the store name "New Year Resolution Bingo 2027" (read back through the API: READY_FOR_SALE; Apple's lookup gives 2026-12-22 04:54 UTC). Jay submitted it; it was approved and released by the next check. Tagged `v1.4.1` on `fef4478`. Rankings under the new name: check again a few days on.
