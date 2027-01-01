@@ -119,6 +119,25 @@ describe('deleting your account', () => {
     assert.equal(await total('select count(*)::int as n from auth.users'), before);
   });
 
+  it('is refused while your photos are still there, and not because of anyone else\'s', async () => {
+    const add = (owner, board) =>
+      db.as(owner, (q) =>
+        q(`insert into storage.objects (bucket_id, name) values ('photos', $1)`, [`${owner}/${board}/0.jpg`]),
+      );
+    await add(leaver, leaverBoard);
+    await add(friend, friendBoard);
+    await assert.rejects(deleteMyAccount(leaver), { code: '55000' });
+    assert.equal(await total('select count(*)::int as n from auth.users where id = $1', [leaver]), 1);
+
+    await db.as(leaver, (q) => q(`delete from storage.objects where name like $1 || '/%'`, [leaver]));
+    await deleteMyAccount(leaver);
+    assert.equal(await total('select count(*)::int as n from auth.users where id = $1', [leaver]), 0);
+    assert.equal(
+      await total(`select count(*)::int as n from storage.objects where name like $1 || '/%'`, [friend]),
+      1,
+    );
+  });
+
   it('is harmless to ask for twice', async () => {
     const before = await total('select count(*)::int as n from auth.users');
     await deleteMyAccount(leaver);

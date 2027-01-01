@@ -11,6 +11,8 @@ When a build is made, give those lines its number and date.
 ## Not yet in a build
 
 - Sealing your card may now bring up Apple's "Enjoying the app?" stars, after the SEALED! sign. Still rare: once in 120 days at most on a phone.
+- Safer behind the scenes: once you stop being friends, cheers can't reach you, and nobody else can take over your phone's notifications.
+- Deleting your account now double-checks that your photos are gone first.
 
 ## 1.4.1, build 24 (2026-12-21, TestFlight; on the App Store 2026-12-22)
 

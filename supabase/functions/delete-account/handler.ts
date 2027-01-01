@@ -11,6 +11,12 @@
  * the Apple key is not set up, the account is deleted anyway. Deleting never
  * waits on Apple.
  *
+ * Photos are files in Storage, and deleting the account removes rows, not
+ * files. So this takes them out first, as the caller, and deletes nothing if
+ * it can't. The app does the same before it calls this; here it also holds
+ * for anyone who asks without the app. The database refuses to delete an
+ * account that still has photos (`delete_my_account`).
+ *
  * `index.ts` is the three lines that plug this into the Edge runtime.
  */
 import {
@@ -25,6 +31,39 @@ import {
   rpc,
   signedInCaller,
 } from '../_shared/apple.ts';
+
+/** How many times to go through the folders: one page of them each time. */
+const PHOTO_ROUNDS = 10;
+
+/**
+ * Takes every photo file the caller has out of Storage
+ * (`<their id>/<board>/<square>.jpg`). Throws if any may be left.
+ */
+async function removePhotos(caller: Caller, fetcher: Fetch): Promise<void> {
+  const ask = async (method: string, path: string, body: unknown) => {
+    const answer = await fetcher(`${caller.url}/storage/v1/object/${path}`, {
+      method,
+      headers: { ...caller.headers, 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (!answer.ok) throw new Error(`Storage refused (${answer.status})`);
+    return answer.json();
+  };
+  const namesIn = async (prefix: string) =>
+    ((await ask('POST', 'list/photos', { prefix, limit: 1000 })) as { name: string }[]).map(
+      (found) => `${prefix}/${found.name}`,
+    );
+
+  for (let round = 0; round < PHOTO_ROUNDS; round += 1) {
+    const folders = await namesIn(caller.id);
+    if (folders.length === 0) return;
+    for (const folder of folders) {
+      const files = await namesIn(folder);
+      if (files.length > 0) await ask('DELETE', 'photos', { prefixes: files });
+    }
+  }
+  throw new Error('Some photos are still there');
+}
 
 /** The token kept at sign-in, or null if this account has none. */
 async function keptToken(caller: Caller, fetcher: Fetch): Promise<string | null> {
@@ -41,6 +80,14 @@ export async function handle(request: Request, env: Env, fetcher: Fetch): Promis
   // Older versions of the app asked Apple again at deletion and sent that code.
   const body = (await request.json().catch(() => ({}))) as { authorizationCode?: unknown };
   const code = typeof body.authorizationCode === 'string' ? body.authorizationCode : '';
+
+  // Before Apple is told: if this fails the account stays, and so should the sign-in.
+  try {
+    await removePhotos(caller, fetcher);
+  } catch (error) {
+    console.error('Account not deleted, photos could not be removed:', reason(error));
+    return json(500, { error: 'photos_left', revoked: false });
+  }
 
   // Every deletion leaves one line in the logs saying whether Apple was told, and if not, why.
   let revoked = false;

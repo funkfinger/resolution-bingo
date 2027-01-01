@@ -1,4 +1,6 @@
 import Constants from 'expo-constants';
+import * as Crypto from 'expo-crypto';
+import { requireOptionalNativeModule } from 'expo';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
@@ -19,7 +21,15 @@ export type Push = {
   ask: () => Promise<Permission>;
   /** This phone's address for Expo's push service. */
   token: () => Promise<string>;
+  /**
+   * A code only this phone can work out, so nobody else can move its token to
+   * another account. Null if the phone can't say.
+   */
+  mark: () => Promise<string | null>;
 };
+
+/** Where `expo-notifications` keeps the id it made for this phone; the keychain, so it outlives a reinstall. */
+type Registration = { getInstallationIdAsync?: () => Promise<string> };
 
 const supported = Platform.OS !== 'web';
 
@@ -43,6 +53,22 @@ export const devicePush: Push = {
       Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
     if (typeof projectId !== 'string') throw new Error('No EAS project id');
     return (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+  },
+  async mark() {
+    if (!supported) return null;
+    try {
+      const id = await requireOptionalNativeModule<Registration>(
+        'NotificationsServerRegistrationModule',
+      )?.getInstallationIdAsync?.();
+      if (!id) return null;
+      // Scrambled, so the id itself never leaves for our server.
+      return await Crypto.digestStringAsync(
+        Crypto.CryptoDigestAlgorithm.SHA256,
+        `funkfinger-bingo-phone:${id.toLowerCase()}`,
+      );
+    } catch {
+      return null;
+    }
   },
 };
 

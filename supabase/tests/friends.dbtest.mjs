@@ -166,6 +166,24 @@ describe('friendships', () => {
     assert.equal(await friendCount(a), 0);
   });
 
+  it('take the cheers the two left each other with them, and no others', async () => {
+    const [a, b, c] = [await db.createUser('A'), await db.createUser('B'), await db.createUser('C')];
+    await db.befriend(a, b);
+    await db.befriend(a, c);
+    const [boardA, boardB] = [await db.createBoard(a), await db.createBoard(b)];
+    for (const [from, board] of [[b, boardA], [c, boardA], [a, boardB]]) {
+      await db.as(from, (q) =>
+        q(`insert into public.cheers (board_id, position, emoji) values ($1, 0, '🎉')`, [board]),
+      );
+    }
+    await db.as(b, (q) => q('delete from public.friendships'));
+    const { rows } = await db.pool.query(
+      'select from_user from public.cheers where board_id in ($1, $2)',
+      [boardA, boardB],
+    );
+    assert.deepEqual(rows, [{ from_user: c }]);
+  });
+
   it('cannot be ended by someone else', async () => {
     const [a, b, c] = [await db.createUser('A'), await db.createUser('B'), await db.createUser('C')];
     await db.befriend(a, b);

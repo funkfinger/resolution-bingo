@@ -87,8 +87,13 @@ Sending is asked for by the phone that did the thing, and checked by the
 server. It follows the pattern of `apple-token` and `delete-account`.
 
 1. A phone that has said yes gets an Expo push token and hands it to the
-   server (`save_push_token`). Tokens are in `private.push_tokens`, which no
-   role the app uses can read.
+   server (`save_phone_token`) with a mark of the phone: a scrambled code made
+   from the id Expo's library keeps in the phone's keychain, which outlives a
+   reinstall. A marked token moves to another account only when the same mark
+   comes with it, so learning someone's token is not enough to take it over.
+   Versions before 2027-01 call `save_push_token`, without a mark; a token is
+   protected once a newer version has handed it over. Tokens are in
+   `private.push_tokens`, which no role the app uses can read.
 2. After a cheer is sent, a code is accepted or a goal is daubed into a line,
    the app calls the `notify` Edge Function with what happened: `cheer`
    (board, square), `friend` (the other person) or `bingo` (my board).
@@ -112,8 +117,8 @@ version of the app, or one that is offline at that moment, sends nothing.
 
 ### What the database checks
 
-- `cheer`: the caller has a cheer on that square of that board. Tells the
-  board's owner.
+- `cheer`: the caller has a cheer on that square of that board, and is still a
+  friend of its owner. Tells the board's owner.
 - `friend`: the caller and the other person are friends. Tells the other
   person. Either side could ask, but it is claimed once per pair.
 - `goal`: the board is the caller's and that square is a goal done within
@@ -130,7 +135,7 @@ version of the app, or one that is offline at that moment, sends nothing.
 
 ### What is kept about a person
 
-A push token per phone, against the account, a list of the events
+A push token per phone and the phone's mark beside it, against the account, a list of the events
 already announced, and, once someone changes a switch, which of a friend's
 goals, bingos and blackouts they want to hear about (it goes with either
 account, and with the friendship). **The privacy policy should say so**

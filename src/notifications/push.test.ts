@@ -1,3 +1,5 @@
+import * as Crypto from 'expo-crypto';
+import * as Expo from 'expo';
 import * as Notifications from 'expo-notifications';
 
 import { devicePush, listenForTaps, showWhileOpen } from './push';
@@ -7,6 +9,13 @@ jest.mock('expo-constants', () => ({
   default: { expoConfig: { extra: { eas: { projectId: 'project-1' } } } },
 }));
 
+jest.mock('expo', () => ({ requireOptionalNativeModule: jest.fn() }));
+jest.mock('expo-crypto', () => ({
+  CryptoDigestAlgorithm: { SHA256: 'SHA-256' },
+  digestStringAsync: jest.fn(async (_how: string, text: string) => `scrambled(${text})`),
+}));
+
+const native = jest.mocked(Expo.requireOptionalNativeModule);
 const permissions = jest.mocked(Notifications.getPermissionsAsync);
 const request = jest.mocked(Notifications.requestPermissionsAsync);
 const last = jest.mocked(Notifications.getLastNotificationResponse);
@@ -41,6 +50,25 @@ describe('devicePush', () => {
   it("gets this phone's token for the app's own project", async () => {
     expect(await devicePush.token()).toBe('ExponentPushToken[test]');
     expect(Notifications.getExpoPushTokenAsync).toHaveBeenCalledWith({ projectId: 'project-1' });
+  });
+});
+
+describe("the phone's mark", () => {
+  it('is the same each time, scrambled from the id kept in the keychain', async () => {
+    native.mockReturnValue({ getInstallationIdAsync: async () => 'ABC-1' });
+    expect(await devicePush.mark()).toBe('scrambled(funkfinger-bingo-phone:abc-1)');
+    expect(await devicePush.mark()).toBe(await devicePush.mark());
+    expect(native).toHaveBeenCalledWith('NotificationsServerRegistrationModule');
+    expect(Crypto.digestStringAsync).toHaveBeenCalledWith('SHA-256', expect.any(String));
+  });
+
+  it.each([
+    ['has nowhere to read it', null],
+    ['cannot read it', { getInstallationIdAsync: () => Promise.reject(new Error('locked')) }],
+    ['has none', { getInstallationIdAsync: async () => '' }],
+  ])('is nothing when the phone %s', async (_why, registration) => {
+    native.mockReturnValue(registration);
+    expect(await devicePush.mark()).toBeNull();
   });
 });
 

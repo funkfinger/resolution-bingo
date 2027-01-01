@@ -5,7 +5,9 @@
  * sends nothing the caller chooses: it asks the database (as the server) for
  * every report not yet emailed, sends one email for each over SMTP,
  * and marks each as sent. So a report whose email failed goes with the next
- * call, and calling again sends nothing twice.
+ * call (ten minutes later at the soonest), and calling again sends nothing
+ * twice. The database also holds back more than one email a day about the same
+ * pair, and more than five a day from one reporter (`reports_to_email`).
  *
  * A report holds two people's ids and a copy of one person's name and goals,
  * with which goals had a photo, its caption, and where each file is kept (not the photos).
@@ -41,6 +43,12 @@ const REASONS: Record<string, string> = {
   other: 'Something else',
 };
 
+/**
+ * The most goals and photos one email lists: four full cards. Everything is
+ * in `private.reports`, and the email says how many it left out.
+ */
+export const MOST_LISTED = 200;
+
 const said = (value: unknown, otherwise: string) =>
   typeof value === 'string' && value.trim() !== '' ? value.trim() : otherwise;
 
@@ -49,9 +57,25 @@ export function emailFor(report: Report): Email {
   const reportedName = said(report.snapshot?.name, '(no name)');
   const boards = Array.isArray(report.snapshot?.boards) ? (report.snapshot.boards as Board[]) : [];
   let hasPhotos = false;
+  let room = MOST_LISTED;
+  let leftOut = 0;
+  /** As much of a list as there is still room for. */
+  const fitting = <Item>(all: Item[]): Item[] => {
+    const some = all.slice(0, room);
+    room -= some.length;
+    leftOut += all.length - some.length;
+    return some;
+  };
   const cards = boards.flatMap((board) => {
-    const goals = Array.isArray(board?.goals) ? board.goals : [];
-    const photos = Array.isArray(board?.photos) ? (board.photos as Photo[]) : [];
+    const everyGoal = Array.isArray(board?.goals) ? board.goals : [];
+    const everyPhoto = Array.isArray(board?.photos) ? (board.photos as Photo[]) : [];
+    // Nothing of this card fits: it is counted below, not headed.
+    if (room === 0 && everyGoal.length + everyPhoto.length > 0) {
+      leftOut += everyGoal.length + everyPhoto.length;
+      return [];
+    }
+    const goals = fitting(everyGoal);
+    const photos = fitting(everyPhoto);
     if (photos.length > 0) hasPhotos = true;
     return [
       `Card ${said(String(board?.year ?? ''), '?')}: ${said(board?.title, '(no title)')}`,
@@ -90,6 +114,9 @@ export function emailFor(report: Report): Email {
       'Their name and cards as they were when reported:',
       '',
       ...(cards.length === 0 ? ['(no cards)', ''] : cards),
+      ...(leftOut > 0
+        ? [`Not listed: ${leftOut} more goals and photos. They are in private.reports.`, '']
+        : []),
       ...(hasPhotos
         ? [
             'To see a photo: Supabase dashboard, Storage, the "photos" bucket, then the',
@@ -99,9 +126,14 @@ export function emailFor(report: Report): Email {
           ]
         : []),
       'What to do: read the above. If it should not be there, delete that account',
-      '(auth.users, by its id) in the Supabase dashboard. When it is dealt with,',
+      '(auth.users, by its id) in the Supabase dashboard, and first the folder',
+      'named with that id in the "photos" bucket, which does not go with the',
+      'account. When it is dealt with,',
       'delete the report from private.reports: the privacy policy says a report',
       'is kept only until then.',
+      '',
+      'If the same person reports them again within a day, that newer report is',
+      'kept in private.reports and is not emailed until a day has passed.',
     ].join('\n'),
   };
 }

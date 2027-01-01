@@ -252,3 +252,27 @@ describe('emailFor', () => {
     expect(text).toContain('Card ?: (no title)');
   });
 });
+
+describe('a very long card', () => {
+  const full = (year: number) => ({
+    year,
+    title: `Card ${year}`,
+    goals: Array.from({ length: 25 }, (_, n) => `goal ${year}-${n}`),
+    photos: Array.from({ length: 25 }, (_, n) => ({ square: n, goal: 'g', file: `file ${year}-${n}` })),
+  });
+  const textOf = (years: number[]) =>
+    emailFor(report({ snapshot: { name: 'Ben', boards: years.map(full) } })).text;
+
+  it('lists four full cards in full', () => {
+    const text = textOf([2024, 2025, 2026, 2027]);
+    expect(text).toContain('goal 2027-24');
+    expect(text).toContain('file 2027-24');
+    expect(text).not.toContain('Not listed');
+  });
+
+  it('stops there, and says how much it left out', () => {
+    const text = textOf([2024, 2025, 2026, 2027, 2028, 2029]);
+    expect(text).not.toContain('2028');
+    expect(text).toContain('Not listed: 100 more goals and photos. They are in private.reports.');
+  });
+});
