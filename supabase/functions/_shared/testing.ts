@@ -33,6 +33,7 @@ export function fakeNetwork(answers: Record<string, () => Response> = {}) {
     '/auth/v1/user': () => Response.json({ id: 'user-1' }),
     '/auth/token': () => Response.json({ refresh_token: 'refresh-abc' }),
     '/auth/revoke': () => new Response(null, { status: 200 }),
+    '/storage/v1/object/list/photos': () => Response.json([]),
     '/rest/v1/rpc/delete_my_account': () => new Response(null, { status: 204 }),
     '/rest/v1/rpc/my_apple_refresh_token': () => Response.json('kept-token'),
     '/rest/v1/rpc/save_apple_refresh_token': () => new Response(null, { status: 204 }),

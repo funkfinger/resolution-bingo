@@ -40,12 +40,17 @@ export async function notNow(): Promise<void> {
 }
 
 /**
- * Hands this phone's push token to the signed-in person's account. Throws if
- * the token can't be had or the server can't be reached.
+ * Hands this phone's push token to the signed-in person's account, with the
+ * phone's mark so that only this phone can move it to another. Throws if the
+ * token can't be had or the server can't be reached.
  */
 async function register(client: SupabaseClient, push: Push): Promise<void> {
   const token = await push.token();
-  const { error } = await client.rpc('save_push_token', { token });
+  const phone = await push.mark();
+  const { error } =
+    phone === null
+      ? await client.rpc('save_push_token', { token })
+      : await client.rpc('save_phone_token', { token, phone });
   if (error) throw error;
   await save({ choice: 'on', token });
 }

@@ -18,6 +18,10 @@ const tokensOf = async (user) =>
     (row) => row.token,
   );
 const save = (user, token) => db.as(user, (q) => q('select public.save_push_token($1)', [token]));
+const MARK = 'a'.repeat(64);
+const OTHER_MARK = 'b'.repeat(64);
+const saveMarked = (user, token, phone) =>
+  db.as(user, (q) => q('select public.save_phone_token($1, $2)', [token, phone]));
 const remove = (user, token) => db.as(user, (q) => q('select public.remove_push_token($1)', [token]));
 
 /** Asks as the Edge Function does. */
@@ -67,6 +71,37 @@ describe('push tokens', () => {
     assert.deepEqual(await tokensOf(ben), ['shared-phone']);
   });
 
+  it('moves a marked phone only to someone signed in on that phone', async () => {
+    await saveMarked(ana, 'marked-phone', MARK);
+    // Someone who learned the token, with another phone or an older app.
+    await assert.rejects(saveMarked(ben, 'marked-phone', OTHER_MARK), { code: '42501' });
+    await assert.rejects(saveMarked(ben, 'marked-phone', null), { code: '42501' });
+    await assert.rejects(save(ben, 'marked-phone'), { code: '42501' });
+    assert.deepEqual(await tokensOf(ana), ['marked-phone']);
+    assert.deepEqual(await tokensOf(ben), []);
+    // Ben signs in on Ana's phone.
+    await saveMarked(ben, 'marked-phone', MARK);
+    assert.deepEqual(await tokensOf(ana), []);
+    assert.deepEqual(await tokensOf(ben), ['marked-phone']);
+  });
+
+  it('marks a phone the first time a newer app hands its token over', async () => {
+    await save(ana, 'updated-phone');
+    await saveMarked(ana, 'updated-phone', MARK);
+    await assert.rejects(save(ben, 'updated-phone'), { code: '42501' });
+    // An older app on the same account still works, and the mark stays.
+    await save(ana, 'updated-phone');
+    await assert.rejects(save(ben, 'updated-phone'), { code: '42501' });
+    assert.deepEqual(await tokensOf(ana), ['updated-phone']);
+  });
+
+  it('lets anyone sign in on a marked phone once its token was taken back', async () => {
+    await saveMarked(ana, 'returned-phone', MARK);
+    await remove(ana, 'returned-phone');
+    await save(ben, 'returned-phone');
+    assert.deepEqual(await tokensOf(ben), ['returned-phone']);
+  });
+
   it('forgets your token when you ask, and only yours', async () => {
     await save(ana, 'ana-phone');
     await save(ben, 'ben-phone');
@@ -92,6 +127,7 @@ describe('push tokens', () => {
 
   it('is not kept for someone signed out', async () => {
     await assert.rejects(db.as(null, (q) => q(`select public.save_push_token('x')`)), /permission denied/);
+    await assert.rejects(saveMarked(null, 'x', MARK), /permission denied/);
   });
 
   it('keeps the server-only functions from the app', async () => {
@@ -153,6 +189,18 @@ describe('announcing a cheer', () => {
     await cheer(friend, board);
     assert.equal(await claim(stranger, 'cheer', { board, square: 0 }), null);
     assert.equal(await claim(friend, 'cheer', { board, square: 1 }), null);
+  });
+
+  it('says nothing once the friendship has ended, however it ended', async () => {
+    await cheer(friend, board);
+    await db.as(friend, (q) => q('delete from public.friendships'));
+    assert.equal(await claim(friend, 'cheer', { board, square: 0 }), null);
+    // Even for a cheer that was somehow left behind.
+    await db.pool.query(
+      `insert into public.cheers (board_id, position, from_user, emoji) values ($1, 0, $2, '🎉')`,
+      [board, friend],
+    );
+    assert.equal(await claim(friend, 'cheer', { board, square: 0 }), null);
   });
 
   it('still counts as said when the owner has no phone to tell', async () => {

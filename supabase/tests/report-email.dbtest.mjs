@@ -1,6 +1,7 @@
 // Emailing a report: only the server can read the reports still to send,
 // each is handed over until it is marked sent, and reporting again makes it
-// unsent.
+// unsent. Nobody can make it send a flood: one email a day for a pair, five a
+// day from one reporter, and never the same report to two calls at once.
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
 
@@ -20,6 +21,14 @@ const waiting = async () =>
 const markSent = (one) =>
   db.asServer((q) =>
     q('select public.mark_report_emailed($1, $2, $3)', [one.reporter, one.reported, one.reported_at]),
+  );
+
+/** Lets time pass for every report: both limits look back from now. */
+const wait = (time) =>
+  db.pool.query(
+    `update private.reports
+     set handed_at = handed_at - $1::interval, last_emailed_at = last_emailed_at - $1::interval`,
+    [time],
   );
 
 describe('reports to email', () => {
@@ -51,23 +60,76 @@ describe('reports to email', () => {
   it('keeps handing a report over until it is marked sent, then never again', async () => {
     await report(ana, ben, 'card');
     assert.equal((await waiting()).length, 1);
+    // Its email failed: nobody marked it. It comes round again.
+    await wait('11 minutes');
     const [one] = await waiting();
     await markSent(one);
+    await wait('2 days');
     assert.deepEqual(await waiting(), []);
+  });
+
+  it('does not hand the same report to two calls while it is being sent', async () => {
+    await report(ana, ben, 'card');
+    const calls = await Promise.all([waiting(), waiting(), waiting()]);
+    assert.equal(calls.flat().length, 1);
+    await wait('9 minutes');
+    assert.deepEqual(await waiting(), []);
+  });
+
+  it('emails one pair once a day, however often they report', async () => {
+    await report(ana, ben, 'card');
+    await markSent((await waiting())[0]);
+    for (const reason of ['name', 'other', 'photo']) {
+      await report(ana, ben, reason);
+      await wait('11 minutes');
+      assert.deepEqual(await waiting(), []);
+    }
+    // The last one was kept, and goes once the day is up.
+    await wait('1 day');
+    assert.deepEqual((await waiting()).map((one) => one.reason), ['photo']);
+  });
+
+  it('still counts the email when the friend is reported again while it is sent', async () => {
+    await report(ana, ben, 'card');
+    const [first] = await waiting();
+    await report(ana, ben, 'name');
+    await markSent(first);
+    await wait('11 minutes');
+    assert.deepEqual(await waiting(), []);
+  });
+
+  it('emails five a day from one reporter, and holds nobody else back', async () => {
+    const busy = await db.createUser('Busy');
+    for (let n = 0; n < 7; n += 1) {
+      const friend = await db.createUser(`Friend ${n}`);
+      await db.befriend(busy, friend);
+      await report(busy, friend, 'card');
+    }
+    await report(ana, ben, 'card');
+    const first = await waiting();
+    assert.equal(first.filter((one) => one.reporter === busy).length, 5);
+    assert.equal(first.filter((one) => one.reporter === ana).length, 1);
+    for (const one of first) await markSent(one);
+    await wait('11 minutes');
+    assert.deepEqual(await waiting(), []);
+    await wait('1 day');
+    assert.equal((await waiting()).length, 2);
   });
 
   it('hands over the oldest first, each person\'s own report', async () => {
     await report(ana, ben, 'card');
     await report(cat, ben, 'name');
+    const both = await waiting();
     assert.deepEqual(
-      (await waiting()).map((one) => [one.reporter, one.reason]),
+      both.map((one) => [one.reporter, one.reason]),
       [
         [ana, 'card'],
         [cat, 'name'],
       ],
     );
     // Marking one leaves the other waiting.
-    await markSent((await waiting())[0]);
+    await markSent(both[0]);
+    await wait('11 minutes');
     assert.deepEqual((await waiting()).map((one) => one.reporter), [cat]);
   });
 
@@ -75,6 +137,7 @@ describe('reports to email', () => {
     await report(ana, ben, 'card');
     await markSent((await waiting())[0]);
     await report(ana, ben, 'name');
+    await wait('1 day');
     assert.deepEqual((await waiting()).map((one) => one.reason), ['name']);
   });
 
@@ -83,6 +146,7 @@ describe('reports to email', () => {
     const [first] = await waiting();
     await report(ana, ben, 'name');
     await markSent(first);
+    await wait('1 day');
     assert.deepEqual((await waiting()).map((one) => one.reason), ['name']);
   });
 

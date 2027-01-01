@@ -31,6 +31,7 @@ function phone(permission: Permission, afterAsking: Permission = permission) {
     permission: jest.fn(async () => permission),
     ask: jest.fn(async () => afterAsking),
     token: jest.fn(async () => 'token-1'),
+    mark: jest.fn(async (): Promise<string | null> => 'phone-mark'),
   };
   return push satisfies Push;
 }
@@ -51,8 +52,18 @@ describe('turnOn', () => {
     const push = phone('undetermined', 'granted');
     expect(await turnOn(client, push)).toBe('on');
     expect(push.ask).toHaveBeenCalledTimes(1);
-    expect(rpc).toHaveBeenCalledWith('save_push_token', { token: 'token-1' });
+    expect(rpc).toHaveBeenCalledWith('save_phone_token', {
+      token: 'token-1',
+      phone: 'phone-mark',
+    });
     expect(await loadChoice()).toBe('on');
+  });
+
+  it('hands over the token alone when the phone cannot make its mark', async () => {
+    const push = phone('granted');
+    push.mark.mockResolvedValue(null);
+    expect(await turnOn(client, push)).toBe('on');
+    expect(rpc).toHaveBeenCalledWith('save_push_token', { token: 'token-1' });
   });
 
   it('does not ask again when the phone already said yes', async () => {
@@ -158,7 +169,10 @@ describe('keepFresh', () => {
     await forgetThisPhone(client);
     rpc.mockClear();
     await keepFresh(client, phone('granted'));
-    expect(rpc).toHaveBeenCalledWith('save_push_token', { token: 'token-1' });
+    expect(rpc).toHaveBeenCalledWith('save_phone_token', {
+      token: 'token-1',
+      phone: 'phone-mark',
+    });
     expect(await saved()).toEqual({ choice: 'on', token: 'token-1' });
   });
 

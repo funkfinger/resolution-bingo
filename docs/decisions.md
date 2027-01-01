@@ -1638,3 +1638,27 @@ A first bingo can take weeks, and ratings were coming slowly; sealing a full car
 finished and a good feeling, and it comes first. The 120-day wait on a phone stays, so most people
 are asked at sealing and again after a later bingo at the earliest four months on. Apple's own
 limit (three a year, and never if turned off) is unchanged. Jay's call.
+
+## 2027-01-01 — Four gaps from the security check, closed on the server
+
+A security check on 2026-12-13 found four; Jay asked for all four to be fixed. None had been used:
+on 2027-01-01 the live project had no reports, no cheers left by ex-friends and no photos without an
+account. Migration `20270101000000`; every call the app on phones already makes keeps its name and answer.
+
+- **Report emails.** Reporting again always made the report unsent, and several calls at once could
+  each send it. Now one email a day for a pair, five a day from one reporter, and a report handed
+  over is set aside for ten minutes. The cost: a second, different report about the same person from
+  the same friend within a day is kept but not emailed until a later call. The email says so.
+- **Ex-friends.** Ending a friendship by deleting its row (the app never does) left the cheers, and
+  `claim_notice` didn't ask whether the two were still friends. A trigger now removes the cheers
+  however it ends, and it asks.
+- **Photos.** Only the app removed the files before an account was deleted. Now `delete-account`
+  does too, and `delete_my_account` refuses while any are left. Deleting an account by hand in the
+  dashboard still leaves its files, so the report email now says to remove that folder first.
+- **Push tokens.** Whoever called with a token got it. They could not read the other person's news;
+  they could silence it, and send their own there. Now a token carries a mark of its phone and moves
+  only with it. Considered: letting two accounts share a token (the last person's news would keep
+  arriving on a phone they signed out of) and a silent push to prove the phone (much more to go
+  wrong). Left open: a token nobody has marked yet can still be taken, until its phone opens the new
+  version; and a copy of the app older than this, freshly installed on a marked phone by someone
+  else, can't turn notifications on until it has updated itself (the second time it opens).

@@ -15,6 +15,7 @@ function phone(permission: Permission, afterAsking: Permission = permission): Pu
     permission: jest.fn(async () => permission),
     ask: jest.fn(async () => afterAsking),
     token: jest.fn(async () => 'token-1'),
+    mark: jest.fn(async (): Promise<string | null> => 'phone-mark'),
   };
 }
 
