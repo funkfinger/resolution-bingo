@@ -6,7 +6,7 @@
 layout: page.njk
 title: Funkfinger Bingo privacy policy
 description: What Funkfinger Bingo keeps, where, and how to delete it.
-updated: December 14, 2026
+updated: January 1, 2027
 ---
 
 Funkfinger Bingo is a bingo card of fun things you want to do this year. This page says
@@ -57,8 +57,9 @@ our server keeps:
 - **A token from Apple.** It lets us tell Apple to forget the app if you delete your
   account. It is used for that and nothing else.
 - **A notification token, if you turn notifications on.** It is how a notification finds
-  your phone. One is kept per phone, and it is removed when you turn notifications off,
-  sign out or delete your account.
+  your phone. One is kept per phone, with a scrambled code that stands for that phone, so
+  nobody else can take over its notifications. Both are removed when you turn
+  notifications off, sign out or delete your account.
 - **What you want to hear about each friend.** If you switch off a friend’s finished
   goals, bingos or blackouts, we keep that choice so the server knows not to send them.
   It is removed if either of you deletes your account or you stop being friends.
@@ -196,6 +197,9 @@ a big one, we’ll say so in the app.
 
 What has changed so far:
 
+- **January 1, 2027:** if you turn notifications on, a scrambled code that stands for your
+  phone is now kept beside its notification token, so nobody else can take over your
+  notifications.
 - **December 14, 2026:** added sealing. Your board now keeps whether you have sealed it
   (a yes or no, not when), and friends can see whether it is sealed.
 - **December 13, 2026:** added captions. You can write a short caption under a photo on

@@ -162,6 +162,9 @@ first. Apple asks for both wherever people see what others wrote.
   kept and goes with the next one (`emailed_at` on `private.reports`,
   migration `20261204010000`). Setting it up: `docs/release.md`, "The
   report-email function".
+- Reporting cannot be used to send a flood of email (2027-01-01): one email a day for the same
+  two people, five a day from one reporter, at most 200 goals and photos listed in each. A report
+  held back is kept, and goes with the next call to `report-email` once the day is up.
 - Open: how long reports are kept (a handled one is deleted by hand).
 
 ## Out for now

@@ -16,6 +16,7 @@ function phone(permission: Permission, afterAsking: Permission = permission) {
     permission: jest.fn(async () => permission),
     ask: jest.fn(async () => afterAsking),
     token: jest.fn(async () => 'token-1'),
+    mark: jest.fn(async (): Promise<string | null> => 'phone-mark'),
   } satisfies Push;
 }
 
@@ -45,7 +46,10 @@ describe('NotificationsDialog', () => {
     await userEvent.setup().press(screen.getByRole('button', { name: NOTIFICATIONS_ASK_COPY.yes }));
     await waitFor(() => expect(screen.queryByText(NEWS)).not.toBeOnTheScreen());
     expect(push.ask).toHaveBeenCalledTimes(1);
-    expect(rpc).toHaveBeenCalledWith('save_push_token', { token: 'token-1' });
+    expect(rpc).toHaveBeenCalledWith('save_phone_token', {
+      token: 'token-1',
+      phone: 'phone-mark',
+    });
     expect(await loadChoice()).toBe('on');
   });
 

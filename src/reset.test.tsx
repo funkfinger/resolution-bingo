@@ -94,10 +94,11 @@ describe('resetApp', () => {
       permission: async () => 'granted',
       ask: async () => 'granted',
       token: async () => 'token-1',
+      mark: jest.fn(async (): Promise<string | null> => 'phone-mark'),
     });
 
     await resetApp(withServer);
-    expect(order).toEqual(['save_push_token', 'remove_push_token', 'signOut']);
+    expect(order).toEqual(['save_phone_token', 'remove_push_token', 'signOut']);
     expect(rpc).toHaveBeenLastCalledWith('remove_push_token', { token: 'token-1' });
     expect(await loadChoice()).toBeNull();
   });

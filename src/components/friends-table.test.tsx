@@ -38,6 +38,7 @@ const phone = (permission: Permission): Push => ({
   permission: jest.fn(async () => permission),
   ask: jest.fn(async () => permission),
   token: jest.fn(async () => "token-1"),
+  mark: jest.fn(async (): Promise<string | null> => "phone-mark"),
 });
 
 /** What the server holds: Ada's goals are off. Saving works unless a test says otherwise. */

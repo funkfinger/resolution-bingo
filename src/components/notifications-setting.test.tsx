@@ -17,6 +17,7 @@ function phone(permission: Permission, afterAsking: Permission = permission) {
     permission: jest.fn(async () => permission),
     ask: jest.fn(async () => afterAsking),
     token: jest.fn(async () => 'token-1'),
+    mark: jest.fn(async (): Promise<string | null> => 'phone-mark'),
   } satisfies Push;
 }
 
@@ -41,7 +42,10 @@ describe('NotificationsSetting', () => {
       expect(screen.getByRole('radio', { name: 'Notifications on' })).toBeChecked(),
     );
     expect(push.ask).toHaveBeenCalled();
-    expect(rpc).toHaveBeenCalledWith('save_push_token', { token: 'token-1' });
+    expect(rpc).toHaveBeenCalledWith('save_phone_token', {
+      token: 'token-1',
+      phone: 'phone-mark',
+    });
   });
 
   it('turns off, and the server forgets this phone', async () => {

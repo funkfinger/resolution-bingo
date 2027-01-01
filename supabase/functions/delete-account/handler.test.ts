@@ -28,6 +28,7 @@ describe('delete-account', () => {
     expect(await response.json()).toEqual({ deleted: true, revoked: true });
     expect(network.calls.map((call) => call.url)).toEqual([
       `${SUPABASE}/auth/v1/user`,
+      `${SUPABASE}/storage/v1/object/list/photos`,
       `${SUPABASE}/rest/v1/rpc/my_apple_refresh_token`,
       'https://appleid.apple.com/auth/revoke',
       `${SUPABASE}/rest/v1/rpc/delete_my_account`,
@@ -46,6 +47,56 @@ describe('delete-account', () => {
     }
     expect(noted.mock.calls).toEqual([['Apple told: revocation accepted']]);
     expect(logged).not.toHaveBeenCalled();
+  });
+
+  it('takes the photos out first, as the caller, on every board', async () => {
+    // What Storage holds: folder by folder, until they are removed.
+    const files = new Set(['user-1/board-1/0.jpg', 'user-1/board-1/7.jpg', 'user-1/board-2/3.jpg']);
+    const network = fakeNetwork();
+    const fetcher = async (url: string, init?: RequestInit) => {
+      const answer = await network.fetcher(
+        url.includes('/storage/') ? `${SUPABASE}/storage/v1/object/list/photos` : url,
+        init,
+      );
+      if (!url.includes('/storage/')) return answer;
+      const body = JSON.parse(init?.body as string);
+      if (init?.method === 'DELETE') {
+        for (const name of body.prefixes) files.delete(name);
+        return Response.json([]);
+      }
+      const inside = [...files].filter((name) => name.startsWith(`${body.prefix}/`));
+      const names = new Set(inside.map((name) => name.slice(body.prefix.length + 1).split('/')[0]));
+      return Response.json([...names].map((name) => ({ name })));
+    };
+    const response = await handle(request(), withApple(pem), fetcher);
+
+    expect(await response.json()).toEqual({ deleted: true, revoked: true });
+    expect([...files]).toEqual([]);
+    const storage = network.calls.filter((call) => call.url.includes('/storage/'));
+    for (const call of storage) {
+      expect(call.init?.headers).toMatchObject({ authorization: 'Bearer user-jwt' });
+    }
+    const removed = storage.filter((call) => call.init?.method === 'DELETE');
+    expect(removed.map((call) => JSON.parse(call.init?.body as string).prefixes)).toEqual([
+      ['user-1/board-1/0.jpg', 'user-1/board-1/7.jpg'],
+      ['user-1/board-2/3.jpg'],
+    ]);
+  });
+
+  it.each([
+    ['refuses', () => new Response('{}', { status: 500 })],
+    ['never lets them go', () => Response.json([{ name: 'stuck' }])],
+  ])('deletes nothing and does not tell Apple when Storage %s', async (_what, storage) => {
+    const network = fakeNetwork({
+      '/storage/v1/object/list/photos': storage,
+      '/storage/v1/object/photos': () => Response.json([]),
+    });
+    const response = await handle(request(), withApple(pem), network.fetcher);
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({ error: 'photos_left', revoked: false });
+    expect(network.sent('/auth/revoke')).toHaveLength(0);
+    expect(network.sent('/rest/v1/rpc/delete_my_account')).toHaveLength(0);
+    expect(logged).toHaveBeenCalledTimes(1);
   });
 
   it('reads the token before deleting, since it goes with the account', async () => {
