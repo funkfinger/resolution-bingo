@@ -12,10 +12,14 @@ import {
   type Board,
   type Square,
 } from './board';
+import { reportError } from '@/crash/crash';
+
 import type { RemoteBoard } from './board-remote';
 import type { Move } from './board-sync';
 import { loadBoard, loadSyncState, saveBoard, saveSyncState } from './board-storage';
 import { useBoard } from './use-board';
+
+jest.mock('@/crash/crash', () => ({ reportError: jest.fn() }));
 
 const goal = (title: string, completedAt: string | null = null): Square => ({
   title,
@@ -796,5 +800,85 @@ describe('sealing the card', () => {
     const before = result.current.board;
     await act(async () => result.current.seal());
     expect(result.current.board).toBe(before);
+  });
+});
+
+describe('a phone with no room left', () => {
+  const FULL = new Error(
+    'Failed to write value.Error Domain=NSCocoaErrorDomain Code=640 "the volume is out of space"',
+  );
+  /** Every save on the phone fails, until `room` is called. */
+  function fillPhone(error = FULL) {
+    const kept = jest.mocked(AsyncStorage.setItem).getMockImplementation();
+    jest.mocked(AsyncStorage.setItem).mockImplementation(async () => {
+      throw error;
+    });
+    return { room: () => jest.mocked(AsyncStorage.setItem).mockImplementation(kept) };
+  }
+  let phone: ReturnType<typeof fillPhone> | null = null;
+  let heard: ((state: AppStateStatus) => void)[];
+  beforeEach(() => {
+    heard = [];
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
+      heard.push(listener as (state: AppStateStatus) => void);
+      return { remove: () => {} } as unknown as ReturnType<typeof AppState.addEventListener>;
+    });
+  });
+  afterEach(() => {
+    phone?.room();
+    phone = null;
+    jest.mocked(reportError).mockClear();
+  });
+
+  it('says so, and stops saying it once a save works', async () => {
+    const { result } = await mount(null, fakeServer().open);
+    expect(result.current.unsaved).toBeNull();
+    phone = fillPhone();
+    await act(async () => result.current.setTitle(3, 'Pottery'));
+    await settled(() => expect(result.current.unsaved).toBe('full'));
+    // The card on the screen carries on.
+    expect(result.current.board?.squares[3].title).toBe('Pottery');
+    expect(reportError).not.toHaveBeenCalled();
+
+    phone.room();
+    await act(async () => result.current.setTitle(4, 'Swim'));
+    await settled(() => expect(result.current.unsaved).toBeNull());
+    expect((await loadBoard()).squares[3].title).toBe('Pottery');
+  });
+
+  it('still sends every change to the account', async () => {
+    const server = fakeServer([[0, goal('Chess')]]);
+    const { result } = await mount('me', server.open);
+    await settled(() => expect(result.current.board?.squares[0].title).toBe('Chess'));
+    phone = fillPhone();
+    await act(async () => result.current.setTitle(3, 'Pottery'));
+    await act(async () => result.current.setTitle(4, 'Swim'));
+    await act(async () => result.current.rename('Our year'));
+    await settled(() => expect(server.name.title).toBe('Our year'));
+    expect(server.saved.get(3)?.title).toBe('Pottery');
+    expect(server.saved.get(4)?.title).toBe('Swim');
+  });
+
+  it('saves the card when the person comes back from making room', async () => {
+    const { result } = await mount(null, fakeServer().open);
+    phone = fillPhone();
+    await act(async () => result.current.setTitle(3, 'Pottery'));
+    await settled(() => expect(result.current.unsaved).toBe('full'));
+
+    phone.room();
+    await act(async () => heard.forEach((listener) => listener('active')));
+    await settled(() => expect(result.current.unsaved).toBeNull());
+    expect((await loadBoard()).squares[3].title).toBe('Pottery');
+    expect((await loadSyncState()).pending).toEqual([3]);
+  });
+
+  it('reports any other failure, once', async () => {
+    const { result } = await mount(null, fakeServer().open);
+    const odd = new Error('Error Domain=NSCocoaErrorDomain Code=513');
+    phone = fillPhone(odd);
+    await act(async () => result.current.setTitle(3, 'Pottery'));
+    await settled(() => expect(result.current.unsaved).toBe('failed'));
+    await act(async () => result.current.setTitle(4, 'Swim'));
+    expect(jest.mocked(reportError).mock.calls).toEqual([[odd]]);
   });
 });

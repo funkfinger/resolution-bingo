@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
+import { reportError } from '@/crash/crash';
+
 import {
   findBingos,
   emptyPlaces,
@@ -26,10 +28,13 @@ import {
   planSync,
   type SyncState,
 } from './board-sync';
+import { saveProblem, type SaveProblem } from './save-problem';
 
 export type UseBoard = {
   /** null until the saved board has loaded. */
   board: Board | null;
+  /** Why the newest changes aren't saved on this phone, until they are; null when all is well. */
+  unsaved: SaveProblem | null;
   setTitle: (index: number, title: string) => void;
   /**
    * Marks a goal done, or not done if it was. With `quiet`, friends are not
@@ -85,6 +90,41 @@ export function useBoard(
   const reached = useRef(new Set<number>());
   const pictured = useRef(new Map<number, boolean>());
 
+  const [unsaved, setUnsaved] = useState<SaveProblem | null>(null);
+  const saves = useRef(0);
+  const problem = useRef<SaveProblem | null>(null);
+
+  /**
+   * Saves the card, and what the server hasn't had, on the phone. Never throws: the card on the
+   * screen is right either way, and the sends that wait for this must go on. What went wrong is
+   * in `unsaved` until a later save works.
+   */
+  const keep = useCallback(async () => {
+    const current = latest.current;
+    if (current === null) return;
+    saves.current += 1;
+    const mine = saves.current;
+    // Both are tried, even when one fails.
+    const done = await Promise.allSettled([saveBoard(current), saveSyncState(sync.current)]);
+    // A newer save has the last word.
+    if (mine !== saves.current) return;
+    const failure = done.find((one) => one.status === 'rejected');
+    const went = failure === undefined ? null : saveProblem(failure.reason);
+    // A full phone is nobody's bug. Anything else is worth hearing of, once.
+    if (went === 'failed' && problem.current === null) reportError(failure?.reason);
+    problem.current = went;
+    setUnsaved(went);
+  }, []);
+
+  // Back from making room: try again, without waiting for the next change.
+  useEffect(() => {
+    if (unsaved === null) return;
+    const appState = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void keep();
+    });
+    return () => appState.remove();
+  }, [unsaved, keep]);
+
   /** Asks the server to tell friends about a goal that is done and saved, and any line it finished. */
   const tell = useCallback((target: RemoteBoard, position: number, photo: boolean) => {
     void target.announceGoal(position, photo);
@@ -130,7 +170,7 @@ export function useBoard(
           ...sync.current,
           pending: sync.current.pending.filter((p) => p !== position),
         };
-        await saveSyncState(sync.current);
+        await keep();
         if (!isCompleted(square)) return;
         // A goal that is done has reached the server: friends may hear of it,
         // unless its details are still open. The server says it once, and not
@@ -144,7 +184,7 @@ export function useBoard(
         tell(target, position, photo);
       });
     },
-    [tell],
+    [tell, keep],
   );
 
   /** Sends the oldest move the server hasn't had, then the saves that waited for it. */
@@ -161,13 +201,13 @@ export function useBoard(
       // Signed out, or settled with the server, meanwhile.
       if (remote.current !== target || sync.current.moves?.[0] !== move) return;
       sync.current = noteMoveSent(sync.current);
-      await saveSyncState(sync.current);
+      await keep();
       for (const position of [move.a, move.b]) {
         if (sync.current.pending.includes(position)) send(position);
       }
       // A move tells friends nothing, even one that lines up a bingo (Jay, 2026-12-12).
     });
-  }, [send]);
+  }, [send, keep]);
 
   const sendTitle = useCallback(() => {
     sending.current = sending.current.then(async () => {
@@ -184,9 +224,9 @@ export function useBoard(
       if (remote.current !== target || (latest.current?.title ?? '') !== title) return;
       const { titlePending: _sent, ...rest } = sync.current;
       sync.current = rest;
-      await saveSyncState(sync.current);
+      await keep();
     });
-  }, []);
+  }, [keep]);
 
   const sendSealed = useCallback(() => {
     sending.current = sending.current.then(async () => {
@@ -203,9 +243,9 @@ export function useBoard(
       if (remote.current !== target || (latest.current?.sealed === true) !== sealed) return;
       const { sealedPending: _sent, ...rest } = sync.current;
       sync.current = rest;
-      await saveSyncState(sync.current);
+      await keep();
     });
-  }, []);
+  }, [keep]);
 
   /** Reads the account's board and settles this device's copy with it. */
   const meet = useCallback(() => {
@@ -227,15 +267,14 @@ export function useBoard(
       sync.current = plan.state;
       remote.current = opened;
       setBoard(plan.board);
-      void saveBoard(plan.board);
-      void saveSyncState(plan.state);
+      void keep();
       // Moves first: a save for one of their places waits for them anyway.
       (plan.state.moves ?? []).forEach(() => sendMove());
       plan.state.pending.forEach(send);
       if (plan.state.titlePending) sendTitle();
       if (plan.state.sealedPending) sendSealed();
     });
-  }, [openRemote, send, sendMove, sendTitle, sendSealed]);
+  }, [openRemote, send, sendMove, sendTitle, sendSealed, keep]);
 
   useEffect(() => {
     if (!loaded || userId === null) return;
@@ -265,11 +304,10 @@ export function useBoard(
           pending: [...sync.current.pending, index],
         };
       }
-      void saveBoard(next);
-      void saveSyncState(sync.current);
+      void keep();
       send(index);
     },
-    [send],
+    [send, keep],
   );
 
   const setTitle = useCallback(
@@ -324,11 +362,10 @@ export function useBoard(
       latest.current = next;
       setBoard(next);
       sync.current = { ...sync.current, titlePending: true };
-      void saveBoard(next);
-      void saveSyncState(sync.current);
+      void keep();
       sendTitle();
     },
-    [sendTitle],
+    [sendTitle, keep],
   );
 
   const move = useCallback(
@@ -338,20 +375,21 @@ export function useBoard(
       const next = swapSquares(current, from, to);
       latest.current = next;
       setBoard(next);
-      void saveBoard(next);
       // Never met an account: there is nothing on a server to swap. The first sign-in
       // sends the card as it is.
-      if (sync.current.userId === null) return;
-      sync.current = noteMove(sync.current, {
-        a: from,
-        b: to,
-        atA: next.squares[from],
-        atB: next.squares[to],
-      });
-      void saveSyncState(sync.current);
-      sendMove();
+      const met = sync.current.userId !== null;
+      if (met) {
+        sync.current = noteMove(sync.current, {
+          a: from,
+          b: to,
+          atA: next.squares[from],
+          atB: next.squares[to],
+        });
+      }
+      void keep();
+      if (met) sendMove();
     },
-    [sendMove],
+    [sendMove, keep],
   );
 
   /** Seals or unseals the card: squares sealing makes free are sent, then the seal itself. */
@@ -367,18 +405,18 @@ export function useBoard(
       const pending = [...sync.current.pending];
       for (const index of freed) if (!pending.includes(index)) pending.push(index);
       sync.current = { ...sync.current, pending, sealedPending: true };
-      void saveBoard(next);
-      void saveSyncState(sync.current);
+      void keep();
       freed.forEach(send);
       sendSealed();
     },
-    [send, sendSealed],
+    [send, sendSealed, keep],
   );
   const seal = useCallback(() => setSealed(true), [setSealed]);
   const unseal = useCallback(() => setSealed(false), [setSealed]);
 
   return {
     board,
+    unsaved,
     setTitle,
     toggle,
     tellFriends,
