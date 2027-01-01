@@ -1638,3 +1638,24 @@ A first bingo can take weeks, and ratings were coming slowly; sealing a full car
 finished and a good feeling, and it comes first. The 120-day wait on a phone stays, so most people
 are asked at sealing and again after a later bingo at the earliest four months on. Apple's own
 limit (three a year, and never if turned off) is unchanged. Jay's call.
+
+## 2027-01-01 — A sign-in renewal that is cut off is asked again at once
+
+On New Year's Eve someone tapped an invite link and read "We couldn't reach the server" for a
+minute on a good connection. The server's log shows why: the phone had asked to renew its sign-in
+18 minutes earlier, and the app went quiet before the answer arrived. Back in the app, the sign-in
+library (auth-js 2.119) took the renewal for failed, waited a minute before trying again, and
+meanwhile sent every request without a sign-in, which the server refuses (401). `renewalFetch`
+(`src/account/renewal-fetch.ts`) asks again at once, then after one and three seconds, before the
+library hears of it. That the phone was put away mid-renewal is inferred from the log and the
+library's code, and a test plays it through. Checked in the same log: the server accepted the same
+renewal again 20 minutes after the first. A phone with no connection for longer than that still gets the minute.
+
+## 2027-01-01 — A full phone is said, not hidden
+
+Sentry's first report (RESOLUTION-BINGO-1) was a card that could not be saved because the phone had
+no space left (iOS error 640 on the `board.v1` file). Nothing told the person, and the failed save
+also stopped every later change from being sent to the account until the app was opened again. Now a
+failed save never stops a send, and the card says so in place of its hint until a save works: on the
+next change, or on coming back from making room (`src/board/save-problem.ts`). A full phone is no
+longer reported to Sentry, since there is nothing to fix; any other failure to save is, once.

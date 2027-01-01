@@ -18,6 +18,7 @@ import {
   toggleSquare,
   type Board,
 } from '@/board/board';
+import { SAVE_COPY } from '@/board/save-problem';
 import { useBoard } from '@/board/use-board';
 import { useBoardView } from '@/board/use-board-view';
 import { BingoSign, type Celebration } from '@/components/bingo-sign';
@@ -104,6 +105,7 @@ export function BoardScreen({
   const userId = useUserId(supabase);
   const {
     board: kept,
+    unsaved,
     setTitle,
     toggle,
     tellFriends,
@@ -366,8 +368,13 @@ export function BoardScreen({
       )}
 
       <View style={styles.footer}>
-        {/* On the card, a move that couldn't happen says so here, in place of the hint. */}
-        {view !== 'list' && moveNote !== null ? (
+        {/* A card the phone couldn't save says so here in both views, until it is saved; on the
+            card, so does a move that couldn't happen. Both take the hint's place. */}
+        {unsaved !== null && !holding ? (
+          <Text accessibilityRole="alert" style={[styles.hint, { color: palette.squareText }]}>
+            {SAVE_COPY[unsaved]}
+          </Text>
+        ) : view !== 'list' && moveNote !== null ? (
           <Text accessibilityRole="alert" style={[styles.hint, { color: palette.squareText }]}>
             {moveNote}
           </Text>

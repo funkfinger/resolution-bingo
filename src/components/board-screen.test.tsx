@@ -13,6 +13,7 @@ import {
 } from '@/board/board';
 import { BOARD_STORAGE_KEY, loadBoard, saveBoard } from '@/board/board-storage';
 import { boardPrintHtml } from '@/board/board-print';
+import { SAVE_COPY } from '@/board/save-problem';
 import { loadBoardView, saveBoardView } from '@/board/board-view';
 
 import { type CardWidgetProps } from '@/widget/card-widget';
@@ -715,5 +716,28 @@ describe('BoardScreen header', () => {
     expect(background()).toBe('#E4D5B5');
     await user.press(screen.getByRole('tab', { name: 'Show as a list' }));
     expect(background()).toBe('#E4D5B5');
+  });
+});
+
+describe('BoardScreen on a full phone', () => {
+  it('says the card is not saved, on the card and in the list, in place of the hint', async () => {
+    const user = await renderWith(titled(3));
+    const setItem = jest.mocked(AsyncStorage.setItem);
+    const kept = setItem.getMockImplementation();
+    setItem.mockImplementation(async () => {
+      throw new Error('Error Domain=NSCocoaErrorDomain Code=640');
+    });
+    try {
+      await user.press(screen.getByLabelText('Square 1, Goal 1, to do'));
+      await user.clear(screen.getByLabelText('Goal'));
+      await user.type(screen.getByLabelText('Goal'), 'Swim in the sea');
+      await user.press(screen.getByText('Save'));
+      expect(await screen.findByRole('alert')).toHaveTextContent(SAVE_COPY.full);
+      expect(screen.queryByText(BOARD_HINT.unsealed)).toBeNull();
+    } finally {
+      setItem.mockImplementation(kept);
+    }
+    await user.press(screen.getByLabelText('Show as a list'));
+    expect(screen.getByRole('alert')).toHaveTextContent(SAVE_COPY.full);
   });
 });
